@@ -1,9 +1,75 @@
+/*
+ * Site public : Tailwind (compilé par Vite, plus de CDN) avec les jetons de la maquette officielle v2
+ * (maquette/assets/tw-config.js : brandbook ACEP, vert pin #02564A, turquoise #4FC9C0, Poppins).
+ * Styles communs de la maquette : maquette.css ; police : polices.css.
+ */
 @import 'tailwindcss';
+@import './polices.css';
+/* Couche « components » : comme avec Tailwind 3, les classes utilitaires d'une balise (max-w-[820px], text-[18px]…)
+   l'emportent sur les classes de la maquette (.wrap, .fld…). Hors couche, ces dernières gagneraient toujours. */
+@import './maquette.css' layer(components);
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #1E2B28;          /* texte courant */
+    --color-muted: #4B5B57;        /* texte secondaire (contraste AA sur blanc) */
+    --color-brand: #02564A;        /* vert pin — PANTONE 3292 C */
+    --color-brand-deep: #01403A;
+    --color-brand-line: #2C7166;
+    --color-mint: #4FC9C0;         /* bleu turquoise — PANTONE 325 C */
+    --color-mint-soft: #E3F5F3;
+    --color-mint-hover: #3DB8AF;
+    --color-cream: #F4F4F2;        /* fond neutre */
+    --color-gris: #DADADA;
+    --color-anthracite: #2E2D2C;
+
+    --shadow-card: 0 1px 2px rgba(2, 86, 74, .05), 0 8px 24px rgba(2, 86, 74, .07);
+    --shadow-pop: 0 14px 36px rgba(2, 64, 58, .18);
+
+    --radius-pill: 999px;
+    --container-site: 1200px;
 }
+
+/*
+ * La maquette a été dessinée avec Tailwind 3 (CDN) ; ces règles rétablissent les valeurs par défaut de Tailwind 3
+ * que Tailwind 4 a changées (guide de migration officiel) : couleur des bordures, curseur des boutons, couleur des
+ * textes indicatifs des champs.
+ */
+@layer base {
+    *, ::after, ::before, ::backdrop, ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+    button:not(:disabled), [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+    input::placeholder, textarea::placeholder {
+        color: var(--color-gray-400);
+    }
+}
+
+/*
+ * Espacement space-y / space-x comme Tailwind 3 : marge AVANT chaque élément visible qui suit un élément visible.
+ * Tailwind 4 met une marge APRÈS chaque élément sauf le dernier : un élément caché en fin de liste (message d'erreur,
+ * champ piège d'un formulaire) ajoutait un espace (constaté sur les formulaires, 08/12/2026). Valeurs utilisées dans les vues.
+ */
+@layer utilities {
+    :is(.space-y-2, .space-y-2\.5, .space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-10) > * {
+        margin-block-end: 0;
+    }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 2); }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 2.5); }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 3); }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 4); }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 5); }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 6); }
+    .space-y-10 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 10); }
+}
+
+/* Contraste AA de la maquette (turquoise éclairci sur fond vert) : gagnait par sa spécificité avec Tailwind 3,
+   doit rester hors couche pour l'emporter sur la classe text-mint. */
+.bg-brand .text-mint, .bg-brand-deep .text-mint, .bg-anthracite .text-mint { color: #74D8D0; }

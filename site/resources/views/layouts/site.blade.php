@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+{{--
+  Gabarit du site public (maquette officielle v2). Chaque page fournit : titre, description, rubrique (lien actif du
+  menu : credit, epargne, services, apropos, agences, actualites ; vide sinon), leaflet (carte des agences), contenu.
+--}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@yield('titre', 'ACEP Burkina')</title>
+  <meta name="description" content="@yield('description')" />
+  <meta name="theme-color" content="#02564A" />
+  <link rel="icon" href="{{ asset('images/logo-acep.png') }}" />
+  {{-- Poppins hébergée sur le site (pas d'appel à Google Fonts) : graisses les plus utilisées préchargées --}}
+  <link rel="preload" href="{{ asset('fonts/poppins/poppins-400-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ asset('fonts/poppins/poppins-600-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  @hasSection('leaflet')
+    {{-- Carte des agences : Leaflet (cdnjs), chargé avant les scripts du site qui l'utilisent --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  @endif
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+  @stack('head')
+</head>
+<body class="bg-white font-sans text-ink">
+@include('partials.entete', ['rubrique' => trim($__env->yieldContent('rubrique'))])
+<main id="main">
+@yield('contenu')
+</main>
+@include('partials.pied')
+@include('partials.barre-mobile')
+@include('partials.assistant')
+@include('partials.tiroir-rappel')
+</body>
+</html>

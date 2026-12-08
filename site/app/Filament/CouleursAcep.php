@@ -5,27 +5,27 @@ namespace App\Filament;
 use Filament\Support\Colors\Color;
 
 /**
- * Palettes du back office aux couleurs de la maquette officielle (v2) : vert #1E5347 (« brand »), vert profond
- * #163F36, menthe #64CAB8. Écrites à la main : Color::hex() recentre la palette sur une teinte claire, et le niveau 600
+ * Palettes du back office aux couleurs de la maquette officielle (v2, brandbook ACEP) : vert pin #02564A (« brand »), vert profond
+ * #01403A, turquoise #4FC9C0. Écrites à la main : Color::hex() recentre la palette sur une teinte claire, et le niveau 600
  * (boutons, liens actifs) ne serait plus le vert de la charte (constaté sur le projet Acep-Burkina).
  */
 class CouleursAcep
 {
-    /** Vert : 600 = #1E5347 (boutons), 700 = #163F36 (vert profond). */
+    /** Vert pin : 600 = #02564A (boutons), 700 = #01403A (vert profond). */
     public static function vert(): array
     {
         return self::palette([
-            50 => '#eef7f4', 100 => '#d5ece5', 200 => '#acd8cb', 300 => '#7cbcaa', 400 => '#4c9a86',
-            500 => '#2d7564', 600 => '#1e5347', 700 => '#163f36', 800 => '#12342d', 900 => '#0f2a25', 950 => '#081814',
+            50 => '#effaf8', 100 => '#d6f2ed', 200 => '#ade3da', 300 => '#78cdc1', 400 => '#3eae9f',
+            500 => '#0f7d6f', 600 => '#02564a', 700 => '#01403a', 800 => '#033f38', 900 => '#02362f', 950 => '#011f1b',
         ]);
     }
 
-    /** Menthe : 400 = #64CAB8, 50 = #E3F4EF (fond « mint-soft » de la maquette). */
+    /** Turquoise : 400 = #4FC9C0, 50 = #E3F5F3 (fond « mint-soft » de la maquette). */
     public static function menthe(): array
     {
         return self::palette([
-            50 => '#e3f4ef', 100 => '#cdeee6', 200 => '#a6e0d4', 300 => '#82d4c5', 400 => '#64cab8',
-            500 => '#55bba9', 600 => '#3f9a8a', 700 => '#347b70', 800 => '#2d625a', 900 => '#28514b', 950 => '#13302c',
+            50 => '#e3f5f3', 100 => '#d5f4f1', 200 => '#ace8e3', 300 => '#7ad8d0', 400 => '#4fc9c0',
+            500 => '#3db8af', 600 => '#238a83', 700 => '#1f6f6a', 800 => '#1d5956', 900 => '#1b4a47', 950 => '#0b2b29',
         ]);
     }
 
