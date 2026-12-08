@@ -38,7 +38,8 @@ Site institutionnel officiel de la microfinance **ACEP Burkina** (publication su
 - Laravel 13, Filament 5 (panneau `/admin`, `app/Providers/Filament/AdminPanelProvider.php` : connexion, mot de passe oublié, « Mon profil », logo `public/marque/`, couleurs `App\Filament\CouleursAcep` = vert #1E5347 / menthe #64CAB8 de la maquette v2), PHP 8.3.
 - Extensions (mêmes que le projet Acep-Burkina) : spatie permission, activitylog, medialibrary, translatable, settings ; plugins Filament Shield (`define_via_gate` actif pour `super_admin`), media-library, settings, lara-zeus translatable.
 - Rôles (`RoleSeeder::ROLES`) : `super_admin`, `general`, `communication`, `reclamations`, `rh`, `technique` ; matrice rôle → modèles dans `RoleSeeder::ECRANS` (vide au départ : **ajouter chaque nouveau modèle**). Accès au panneau : `User::canAccessPanel()` = compte `actif` + au moins un rôle. Comptes : colonnes `actif`, `derniere_connexion_le`.
-- Tests : `tests/Feature/AccesBackOfficeTest.php`.
+- Tests : `tests/Feature/AccesBackOfficeTest.php`, `AccueilProvisoireTest.php`.
+- **Accueil provisoire** : `/` redirige (302) vers `/maquette/` tant que le site public n'est pas construit (`routes/web.php`) ; à remplacer à l'étape 2.
 
 ## Plan (reconstruction d'après la maquette v2, dans l'ordre du projet Acep-Burkina)
 
