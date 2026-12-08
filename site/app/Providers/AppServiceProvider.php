@@ -2,23 +2,30 @@
 
 namespace App\Providers;
 
+use App\Policies\RolePolicy;
+use App\Support\DonneesSite;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        // Données communes du site public : lues une fois par requête
+        $this->app->scoped(DonneesSite::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        // Écran « Rôles » de Shield : policy hors découverte automatique (sinon ouvert à tout compte du back office).
+        Gate::policy(Role::class, RolePolicy::class);
+
+        // Vues du site public : $parametres (Réglages › Paramètres du site) et $site (agences, réseau, données des scripts)
+        View::composer(['layouts.site', 'pages.*', 'partials.*', 'produits.*', 'errors.*'], function ($vue) {
+            $site = DonneesSite::courantes();
+            $vue->with(['site' => $site, 'parametres' => $site->parametres]);
+        });
     }
 }

@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * Paramètres du site (Réglages › Paramètres du site) : coordonnées, horaires, réseaux sociaux, application mobile,
+ * chiffres clés et taux d'exemple des simulateurs. Lus par toutes les vues (variable $parametres) et par les scripts
+ * (window.ACEP_DATA.contact). Vide = élément non affiché (réseaux, liens de l'application).
+ */
+class ParametresSite extends Settings
+{
+    // Coordonnées
+    public string $telephone;
+    public string $whatsapp;
+    public string $email_contact;
+    public string $email_clients;
+    public string $adresse_siege;
+
+    // Horaires du réseau (HH:MM)
+    public string $jours_ouverture;
+    public string $heure_ouverture;
+    public string $heure_fermeture;
+
+    // Réseaux sociaux et application ACEPBF Mobile
+    public ?string $facebook;
+    public ?string $linkedin;
+    public ?string $application_android;
+    public ?string $application_ios;
+
+    // Chiffres clés (le nombre d'agences et de villes est calculé depuis la table des agences)
+    public int $annee_creation;
+    public int $milliards_decaisses;
+    public int $entreprises_financees;
+    public int $annees_groupe;
+
+    // Simulateur de crédit : taux d'EXEMPLE (aucun taux de crédit n'est publié par ACEP), en % par mois
+    public float $taux_exemple_credit;
+
+    public static function group(): string
+    {
+        return 'site';
+    }
+
+    /** Lien d'appel : tel:+22625414931 */
+    public function telephoneLien(?string $numero = null): string
+    {
+        return 'tel:'.preg_replace('/[^+\d]/', '', $numero ?? $this->telephone);
+    }
+
+    /** Lien WhatsApp : https://wa.me/22666127979 */
+    public function whatsappLien(): string
+    {
+        return 'https://wa.me/'.preg_replace('/\D/', '', $this->whatsapp);
+    }
+
+    /** « 7h30 » à partir de « 07:30 » */
+    public static function heure(string $hhmm): string
+    {
+        [$h, $m] = array_map('intval', explode(':', $hhmm) + [1 => 0]);
+
+        return $h.'h'.str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+    }
+
+    /** « Lun – ven · 7h30 – 16h00 » (forme courte) */
+    public function horairesCourts(): string
+    {
+        $jours = mb_strtolower($this->jours_ouverture);
+        $court = str_replace(['lundi', 'vendredi', 'samedi'], ['Lun', 'ven', 'sam'], $jours);
+
+        return $court.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+    }
+
+    /** « Lundi – vendredi, 7h30 – 16h00 » (forme longue) */
+    public function horairesLongs(): string
+    {
+        return $this->jours_ouverture.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+    }
+}

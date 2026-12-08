@@ -5,9 +5,9 @@
       <div>
         <img src="{{ asset('images/logo-acep-blanc.png') }}" alt="ACEP — La réussite à portée de main" width="146" height="55" class="h-[44px] w-auto">
         <ul class="mt-5 space-y-2.5 text-[14px]">
-          <li><a href="tel:+22625414931" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="phone"></i></span>+226 25 41 49 31</a></li>
-          <li><a href="https://wa.me/22666127979" target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="message-circle"></i></span>WhatsApp +226 66 12 79 79</a></li>
-          <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="clock"></i></span><span data-i18n="top.hours">Lun – ven · 7h30 – 16h00</span></li>
+          <li><a href="{{ $parametres->telephoneLien() }}" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="phone"></i></span>{{ $parametres->telephone }}</a></li>
+          <li><a href="{{ $parametres->whatsappLien() }}" target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="message-circle"></i></span>WhatsApp {{ $parametres->whatsapp }}</a></li>
+          <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="clock"></i></span><span data-i18n="top.hours">{{ $parametres->horairesCourts() }}</span></li>
           <li class="flex items-start gap-3 text-[12px] text-white/80"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="map-pin"></i></span><span class="pt-1">Siège : En face du Commissariat central de police, Ouagadougou (agence de Koulouba)</span></li>
         </ul>
       </div>
@@ -17,12 +17,12 @@
       <div>
         <p class="eyebrow text-mint" data-i18n="footer.app">Suivez votre demande avec ACEPBF Mobile</p>
         <div class="mt-3 grid gap-2">
-          <a href="#" class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2 hover:bg-white/15"><i class="ico text-[22px] text-mint" data-icon="smartphone"></i><span class="text-[11px] leading-tight text-white/80">Télécharger sur<br><strong class="text-[14px] text-white">Google Play</strong></span></a>
-          <a href="#" class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2 hover:bg-white/15"><i class="ico text-[22px] text-mint" data-icon="smartphone"></i><span class="text-[11px] leading-tight text-white/80">Télécharger sur<br><strong class="text-[14px] text-white">App Store</strong></span></a>
+          <a href="{{ $parametres->application_android }}" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2 hover:bg-white/15"><i class="ico text-[22px] text-mint" data-icon="smartphone"></i><span class="text-[11px] leading-tight text-white/80">Télécharger sur<br><strong class="text-[14px] text-white">Google Play</strong></span></a>
+          <a href="{{ $parametres->application_ios }}" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2 hover:bg-white/15"><i class="ico text-[22px] text-mint" data-icon="smartphone"></i><span class="text-[11px] leading-tight text-white/80">Télécharger sur<br><strong class="text-[14px] text-white">App Store</strong></span></a>
         </div>
         <div class="mt-4 flex gap-2" aria-label="Réseaux sociaux">
-          <a href="https://web.facebook.com/ACEPBurkina" target="_blank" rel="noopener" aria-label="Facebook (nouvel onglet)" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-mint hover:text-brand-deep"><i class="ico " data-icon="facebook"></i></a>
-          <a href="https://wa.me/22666127979" target="_blank" rel="noopener" aria-label="WhatsApp (nouvel onglet)" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-mint hover:text-brand-deep"><i class="ico " data-icon="message-circle"></i></a>
+          <a href="{{ $parametres->facebook }}" target="_blank" rel="noopener" aria-label="Facebook (nouvel onglet)" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-mint hover:text-brand-deep"><i class="ico " data-icon="facebook"></i></a>
+          <a href="{{ $parametres->whatsappLien() }}" target="_blank" rel="noopener" aria-label="WhatsApp (nouvel onglet)" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-mint hover:text-brand-deep"><i class="ico " data-icon="message-circle"></i></a>
         </div>
       </div>
     </div>

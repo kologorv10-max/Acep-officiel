@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
   @endif
+  {{-- Données des scripts (coordonnées, agences, assistant, simulateur), lues par resources/js/maquette/data.js --}}
+  <script type="application/json" id="acep-donnees">{!! json_encode($site->pourScript(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   @stack('head')
 </head>

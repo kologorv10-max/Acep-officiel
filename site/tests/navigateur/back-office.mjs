@@ -1,0 +1,121 @@
+/**
+ * Contrôle du back office dans un vrai navigateur, avec le compte de .env (ADMIN_EMAIL / ADMIN_PASSWORD) :
+ * connexion, écrans Agences, FAQ et Paramètres du site (sans erreur JavaScript ni 500), modification d'une agence
+ * et d'un paramètre vérifiée sur le site public, puis remise des valeurs d'origine. Captures dans le dossier temporaire.
+ *
+ *   npm run controle:admin        (SITE= autre adresse)
+ */
+import puppeteer from 'puppeteer-core';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const SITE = process.env.SITE || 'http://acep-officiel.test';
+const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const env = Object.fromEntries(readFileSync(new URL('../../.env', import.meta.url), 'utf8').split(/\r?\n/)
+  .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
+const EMAIL = process.env.ADMIN_EMAIL || env.ADMIN_EMAIL;
+const MDP = process.env.ADMIN_PASSWORD || env.ADMIN_PASSWORD;
+const CAPTURES = join(tmpdir(), 'acep-officiel-admin');
+mkdirSync(CAPTURES, { recursive: true });
+const att = (ms) => new Promise((r) => setTimeout(r, ms));
+let echecs = 0;
+const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉCHEC'}  ${l}`); };
+
+const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
+const p = await nav.newPage();
+await p.setViewport({ width: 1366, height: 900 });
+const err = [];
+p.on('pageerror', (e) => err.push(e.message));
+p.on('response', (r) => r.status() >= 500 && err.push(r.status() + ' ' + r.url()));
+
+const aller = async (chemin) => { await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 }); await att(400); };
+const capture = (nom) => p.screenshot({ path: join(CAPTURES, nom + '.png'), fullPage: true });
+const texte = () => p.evaluate(() => document.body.innerText);
+const champ = async (nom, valeur) => {
+  const s = `[id="form.${nom}"]`;
+  await p.waitForSelector(s, { visible: true });
+  // Valeur posée d'un coup (la frappe touche par touche se mélange avec les mises à jour de Livewire), puis événements
+  await p.$eval(s, (el, v) => {
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, valeur);
+  await att(300);
+  const lu = await p.$eval(s, (el) => el.value);
+  if (lu !== valeur) throw new Error(`Champ ${nom} : « ${lu} » au lieu de « ${valeur} »`);
+};
+const enregistrer = async () => {
+  await Promise.all([
+    p.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST', { timeout: 30000 }).catch(() => null),
+    p.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(Enregistrer|Sauvegarder)/.test(b.innerText.trim()) && b.offsetParent).click()),
+  ]);
+  await att(1200);
+};
+
+// Connexion
+await aller('/admin/login');
+await p.type('input[type="email"]', EMAIL);
+await p.type('input[type="password"]', MDP);
+await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle2' }), p.click('button[type="submit"]')]);
+verifier(new URL(p.url()).pathname === '/admin', 'Connexion au back office');
+const menu = await texte();
+verifier(['Contenus', 'Agences', 'FAQ', 'Réglages', 'Paramètres du site'].every((m) => menu.includes(m)), 'Menu : Contenus (Agences, FAQ), Réglages (Paramètres du site)');
+
+// Agences
+await aller('/admin/agences');
+let t = await texte();
+verifier(t.includes('Pissy') && t.includes('Bobo-Dioulasso') && t.includes('GPS vérifié'), 'Liste des agences');
+await capture('agences');
+const lien = await p.$$eval('a[href*="/admin/agences/"][href$="/edit"]', (a) => a.map((x) => x.href));
+await p.goto(lien[0], { waitUntil: 'networkidle2' });
+await att(400);
+const nomAvant = await p.$eval('[id="form.nom"]', (el) => el.value);
+await capture('agence-fiche');
+await champ('nom', nomAvant + ' Essai');
+await enregistrer();
+const ficheUrl = p.url();
+await aller('/agences');
+verifier((await p.content()).includes(nomAvant + ' Essai'), `Agence renommée visible sur /agences (« ${nomAvant} Essai »)`);
+await p.goto(ficheUrl, { waitUntil: 'networkidle2' }); await att(400);
+await champ('nom', nomAvant);
+await enregistrer();
+await aller('/agences');
+verifier((await p.content()).includes(`"nom":"${nomAvant}",`), `Nom d’origine remis exactement (« ${nomAvant} »)`);
+
+// FAQ
+await aller('/admin/faq');
+t = await texte();
+verifier(t.includes('Thème') && /\b18\b/.test(t) || t.includes('questions'), 'Liste de la FAQ');
+await capture('faq');
+await aller('/admin/faq/create');
+verifier((await texte()).includes('Icône'), 'Formulaire de création d’une question');
+
+// Paramètres du site
+await aller('/admin/parametres');
+const telAvant = await p.$eval('[id="form.telephone"]', (el) => el.value);
+await capture('parametres');
+await champ('telephone', '+226 25 00 00 00');
+await enregistrer();
+await aller('/contact');
+verifier((await texte()).includes('+226 25 00 00 00'), 'Téléphone modifié visible sur /contact');
+await aller('/admin/parametres');
+await champ('telephone', telAvant);
+await enregistrer();
+await aller('/contact');
+verifier((await texte()).includes(telAvant), `Téléphone d’origine remis (${telAvant})`);
+await aller('/admin/parametres');
+await p.evaluate(() => [...document.querySelectorAll('[role="tab"], button')].find((b) => b.innerText.trim() === 'Horaires').click());
+await att(500);
+await champ('heure_fermeture', '16h');
+await enregistrer();
+const refus = (await texte()).includes('HH:MM') && (await p.$eval('[id="form.heure_fermeture"]', (el) => el.value)) === '16h';
+await capture('parametres-heure-refusee');
+verifier(refus, 'Heure « 16h » refusée avec le message du format HH:MM');
+await aller('/contact');
+verifier((await texte()).includes('16h00'), 'Horaires du site inchangés après le refus');
+
+verifier(!err.length, 'Aucune erreur JavaScript ni erreur 500' + (err.length ? ' : ' + err.join(' | ') : ''));
+await nav.close();
+console.log(echecs ? `\n${echecs} échec(s). Captures : ${CAPTURES}` : `\nTout est bon. Captures : ${CAPTURES}`);
+process.exit(echecs ? 1 : 0);

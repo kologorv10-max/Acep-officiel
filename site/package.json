@@ -6,6 +6,7 @@
         "build": "vite build",
         "dev": "vite",
         "controle:maquette": "node tests/navigateur/comparer-maquette.mjs",
+        "controle:admin": "node tests/navigateur/back-office.mjs",
         "controle": "node tests/navigateur/controle.mjs"
     },
     "devDependencies": {

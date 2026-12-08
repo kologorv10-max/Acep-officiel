@@ -18,6 +18,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
 
 /** Back office ACEP Burkina (/admin), aux couleurs de la maquette officielle. */
 class AdminPanelProvider extends PanelProvider
@@ -31,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
+            ->navigationGroups(['Contenus', 'Réglages'])
             ->brandName('ACEP Burkina')
             ->brandLogo(asset('marque/logo-acep.png'))
             ->darkModeBrandLogo(asset('marque/logo-acep-blanc.png'))
@@ -41,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 FilamentShieldPlugin::make(),
+                SpatieTranslatablePlugin::make()->defaultLocales(['fr', 'en']),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

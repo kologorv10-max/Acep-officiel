@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Support\CatalogueProduits;
+use Database\Seeders\ContenusSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -11,6 +13,14 @@ use Tests\TestCase;
  */
 class PagesPubliquesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(ContenusSeeder::class);
+    }
+
     public const PAGES = [
         '/' => 'ACEP Burkina — Votre réussite a un visage',
         '/credit' => 'Crédit — ACEP Burkina',

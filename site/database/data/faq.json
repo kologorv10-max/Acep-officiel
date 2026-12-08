@@ -1,0 +1,146 @@
+[
+    {
+        "theme": "credit",
+        "icone": "id-card",
+        "question": "Qui peut obtenir un crédit ACEP ?",
+        "reponse": "Il faut être de nationalité burkinabè, résider au Burkina Faso et exercer une activité rentable depuis au moins un an, dans un local. Le crédit est direct, sans épargne préalable.",
+        "accueil": true,
+        "ordre": 1
+    },
+    {
+        "theme": "credit",
+        "icone": "coins",
+        "question": "Quels montants puis-je emprunter ?",
+        "reponse": "Le Crédit TPE démarre à 100 000 FCFA, le Crédit TPE Plus à 15 000 000 FCFA et le Crédit PME va jusqu’à 100 millions FCFA.",
+        "accueil": true,
+        "ordre": 2
+    },
+    {
+        "theme": "credit",
+        "icone": "wallet",
+        "question": "Faut-il épargner avant d’emprunter ?",
+        "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable.",
+        "accueil": false,
+        "ordre": 3
+    },
+    {
+        "theme": "credit",
+        "icone": "pen-line",
+        "question": "ACEP propose-t-elle des cautions pour les marchés ?",
+        "reponse": "Oui : caution de soumission, de bonne fin d’exécution et de retenue de garantie, pour les marchés publics et privés.",
+        "accueil": false,
+        "ordre": 4
+    },
+    {
+        "theme": "credit",
+        "icone": "hourglass",
+        "question": "Combien de temps prend l’étude de mon dossier ?",
+        "reponse": "Le délai dépend du produit et des pièces fournies. Il vous est annoncé par votre conseiller dès le dépôt de la demande.",
+        "accueil": false,
+        "ordre": 5
+    },
+    {
+        "theme": "credit",
+        "icone": "shield-check",
+        "question": "Quelles garanties sont demandées ?",
+        "reponse": "Elles varient selon le montant et la durée, et vous sont précisées par votre conseiller avant le dépôt de votre demande.",
+        "accueil": false,
+        "ordre": 6
+    },
+    {
+        "theme": "epargne",
+        "icone": "id-card",
+        "question": "Quelles pièces faut-il pour ouvrir un compte ?",
+        "reponse": "Pour une personne physique : CNIB ou passeport, 3 photos d’identité, registre de commerce et IFU, justificatif de domicile et extrait d’acte de naissance. Les personnes morales fournissent aussi les statuts, le RCCM et le PV de l’assemblée constitutive.",
+        "accueil": true,
+        "ordre": 7
+    },
+    {
+        "theme": "epargne",
+        "icone": "wallet",
+        "question": "Quels sont les taux de vos produits d’épargne ?",
+        "reponse": "Dépôt à terme : jusqu’à 8 % l’an. Épargne Éducation M’Beog Neere et Épargne Logement M’Roogo : 4 %. Épargne Projet Djigui : 3,5 %.",
+        "accueil": true,
+        "ordre": 8
+    },
+    {
+        "theme": "epargne",
+        "icone": "coins",
+        "question": "À partir de combien puis-je épargner ?",
+        "reponse": "L’Épargne Éducation M’Beog Neere démarre à 5 000 F et l’Épargne Logement M’Roogo à 10 000 F.",
+        "accueil": true,
+        "ordre": 9
+    },
+    {
+        "theme": "epargne",
+        "icone": "calendar",
+        "question": "Comment fonctionne le dépôt à terme ?",
+        "reponse": "Vous placez un montant sur une durée déterminée. À l’échéance, vous récupérez votre capital augmenté des intérêts, selon le barème en vigueur à la souscription.",
+        "accueil": false,
+        "ordre": 10
+    },
+    {
+        "theme": "services",
+        "icone": "message-square",
+        "question": "Comment consulter mon solde par SMS ?",
+        "reponse": "Envoyez en majuscules SOLDE au 53 11 11 11 pour recevoir la situation de votre compte (service SMS Banking).",
+        "accueil": false,
+        "ordre": 11
+    },
+    {
+        "theme": "services",
+        "icone": "smartphone",
+        "question": "Puis-je rembourser mes échéances par Mobile Money ?",
+        "reponse": "Oui. Depuis août 2022, vous pouvez rembourser vos échéances et épargner via Moov Money, sans vous déplacer en agence.",
+        "accueil": true,
+        "ordre": 12
+    },
+    {
+        "theme": "services",
+        "icone": "file-text",
+        "question": "Comment obtenir une attestation ?",
+        "reponse": "Attestations de capacité financière, de garantie financière, de dépôt de capital, de compte ou de non-engagement : demandez-les dans votre agence.",
+        "accueil": false,
+        "ordre": 13
+    },
+    {
+        "theme": "agences",
+        "icone": "clock",
+        "question": "Quels sont vos horaires ?",
+        "reponse": "Nos 11 agences sont ouvertes du lundi au vendredi, de 7h30 à 16h00.",
+        "accueil": false,
+        "ordre": 14
+    },
+    {
+        "theme": "agences",
+        "icone": "map-pin",
+        "question": "Où se trouvent vos agences ?",
+        "reponse": "À Ouagadougou (6 agences, dont le siège à Koulouba), à Bobo-Dioulasso (2), à Koudougou, à Kaya et à Ouahigouya.",
+        "accueil": false,
+        "ordre": 15
+    },
+    {
+        "theme": "demandes",
+        "icone": "phone-incoming",
+        "question": "Comment être rappelé par un conseiller ?",
+        "reponse": "Cliquez sur « Être rappelé », indiquez votre nom, votre téléphone et votre activité : un conseiller vous appelle.",
+        "accueil": false,
+        "ordre": 16
+    },
+    {
+        "theme": "demandes",
+        "icone": "file-search",
+        "question": "Comment suivre l’avancement de ma demande ?",
+        "reponse": "Vous recevez un numéro de dossier ; saisissez-le dans « Suivre ma demande ». Votre conseiller vous recontacte.",
+        "accueil": false,
+        "ordre": 17
+    },
+    {
+        "theme": "demandes",
+        "icone": "alert-circle",
+        "question": "Comment déposer une réclamation ?",
+        "reponse": "Par le formulaire « Signaler un problème », en agence ou par téléphone au +226 25 41 49 31. Un numéro de suivi vous est attribué.",
+        "accueil": false,
+        "ordre": 18
+    }
+]
