@@ -11,7 +11,7 @@
 <input class="fld" id="cand-email" name="email" type="email" required placeholder="nom@domaine.com" autocomplete="email" ></div><div data-field class=""><label class="lbl" for="cand-telephone">Téléphone <span class="req" aria-hidden="true">*</span></label>
 <input class="fld" id="cand-telephone" name="telephone" type="tel" required placeholder="+226 70 00 00 00" autocomplete="tel" ></div>
       <div data-field class=""><label class="lbl" for="cand-ville">Ville souhaitée</label>
-<select class="fld" id="cand-ville" name="ville"><option value="">Choisir…</option><option value="Ouagadougou">Ouagadougou</option><option value="Bobo-Dioulasso">Bobo-Dioulasso</option><option value="Koudougou">Koudougou</option><option value="Kaya">Kaya</option><option value="Ouahigouya">Ouahigouya</option></select></div><div data-field class=""><label class="lbl" for="cand-diplome">Dernier diplôme obtenu <span class="text-muted font-normal">(facultatif)</span></label>
+<select class="fld" id="cand-ville" name="ville"><option value="">Choisir…</option>@foreach (array_keys($site->villes()) as $ville)<option value="{{ $ville }}">{{ $ville }}</option>@endforeach</select></div><div data-field class=""><label class="lbl" for="cand-diplome">Dernier diplôme obtenu <span class="text-muted font-normal">(facultatif)</span></label>
 <input class="fld" id="cand-diplome" name="diplome" type="text" ></div>
       <div data-field class=""><span class="lbl" id="cand-cv-lbl">CV <span class="req" aria-hidden="true">*</span></span>
 <label for="cand-cv" class="mt-1.5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-mint-soft/50 px-4 py-3 text-[13px] hover:bg-mint-soft">

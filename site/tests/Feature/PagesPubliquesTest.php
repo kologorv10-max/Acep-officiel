@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Support\CatalogueProduits;
+use App\Models\Produit;
 use Database\Seeders\ContenusSeeder;
+use Database\Seeders\ProduitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +19,7 @@ class PagesPubliquesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(ContenusSeeder::class);
+        $this->seed([ContenusSeeder::class, ProduitSeeder::class]);
     }
 
     public const PAGES = [
@@ -45,8 +46,8 @@ class PagesPubliquesTest extends TestCase
     private function toutesLesPages(): array
     {
         $fiches = [];
-        foreach (array_keys(CatalogueProduits::toutes()) as $slug) {
-            $fiches['/produits/'.$slug] = CatalogueProduits::trouver($slug)['titre'];
+        foreach (Produit::query()->publies()->get() as $produit) {
+            $fiches['/produits/'.$produit->slug] = $produit->pourFiche()['titre'];
         }
 
         return self::PAGES + $fiches;
@@ -75,7 +76,7 @@ class PagesPubliquesTest extends TestCase
 
     public function test_les_onze_fiches_produits_et_une_fiche_inconnue(): void
     {
-        $this->assertCount(11, CatalogueProduits::toutes());
+        $this->assertSame(11, Produit::query()->publies()->count());
         $this->get('/produits/credit-tpe-plus')->assertSee('15 000 000 F')->assertSee('value="15000000"', false);
         $this->get('/produits/epargne-projet')->assertSee('<option value="djigui" selected', false);
         $this->get('/produits/inconnu')->assertNotFound()->assertSee('Cette page n’existe pas (ou plus)')->assertSee('id="siteHeader"', false);

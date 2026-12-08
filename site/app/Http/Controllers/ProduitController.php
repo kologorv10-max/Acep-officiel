@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\CatalogueProduits;
+use App\Models\Produit;
 use Illuminate\View\View;
 
-/** Fiches produits (/produits/{slug}) : modèle commun produits/fiche, données provisoires de CatalogueProduits. */
+/** Fiches produits (/produits/{slug}) : modèle commun produits/fiche, fiches publiées de l'écran Produits. */
 class ProduitController extends Controller
 {
     public function show(string $slug): View
     {
-        $fiche = CatalogueProduits::trouver($slug);
-        abort_if($fiche === null, 404);
+        $produit = Produit::query()->publies()->where('slug', $slug)->firstOrFail();
 
-        return view('produits.fiche', ['p' => $fiche]);
+        return view('produits.fiche', ['p' => $produit->pourFiche()]);
     }
 }

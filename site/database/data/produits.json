@@ -1,0 +1,1282 @@
+[
+    {
+        "slug": "credit-tpe",
+        "rubrique": "credit",
+        "icone": "store",
+        "nom": "Crédit TPE",
+        "nom_menu": "Crédit TPE",
+        "accroche_menu": "Dès 100 000 F",
+        "titre_seo": null,
+        "description": "Crédit TPE dès 100 000 F pour le stock, la boutique et le fonds de roulement. Être rappelé, appeler ou écrire sur WhatsApp.",
+        "sous_titre": "Stock · Boutique · Fonds de roulement",
+        "montant_prefixe": "Dès",
+        "montant": "100 000 F",
+        "activite": "commerce",
+        "image": "slide2.2-1550x700-800.webp",
+        "image_alt": "Une commerçante dans sa boutique",
+        "badge": "Sans épargne préalable",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "scissors",
+                    "libelle": "Couture & artisanat"
+                },
+                {
+                    "icone": "utensils",
+                    "libelle": "Restauration"
+                },
+                {
+                    "icone": "truck",
+                    "libelle": "Transport"
+                },
+                {
+                    "icone": "shopping-bag",
+                    "libelle": "Vente au marché"
+                },
+                {
+                    "icone": "wrench",
+                    "libelle": "Réparation & services"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "shopping-bag",
+                    "libelle": "Stock"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Boutique"
+                },
+                {
+                    "icone": "coins",
+                    "libelle": "Fonds de roulement"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Minimum",
+                "icone": "arrow-right|rotate-90",
+                "valeur": "100 000 F",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Épargne préalable",
+                "icone": "wallet",
+                "valeur": "Aucune",
+                "unite": null,
+                "note": "Crédit direct",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Au-delà de 15 M F",
+                "icone": "trending-up",
+                "valeur": "TPE Plus",
+                "unite": null,
+                "note": "[Voir le Crédit TPE Plus](/produits/credit-tpe-plus)",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [
+            {
+                "icone": "id-card",
+                "libelle": "Nationalité burkinabè"
+            },
+            {
+                "icone": "map-pin",
+                "libelle": "Résider au Burkina Faso"
+            },
+            {
+                "icone": "calendar",
+                "libelle": "Activité depuis 1 an"
+            }
+        ],
+        "pieces": true,
+        "simulateur": "credit",
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "id-card",
+                "question": "Qui peut obtenir un Crédit TPE ?",
+                "reponse": "Toute personne de nationalité burkinabè, résidant au Burkina Faso, qui exerce une activité rentable depuis au moins un an dans un local."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel montant puis-je emprunter ?",
+                "reponse": "À partir de 100 000 FCFA. Au-delà de 15 000 000 FCFA, c’est le Crédit TPE Plus. Le montant final dépend de l’étude de votre activité."
+            },
+            {
+                "icone": "wallet",
+                "question": "Faut-il épargner avant ?",
+                "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Puis-je rembourser par Mobile Money ?",
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+            },
+            {
+                "icone": "hourglass",
+                "question": "En combien de temps ai-je une réponse ?",
+                "reponse": "Le délai dépend du produit et des pièces fournies. Après votre demande, un conseiller vous rappelle pour étudier votre projet."
+            }
+        ],
+        "ordre": 1
+    },
+    {
+        "slug": "credit-tpe-plus",
+        "rubrique": "credit",
+        "icone": "trending-up",
+        "nom": "Crédit TPE Plus",
+        "nom_menu": "Crédit TPE Plus",
+        "accroche_menu": "Dès 15 000 000 F",
+        "titre_seo": null,
+        "description": "Crédit TPE Plus dès 15 000 000 F pour les très petites entreprises en croissance, sans épargne préalable.",
+        "sous_titre": "Croissance · Équipement · Stock",
+        "montant_prefixe": "Dès",
+        "montant": "15 000 000 F",
+        "activite": "commerce",
+        "image": "images.webp",
+        "image_alt": "Un artisan dans son atelier",
+        "badge": "Sans épargne préalable",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "scissors",
+                    "libelle": "Couture & artisanat"
+                },
+                {
+                    "icone": "utensils",
+                    "libelle": "Restauration"
+                },
+                {
+                    "icone": "truck",
+                    "libelle": "Transport"
+                },
+                {
+                    "icone": "shopping-bag",
+                    "libelle": "Vente au marché"
+                },
+                {
+                    "icone": "wrench",
+                    "libelle": "Réparation & services"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "wrench",
+                    "libelle": "Équipement"
+                },
+                {
+                    "icone": "shopping-bag",
+                    "libelle": "Stock"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Agrandissement"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Minimum",
+                "icone": "arrow-right|rotate-90",
+                "valeur": "15 M F",
+                "unite": null,
+                "note": "En dessous : [Crédit TPE](/produits/credit-tpe), dès 100 000 F",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Épargne préalable",
+                "icone": "wallet",
+                "valeur": "Aucune",
+                "unite": null,
+                "note": "Crédit direct",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Montant final",
+                "icone": "search",
+                "valeur": "Sur étude",
+                "unite": null,
+                "note": "Selon votre activité",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [
+            {
+                "icone": "id-card",
+                "libelle": "Nationalité burkinabè"
+            },
+            {
+                "icone": "map-pin",
+                "libelle": "Résider au Burkina Faso"
+            },
+            {
+                "icone": "calendar",
+                "libelle": "Activité depuis 1 an"
+            }
+        ],
+        "pieces": true,
+        "simulateur": "credit",
+        "montant_simulation": 15000000,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "id-card",
+                "question": "Qui peut obtenir un Crédit TPE Plus ?",
+                "reponse": "Toute personne de nationalité burkinabè, résidant au Burkina Faso, qui exerce une activité rentable depuis au moins un an dans un local."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel montant puis-je emprunter ?",
+                "reponse": "À partir de 15 000 000 FCFA. En dessous, c’est le Crédit TPE, dès 100 000 FCFA. Le montant final dépend de l’étude de votre activité."
+            },
+            {
+                "icone": "wallet",
+                "question": "Faut-il épargner avant ?",
+                "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Puis-je rembourser par Mobile Money ?",
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+            }
+        ],
+        "ordre": 2
+    },
+    {
+        "slug": "credit-pme",
+        "rubrique": "credit",
+        "icone": "building",
+        "nom": "Crédit PME",
+        "nom_menu": "Crédit PME",
+        "accroche_menu": "Jusqu’à 100 M F",
+        "titre_seo": null,
+        "description": "Crédit PME jusqu’à 100 millions F pour l’équipement, la trésorerie et l’exécution de marchés, sans épargne préalable.",
+        "sous_titre": "Équipement · Trésorerie · Marchés",
+        "montant_prefixe": "Jusqu’à",
+        "montant": "100 000 000 F",
+        "activite": "entreprise",
+        "image": "studio-800.webp",
+        "image_alt": "Un chef d’entreprise",
+        "badge": "Sans épargne préalable",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "building",
+                    "libelle": "PME"
+                },
+                {
+                    "icone": "landmark",
+                    "libelle": "Marchés publics"
+                },
+                {
+                    "icone": "truck",
+                    "libelle": "Transport & logistique"
+                },
+                {
+                    "icone": "wrench",
+                    "libelle": "BTP & ateliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerce de gros"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Services aux entreprises"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "wrench",
+                    "libelle": "Équipement"
+                },
+                {
+                    "icone": "coins",
+                    "libelle": "Fonds de roulement"
+                },
+                {
+                    "icone": "file-text",
+                    "libelle": "Exécution de marchés"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Maximum",
+                "icone": "arrow-right|-rotate-90",
+                "valeur": "100 M F",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Épargne préalable",
+                "icone": "wallet",
+                "valeur": "Aucune",
+                "unite": null,
+                "note": "Crédit direct",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Cautions",
+                "icone": "pen-line",
+                "valeur": "Marchés",
+                "unite": null,
+                "note": "Soumission, bonne fin, retenue de garantie",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [
+            {
+                "icone": "id-card",
+                "libelle": "Nationalité burkinabè"
+            },
+            {
+                "icone": "map-pin",
+                "libelle": "Résider au Burkina Faso"
+            },
+            {
+                "icone": "calendar",
+                "libelle": "Activité depuis 1 an"
+            }
+        ],
+        "pieces": true,
+        "simulateur": "credit",
+        "montant_simulation": 5000000,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "id-card",
+                "question": "Qui peut obtenir un Crédit PME ?",
+                "reponse": "Toute entreprise dont le dirigeant est de nationalité burkinabè, résidant au Burkina Faso, avec une activité rentable depuis au moins un an."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel montant puis-je emprunter ?",
+                "reponse": "Jusqu’à 100 millions de FCFA, selon l’étude de votre dossier."
+            },
+            {
+                "icone": "pen-line",
+                "question": "Puis-je obtenir une caution pour un marché ?",
+                "reponse": "Oui : associez votre financement aux engagements par signature d’ACEP Burkina — caution de soumission, de bonne fin d’exécution et de retenue de garantie."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Puis-je rembourser par Mobile Money ?",
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+            }
+        ],
+        "ordre": 3
+    },
+    {
+        "slug": "cautions",
+        "rubrique": "credit",
+        "icone": "pen-line",
+        "nom": "Cautions et garanties",
+        "nom_menu": "Cautions et garanties",
+        "accroche_menu": "Marchés publics et privés",
+        "titre_seo": null,
+        "description": "Engagements par signature d’ACEP Burkina : caution de soumission, de bonne fin d’exécution et de retenue de garantie pour vos marchés.",
+        "sous_titre": "Marchés publics et privés",
+        "montant_prefixe": null,
+        "montant": null,
+        "activite": "entreprise",
+        "image": "signature.webp",
+        "image_alt": "Vos engagements par signature",
+        "badge": "Engagements par signature",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "building",
+                    "libelle": "PME"
+                },
+                {
+                    "icone": "wrench",
+                    "libelle": "BTP & travaux"
+                },
+                {
+                    "icone": "truck",
+                    "libelle": "Fournisseurs"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Prestataires de services"
+                },
+                {
+                    "icone": "landmark",
+                    "libelle": "Marchés publics"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Marchés privés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Les cautions",
+            "icone": "shield-check",
+            "elements": [
+                {
+                    "icone": "file-text",
+                    "libelle": "Soumission"
+                },
+                {
+                    "icone": "check-circle",
+                    "libelle": "Bonne fin d’exécution"
+                },
+                {
+                    "icone": "hourglass",
+                    "libelle": "Retenue de garantie"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Soumission",
+                "icone": "file-text",
+                "valeur": "Appels d’offres",
+                "unite": null,
+                "note": "Pour répondre aux marchés publics ou privés",
+                "style": "fonce",
+                "texte": true
+            },
+            {
+                "etiquette": "Bonne fin d’exécution",
+                "icone": "check-circle",
+                "valeur": "≈ 5 %",
+                "unite": null,
+                "note": "du montant du marché",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Retenue de garantie",
+                "icone": "hourglass",
+                "valeur": "Fonds libérés",
+                "unite": null,
+                "note": "jusqu’à la fin de la période de garantie",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": false,
+        "simulateur": null,
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "file-text",
+                "question": "Qu’est-ce qu’une caution de soumission ?",
+                "reponse": "Un engagement par signature accordé par ACEP aux entrepreneurs qui répondent à des appels d’offres de marchés publics ou privés."
+            },
+            {
+                "icone": "check-circle",
+                "question": "À quoi sert la caution de bonne fin d’exécution ?",
+                "reponse": "Elle garantit la bonne exécution des travaux. Elle représente environ 5 % du montant du marché."
+            },
+            {
+                "icone": "hourglass",
+                "question": "Qu’est-ce que la caution de retenue de garantie ?",
+                "reponse": "La retenue de garantie bloque une partie des sommes dues à l’entreprise jusqu’à la fin de la période de garantie : la caution permet d’en disposer."
+            },
+            {
+                "icone": "building",
+                "question": "Faut-il être client ACEP ?",
+                "reponse": "Votre conseiller vous explique les conditions et peut associer la caution à un Crédit PME."
+            }
+        ],
+        "ordre": 4
+    },
+    {
+        "slug": "depot-a-terme",
+        "rubrique": "epargne",
+        "icone": "coins",
+        "nom": "Dépôt à terme",
+        "nom_menu": "Dépôt à terme",
+        "accroche_menu": "Jusqu’à 8 % l’an",
+        "titre_seo": null,
+        "description": "Dépôt à terme ACEP Burkina : placez une somme sur une durée déterminée, rémunérée jusqu’à 8 % l’an.",
+        "sous_titre": "Placer une somme · Intérêts à l’échéance",
+        "montant_prefixe": "Jusqu’à",
+        "montant": "8 % l’an",
+        "activite": null,
+        "image": "epargne-800.webp",
+        "image_alt": null,
+        "badge": "Intérêts à l’échéance",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "building",
+                    "libelle": "Entreprises"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Associations"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "trending-up",
+                    "libelle": "Faire fructifier"
+                },
+                {
+                    "icone": "target",
+                    "libelle": "Préparer un projet"
+                },
+                {
+                    "icone": "shield-check",
+                    "libelle": "Sécuriser une réserve"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Rémunération",
+                "icone": "coins",
+                "valeur": "Jusqu’à 8 %",
+                "unite": "l’an",
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Durée",
+                "icone": "calendar",
+                "valeur": "Au choix",
+                "unite": null,
+                "note": "fixée à la souscription",
+                "style": "fonce",
+                "texte": true
+            },
+            {
+                "etiquette": "À l’échéance",
+                "icone": "check-circle",
+                "valeur": "Capital + intérêts",
+                "unite": null,
+                "note": "selon le barème en vigueur",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "dat",
+        "faq": [
+            {
+                "icone": "coins",
+                "question": "Quel est le taux du dépôt à terme ?",
+                "reponse": "Jusqu’à 8 % l’an, selon le montant et la durée, d’après le barème en vigueur au moment de la souscription."
+            },
+            {
+                "icone": "calendar",
+                "question": "Comment fonctionne le dépôt à terme ?",
+                "reponse": "Vous placez un montant sur une durée déterminée. À l’échéance, vous récupérez votre capital augmenté des intérêts."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+            }
+        ],
+        "ordre": 5
+    },
+    {
+        "slug": "epargne-education",
+        "rubrique": "epargne",
+        "icone": "graduation-cap",
+        "nom": "Épargne Éducation « M’Beog Neere »",
+        "nom_menu": "Épargne Éducation",
+        "accroche_menu": "4 % · dès 5 000 F",
+        "titre_seo": null,
+        "description": "Épargne Éducation M’Beog Neere : garantissez une éducation sans stress à vos enfants, au taux de 4 %, dès 5 000 F.",
+        "sous_titre": "École · Fournitures · Rentrée",
+        "montant_prefixe": "Taux",
+        "montant": "4 %",
+        "activite": null,
+        "image": "beogo.webp",
+        "image_alt": null,
+        "badge": "Dès 5 000 F",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "users",
+                    "libelle": "Parents"
+                },
+                {
+                    "icone": "user",
+                    "libelle": "Tuteurs"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Salariés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "graduation-cap",
+                    "libelle": "Frais de scolarité"
+                },
+                {
+                    "icone": "file-text",
+                    "libelle": "Fournitures"
+                },
+                {
+                    "icone": "calendar",
+                    "libelle": "Rentrée sereine"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "4 %",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt",
+                "icone": "wallet",
+                "valeur": "5 000 F",
+                "unite": null,
+                "note": "pour commencer",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Objectif",
+                "icone": "graduation-cap",
+                "valeur": "Scolarité",
+                "unite": null,
+                "note": "une éducation sans stress",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "mbeog",
+        "faq": [
+            {
+                "icone": "graduation-cap",
+                "question": "À quoi sert l’Épargne M’Beog Neere ?",
+                "reponse": "À préparer la scolarité de vos enfants pour garantir leur éducation sans stress."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "4 % d’intérêt, avec un dépôt à partir de 5 000 F."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Puis-je épargner sans me déplacer ?",
+                "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
+            }
+        ],
+        "ordre": 6
+    },
+    {
+        "slug": "epargne-logement",
+        "rubrique": "epargne",
+        "icone": "home",
+        "nom": "Épargne Logement « M’Roogo »",
+        "nom_menu": "Épargne Logement",
+        "accroche_menu": "4 % · dès 10 000 F",
+        "titre_seo": null,
+        "description": "Épargne Logement M’Roogo : devenez plus vite propriétaire de votre maison, au taux de 4 %, dès 10 000 F.",
+        "sous_titre": "Maison · Parcelle · Projet immobilier",
+        "montant_prefixe": "Taux",
+        "montant": "4 %",
+        "activite": null,
+        "image": "roogo-800.webp",
+        "image_alt": null,
+        "badge": "Dès 10 000 F",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "users",
+                    "libelle": "Familles"
+                },
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Salariés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "home",
+                    "libelle": "Construire"
+                },
+                {
+                    "icone": "map-pin",
+                    "libelle": "Acquérir une parcelle"
+                },
+                {
+                    "icone": "trending-up",
+                    "libelle": "Épargne rémunérée"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "4 %",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt",
+                "icone": "wallet",
+                "valeur": "10 000 F",
+                "unite": null,
+                "note": "pour commencer",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Avantage",
+                "icone": "home",
+                "valeur": "Parcelle ou logement",
+                "unite": null,
+                "note": "au profit des souscripteurs (sous conditions)",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "mroogo",
+        "faq": [
+            {
+                "icone": "home",
+                "question": "À quoi sert l’Épargne M’Roogo ?",
+                "reponse": "À devenir plus vite propriétaire de votre maison."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "4 % d’intérêt, avec un dépôt à partir de 10 000 F."
+            },
+            {
+                "icone": "map-pin",
+                "question": "Puis-je acquérir une parcelle ?",
+                "reponse": "Oui : l’offre permet d’acquérir une parcelle ou un logement au profit des souscripteurs, sous conditions. Votre conseiller vous les précise."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+            }
+        ],
+        "ordre": 7
+    },
+    {
+        "slug": "epargne-projet",
+        "rubrique": "epargne",
+        "icone": "target",
+        "nom": "Épargne Projet « Djigui »",
+        "nom_menu": "Épargne Projet",
+        "accroche_menu": "3,5 % · 6 mois",
+        "titre_seo": null,
+        "description": "Épargne Projet Djigui : concrétisez votre projet en seulement 6 mois, en épargnant à votre rythme, au taux de 3,5 %.",
+        "sous_titre": "Un projet · En 6 mois · À votre rythme",
+        "montant_prefixe": "Taux",
+        "montant": "3,5 %",
+        "activite": null,
+        "image": "images-3.webp",
+        "image_alt": null,
+        "badge": "Objectif en 6 mois",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "scissors",
+                    "libelle": "Artisans"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Familles"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "target",
+                    "libelle": "Un projet précis"
+                },
+                {
+                    "icone": "clock",
+                    "libelle": "En 6 mois"
+                },
+                {
+                    "icone": "wallet",
+                    "libelle": "Liberté de versement"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "3,5 %",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Durée",
+                "icone": "hourglass",
+                "valeur": "6",
+                "unite": "mois",
+                "note": "pour atteindre votre objectif",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Versements",
+                "icone": "wallet",
+                "valeur": "À votre rythme",
+                "unite": null,
+                "note": "liberté d’épargner",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "djigui",
+        "faq": [
+            {
+                "icone": "target",
+                "question": "À quoi sert l’Épargne Djigui ?",
+                "reponse": "À concrétiser votre projet en seulement 6 mois, en épargnant à votre rythme."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "3,5 % d’intérêt."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Puis-je épargner sans me déplacer ?",
+                "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
+            }
+        ],
+        "ordre": 8
+    },
+    {
+        "slug": "sms-banking",
+        "rubrique": "services",
+        "icone": "bell",
+        "nom": "SMS Banking",
+        "nom_menu": "SMS Banking",
+        "accroche_menu": "Alerte à chaque opération",
+        "titre_seo": null,
+        "description": "SMS Banking ACEP Burkina : une alerte à chaque opération au guichet et votre solde par SMS, même sans internet.",
+        "sous_titre": "Alertes · Solde · Sans internet",
+        "montant_prefixe": null,
+        "montant": null,
+        "activite": null,
+        "image": "images-7.webp",
+        "image_alt": null,
+        "badge": "Même sans internet",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "building",
+                    "libelle": "Entreprises"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Tous les clients"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Ce que vous recevez",
+            "icone": "bell",
+            "elements": [
+                {
+                    "icone": "bell",
+                    "libelle": "Alerte à chaque opération"
+                },
+                {
+                    "icone": "wallet",
+                    "libelle": "Votre solde"
+                },
+                {
+                    "icone": "smartphone",
+                    "libelle": "Sur tout téléphone"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Consulter mon solde",
+                "icone": "message-square",
+                "valeur": "SOLDE",
+                "unite": null,
+                "note": "à envoyer en majuscules au 53 11 11 11",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Alertes",
+                "icone": "bell",
+                "valeur": "Chaque opération",
+                "unite": null,
+                "note": "au guichet",
+                "style": "fonce",
+                "texte": true
+            },
+            {
+                "etiquette": "Internet",
+                "icone": "smartphone",
+                "valeur": "Inutile",
+                "unite": null,
+                "note": "un simple téléphone suffit",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": false,
+        "simulateur": null,
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "message-square",
+                "question": "Comment consulter mon solde par SMS ?",
+                "reponse": "Envoyez en majuscules SOLDE au 53 11 11 11 pour recevoir la situation de votre compte sur votre téléphone."
+            },
+            {
+                "icone": "bell",
+                "question": "Quand suis-je alerté ?",
+                "reponse": "À chaque opération de caisse sur votre compte, vous recevez un SMS."
+            },
+            {
+                "icone": "map-pin",
+                "question": "Comment activer le SMS Banking ?",
+                "reponse": "Demandez-le dans votre agence ou demandez à être rappelé : un conseiller l’active avec vous."
+            }
+        ],
+        "ordre": 9
+    },
+    {
+        "slug": "mobile-money",
+        "rubrique": "services",
+        "icone": "wallet",
+        "nom": "Mobile Money",
+        "nom_menu": "Mobile Money",
+        "accroche_menu": "Rembourser et épargner",
+        "titre_seo": null,
+        "description": "Remboursez vos échéances et épargnez à ACEP Burkina via Moov Money, sans vous déplacer en agence.",
+        "sous_titre": "Rembourser · Épargner · Sans se déplacer",
+        "montant_prefixe": null,
+        "montant": null,
+        "activite": null,
+        "image": "images-7.webp",
+        "image_alt": null,
+        "badge": "Avec Moov Money",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "building",
+                    "libelle": "Entreprises"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Tous les clients"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "coins",
+                    "libelle": "Rembourser mes échéances"
+                },
+                {
+                    "icone": "wallet",
+                    "libelle": "Épargner"
+                },
+                {
+                    "icone": "clock",
+                    "libelle": "Sans file d’attente"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Opérateur",
+                "icone": "smartphone",
+                "valeur": "Moov Money",
+                "unite": null,
+                "note": null,
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Remboursement",
+                "icone": "coins",
+                "valeur": "Échéances",
+                "unite": null,
+                "note": "de vos crédits",
+                "style": "fonce",
+                "texte": true
+            },
+            {
+                "etiquette": "Épargne",
+                "icone": "wallet",
+                "valeur": "Versements",
+                "unite": null,
+                "note": "sur votre compte",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": false,
+        "simulateur": null,
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "coins",
+                "question": "Que puis-je payer par Mobile Money ?",
+                "reponse": "Le remboursement de vos échéances de crédit et les versements sur votre épargne, via Moov Money."
+            },
+            {
+                "icone": "smartphone",
+                "question": "Comment faire ?",
+                "reponse": "Votre conseiller ou le service clients (+226 25 41 49 31) vous donne la marche à suivre."
+            }
+        ],
+        "ordre": 10
+    },
+    {
+        "slug": "attestations",
+        "rubrique": "services",
+        "icone": "file-text",
+        "nom": "Attestations et services",
+        "nom_menu": "Attestations",
+        "accroche_menu": "Documents en agence",
+        "titre_seo": null,
+        "description": "Attestations, relevés, RIB, ordres de paiement : les documents et services du quotidien pour votre entreprise, en agence.",
+        "sous_titre": "Documents en agence",
+        "montant_prefixe": null,
+        "montant": null,
+        "activite": "entreprise",
+        "image": "dedans_acep-1550x700.webp",
+        "image_alt": "L’accueil d’une agence ACEP",
+        "badge": "En agence",
+        "pour_qui": {
+            "titre": "Les attestations",
+            "icone": "file-text",
+            "elements": [
+                {
+                    "icone": "file-text",
+                    "libelle": "Capacité financière"
+                },
+                {
+                    "icone": "shield-check",
+                    "libelle": "Garantie financière"
+                },
+                {
+                    "icone": "landmark",
+                    "libelle": "Dépôt de capital"
+                },
+                {
+                    "icone": "wallet",
+                    "libelle": "Attestation de compte"
+                },
+                {
+                    "icone": "check-circle",
+                    "libelle": "Non-engagement"
+                },
+                {
+                    "icone": "coins",
+                    "libelle": "Attestation de solde"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Autres services",
+            "icone": "briefcase",
+            "elements": [
+                {
+                    "icone": "landmark",
+                    "libelle": "RIB et relevés"
+                },
+                {
+                    "icone": "send",
+                    "libelle": "Ordres de paiement"
+                },
+                {
+                    "icone": "file-text",
+                    "libelle": "Carnets et chèques"
+                }
+            ]
+        },
+        "chiffres": [],
+        "conditions": [],
+        "pieces": false,
+        "simulateur": null,
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "file-text",
+                "question": "Comment obtenir une attestation ?",
+                "reponse": "Demandez-la dans votre agence ACEP, du lundi au vendredi, de 7h30 à 16h00."
+            },
+            {
+                "icone": "landmark",
+                "question": "Quels autres services sont proposés ?",
+                "reponse": "Relevé d’identité bancaire (RIB), relevés de compte, ordres de paiement, carnets et dépôt de chèques."
+            }
+        ],
+        "ordre": 11
+    }
+]

@@ -60,7 +60,7 @@ await p.type('input[type="password"]', MDP);
 await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle2' }), p.click('button[type="submit"]')]);
 verifier(new URL(p.url()).pathname === '/admin', 'Connexion au back office');
 const menu = await texte();
-verifier(['Contenus', 'Agences', 'FAQ', 'Réglages', 'Paramètres du site'].every((m) => menu.includes(m)), 'Menu : Contenus (Agences, FAQ), Réglages (Paramètres du site)');
+verifier(['Contenus', 'Produits et services', 'Agences', 'FAQ', 'Réglages', 'Paramètres du site'].every((m) => menu.includes(m)), 'Menu : Contenus (Produits et services, Agences, FAQ), Réglages (Paramètres du site)');
 
 // Agences
 await aller('/admin/agences');
@@ -82,6 +82,43 @@ await champ('nom', nomAvant);
 await enregistrer();
 await aller('/agences');
 verifier((await p.content()).includes(`"nom":"${nomAvant}",`), `Nom d’origine remis exactement (« ${nomAvant} »)`);
+
+// Produits et services
+const onglet = async (nom) => {
+  await p.evaluate((n) => [...document.querySelectorAll('[role="tab"], button')].find((b) => b.innerText.trim() === n).click(), nom);
+  await att(500);
+};
+await aller('/admin/produits');
+t = await texte();
+verifier(['Crédit TPE', 'Épargne Projet « Djigui »', 'Attestations et services', 'Dans le menu'].every((x) => t.includes(x)), 'Liste des produits et services (11 fiches)');
+await capture('produits');
+const fiches = await p.$$eval('a[href*="/admin/produits/"][href$="/edit"]', (a) => a.map((x) => x.href));
+await p.goto(fiches.find((h) => h.includes('/credit-pme/')), { waitUntil: 'networkidle2' }); await att(400);
+await capture('produit-entete');
+const ongletsAttendus = ['En-tête', 'Pour qui, pour quoi', 'Chiffres et conditions', 'Simulateur et rappel', 'Questions', 'Menus et référencement'];
+verifier(ongletsAttendus.every((o) => t !== null) && (await p.$$eval('[role="tab"]', (b) => b.map((x) => x.innerText.trim()))).join('|') === ongletsAttendus.join('|'), 'Fiche : 6 onglets dans l’ordre de la page');
+await onglet('Chiffres et conditions');
+await capture('produit-chiffres');
+verifier((await texte()).includes('Maximum'), 'Onglet « Chiffres et conditions » : chiffres repris');
+await onglet('Menus et référencement');
+const accrocheAvant = await p.$eval('[id="form.accroche_menu"]', (el) => el.value);
+await champ('accroche_menu', 'Essai de menu');
+await enregistrer();
+const produitUrl = p.url();
+await aller('/');
+verifier((await p.$eval('header', (h) => h.innerHTML)).includes('Essai de menu'), 'Ligne du menu modifiée visible dans l’en-tête du site');
+await p.goto(produitUrl, { waitUntil: 'networkidle2' }); await att(400);
+await onglet('Menus et référencement');
+await champ('accroche_menu', accrocheAvant);
+await enregistrer();
+await aller('/');
+const entete = await p.$eval('header', (h) => h.innerHTML);
+verifier(!entete.includes('Essai de menu') && entete.includes(accrocheAvant), `Ligne du menu d’origine remise (« ${accrocheAvant} »)`);
+await aller('/admin/produits/create');
+await onglet('Questions');
+verifier((await p.$$('[id^="form.faq."]')).length === 0 && (await texte()).includes('Ajouter une question'), 'Nouvelle fiche : aucune question vide imposée');
+verifier((await texte()).includes('Nouvelle fiche produit'), 'Titre « Nouvelle fiche produit »');
+await capture('produit-creation');
 
 // FAQ
 await aller('/admin/faq');

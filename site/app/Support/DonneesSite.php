@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Agence;
+use App\Models\Produit;
 use App\Models\QuestionFaq;
 use App\Settings\ParametresSite;
 use Illuminate\Support\Collection;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
 class DonneesSite
 {
     private ?Collection $agences = null;
+
+    private ?Collection $produits = null;
 
     public function __construct(public readonly ParametresSite $parametres) {}
 
@@ -38,6 +41,19 @@ class DonneesSite
     public function nombreAgences(): int
     {
         return $this->agences()->count();
+    }
+
+    /**
+     * Fiches publiées (menus de l'en-tête), dans l'ordre de l'écran Produits ; une seule requête par page.
+     *
+     * @return Collection<int, Produit>
+     */
+    public function produits(?string $rubrique = null): Collection
+    {
+        $this->produits ??= Produit::query()->publies()
+            ->get(['id', 'slug', 'rubrique', 'icone', 'nom', 'nom_menu', 'accroche_menu', 'ordre']);
+
+        return $rubrique === null ? $this->produits : $this->produits->where('rubrique', $rubrique)->values();
     }
 
     public function pourScript(): array

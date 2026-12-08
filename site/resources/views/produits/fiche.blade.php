@@ -1,6 +1,6 @@
 {{--
   Fiche produit : modèle commun à tous les produits, d'après la fiche Crédit TPE de la maquette officielle v2
-  (balisage identique). $p : fiche de App\Support\CatalogueProduits (provisoire, en base à l'étape 3).
+  (balisage identique). $p : Produit::pourFiche() (écran Produits du back office).
 --}}
 @extends('layouts.site')
 
@@ -9,7 +9,7 @@
 @section('rubrique', $p['rubrique'])
 
 @php
-  [$rubriqueNom, $rubriqueChemin] = \App\Support\CatalogueProduits::RUBRIQUES[$p['rubrique']];
+  [$rubriqueNom, $rubriqueChemin] = \App\Models\Produit::RUBRIQUES[$p['rubrique']];
   // Grilles d'icônes : nombre de colonnes selon le nombre d'éléments (classes écrites en entier pour Tailwind)
   $colonnes = fn (int $n) => match (true) {
       $n >= 6 => 'grid-cols-3 sm:grid-cols-6',
