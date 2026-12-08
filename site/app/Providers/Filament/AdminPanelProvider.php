@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
-            ->navigationGroups(['Contenus', 'Réglages'])
+            ->navigationGroups(['Contenus', 'Recrutement', 'Réglages'])
             ->brandName('ACEP Burkina')
             ->brandLogo(asset('marque/logo-acep.png'))
             ->darkModeBrandLogo(asset('marque/logo-acep-blanc.png'))

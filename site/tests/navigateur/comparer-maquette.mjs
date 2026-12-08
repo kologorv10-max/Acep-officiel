@@ -23,8 +23,9 @@ const SORTIE = path.join(os.tmpdir(), 'acep-officiel-controle');
 fs.mkdirSync(SORTIE, { recursive: true });
 // Pages encore identiques à la maquette. Retirées le 08/12/2026 car volontairement différentes (notes de travail retirées,
 // données vérifiées, liens vers les nouvelles pages) : accueil, fiche Crédit TPE, épargne, services, qui sommes-nous,
-// agences, demande — leur conformité a été vérifiée au pixel près (0,00 %) avant ces corrections.
-const PAGES = [['credits.html', '/credit'], ['actualites.html', '/actualites']];
+// agences, demande — leur conformité a été vérifiée au pixel près (0,00 %) avant ces corrections. Actualités retirée le
+// 08/12/2026 (étape 3c : vraies actualités en base, liens vers les articles, fausse pagination retirée).
+const PAGES = [['credits.html', '/credit']];
 const LARGEURS = (process.env.LARGEURS || '1366,390').split(',').map(Number);
 const att = (ms) => new Promise((r) => setTimeout(r, ms));
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });

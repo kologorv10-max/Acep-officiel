@@ -152,6 +152,38 @@ verifier(refus, 'Heure « 16h » refusée avec le message du format HH:MM');
 await aller('/contact');
 verifier((await texte()).includes('16h00'), 'Horaires du site inchangés après le refus');
 
+// Actualités, documents, offres d'emploi (étape 3c)
+await aller('/admin/actualites');
+t = await texte();
+verifier(t.includes('Dîner gala des 10 ans') && t.includes('Lancement des nouvelles couleurs'), 'Liste des actualités (6 articles repris)');
+await capture('actualites');
+const articles = await p.$$eval('a[href*="/admin/actualites/"][href$="/edit"]', (a) => a.map((x) => x.href));
+await p.goto(articles.find((h) => h.includes('/don-de-sang/')) || articles[0], { waitUntil: 'networkidle2' }); await att(400);
+const resumeAvant = await p.$eval('[id="form.resume"]', (el) => el.value);
+await champ('resume', 'Résumé d’essai du contrôle');
+await enregistrer();
+const articleUrl = p.url();
+await aller('/actualites');
+verifier((await texte()).includes('Résumé d’essai du contrôle'), 'Résumé modifié visible sur la page Actualités');
+await p.goto(articleUrl, { waitUntil: 'networkidle2' }); await att(400);
+await capture('actualite-edition');
+await champ('resume', resumeAvant);
+await enregistrer();
+await aller('/actualites');
+t = await texte();
+verifier(!t.includes('Résumé d’essai du contrôle') && t.includes(resumeAvant), 'Résumé d’origine remis');
+await aller('/admin/actualites/create');
+verifier((await texte()).includes('Nouvelle actualité') && (await p.$('.fi-fo-rich-editor, [x-data*="richEditor"]')) !== null, 'Création d’une actualité : éditeur de texte riche');
+await aller('/admin/documents');
+t = await texte();
+verifier(t.includes('Dépliant « Nos offres »') && t.includes('PDF, 921 Ko') && t.includes('Téléchargements'), 'Liste des documents (fichier, taille, compteur)');
+await capture('documents');
+await aller('/admin/offres-emploi');
+t = await texte();
+verifier(t.includes('Chargé(e) de recouvrement') && t.includes('Clôturée'), 'Liste des offres d’emploi (groupe Recrutement)');
+verifier(t.includes('Recrutement'), 'Groupe « Recrutement » dans le menu');
+await capture('offres');
+
 verifier(!err.length, 'Aucune erreur JavaScript ni erreur 500' + (err.length ? ' : ' + err.join(' | ') : ''));
 await nav.close();
 console.log(echecs ? `\n${echecs} échec(s). Captures : ${CAPTURES}` : `\nTout est bon. Captures : ${CAPTURES}`);

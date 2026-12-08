@@ -1,0 +1,32 @@
+[
+    {
+        "slug": "depliant-nos-offres",
+        "categorie": "Nos offres",
+        "titre": "Dépliant « Nos offres »",
+        "description": "Crédits, épargne, cautions et services d’ACEP Burkina en un coup d’œil.",
+        "fichier": "depliant-nos-offres.pdf",
+        "icone": "briefcase",
+        "publie": true,
+        "ordre": 1
+    },
+    {
+        "slug": "fiche-epargne-mbeog-neere",
+        "categorie": "Fiche produit",
+        "titre": "Épargne Éducation « M’Beog Neere »",
+        "description": "Tout savoir sur l’épargne qui prépare la scolarité de vos enfants.",
+        "fichier": "fiche-epargne-mbeog-neere.pdf",
+        "icone": "graduation-cap",
+        "publie": true,
+        "ordre": 2
+    },
+    {
+        "slug": "documents-ouverture-comptes-epargne",
+        "categorie": "Ouverture de compte",
+        "titre": "Documents d’ouverture des comptes d’épargne",
+        "description": "La liste des pièces à fournir pour ouvrir votre compte.",
+        "fichier": "documents-ouverture-comptes-epargne.pdf",
+        "icone": "id-card",
+        "publie": true,
+        "ordre": 3
+    }
+]

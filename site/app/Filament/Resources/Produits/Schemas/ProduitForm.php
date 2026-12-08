@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Produits\Schemas;
 
 use App\Models\Produit;
 use App\Support\Icones;
+use App\Support\ImagesSite;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -16,7 +17,6 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\File;
 
 /** Fiche produit : un onglet par partie de la page /produits/{slug}, dans l'ordre de la page. */
 class ProduitForm
@@ -41,7 +41,7 @@ class ProduitForm
                         TextInput::make('montant_prefixe')->label('Montant : mot d’introduction')->maxLength(30)->placeholder('Dès, Jusqu’à, Taux'),
                         TextInput::make('montant')->label('Montant mis en avant')->maxLength(40)->placeholder('100 000 F')
                             ->helperText('Vide : pas d’encadré de montant.'),
-                        Select::make('image')->label('Photo')->required()->searchable()->options(self::images()),
+                        Select::make('image')->label('Photo')->required()->searchable()->options(ImagesSite::options()),
                         TextInput::make('image_alt')->label('Description de la photo')->maxLength(160)
                             ->helperText('Lue par les lecteurs d’écran. Vide si la photo est décorative.'),
                         Toggle::make('publie')->label('Publiée sur le site')->default(true)->inline(false)
@@ -134,13 +134,5 @@ class ProduitForm
                 ->reorderable()->addActionLabel('Ajouter un pictogramme')
                 ->schema([self::icone('icone', 'Icône'), TextInput::make('libelle')->label('Libellé')->required()->maxLength(40)]),
         ]);
-    }
-
-    /** Photos de public/images (fichiers à plat ; la médiathèque viendra à l'étape 4). */
-    private static function images(): array
-    {
-        return collect(File::files(public_path('images')))
-            ->filter(fn ($f) => in_array(strtolower($f->getExtension()), ['webp', 'jpg', 'jpeg', 'png'], true))
-            ->map->getFilename()->sort()->mapWithKeys(fn ($n) => [$n => $n])->all();
     }
 }

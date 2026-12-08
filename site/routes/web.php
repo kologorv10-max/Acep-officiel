@@ -13,13 +13,16 @@ Route::view('/epargne', 'pages.epargne')->name('epargne');
 Route::view('/services', 'pages.services')->name('services');
 Route::view('/qui-sommes-nous', 'pages.qui-sommes-nous')->name('qui-sommes-nous');
 Route::view('/agences', 'pages.agences')->name('agences');
-Route::view('/actualites', 'pages.actualites')->name('actualites');
+Route::get('/actualites', [App\Http\Controllers\ArticleController::class, 'index'])->name('actualites');
+Route::get('/actualites/{slug}', [App\Http\Controllers\ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('actualites.show');
 Route::view('/demande', 'pages.demande')->name('demande');
 
 // Pages absentes de la maquette, dessinées avec ses éléments
 Route::view('/faq', 'pages.faq')->name('faq');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::view('/documents', 'pages.documents')->name('documents');
+Route::get('/documents/{slug}/telecharger', [App\Http\Controllers\DocumentController::class, 'telecharger'])->where('slug', '[a-z0-9-]+')->name('documents.telecharger');
 Route::view('/recrutements', 'pages.recrutements')->name('recrutements');
+Route::get('/recrutements/{slug}', [App\Http\Controllers\OffreEmploiController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('recrutements.show');
 Route::view('/mentions-legales', 'pages.mentions-legales')->name('mentions-legales');
 Route::view('/confidentialite', 'pages.confidentialite')->name('confidentialite');

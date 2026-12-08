@@ -1,0 +1,80 @@
+[
+    {
+        "slug": "diner-gala-10-ans",
+        "categorie": "vie-de-linstitution",
+        "titre": "Dîner gala des 10 ans",
+        "resume": "Soirée de gala à Ouagadougou pour célébrer les dix ans d’ACEP Burkina avec ses clients et partenaires.",
+        "chapo": "ACEP Burkina a célébré ses dix ans d'existence, au cours d'une soirée de gala à Ouagadougou.",
+        "contenu": "<p>Une décennie d'existence débutée en octobre 2012 et ayant consolidé l'Agence dans l'univers de la microfinance. Cette grande performance a valu au choix des responsables de ACEP Burkina de célébrer brillamment ce jubilé d'étain de la structure à travers une soirée de gala exceptionnelle. C'était le jeudi 1er décembre 2022, dans la somptueuse Salle des banquets à Ouaga 2000, en présence d'invités de marque, d'artistes, de médias, de clients et du personnel.</p>\n<p>Selon le Directeur Général Oussèni KIRAKOYA, ces dix ans constituent une occasion de remercier tous les partenaires qui ont cru au projet ACEP dès le départ, ainsi que les clients pour leur confiance. Il a également remercié ses collaborateurs, la BCEAO et le Ministère en charge de l'Économie pour leurs appuis, et annoncé que ACEP Burkina optera pour la digitalisation totale de ses produits pour la satisfaction de sa clientèle.</p>\n<p>Le représentant du Président de la Chambre de Commerce et d'Industrie du Burkina Faso (CCI-BF), parrain de la cérémonie, a salué la contribution de ACEP Burkina au développement économique burkinabè.</p>\n<p>Le Groupe ACEP marque 25 ans d'expérience et est né à Madagascar. Aujourd'hui, il est présent au Burkina, au Cameroun et au Niger.</p>",
+        "image": "photos-341-scaled-800.webp",
+        "image_alt": "Salle des banquets de Ouaga 2000 pendant le dîner gala des 10 ans d’ACEP Burkina",
+        "a_la_une": true,
+        "publie": true,
+        "publie_le": "2023-02-21 09:00:00"
+    },
+    {
+        "slug": "don-de-sang",
+        "categorie": "engagement",
+        "titre": "Don de sang en aide aux couches vulnérables",
+        "resume": "Collecte de sang organisée à Ouagadougou et Bobo-Dioulasso au profit des populations vulnérables.",
+        "chapo": "ACEP Burkina a organisé une journée de don de sang le samedi 23 septembre 2022 à Ouagadougou et à Bobo-Dioulasso.",
+        "contenu": "<p>Cette opération a permis de récolter une quantité importante de sang afin de venir en aide aux couches vulnérables, dans un contexte de saison hivernale où la demande de sang est la plus forte.</p>\n<p>L'initiative s'inscrit dans les actions menées par ACEP Burkina à l'occasion de ses dix ans, aux côtés de la journée de reboisement et de la journée de salubrité au marché 10 Yaar.</p>",
+        "image": "photo1.webp",
+        "image_alt": "Collaborateur d’ACEP Burkina allongé pendant son don de sang, en agence",
+        "a_la_une": false,
+        "publie": true,
+        "publie_le": "2023-02-21 09:00:00"
+    },
+    {
+        "slug": "reboisement-patrimoine-ecologique",
+        "categorie": "engagement",
+        "titre": "ACEP s’investit pour la sauvegarde du patrimoine écologique",
+        "resume": "Journée de reboisement dans les cinq villes d’intervention, dans le cadre du dixième anniversaire.",
+        "chapo": "A l'occasion de son 10e anniversaire, ACEP Burkina a organisé une journée de reboisement, le 23 juillet 2022.",
+        "contenu": "<p>L'opération s'est déroulée dans les zones d'intervention de l'institution :</p>\n<ul>\n<li>Ouagadougou : Lycée municipal Rimvougré ;</li>\n<li>Bobo-Dioulasso : Centre de Formation Professionnelle et d'Industrie ;</li>\n<li>Koudougou : CSPS du Trypano ;</li>\n<li>Kaya : Lycée Privé Issoufou Ouédraogo.</li>\n</ul>\n<p>Elle a réuni le personnel d'ACEP Burkina, des partenaires et des représentants de la Direction générale des Eaux et Forêts. Cette action témoigne de l'attachement d'ACEP Burkina à la sauvegarde du patrimoine écologique et au bien-être social au Burkina Faso.</p>",
+        "image": "reboisement-800.webp",
+        "image_alt": "Personnel d’ACEP Burkina plantant un arbre lors de la journée de reboisement",
+        "a_la_une": false,
+        "publie": true,
+        "publie_le": "2023-02-21 09:00:00"
+    },
+    {
+        "slug": "salubrite-marche-10-yaar",
+        "categorie": "engagement",
+        "titre": "Journée de salubrité et don de matériel au marché de 10 Yaar",
+        "resume": "Nettoyage du marché 10 Yaar de Ouagadougou avec les commerçants, accompagné d’un don de matériel.",
+        "chapo": "ACEP Burkina a organisé une journée de salubrité au marché 10 Yaar de Ouagadougou, le dimanche 31 juillet 2022.",
+        "contenu": "<p>Dans le cadre de ses 10 ans, le personnel d'ACEP Burkina et les commerçants ont nettoyé les devantures des boutiques, les caniveaux, les abords de la route et les ruelles du marché.</p>\n<blockquote>« Cette journée de salubrité témoigne de l'attachement de l'institution à l'amélioration du cadre de vie. »<br>— Oussèni KIRAKOYA, Directeur général</blockquote>\n<p>Le choix du marché 10 Yaar n'est pas anodin : de nombreux clients d'ACEP Burkina y exercent leur activité. Pour que le marché reste propre, l'institution a remis du matériel aux commerçants : poubelles, pelles, charrettes et balais.</p>",
+        "image": "img_7062_filtered-700x450.webp",
+        "image_alt": "Personnel d’ACEP Burkina nettoyant les abords du marché 10 Yaar",
+        "a_la_une": false,
+        "publie": true,
+        "publie_le": "2023-02-21 09:00:00"
+    },
+    {
+        "slug": "paiement-mobile-money",
+        "categorie": "produits-et-services",
+        "titre": "Paiement via Mobile Money",
+        "resume": "Remboursez vos échéances et épargnez via Moov Money, sans vous déplacer en agence.",
+        "chapo": "Plus besoin de se déplacer en agence, désormais vous pouvez rembourser votre échéance et épargner à ACEP Burkina via Moov Money.",
+        "contenu": "<p>Avec ce service, les clients d'ACEP Burkina règlent leurs échéances de crédit et alimentent leur épargne directement depuis leur téléphone, sans file d'attente au guichet.</p>\n<p>La procédure détaillée est disponible auprès de votre conseiller ou du service clients au <a href=\"tel:+22625414931\">+226 25 41 49 31</a>.</p>\n<p><a href=\"/services/mobile-money\">Voir la fiche du service </a></p>",
+        "image": "images-7.webp",
+        "image_alt": "Main glissant une carte dans un guichet aux couleurs d’ACEP",
+        "a_la_une": false,
+        "publie": true,
+        "publie_le": "2022-08-31 09:00:00"
+    },
+    {
+        "slug": "nouvelles-couleurs",
+        "categorie": "vie-de-linstitution",
+        "titre": "Lancement des nouvelles couleurs",
+        "resume": "Présentation de la nouvelle identité visuelle d’ACEP Burkina à ses partenaires et associés.",
+        "chapo": "Lancement des nouvelles couleurs de ACEP Burkina réunissant les partenaires et associés.",
+        "contenu": "<p>Membre du Groupe ACEP depuis octobre 2019, ACEP Burkina a adopté la nouvelle identité visuelle du Groupe. Son logo représente la main tendue, qui brise toute barrière et scelle le partenariat.</p>\n<p>C'est la main qui dit bonjour, qui accompagne, qui scelle un partenariat et qui soutient chaque client. La main devient un symbole fort pour caractériser notre engagement et la relation qui nous unit à nos clients.</p>",
+        "image": "dedans_acep-1550x700.webp",
+        "image_alt": "Intérieur d’une agence aux nouvelles couleurs d’ACEP",
+        "a_la_une": false,
+        "publie": true,
+        "publie_le": "2021-11-25 09:00:00"
+    }
+]

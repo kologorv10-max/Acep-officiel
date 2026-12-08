@@ -1,9 +1,10 @@
-{{-- Candidature en ligne : pages Qui sommes-nous et Recrutements. Formulaire de démonstration jusqu'à l'étape des formulaires. --}}
+{{-- Candidature en ligne : pages Qui sommes-nous, Recrutements et offre détaillée ($offreChoisie : slug présélectionné).
+     Poste visé : candidature spontanée ou une offre ouverte. Formulaire de démonstration jusqu'à l'étape des formulaires. --}}
 <section id="postuler" class="scroll-mt-28 py-10"><div class="wrap max-w-[860px]"><div class=" max-w-[760px]"><p class="eyebrow text-brand">Candidature</p><h2 class="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">Postuler en ligne</h2><p class="mt-3 max-w-[640px] text-[15px] leading-relaxed text-muted ">Candidature à une offre ou candidature spontanée. Vous recevez un accusé de réception.</p></div>
   <form id="cand" data-form data-ref-prefix="CAND" class="mt-6 space-y-6 rounded-[28px] bg-white p-6 shadow-card md:p-10">
     <div class="grid gap-5 md:grid-cols-2">
       <div data-field class="md:col-span-2"><label class="lbl" for="cand-offre">Poste visé <span class="req" aria-hidden="true">*</span></label>
-<select class="fld" id="cand-offre" name="offre" required><option value="spontanee" selected>Candidature spontanée</option></select></div>
+<select class="fld" id="cand-offre" name="offre" required><option value="spontanee" @selected(empty($offreChoisie))>Candidature spontanée</option>@foreach (\App\Models\OffreEmploi::ouvertes()->get() as $offreOuverte)<option value="{{ $offreOuverte->slug }}" @selected(($offreChoisie ?? null) === $offreOuverte->slug)>{{ $offreOuverte->titre }}</option>@endforeach</select></div>
       <div data-field class=""><label class="lbl" for="cand-prenom">Prénom <span class="req" aria-hidden="true">*</span></label>
 <input class="fld" id="cand-prenom" name="prenom" type="text" required autocomplete="given-name" ></div><div data-field class=""><label class="lbl" for="cand-nom">Nom <span class="req" aria-hidden="true">*</span></label>
 <input class="fld" id="cand-nom" name="nom" type="text" required autocomplete="family-name" ></div>

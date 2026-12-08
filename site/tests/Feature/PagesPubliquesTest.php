@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Produit;
+use Database\Seeders\ActualitesDocumentsOffresSeeder;
 use Database\Seeders\ContenusSeeder;
 use Database\Seeders\ProduitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -19,7 +22,8 @@ class PagesPubliquesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([ContenusSeeder::class, ProduitSeeder::class]);
+        Storage::fake('local');
+        $this->seed([ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class]);
     }
 
     public const PAGES = [
@@ -42,12 +46,16 @@ class PagesPubliquesTest extends TestCase
     /** Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime). */
     private const NOTES = '/(?<!Pièces )à fournir|à confirmer|à compléter|à préciser|à valider|emplacement du|captcha|\[(?:Nom|Taux|Année|Date limite|Type de contrat)\]/iu';
 
-    /** @return array<string, string> toutes les pages, fiches produits comprises */
+    /** @return array<string, string> toutes les pages, fiches produits et articles compris */
     private function toutesLesPages(): array
     {
         $fiches = [];
         foreach (Produit::query()->publies()->get() as $produit) {
             $fiches['/produits/'.$produit->slug] = $produit->pourFiche()['titre'];
+        }
+
+        foreach (Article::visibles()->get() as $article) {
+            $fiches['/actualites/'.$article->slug] = $article->titre.' — ACEP Burkina';
         }
 
         return self::PAGES + $fiches;
