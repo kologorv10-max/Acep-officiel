@@ -100,7 +100,7 @@
     'act.contact': 'Contact us', 'act.request': 'Apply online', 'act.claim': 'File a complaint', 'act.title': 'Quick actions',
     'top.hours': 'Mon – Fri · 7:30 am – 4 pm', 'footer.legal': 'Legal notice', 'footer.privacy': 'Privacy policy', 'footer.terms': 'Terms of use',
     'footer.app': 'Track your request with ACEPBF Mobile', 'footer.follow': 'Follow us', 'chat.title': 'ACEP assistant',
-    'lang.note': 'English version: interface ready, content to be provided by ACEP.',
+    'lang.note': 'The English version of the site is coming soon.',
   };
   const initLang = () => {
     const nodes = $$('[data-i18n]'); nodes.forEach(n => n.dataset.fr = n.textContent);
@@ -301,14 +301,14 @@
       <ul class="mt-3 space-y-2 text-[13px] text-muted">
         <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="map-pin"></i>${esc(a.adresse)}</li>
         <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="clock"></i>${esc(C.horaires || '')}</li>
-        <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="phone"></i><a class="hover:text-brand" href="${C.tel_href}">${esc(C.tel || '')}</a></li>
+        <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="phone"></i><a class="hover:text-brand" href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}">${esc(a.telephone || C.tel || '')}</a></li>
         ${S.dist[a.id] ? `<li class="flex gap-2 font-medium text-brand"><i class="ico mt-0.5" data-icon="navigation"></i>À environ ${S.dist[a.id].toFixed(1)} km de vous</li>` : ''}
       </ul>
       <div class="mt-4 flex flex-wrap gap-2">
         <a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-deep"><i class="ico" data-icon="navigation"></i>Itinéraire</a>
-        <a href="${C.tel_href}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-mint-soft px-4 text-[12px] font-semibold text-brand hover:bg-mint hover:text-white"><i class="ico" data-icon="phone"></i>Appeler</a>
+        <a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-mint-soft px-4 text-[12px] font-semibold text-brand hover:bg-mint hover:text-white"><i class="ico" data-icon="phone"></i>Appeler</a>
       </div>
-      <p class="mt-3 text-[10px] text-muted">Position indicative — coordonnées GPS officielles à fournir par ACEP.</p>`;
+      ${a.gps_verifie === false ? `<p class="mt-3 text-[11px] text-muted">Position approximative sur la carte : appelez l’agence avant de vous déplacer.</p>` : ''}`;
     const item = a => {
       const on = a.id === S.sel;
       if (tpl === 'tile') return `<button type="button" data-ag="${a.id}" class="group w-full rounded-2xl p-4 text-left transition ${on ? 'bg-brand text-white shadow-pop' : 'bg-white text-ink shadow-card hover:-translate-y-0.5'}"><span class="block text-[11px] ${on ? 'text-mint' : 'text-muted'}">${esc(a.ville)}</span><span class="mt-1 block text-[15px] font-semibold">${esc(a.nom)}${a.siege ? ' · Siège' : ''}</span>${S.dist[a.id] ? `<span class="mt-1 block text-[11px] ${on ? 'text-mint-soft' : 'text-brand'}">${S.dist[a.id].toFixed(1)} km</span>` : ''}</button>`;

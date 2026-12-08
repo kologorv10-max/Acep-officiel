@@ -12,6 +12,8 @@
  *   - site/resources/css/maquette.css (styles communs de la maquette)
  *   - site/public/images/ (photos et logos de maquette/img)
  * Les liens entre pages deviennent des adresses Laravel (url()), les images des asset('images/…').
+ * Les vues ET les scripts (data.js, site.js, pages.js) ne sont créés qu'une fois : modifiés depuis (notes de travail
+ * retirées, agences vérifiées). Seuls maquette.css et les images sont recopiés à chaque lancement.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +27,8 @@ const FORCER = process.argv.includes('--forcer');
 const PAGES = [
   { fichier: 'index.html', vue: 'accueil', chemin: '/', rubrique: '', leaflet: true },
   { fichier: 'credits.html', vue: 'credit', chemin: '/credit', rubrique: 'credit' },
-  { fichier: 'credit-tpe.html', vue: 'credit-tpe', chemin: '/produits/credit-tpe', rubrique: 'credit' },
+  // Fiche Crédit TPE : remplacée par le modèle commun produits/fiche (ProduitController) ; plus de vue importée
+  { fichier: 'credit-tpe.html', vue: null, chemin: '/produits/credit-tpe', rubrique: 'credit' },
   { fichier: 'epargne.html', vue: 'epargne', chemin: '/epargne', rubrique: 'epargne' },
   { fichier: 'services.html', vue: 'services', chemin: '/services', rubrique: 'services' },
   { fichier: 'a-propos.html', vue: 'qui-sommes-nous', chemin: '/qui-sommes-nous', rubrique: 'apropos' },
@@ -103,7 +106,7 @@ ecrire(path.join(VUES, 'partials/assistant.blade.php'), '{{-- Assistant (chatbot
 ecrire(path.join(VUES, 'partials/tiroir-rappel.blade.php'), '{{-- Tiroir « Être rappelé » (maquette officielle v2) : formulaire de démonstration, branché sur le serveur à l\'étape des formulaires --}}\n' + tiroir + '\n', true);
 
 // ---- Pages
-for (const p of PAGES) {
+for (const p of PAGES.filter((x) => x.vue)) {
   const html = lire(path.join(MAQ, p.fichier));
   const titre = entre(html, '<title>', '</title>').trim();
   const description = entre(html, '<meta name="description" content="', '"').trim();
@@ -129,9 +132,10 @@ ${convertir(corps)}
 const CSS = path.join(SITE, 'resources/css');
 ecrire(path.join(CSS, 'maquette.css'), '/* Styles communs de la maquette officielle v2 (assets/site.css), repris tels quels. Ajustements propres au site : app.css. */\n' + lire(path.join(MAQ, 'assets/site.css')).replace(/^\/\* ACEP Burkina — styles communs[^\n]*\n/, ''));
 const JS = path.join(SITE, 'resources/js/maquette');
-ecrire(path.join(JS, 'data.js'), '/* Données de la maquette (assets/data.js) : remplacées par celles de la base au fil des étapes. */\n' + lire(path.join(MAQ, 'assets/data.js')));
-ecrire(path.join(JS, 'site.js'), lire(path.join(MAQ, 'assets/site.js')));
-ecrire(path.join(JS, 'pages.js'), '/* Scripts propres à une page de la maquette (retirés des vues : pas de script en ligne sur le site). */\n' + scriptsPages.join('\n\n') + '\n');
+// data.js : comme une vue, créé une seule fois (agences corrigées le 08/12/2026 avec les données vérifiées : ne pas écraser)
+ecrire(path.join(JS, 'data.js'), '/* Données de la maquette (assets/data.js) : remplacées par celles de la base au fil des étapes. */\n' + lire(path.join(MAQ, 'assets/data.js')), true);
+ecrire(path.join(JS, 'site.js'), lire(path.join(MAQ, 'assets/site.js')), true);
+ecrire(path.join(JS, 'pages.js'), '/* Scripts propres à une page de la maquette (retirés des vues : pas de script en ligne sur le site). */\n' + scriptsPages.join('\n\n') + '\n', true);
 const IMG = path.join(SITE, 'public/images');
 fs.cpSync(path.join(MAQ, 'img'), IMG, { recursive: true });
 console.log('  copiées    : public/images (' + fs.readdirSync(IMG, { recursive: true }).length + ' fichiers)');

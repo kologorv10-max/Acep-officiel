@@ -21,89 +21,111 @@ window.ACEP_DATA = {
    "nom": "Koulouba",
    "ville": "Ouagadougou",
    "siege": true,
-   "adresse": "En face du Commissariat central de police",
-   "lat": 12.3725,
-   "lng": -1.5222
+   "adresse": "En face du Commissariat Central de la police, Koulouba",
+   "lat": 12.3686916,
+   "lng": -1.5204342,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": true
   },
   {
    "id": "pissy",
    "nom": "Pissy",
    "ville": "Ouagadougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.344,
-   "lng": -1.576
+   "adresse": "Quartier Pissy",
+   "lat": 12.3420627,
+   "lng": -1.5725559,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": true
   },
   {
    "id": "dagnoen",
    "nom": "Dagnoën",
    "ville": "Ouagadougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.379,
-   "lng": -1.493
+   "adresse": "Quartier Dagnoën",
+   "lat": 12.3566409,
+   "lng": -1.4852044,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": true
   },
   {
    "id": "bendogo",
    "nom": "Bendogo",
    "ville": "Ouagadougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.383,
-   "lng": -1.461
+   "adresse": "Quartier Bendogo",
+   "lat": 12.3773,
+   "lng": -1.4618,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": false
   },
   {
    "id": "zaca",
    "nom": "Zaca",
    "ville": "Ouagadougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.3655,
-   "lng": -1.5195
+   "adresse": "Zone ZACA",
+   "lat": 12.358189,
+   "lng": -1.51969,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": false
   },
   {
    "id": "tampouy",
    "nom": "Tampouy",
    "ville": "Ouagadougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.409,
-   "lng": -1.562
+   "adresse": "Quartier Tampouy",
+   "lat": 12.4052,
+   "lng": -1.5455,
+   "telephone": "+226 25 41 49 31",
+   "gps_verifie": false
   },
   {
    "id": "bobo-gm",
    "nom": "Bobo Grand Marché",
    "ville": "Bobo-Dioulasso",
-   "adresse": "[Adresse à fournir]",
-   "lat": 11.1771,
-   "lng": -4.2979
+   "adresse": "Zone du Grand Marché",
+   "lat": 11.1756369,
+   "lng": -4.3017832,
+   "telephone": "+226 20 97 69 49",
+   "gps_verifie": true
   },
   {
    "id": "bobo-ind",
    "nom": "Bobo Indépendance",
    "ville": "Bobo-Dioulasso",
-   "adresse": "[Adresse à fournir]",
-   "lat": 11.164,
-   "lng": -4.308
+   "adresse": "Secteur de l'Indépendance",
+   "lat": 11.1753267,
+   "lng": -4.2698378,
+   "telephone": "+226 20 97 69 49",
+   "gps_verifie": true
   },
   {
    "id": "koudougou",
    "nom": "Koudougou",
    "ville": "Koudougou",
-   "adresse": "[Adresse à fournir]",
-   "lat": 12.2526,
-   "lng": -2.3627
+   "adresse": "Centre-ville",
+   "lat": 12.2517855,
+   "lng": -2.3603783,
+   "telephone": "+226 25 44 11 77",
+   "gps_verifie": true
   },
   {
    "id": "kaya",
    "nom": "Kaya",
    "ville": "Kaya",
-   "adresse": "[Adresse à fournir]",
-   "lat": 13.0917,
-   "lng": -1.0844
+   "adresse": "Centre-ville",
+   "lat": 13.0849236,
+   "lng": -1.0851666,
+   "telephone": "+226 25 45 18 46",
+   "gps_verifie": true
   },
   {
    "id": "ouahigouya",
    "nom": "Ouahigouya",
    "ville": "Ouahigouya",
-   "adresse": "[Adresse à fournir]",
+   "adresse": "Centre-ville",
    "lat": 13.5828,
-   "lng": -2.4216
+   "lng": -2.4216,
+   "telephone": "+226 24 55 01 17",
+   "gps_verifie": false
   }
  ],
  "villes": [
@@ -137,7 +159,7 @@ window.ACEP_DATA = {
   [
    "epargne",
    "Quels sont les taux de vos produits d’épargne ?",
-   "Dépôt à terme : jusqu'à 8 % l'an. Épargne Éducation M'Beog Neere et Épargne Logement M'Roogo : 4 %. Épargne Projet Djigui : 3,5 % sur 6 mois. [Taux à confirmer par ACEP]"
+   "Dépôt à terme : jusqu'à 8 % l'an. Épargne Éducation M'Beog Neere et Épargne Logement M'Roogo : 4 %. Épargne Projet Djigui : 3,5 % sur 6 mois."
   ],
   [
    "epargne",
@@ -165,5 +187,5 @@ window.ACEP_DATA = {
    "Remplissez le formulaire de réclamation en ligne : vous recevez immédiatement un numéro de suivi et un accusé de réception. Vous pouvez aussi appeler le +226 25 41 49 31."
   ]
  ],
- "creditRate": 2.0
+ "creditRate": 2
 };

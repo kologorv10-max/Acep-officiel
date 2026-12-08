@@ -1,0 +1,77 @@
+/**
+ * Contrôle du site public dans un vrai navigateur (les tests PHP n'exécutent pas le JavaScript) :
+ *   1. chaque page, en 1366 et 390 px : réponse 200, aucune erreur JavaScript ni ressource manquante, pas de
+ *      débordement horizontal, aucune note de travail visible (« à fournir », « à confirmer », « [Nom] »…) ;
+ *   2. éléments communs et interactions : lien actif, menu déroulant, tiroir « Être rappelé » et Échap, assistant,
+ *      carte des agences, menu et barre mobiles, filtres et recherche de la FAQ, simulateurs des fiches.
+ *
+ *   npm run controle        (SITE= autre adresse ; LARGEURS=1366,390)
+ *
+ * Toute nouvelle page publique entre dans PAGES. À lancer après toute modification des vues, du CSS ou des scripts.
+ */
+import puppeteer from 'puppeteer-core';
+
+const SITE = process.env.SITE || 'http://acep-officiel.test';
+const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const LARGEURS = (process.env.LARGEURS || '1366,390').split(',').map(Number);
+const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'sms-banking', 'mobile-money', 'attestations'];
+const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite', ...FICHES.map((s) => '/produits/' + s)];
+// Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime)
+const NOTES = /(?<!Pièces )à fournir|à confirmer|à compléter|à préciser|à valider|emplacement du|captcha|\[(?:Nom|Taux|Année|Date limite|Type de contrat)\]/i;
+const att = (ms) => new Promise((r) => setTimeout(r, ms));
+const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
+let echecs = 0;
+const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉCHEC'}  ${l}`); };
+
+for (const largeur of LARGEURS) for (const chemin of PAGES) {
+  const p = await nav.newPage();
+  await p.setViewport({ width: largeur, height: 900 });
+  const err = [];
+  p.on('pageerror', (e) => err.push(e.message));
+  p.on('response', (r) => r.status() >= 400 && r.url().startsWith(SITE) && err.push(r.status() + ' ' + r.url()));
+  const r = await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 });
+  const info = await p.evaluate((motif) => ({
+    deborde: document.documentElement.scrollWidth > innerWidth + 1,
+    note: (document.body.innerText.match(new RegExp('.{0,30}(' + motif + ').{0,30}', 'i')) || [])[0],
+  }), NOTES.source);
+  const ok = r.status() === 200 && !err.length && !info.deborde && !info.note;
+  verifier(ok, `${largeur} ${chemin}${r.status() !== 200 ? ' statut ' + r.status() : ''}${err.length ? ' erreurs : ' + err.join(' | ') : ''}${info.deborde ? ' DÉBORDEMENT' : ''}${info.note ? ' note de travail : « ' + info.note.trim() + ' »' : ''}`);
+  await p.close();
+}
+
+// Éléments communs et interactions
+const p = await nav.newPage();
+const err = [];
+p.on('pageerror', (e) => err.push(e.message));
+await p.setViewport({ width: 1366, height: 900 });
+await p.goto(SITE + '/credit', { waitUntil: 'networkidle2' });
+verifier(await p.evaluate(() => { const a = document.querySelector('header a[aria-current="page"]'); return a && a.textContent.includes('Crédit') && a.className.includes('text-brand'); }), 'Lien actif « Crédit » sur la page Crédit');
+await p.hover('header .dd'); await att(400);
+verifier(await p.evaluate(() => getComputedStyle(document.querySelector('header .dd .dd-menu')).visibility === 'visible'), 'Menu déroulant au survol');
+await p.click('header [data-callback]'); await att(500);
+verifier(await p.evaluate(() => document.getElementById('cb').dataset.open === 'true' && !document.getElementById('cb').hidden), 'Tiroir « Être rappelé » ouvert');
+await p.keyboard.press('Escape'); await att(400);
+verifier(await p.evaluate(() => document.getElementById('cb').dataset.open !== 'true'), 'Tiroir fermé par Échap');
+await p.click('#chatBtn'); await att(300);
+verifier(await p.evaluate(() => !document.getElementById('chatPanel').hidden), 'Assistant ouvert');
+await p.goto(SITE + '/agences', { waitUntil: 'networkidle2' }); await att(1500);
+verifier(await p.evaluate(() => !!window.L && document.querySelectorAll('.leaflet-marker-icon').length >= 11), 'Carte des agences (Leaflet, 11 marqueurs)');
+await p.goto(SITE + '/faq', { waitUntil: 'networkidle2' });
+await p.click('[data-filter="services"]'); await att(200);
+verifier(await p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => !x.hidden).length === 3), 'FAQ : filtre « Services » (3 questions)');
+await p.click('[data-filter="all"]'); await p.type('[data-search]', 'solde'); await att(200);
+verifier(await p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => !x.hidden).length === 1), 'FAQ : recherche « solde » (1 question)');
+await p.goto(SITE + '/produits/credit-tpe-plus', { waitUntil: 'networkidle2' });
+verifier(await p.evaluate(() => document.querySelector('[data-sim="credit"] input[name="amount"]').value === '15000000' && /\d/.test(document.querySelector('[data-sim="credit"] [data-out="monthly"]').textContent)), 'Fiche TPE Plus : simulateur calculé, à partir de 15 000 000 F');
+await p.goto(SITE + '/produits/epargne-projet', { waitUntil: 'networkidle2' });
+verifier(await p.evaluate(() => document.querySelector('[data-sim="epargne"] select[name="produit"]').value === 'djigui' && /\d/.test(document.querySelector('[data-sim="epargne"] [data-out="capital"]').textContent)), 'Fiche Épargne Projet : simulateur d\'épargne sur « Djigui »');
+await p.setViewport({ width: 390, height: 844 });
+await p.goto(SITE + '/', { waitUntil: 'networkidle2' });
+await p.click('#menuBtn'); await att(300);
+verifier(await p.evaluate(() => !document.getElementById('mobileMenu').hidden), 'Menu mobile ouvert');
+verifier(await p.evaluate(() => getComputedStyle(document.getElementById('mobile-actions')).display !== 'none'), 'Barre d\'actions mobile visible');
+if (err.length) { echecs++; console.log('ÉCHEC  Erreurs JavaScript : ' + err.join(' | ')); }
+
+await nav.close();
+console.log(echecs ? `\n${echecs} échec(s).` : '\nTout est bon.');
+process.exitCode = echecs ? 1 : 0;

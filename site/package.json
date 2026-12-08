@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "controle:maquette": "node tests/navigateur/comparer-maquette.mjs"
+        "controle:maquette": "node tests/navigateur/comparer-maquette.mjs",
+        "controle": "node tests/navigateur/controle.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

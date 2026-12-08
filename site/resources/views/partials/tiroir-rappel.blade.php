@@ -14,7 +14,7 @@
   <div class="absolute -left-[9999px]" aria-hidden="true"><label>Ne pas remplir <input name="site_web" tabindex="-1" autocomplete="off"></label></div>
   <p data-form-alert hidden role="alert" class="rounded-xl bg-[#FEF3F2] px-4 py-3 text-[13px] font-medium text-[#B42318]"></p>
   <button type="submit" class="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-brand text-[16px] font-semibold text-white hover:bg-brand-deep"><i class="ico " data-icon="phone-incoming"></i>Être rappelé</button>
-  <p class="text-center text-[11px] text-muted">Vos informations servent uniquement à vous rappeler. <a href="{{ url('/qui-sommes-nous') }}#mentions" class="underline">Confidentialité</a>. Protection anti-spam invisible.</p>
+  <p class="text-center text-[11px] text-muted">Vos informations servent uniquement à vous rappeler. <a href="{{ url('/confidentialite') }}" class="underline">Confidentialité</a>. Protection anti-spam invisible.</p>
 </form>
 <div id="cb-drawer-ok" data-success hidden tabindex="-1" class="py-4 text-center" role="status">
   <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-mint text-[36px] text-brand-deep"><i class="ico " data-icon="check"></i></span>

@@ -1,0 +1,32 @@
+{{-- Politique de confidentialité : page absente de la maquette. Textes et durées de conservation repris du projet
+     Acep-Burkina (durées « proposées » tant que le référent conformité d'ACEP ne les a pas validées). --}}
+@extends('layouts.site')
+
+@section('titre', 'Confidentialité — ACEP Burkina')
+@section('description', 'Comment ACEP Burkina utilise et protège les données que vous transmettez par le site : finalités, durées de conservation, cookies, vos droits.')
+@section('rubrique', '')
+
+@php
+  $durees = [
+      ['Demandes de rappel, de crédit et d’ouverture de compte', '24 mois après le dernier contact'],
+      ['Messages de contact', '12 mois après le dernier échange'],
+      ['Candidatures', '24 mois après le dépôt'],
+      ['Réclamations', 'Durée fixée par la réglementation applicable'],
+      ['Lettre d’information', 'Jusqu’à la désinscription, puis 12 mois'],
+      ['Sauvegardes du site', '6 mois au plus'],
+  ];
+@endphp
+
+@section('contenu')
+@include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Confidentialité', 'surtitre' => 'Informations légales', 'titre' => 'Politique de confidentialité'])
+
+<section class="py-9"><div class="wrap max-w-[860px] space-y-8 text-[15px] leading-relaxed text-muted">
+  <div><h2 class="text-[22px] font-semibold text-ink">Les données que nous recevons</h2><p class="mt-3">Uniquement celles que vous nous transmettez par les formulaires du site : demande de rappel, demande de crédit ou d’ouverture de compte, contact, signalement d’un problème, candidature, lettre d’information.</p></div>
+  <div><h2 class="text-[22px] font-semibold text-ink">À quoi elles servent</h2><p class="mt-3">À traiter votre demande et à vous recontacter. Elles ne sont jamais vendues ni cédées. Elles sont traitées conformément à la réglementation nationale, au cadre de l’UEMOA et aux bonnes pratiques du RGPD.</p></div>
+  <div><h2 class="text-[22px] font-semibold text-ink">Durées de conservation proposées</h2>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-black/[.07]"><table class="w-full text-left text-[14px]"><thead class="bg-mint-soft text-ink"><tr><th class="px-4 py-3 font-semibold">Données</th><th class="px-4 py-3 font-semibold">Durée</th></tr></thead><tbody class="divide-y divide-black/5 bg-white">@foreach ($durees as [$donnees, $duree])<tr><td class="px-4 py-3">{{ $donnees }}</td><td class="px-4 py-3">{{ $duree }}</td></tr>@endforeach</tbody></table></div>
+    <p class="mt-3 text-[13px]">Au-delà, les données sont supprimées automatiquement.</p></div>
+  <div><h2 class="text-[22px] font-semibold text-ink">Cookies</h2><p class="mt-3">Le site ne dépose aucun cookie de mesure d’audience. Il utilise seulement des cookies techniques indispensables (session, sécurité des formulaires). La carte des agences charge des fonds de carte OpenStreetMap.</p></div>
+  <div><h2 class="text-[22px] font-semibold text-ink">Vos droits</h2><p class="mt-3">Vous pouvez demander l’accès à vos données, leur rectification ou leur suppression, ou vous opposer à leur traitement, en écrivant à <a href="mailto:contact@acepburkina.com" class="font-semibold text-brand">contact@acepburkina.com</a>. Précisez l’adresse électronique ou le numéro de téléphone indiqué dans vos demandes ; une preuve d’identité pourra vous être demandée. Nous vous répondons dans un délai d’un mois.</p><p class="mt-3">Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la Commission de l’Informatique et des Libertés (CIL) du Burkina Faso.</p></div>
+</div></section>
+@endsection

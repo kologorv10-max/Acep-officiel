@@ -2,26 +2,49 @@
 
 namespace Tests\Feature;
 
+use App\Support\CatalogueProduits;
 use Tests\TestCase;
 
-/** Pages du site public (maquette officielle v2) : chacune répond, avec son titre, le gabarit commun et sans lien vers un fichier .html. */
+/**
+ * Pages du site public (maquette officielle v2 et pages ajoutées dans son style) : chacune répond, avec son titre et
+ * le gabarit commun, sans lien vers un fichier .html de la maquette, sans script en ligne ni note de travail visible.
+ */
 class PagesPubliquesTest extends TestCase
 {
     public const PAGES = [
         '/' => 'ACEP Burkina — Votre réussite a un visage',
         '/credit' => 'Crédit — ACEP Burkina',
-        '/produits/credit-tpe' => 'Crédit TPE — ACEP Burkina',
         '/epargne' => 'Épargne — ACEP Burkina',
         '/services' => 'Services — ACEP Burkina',
         '/qui-sommes-nous' => 'Qui sommes-nous — ACEP Burkina',
         '/agences' => 'Agences — ACEP Burkina',
         '/actualites' => 'Actualités — ACEP Burkina',
         '/demande' => 'Demande et suivi — ACEP Burkina',
+        '/faq' => 'Questions fréquentes — ACEP Burkina',
+        '/contact' => 'Contact — ACEP Burkina',
+        '/documents' => 'Documents — ACEP Burkina',
+        '/recrutements' => 'Recrutements — ACEP Burkina',
+        '/mentions-legales' => 'Mentions légales — ACEP Burkina',
+        '/confidentialite' => 'Confidentialité — ACEP Burkina',
     ];
+
+    /** Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime). */
+    private const NOTES = '/(?<!Pièces )à fournir|à confirmer|à compléter|à préciser|à valider|emplacement du|captcha|\[(?:Nom|Taux|Année|Date limite|Type de contrat)\]/iu';
+
+    /** @return array<string, string> toutes les pages, fiches produits comprises */
+    private function toutesLesPages(): array
+    {
+        $fiches = [];
+        foreach (array_keys(CatalogueProduits::toutes()) as $slug) {
+            $fiches['/produits/'.$slug] = CatalogueProduits::trouver($slug)['titre'];
+        }
+
+        return self::PAGES + $fiches;
+    }
 
     public function test_chaque_page_repond_avec_le_gabarit_commun(): void
     {
-        foreach (self::PAGES as $chemin => $titre) {
+        foreach ($this->toutesLesPages() as $chemin => $titre) {
             $reponse = $this->get($chemin)->assertOk()
                 ->assertSee('<title>'.$titre, false)
                 ->assertSee('id="siteHeader"', false)
@@ -32,16 +55,41 @@ class PagesPubliquesTest extends TestCase
         }
     }
 
+    public function test_aucune_note_de_travail_visible(): void
+    {
+        foreach (array_keys($this->toutesLesPages()) as $chemin) {
+            $texte = html_entity_decode(strip_tags(str($this->get($chemin)->getContent())->after('<body')->toString()));
+            $this->assertDoesNotMatchRegularExpression(self::NOTES, $texte, "Note de travail visible dans $chemin");
+        }
+    }
+
+    public function test_les_onze_fiches_produits_et_une_fiche_inconnue(): void
+    {
+        $this->assertCount(11, CatalogueProduits::toutes());
+        $this->get('/produits/credit-tpe-plus')->assertSee('15 000 000 F')->assertSee('value="15000000"', false);
+        $this->get('/produits/epargne-projet')->assertSee('<option value="djigui" selected', false);
+        $this->get('/produits/inconnu')->assertNotFound()->assertSee('Cette page n’existe pas (ou plus)')->assertSee('id="siteHeader"', false);
+    }
+
     public function test_le_lien_actif_du_menu_suit_la_rubrique(): void
     {
         $entete = fn (string $chemin) => str($this->get($chemin)->getContent())->between('<header', '</header>')->toString();
         $this->assertStringContainsString('aria-current="page"', $entete('/epargne'));
+        $this->assertStringContainsString('aria-current="page"', $entete('/produits/depot-a-terme'));
         $this->assertStringNotContainsString('aria-current="page"', $entete('/demande'));
+    }
+
+    public function test_les_menus_menent_aux_nouvelles_pages(): void
+    {
+        $page = $this->get('/')->getContent();
+        foreach (['/produits/credit-pme', '/produits/epargne-education', '/produits/sms-banking', '/faq', '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite'] as $chemin) {
+            $this->assertStringContainsString('href="'.url($chemin).'"', $page, "Lien vers $chemin absent de l'accueil");
+        }
     }
 
     public function test_aucun_script_en_ligne(): void
     {
-        foreach (array_keys(self::PAGES) as $chemin) {
+        foreach (array_keys($this->toutesLesPages()) as $chemin) {
             $this->assertDoesNotMatchRegularExpression('/<script>(?!\s*<\/script>)/', $this->get($chemin)->getContent(), "Script en ligne dans $chemin");
         }
     }

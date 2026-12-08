@@ -49,15 +49,12 @@
 <input class="sr-only" id="dca-rccm" name="rccm" type="file" accept=".pdf,.jpg,.jpeg,.png" data-max-mb="5" aria-labelledby="dca-rccm-lbl">
 <p class="hint">Formats : .pdf, .jpg, .jpeg, .png · 5 Mo maximum.</p></div></fieldset><div class="space-y-4 rounded-2xl bg-cream p-4">
 <div data-field><label class="flex items-start gap-3 text-[13px] leading-relaxed"><input type="checkbox" name="consentement" required class="mt-0.5 h-5 w-5 shrink-0 accent-[#02564A]" data-msg="Votre accord est nécessaire pour traiter votre demande.">
-<span>J’accepte qu’ACEP Burkina traite ces informations pour étudier votre demande de crédit (conservation : 24 mois après le dernier contact), conformément à la <a href="{{ url('/qui-sommes-nous') }}#mentions" class="font-semibold text-brand underline">politique de confidentialité</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
-<div data-field class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-white p-3">
-<label class="flex items-center gap-3 text-[14px]"><input type="checkbox" name="captcha" required class="h-6 w-6 accent-[#02564A]" data-msg="Merci de confirmer que vous n’êtes pas un robot.">Je ne suis pas un robot</label>
-<span class="text-[10px] text-muted">Emplacement du captcha (reCAPTCHA / hCaptcha)</span></div>
+<span>J’accepte qu’ACEP Burkina traite ces informations pour étudier votre demande de crédit (conservation : 24 mois après le dernier contact), conformément à la <a href="{{ url('/confidentialite') }}" class="font-semibold text-brand underline">politique de confidentialité</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
 <p class="text-[11px] text-muted"><span class="req">*</span> Champs obligatoires. Vos informations sont conservées en cas d’erreur de saisie.</p>
 <p data-form-alert hidden role="alert" class="rounded-xl bg-[#FEF3F2] px-4 py-3 text-[13px] font-medium text-[#B42318]"></p></div><button type="submit" class="group inline-flex min-h-[50px] items-center gap-2 rounded-full bg-brand px-7 text-[14px] font-semibold text-white transition hover:bg-brand-deep">Envoyer ma demande<i class="ico " data-icon="send"></i></button></form><div data-success hidden class="rounded-3xl bg-mint-soft p-8 text-center" role="status">
 <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-[28px] text-white"><i class="ico " data-icon="check"></i></span>
 <h3 class="mt-5 text-[24px] font-semibold text-ink">Demande de crédit envoyée</h3>
-<p class="mx-auto mt-3 max-w-[520px] text-[14px] leading-relaxed text-muted">Votre demande est enregistrée et transmise à l’agence choisie. Un conseiller vous rappelle pour étudier votre projet [délai à confirmer par ACEP].</p>
+<p class="mx-auto mt-3 max-w-[520px] text-[14px] leading-relaxed text-muted">Votre demande est enregistrée et transmise à l’agence choisie. Un conseiller vous rappelle pour étudier votre projet.</p>
 <p class="mx-auto mt-5 inline-flex flex-wrap items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px]">Votre numéro : <strong class="font-semibold text-brand" data-ref></strong></p>
 <p class="mt-2 text-[11px] text-muted">Enregistré le <span data-when></span> · un accusé de réception vous est envoyé par e-mail ou SMS.</p>
 <a href="#" class="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-[13px] font-semibold text-white"><i class="ico " data-icon="smartphone"></i>Suivre ma demande sur ACEPBF Mobile</a>
@@ -87,10 +84,7 @@
 <input class="sr-only" id="doa-justificatif" name="justificatif" type="file" accept=".pdf,.jpg,.jpeg,.png" data-max-mb="5" aria-labelledby="doa-justificatif-lbl">
 <p class="hint">Formats : .pdf, .jpg, .jpeg, .png · 5 Mo maximum.</p></div></fieldset><div class="space-y-4 rounded-2xl bg-cream p-4">
 <div data-field><label class="flex items-start gap-3 text-[13px] leading-relaxed"><input type="checkbox" name="consentement" required class="mt-0.5 h-5 w-5 shrink-0 accent-[#02564A]" data-msg="Votre accord est nécessaire pour traiter votre demande.">
-<span>J’accepte qu’ACEP Burkina traite ces informations pour traiter votre demande d’ouverture de compte (conservation : 24 mois), conformément à la <a href="{{ url('/qui-sommes-nous') }}#mentions" class="font-semibold text-brand underline">politique de confidentialité</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
-<div data-field class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-white p-3">
-<label class="flex items-center gap-3 text-[14px]"><input type="checkbox" name="captcha" required class="h-6 w-6 accent-[#02564A]" data-msg="Merci de confirmer que vous n’êtes pas un robot.">Je ne suis pas un robot</label>
-<span class="text-[10px] text-muted">Emplacement du captcha (reCAPTCHA / hCaptcha)</span></div>
+<span>J’accepte qu’ACEP Burkina traite ces informations pour traiter votre demande d’ouverture de compte (conservation : 24 mois), conformément à la <a href="{{ url('/confidentialite') }}" class="font-semibold text-brand underline">politique de confidentialité</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
 <p class="text-[11px] text-muted"><span class="req">*</span> Champs obligatoires. Vos informations sont conservées en cas d’erreur de saisie.</p>
 <p data-form-alert hidden role="alert" class="rounded-xl bg-[#FEF3F2] px-4 py-3 text-[13px] font-medium text-[#B42318]"></p></div><button type="submit" class="group inline-flex min-h-[50px] items-center gap-2 rounded-full bg-brand px-7 text-[14px] font-semibold text-white transition hover:bg-brand-deep">Envoyer ma demande<i class="ico " data-icon="send"></i></button></form><div data-success hidden class="rounded-3xl bg-mint-soft p-8 text-center" role="status">
 <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-[28px] text-white"><i class="ico " data-icon="check"></i></span>
