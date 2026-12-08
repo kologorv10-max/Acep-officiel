@@ -1,0 +1,5 @@
+# Fichiers de travail
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
