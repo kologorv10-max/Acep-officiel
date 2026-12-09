@@ -8,6 +8,7 @@
         "controle:maquette": "node tests/navigateur/comparer-maquette.mjs",
         "controle:admin": "node tests/navigateur/back-office.mjs",
         "controle:editeur": "node tests/navigateur/editeur.mjs",
+        "controle:pages": "node tests/navigateur/comparer-pages.mjs",
         "controle": "node tests/navigateur/controle.mjs"
     },
     "devDependencies": {

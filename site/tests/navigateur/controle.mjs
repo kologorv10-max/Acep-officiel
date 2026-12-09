@@ -24,20 +24,37 @@ const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 let echecs = 0;
 const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉCHEC'}  ${l}`); };
 
+// Contrôle d'une page dans un nouvel onglet. Chrome sans interface perd parfois l'onglet pendant le chargement
+// (« Navigating frame was detached », constaté le 09/12/2026 une fois sur deux ou trois passes) : un second essai
+// dans un onglet neuf ; toute autre erreur, ou un second échec, arrête le contrôle.
+async function controlerPage(largeur, chemin) {
+  for (let essai = 1; ; essai++) {
+    const p = await nav.newPage();
+    await p.setViewport({ width: largeur, height: 900 });
+    const err = [];
+    p.on('pageerror', (e) => err.push(e.message));
+    p.on('response', (r) => r.status() >= 400 && r.url().startsWith(SITE) && err.push(r.status() + ' ' + r.url()));
+    try {
+      const r = await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 });
+      const info = await p.evaluate((motif) => ({
+        deborde: document.documentElement.scrollWidth > innerWidth + 1,
+        note: (document.body.innerText.match(new RegExp('.{0,30}(' + motif + ').{0,30}', 'i')) || [])[0],
+      }), NOTES.source);
+      await p.close();
+      return { statut: r.status(), err, ...info };
+    } catch (e) {
+      await p.close().catch(() => {});
+      if (essai > 1 || !/detached|disposed|Target closed|context was destroyed/i.test(e.message)) throw e;
+      console.log(`       (${largeur} ${chemin} : onglet perdu par Chrome, second essai)`);
+      await att(1000);
+    }
+  }
+}
+
 for (const largeur of LARGEURS) for (const chemin of PAGES) {
-  const p = await nav.newPage();
-  await p.setViewport({ width: largeur, height: 900 });
-  const err = [];
-  p.on('pageerror', (e) => err.push(e.message));
-  p.on('response', (r) => r.status() >= 400 && r.url().startsWith(SITE) && err.push(r.status() + ' ' + r.url()));
-  const r = await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 });
-  const info = await p.evaluate((motif) => ({
-    deborde: document.documentElement.scrollWidth > innerWidth + 1,
-    note: (document.body.innerText.match(new RegExp('.{0,30}(' + motif + ').{0,30}', 'i')) || [])[0],
-  }), NOTES.source);
-  const ok = r.status() === 200 && !err.length && !info.deborde && !info.note;
-  verifier(ok, `${largeur} ${chemin}${r.status() !== 200 ? ' statut ' + r.status() : ''}${err.length ? ' erreurs : ' + err.join(' | ') : ''}${info.deborde ? ' DÉBORDEMENT' : ''}${info.note ? ' note de travail : « ' + info.note.trim() + ' »' : ''}`);
-  await p.close();
+  const { statut, err, deborde, note } = await controlerPage(largeur, chemin);
+  const ok = statut === 200 && !err.length && !deborde && !note;
+  verifier(ok, `${largeur} ${chemin}${statut !== 200 ? ' statut ' + statut : ''}${err.length ? ' erreurs : ' + err.join(' | ') : ''}${deborde ? ' DÉBORDEMENT' : ''}${note ? ' note de travail : « ' + note.trim() + ' »' : ''}`);
 }
 
 // Éléments communs et interactions

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Policies\RolePolicy;
 use App\Support\DonneesSite;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -27,5 +28,10 @@ class AppServiceProvider extends ServiceProvider
             $site = DonneesSite::courantes();
             $vue->with(['site' => $site, 'parametres' => $site->parametres]);
         });
+
+        // Pages du code reprenables dans l'éditeur (App\Support\PagesRemplacables) : @bloc('type', [options]) rend un bloc
+        // de données (son repère pendant la reprise), @jeton('nom') une valeur des Paramètres (son jeton pendant la reprise)
+        Blade::directive('bloc', fn (string $arguments) => "<?php echo \\App\\Support\\BlocsDynamiques::directive({$arguments}); ?>");
+        Blade::directive('jeton', fn (string $arguments) => "<?php echo \\App\\Support\\Jetons::directive({$arguments}); ?>");
     }
 }

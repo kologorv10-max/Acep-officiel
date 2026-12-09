@@ -6,18 +6,26 @@ use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Actualités : liste /actualites (filtre ?categorie=, pagination) et article /actualites/{slug}. */
+/**
+ * Actualités : article /actualites/{slug}. La liste /actualites (filtre ?categorie=, pagination) est le bloc
+ * « actualites-liste » (partials/blocs/actualites-liste), servi par la page Actualités, du code ou de l'éditeur.
+ */
 class ArticleController extends Controller
 {
-    public function index(Request $request): View
+    /**
+     * Données de la liste : [« à la une » ou null, paginateur, catégorie choisie ou null]. « À la une » (sans filtre) :
+     * l'actualité marquée la plus récente, sinon la plus récente ; retirée de la grille sur toutes les pages, affichée
+     * en grand seulement sur la première.
+     *
+     * @return array{0: ?Article, 1: \Illuminate\Pagination\LengthAwarePaginator, 2: ?string}
+     */
+    public static function donneesListe(Request $request): array
     {
         $categorie = $request->query('categorie');
         if (! is_string($categorie) || ! array_key_exists($categorie, Article::CATEGORIES)) {
             $categorie = null;
         }
 
-        // « À la une » (sans filtre) : l'actualité marquée la plus récente, sinon la plus récente. Elle est retirée de
-        // la grille sur toutes les pages, et affichée en grand seulement sur la première.
         $une = $categorie === null
             ? (Article::visibles()->where('a_la_une', true)->first() ?? Article::visibles()->first())
             : null;
@@ -26,13 +34,14 @@ class ArticleController extends Controller
             ->when($categorie, fn ($q) => $q->where('categorie', $categorie))
             ->when($une, fn ($q) => $q->whereKeyNot($une->id))
             ->paginate(Article::PAR_PAGE)
-            ->withQueryString();
+            ->withPath(url()->current())
+            ->appends($categorie ? ['categorie' => $categorie] : []);
 
         if ($articles->currentPage() > 1) {
             $une = null;
         }
 
-        return view('pages.actualites', compact('articles', 'une', 'categorie'));
+        return [$une, $articles, $categorie];
     }
 
     public function show(string $slug): View

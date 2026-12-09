@@ -54,7 +54,8 @@ class BlocsDynamiques
             ],
             'documents' => [
                 'libelle' => 'Documents à télécharger', 'titre' => 'Documents à télécharger', 'ecran' => 'Contenus › Documents',
-                'aide' => 'Documents publiés (PDF), avec leur taille ; téléchargements comptés.', 'options' => [],
+                'aide' => 'Documents publiés (PDF), avec leur taille ; téléchargements comptés.',
+                'options' => ['titres' => ['Titres des documents', ['h3' => 'Sous le titre de la section', 'h2' => 'Directement sous le bandeau']]],
             ],
             'chiffres' => [
                 'libelle' => 'Chiffres clés', 'titre' => 'ACEP Burkina en chiffres', 'ecran' => 'Réglages › Paramètres du site › Chiffres clés',
@@ -68,7 +69,89 @@ class BlocsDynamiques
                 'libelle' => 'Offres d’emploi', 'titre' => 'Offres d’emploi', 'ecran' => 'Recrutement › Offres d’emploi', 'section' => true,
                 'aide' => 'Section complète : offres ouvertes en accordéon, puis les derniers recrutements clôturés.', 'options' => [],
             ],
+            // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
+            'simulateur-rapide' => [
+                'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Section « J’emprunte … sur … » de l’accueil : mensualité estimée au taux d’exemple, non contractuel.',
+            ],
+            'simulateur-credit' => [
+                'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Simulateur de la page Crédit : montant, durée, activité, mensualité et tableau d’amortissement.',
+            ],
+            'simulateur-epargne' => [
+                'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Contenus › Produits et services',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Simulateur de la page Épargne : dépôt, versements, durée, intérêts aux taux des formules.',
+            ],
+            'carte-agences' => [
+                'libelle' => 'Carte des agences', 'titre' => '', 'ecran' => 'Contenus › Agences',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Carte, liste filtrable par ville et « Agence la plus proche ». Une seule par page.',
+            ],
+            'faq-complete' => [
+                'libelle' => 'FAQ complète (recherche et thèmes)', 'titre' => '', 'ecran' => 'Contenus › FAQ',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Toutes les questions publiées, avec la recherche et le filtre par thème de la page FAQ.',
+            ],
+            'actualites-liste' => [
+                'libelle' => 'Liste des actualités (filtres et pages)', 'titre' => '', 'ecran' => 'Site web › Actualités',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Liste complète de la page Actualités : « À la une », filtre par catégorie, pages de 12.',
+            ],
+            'demande' => [
+                'libelle' => 'Demande de crédit et ouverture de compte', 'titre' => '', 'ecran' => 'Contenus › Agences (liste des agences)',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Formulaires de la page Demande (onglets Crédit / Compte) et suivi d’un dossier.',
+            ],
+            'formulaire-contact' => [
+                'libelle' => 'Formulaire de contact', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Coordonnées',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Coordonnées et formulaire « Écrivez-nous ».',
+            ],
+            'formulaire-signaler' => [
+                'libelle' => 'Formulaire « Signaler un problème »', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Coordonnées',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Formulaire de réclamation des pages Services et Contact.',
+            ],
+            'formulaire-candidature' => [
+                'libelle' => 'Formulaire de candidature', 'titre' => '', 'ecran' => 'Recrutement › Offres d’emploi',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Candidature en ligne (offre choisie ou candidature spontanée, CV).',
+            ],
+            // Posés seulement par la reprise d'une page du code (absents du panneau des blocs)
+            'simulateur-express' => [
+                'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'masque' => true, 'interactif' => true, 'section' => true, 'options' => [], 'aide' => 'Carte du simulateur dans le bandeau de l’accueil.',
+            ],
+            'faq-accueil' => [
+                'libelle' => 'Questions de l’accueil', 'titre' => '', 'ecran' => 'Contenus › FAQ (case « Accueil »)',
+                'masque' => true, 'section' => true, 'options' => [], 'aide' => 'Questions de la FAQ choisies pour l’accueil.',
+            ],
         ];
+    }
+
+    /** Repère d'un bloc, tel que l'éditeur l'enregistre. */
+    public static function repere(string $type, array $options = []): string
+    {
+        $attributs = collect($options)->map(fn ($v, $nom) => ' data-'.$nom.'="'.e((string) $v).'"')->implode('');
+
+        return '<div data-acep-bloc="'.e($type).'"'.$attributs.'></div>';
+    }
+
+    /** @bloc('type', [options]) des gabarits : le bloc rendu, ou son repère pendant la reprise dans l'éditeur. */
+    public static function directive(string $type, array $options = []): string
+    {
+        abort_unless(array_key_exists($type, self::definitions()), 500, "Bloc inconnu : {$type}");
+
+        return PagesRemplacables::enReprise() ? self::repere($type, $options) : self::rendre($type, $options);
+    }
+
+    /** Une page qui contient la carte des agences a besoin de Leaflet. */
+    public static function aBesoinDeLeaflet(string $html): bool
+    {
+        return str_contains($html, 'data-acep-bloc="carte-agences"');
     }
 
     /** Remplace les repères de blocs d'un HTML de page par leur contenu à jour. */
@@ -102,7 +185,10 @@ class BlocsDynamiques
         try {
             return view('partials.blocs.'.$type, ['options' => $valeurs, 'errors' => view()->shared('errors') ?? new ViewErrorBag])->render();
         } catch (Throwable $e) {
-            // Une liste en erreur ne doit pas casser toute la page
+            // Une liste en erreur ne doit pas casser toute la page (en développement : l'erreur s'affiche)
+            if (config('app.debug')) {
+                throw $e;
+            }
             Log::error("Bloc de données « {$type} » : ".$e->getMessage());
 
             return '';

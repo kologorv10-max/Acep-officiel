@@ -264,7 +264,7 @@ import { P, svg } from './icones.js';
       if (countEl) countEl.textContent = list.length;
       renderIcons(root);
       if (map) {
-        Object.entries(markers).forEach(([id, m]) => { const vis = list.some(a => a.id === id); vis ? m.addTo(map) : m.remove(); m.setIcon(L.divIcon({ className: '', html: `<div class="acep-pin ${id === S.sel ? 'on' : ''}"></div>`, iconSize: [28, 28], iconAnchor: [14, 14] })); });
+        Object.entries(markers).forEach(([id, m]) => { const vis = list.some(a => a.id === id); m.setIcon(epingle(id === S.sel)); vis ? m.addTo(map) : m.remove(); });
         if (fly && sel) { if (S.city === 'all' && !S.picked) map.fitBounds(L.latLngBounds(list.map(a => [a.lat, a.lng])), { padding: [40, 40] }); else map.flyTo([sel.lat, sel.lng], S.city === 'Ouagadougou' || S.picked ? 13 : 12, { duration: .6 }); }
       }
     };
@@ -283,11 +283,14 @@ import { P, svg } from './icones.js';
       }
     });
     search && search.addEventListener('input', () => { S.q = search.value; render(); });
+    function epingle(active) { return L.divIcon({ className: '', html: `<div class="acep-pin ${active ? 'on' : ''}"></div>`, iconSize: [28, 28], iconAnchor: [14, 14] }); }
     if (mapEl) {
       if (window.L) {
         map = L.map(mapEl, { scrollWheelZoom: false, zoomControl: true }).setView([12.37, -1.52], 7);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
-        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { title: 'Agence ' + a.nom, keyboard: true }).bindPopup(`<strong>Agence ${esc(a.nom)}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">Itinéraire</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
+        // Épingle ACEP dès la création : l'icône par défaut de Leaflet cherchait parfois ses images à la racine du site
+        // (/marker-icon.png, 404) quand la feuille de Leaflet n'était pas encore appliquée (constaté le 09/12/2026)
+        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: 'Agence ' + a.nom, keyboard: true }).bindPopup(`<strong>Agence ${esc(a.nom)}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">Itinéraire</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
       } else mapEl.innerHTML = '<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">Carte interactive indisponible hors connexion.</div>';
     }
     render();

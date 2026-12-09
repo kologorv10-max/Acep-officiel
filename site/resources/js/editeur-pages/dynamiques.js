@@ -11,6 +11,9 @@ const TYPE = 'acep-dynamique';
 const ICONES = {
     produits: 'wallet', agences: 'map-pin', actualites: 'file-text', faq: 'message-circle', documents: 'download',
     chiffres: 'trending-up', coordonnees: 'phone', offres: 'briefcase',
+    'simulateur-rapide': 'calculator', 'simulateur-credit': 'calculator', 'simulateur-epargne': 'coins',
+    'carte-agences': 'map', 'faq-complete': 'search', 'actualites-liste': 'file-search', demande: 'send',
+    'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user',
 };
 
 const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,6 +24,8 @@ export const STYLES_EDITEUR = `
 [data-acep-bloc] *{cursor:default}
 .acep-dyn-etiquette{position:absolute;top:-18px;left:8px;z-index:9;background:#02564a;color:#fff;font:600 11px/1 Poppins,sans-serif;padding:5px 9px;border-radius:12px}
 .acep-dyn-attente{padding:1.4rem;text-align:center;color:#4b5b57;font:13px Poppins,sans-serif;background:#f4f4f2;border-radius:12px}
+/* Simulateur express du bandeau de l'accueil : carte posée dans la rangée de photos */
+[data-acep-bloc="simulateur-express"]{display:contents}
 [data-acc].gjs-selected>.acc-panel,[data-acc]:has(.gjs-selected)>.acc-panel{grid-template-rows:1fr}
 `;
 
@@ -67,7 +72,8 @@ export function brancherBlocsDynamiques(editeur, config) {
                 try {
                     const reponse = await fetch(config.apercuBloc + '?' + params, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
                     const html = reponse.ok ? (await reponse.text()).trim() : '';
-                    this.el.innerHTML = '<span class="acep-dyn-etiquette">' + libelle + ' · mis à jour automatiquement</span>'
+                    const mention = definition?.interactif ? 'interactif sur le site (figé ici)' : 'mis à jour automatiquement';
+                    this.el.innerHTML = '<span class="acep-dyn-etiquette">' + libelle + ' · ' + mention + '</span>'
                         + (html || '<p class="acep-dyn-attente">Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.</p>');
                     // Icônes du site (dessinées par site.js sur le site public)
                     this.el.querySelectorAll('i[data-icon]').forEach((i) => { i.innerHTML = svg(i.dataset.icon); });
@@ -79,11 +85,12 @@ export function brancherBlocsDynamiques(editeur, config) {
     });
 
     // Contenu posé : une section du site avec un titre modifiable et le repère ; section complète : le repère seul
-    Object.entries(definitions).forEach(([type, definition]) => {
+    // Blocs « masque » : posés seulement par la reprise d'une page du code (pas dans le panneau des blocs)
+    Object.entries(definitions).filter(([, d]) => !d.masque).forEach(([type, definition]) => {
         const repere = '<div data-acep-bloc="' + type + '"></div>';
         editeur.Blocks.add('acep-donnees-' + type, {
             label: definition.libelle,
-            category: CATEGORIES.donnees,
+            category: CATEGORIES[definition.famille] || CATEGORIES.donnees,
             media: vignette(ICONES[type] || 'list'),
             attributes: { title: definition.aide + ' Contenu géré dans : ' + definition.ecran + '.' },
             content: definition.section ? repere

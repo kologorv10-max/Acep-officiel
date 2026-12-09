@@ -4,28 +4,33 @@ use Illuminate\Support\Facades\Route;
 
 /*
  * Site public, d'après la maquette officielle v2 (pages importées par outils/importer-maquette.mjs, puis modifiées
- * dans les vues). Pages encore statiques : elles seront branchées sur la base au fil des étapes.
+ * dans les vues). Parties tirées de la base ou interactives : directives @bloc ; valeurs des Paramètres : @jeton.
+ *
+ * Pages reprenables dans l'éditeur visuel (App\Support\PagesRemplacables) : servies par l'éditeur une fois publiées, à
+ * la même adresse (sinon le gabarit Blade).
  */
-Route::view('/', 'pages.accueil')->name('accueil');
-Route::view('/credit', 'pages.credit')->name('credit');
-Route::get('/produits/{slug}', [App\Http\Controllers\ProduitController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('produits.show');
-Route::view('/epargne', 'pages.epargne')->name('epargne');
-Route::view('/services', 'pages.services')->name('services');
-Route::view('/qui-sommes-nous', 'pages.qui-sommes-nous')->name('qui-sommes-nous');
-Route::view('/agences', 'pages.agences')->name('agences');
-Route::get('/actualites', [App\Http\Controllers\ArticleController::class, 'index'])->name('actualites');
-Route::get('/actualites/{slug}', [App\Http\Controllers\ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('actualites.show');
-Route::view('/demande', 'pages.demande')->name('demande');
+Route::middleware(App\Http\Middleware\ServirPageEditeur::class)->group(function () {
+    Route::view('/', 'pages.accueil')->name('accueil');
+    Route::view('/credit', 'pages.credit')->name('credit');
+    Route::get('/produits/{slug}', [App\Http\Controllers\ProduitController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('produits.show');
+    Route::view('/epargne', 'pages.epargne')->name('epargne');
+    Route::view('/services', 'pages.services')->name('services');
+    Route::view('/qui-sommes-nous', 'pages.qui-sommes-nous')->name('qui-sommes-nous');
+    Route::view('/agences', 'pages.agences')->name('agences');
+    Route::view('/actualites', 'pages.actualites')->name('actualites');
+    Route::get('/actualites/{slug}', [App\Http\Controllers\ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('actualites.show');
+    Route::view('/demande', 'pages.demande')->name('demande');
 
-// Pages absentes de la maquette, dessinées avec ses éléments
-Route::view('/faq', 'pages.faq')->name('faq');
-Route::view('/contact', 'pages.contact')->name('contact');
-Route::view('/documents', 'pages.documents')->name('documents');
-Route::get('/documents/{slug}/telecharger', [App\Http\Controllers\DocumentController::class, 'telecharger'])->where('slug', '[a-z0-9-]+')->name('documents.telecharger');
-Route::view('/recrutements', 'pages.recrutements')->name('recrutements');
-Route::get('/recrutements/{slug}', [App\Http\Controllers\OffreEmploiController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('recrutements.show');
-Route::view('/mentions-legales', 'pages.mentions-legales')->name('mentions-legales');
-Route::view('/confidentialite', 'pages.confidentialite')->name('confidentialite');
+    // Pages absentes de la maquette, dessinées avec ses éléments
+    Route::view('/faq', 'pages.faq')->name('faq');
+    Route::view('/contact', 'pages.contact')->name('contact');
+    Route::view('/documents', 'pages.documents')->name('documents');
+    Route::get('/documents/{slug}/telecharger', [App\Http\Controllers\DocumentController::class, 'telecharger'])->where('slug', '[a-z0-9-]+')->name('documents.telecharger');
+    Route::view('/recrutements', 'pages.recrutements')->name('recrutements');
+    Route::get('/recrutements/{slug}', [App\Http\Controllers\OffreEmploiController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('recrutements.show');
+    Route::view('/mentions-legales', 'pages.mentions-legales')->name('mentions-legales');
+    Route::view('/confidentialite', 'pages.confidentialite')->name('confidentialite');
+});
 
 // Éditeur visuel (back office) : enregistrement en JSON, aperçu du brouillon, envoi d'images vers la médiathèque
 Route::middleware('auth')->group(function () {

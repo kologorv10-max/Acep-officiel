@@ -11,10 +11,11 @@ export const CATEGORIES = {
     images: 'Images',
     sections: 'Sections ACEP',
     donnees: 'Données du site ↻',
+    outils: 'Simulateurs, carte et formulaires ↻',
     modeles: 'Mes sections modèles',
 };
 
-export const ORDRE_CATEGORIES = [CATEGORIES.mise, CATEGORIES.textes, CATEGORIES.images, CATEGORIES.sections, CATEGORIES.donnees, CATEGORIES.modeles];
+export const ORDRE_CATEGORIES = [CATEGORIES.mise, CATEGORIES.textes, CATEGORIES.images, CATEGORIES.sections, CATEGORIES.donnees, CATEGORIES.outils, CATEGORIES.modeles];
 
 const bouton = (texte = 'Texte du bouton', style = 'vert') => style === 'mint'
     ? `<a href="#" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-mint px-6 text-[14px] font-semibold text-brand-deep transition hover:-translate-y-0.5 hover:bg-mint-hover">${texte}<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>`

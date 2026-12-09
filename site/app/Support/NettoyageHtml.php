@@ -87,7 +87,8 @@ class NettoyageHtml
             $sortie .= $document->saveHTML($enfant);
         }
 
-        return $sortie;
+        // Jetons dans une adresse (href="{telephone_lien}") : libxml les écrit %7Btelephone_lien%7D
+        return (string) preg_replace('/%7B([a-z_]+)%7D/', '{$1}', $sortie);
     }
 
     public static function css(?string $css): string

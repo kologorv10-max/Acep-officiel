@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\NettoyageHtml;
+use App\Support\PagesRemplacables;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -98,7 +99,43 @@ class PageSite extends Model
 
     public function url(): string
     {
-        return url('/'.$this->slug);
+        return url($this->estReprise() ? PagesRemplacables::chemin($this->slug) : '/'.$this->slug);
+    }
+
+    /** Page du code reprise dans l'éditeur (servie à son adresse d'origine ; adresse non modifiable). */
+    public function estReprise(): bool
+    {
+        return PagesRemplacables::existe($this->slug);
+    }
+
+    /**
+     * Reprend une page du code dans l'éditeur : son gabarit devient le brouillon (repères des blocs de données, jetons).
+     * Page déjà reprise : inchangée, sauf $remplacer (brouillon refait d'après le gabarit) ; à la corbeille : restaurée.
+     */
+    public static function reprendre(string $slug, bool $publier = false, bool $remplacer = false, ?int $auteur = null): self
+    {
+        $page = static::withTrashed()->where('slug', $slug)->first();
+        $nouvelle = ! $page;
+        if ($page?->trashed()) {
+            $page->restore();
+            $remplacer = true;
+        }
+        if ($nouvelle || $remplacer) {
+            $import = PagesRemplacables::importer($slug);
+            $page ??= new static(['slug' => $slug, 'user_id' => $auteur, 'publie' => false]);
+            $page->setTranslation('titre', 'fr', $import['titre']);
+            $page->setTranslation('meta_description', 'fr', mb_substr($import['description'], 0, 160));
+            $page->setTranslation('brouillon_html', 'fr', $import['html']);
+            $page->setTranslation('brouillon_css', 'fr', '');
+            // Projet vide : l'éditeur part du HTML
+            $page->setTranslation('brouillon_projet', 'fr', '');
+            $page->save();
+        }
+        if ($publier) {
+            $page->publier('fr', $auteur);
+        }
+
+        return $page;
     }
 
     /** Identifiant de l'enveloppe de la page (cadre de l'éditeur et page publique). */

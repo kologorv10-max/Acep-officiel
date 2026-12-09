@@ -81,13 +81,17 @@ class PageSiteResource extends Resource
                 TextInput::make('slug')->label('Adresse de la page')->prefix(url('/').'/')->required()->maxLength(80)
                     ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                     ->unique(ignoreRecord: true)
-                    ->rule(fn () => function (string $attribut, $valeur, Closure $echec) {
-                        if (PageSite::adresseOccupee((string) $valeur)) {
+                    ->rule(fn (?PageSite $record) => function (string $attribut, $valeur, Closure $echec) use ($record) {
+                        if (! $record?->estReprise() && PageSite::adresseOccupee((string) $valeur)) {
                             $echec('Cette adresse est déjà utilisée par une page du site. Choisissez-en une autre.');
                         }
                     })
                     ->validationMessages(['regex' => 'Lettres minuscules sans accents, chiffres et tirets seulement (exemple : nos-engagements).'])
-                    ->helperText('Une page déjà diffusée ne doit plus changer d’adresse.'),
+                    // Page du code reprise dans l'éditeur : servie à son adresse d'origine, qui ne change pas
+                    ->disabled(fn (?PageSite $record) => (bool) $record?->estReprise())->dehydrated(fn (?PageSite $record) => ! $record?->estReprise())
+                    ->helperText(fn (?PageSite $record) => $record?->estReprise()
+                        ? 'Page du site reprise dans l’éditeur : elle reste à son adresse d’origine, '.$record->url().'.'
+                        : 'Une page déjà diffusée ne doit plus changer d’adresse.'),
                 Textarea::make('meta_description')->label('Description pour les moteurs de recherche')->rows(2)->maxLength(160)
                     ->helperText('160 caractères au plus : le résumé affiché par Google sous le titre.'),
             ]),

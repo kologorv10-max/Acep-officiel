@@ -42,6 +42,11 @@
         #ed-traits .gjs-field-wrp { width: 100%; }
         .ed-recherche-blocs { display: block; width: calc(100% - 1.6rem); margin: .8rem; padding: 8px 10px; border: 1px solid #c9d0ce; border-radius: 8px; font: inherit; font-size: 13px; color: #1e2b28; background: #fff; }
         .ed-astuce { margin: .8rem; padding: .7rem .8rem; border-radius: 10px; background: #e3f5f3; font-size: 12px; color: #4b5b57; line-height: 1.45; }
+        .ed-jetons summary { cursor: pointer; font-weight: 600; color: #02564a; }
+        .ed-jetons p { margin: .5rem 0; }
+        .ed-jetons dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; }
+        .ed-jetons dt { font-family: ui-monospace, monospace; color: #02564a; }
+        .ed-jetons dd { margin: 0; overflow-wrap: anywhere; }
         .ed-vide { padding: 1.2rem .9rem; font-size: 12.5px; color: #4b5b57; }
         .ed-canevas { flex: 1; min-width: 0; position: relative; }
         .ed-canevas #gjs { height: 100%; }
@@ -107,6 +112,13 @@
                     <div data-panneau="blocs">
                         <div id="ed-blocs"></div>
                         <p class="ed-astuce">Cliquez sur un bloc pour l'ajouter après l'élément sélectionné (ou en bas de la page), ou faites-le glisser à l'endroit voulu. Cliquez sur un texte de la page pour le modifier directement.</p>
+                        {{-- Jetons des pages reprises du code : remplacés sur le site par les valeurs des Réglages (App\Support\Jetons) --}}
+                        <details class="ed-astuce ed-jetons">
+                            <summary>Mots entre accolades : {telephone}, {agences}…</summary>
+                            <p>Sur le site, ils sont remplacés par la valeur à jour des Réglages ou de l'écran Agences. Écrivez-les tels quels dans un texte ou une adresse de lien.</p>
+                            <dl>@foreach (\App\Support\Jetons::valeurs() as $nom => $valeur)<dt>{{ '{'.$nom.'}' }}</dt><dd>{{ $valeur !== '' ? $valeur : '(vide)' }}</dd>@endforeach</dl>
+                        </details>
+                        <p class="ed-astuce">Blocs marqués « interactif sur le site » (simulateurs, carte, formulaires) : figés dans l'éditeur, ils fonctionnent sur la page en ligne (bouton « Aperçu »).</p>
                     </div>
                     <div data-panneau="reglages" hidden>
                         <p class="ed-vide" id="ed-rien">Cliquez sur un élément de la page pour voir ses réglages.</p>
