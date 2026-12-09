@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Requests\Formulaires;
+
+use App\Rules\Turnstile;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Base des formulaires publics (étape 5) : textes nettoyés avant validation (espaces superflus, octets non UTF-8 des
+ * robots et clients mal configurés), protections communes (champ piège, Cloudflare Turnstile, consentement) et retour
+ * au formulaire envoyé (champ caché « _formulaire » = identifiant du formulaire dans la page) quand JavaScript est absent.
+ */
+abstract class FormulairePublicRequest extends FormRequest
+{
+    /** Le formulaire comporte-t-il la case de consentement (tous sauf « Être rappelé ») ? */
+    protected bool $consentement = true;
+
+    public const REGLE_TELEPHONE = 'regex:/^\+?[\d\s.()-]{8,20}$/';
+
+    abstract protected function reglesPropres(): array;
+
+    public function rules(): array
+    {
+        return [
+            ...$this->reglesPropres(),
+            ...($this->consentement ? ['consentement' => ['accepted']] : []),
+            // Pot de miel : champ invisible que seuls les robots remplissent
+            'site_web' => ['prohibited'],
+            'cf-turnstile-response' => Turnstile::regles(),
+            '_formulaire' => ['nullable', 'string', 'regex:/^[a-z][a-z-]{0,30}$/'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'consentement.accepted' => 'Votre accord est nécessaire pour traiter votre demande.',
+            'site_web.prohibited' => 'Envoi refusé.',
+            'cf-turnstile-response.required' => Turnstile::MESSAGE_ABSENT,
+            'telephone.regex' => 'Numéro invalide (ex. : +226 70 00 00 00).',
+            'email.email' => 'Adresse e-mail invalide (ex. : nom@domaine.com).',
+            '*.mimes' => 'Format non accepté. Formats autorisés : :values.',
+            ...collect(['cnib', 'rccm', 'piece_identite', 'justificatif', 'piece', 'cv', 'lettre'])
+                ->mapWithKeys(fn (string $champ) => [$champ.'.max' => 'Fichier trop lourd : 5 Mo maximum.', $champ.'.uploaded' => 'Le fichier n’a pas pu être envoyé (5 Mo maximum).'])->all(),
+            '*.max' => 'Trop long : :max caractères au maximum.',
+            '*.min' => 'Au moins :min caractères.',
+            '*.required' => 'Ce champ est obligatoire.',
+            '*.in' => 'Veuillez choisir une option de la liste.',
+            '*.exists' => 'Veuillez choisir une option de la liste.',
+        ];
+    }
+
+    /** Fichier joint : formats et 5 Mo au plus (contenu vérifié, pas seulement l'extension). */
+    protected static function fichier(array $extensions, bool $obligatoire = false): array
+    {
+        return [$obligatoire ? 'required' : 'nullable', 'file', 'mimes:'.implode(',', $extensions), 'max:5120'];
+    }
+
+    protected static function agence(bool $obligatoire = true): array
+    {
+        return [$obligatoire ? 'required' : 'nullable', 'string', Rule::exists('agences', 'slug')->where('publie', true)];
+    }
+
+    protected static function nom(): array
+    {
+        return ['required', 'string', 'max:120'];
+    }
+
+    protected static function telephone(): array
+    {
+        return ['required', 'string', self::REGLE_TELEPHONE];
+    }
+
+    protected static function email(bool $obligatoire = false): array
+    {
+        return [$obligatoire ? 'required' : 'nullable', 'email', 'max:190'];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(collect($this->except(['_token']))
+            ->filter(fn ($valeur) => is_string($valeur))
+            ->map(fn (string $valeur) => trim(mb_scrub($valeur, 'UTF-8')))
+            ->all());
+    }
+
+    /** Sans JavaScript : retour à la page du formulaire, à son emplacement. */
+    protected function getRedirectUrl(): string
+    {
+        $formulaire = (string) $this->input('_formulaire');
+
+        return strtok(parent::getRedirectUrl(), '#').(preg_match('/^[a-z][a-z-]{0,30}$/', $formulaire) ? '#'.$formulaire : '');
+    }
+}

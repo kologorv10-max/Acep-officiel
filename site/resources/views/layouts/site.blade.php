@@ -26,6 +26,10 @@
   @if (filled($couleursSite = \App\Support\CouleursSite::css($parametres)))
   <style>{!! $couleursSite !!}</style>
   @endif
+  @if (\App\Support\Formulaires::turnstileActif())
+  {{-- Anti-robot des formulaires (Cloudflare Turnstile invisible) : widget rendu par le script du site à l'envoi --}}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  @endif
   @stack('head')
 </head>
 <body class="bg-white font-sans text-ink">

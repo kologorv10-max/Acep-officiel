@@ -44,7 +44,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/apercu/actualites/{article:id}/{langue}', [App\Http\Controllers\ArticleController::class, 'apercu'])->name('articles.apercu');
     Route::post('/admin/produits/{produit:id}/contenu', [App\Http\Controllers\ContenuEditeurController::class, 'produit'])->name('produits.enregistrer');
     Route::get('/admin/apercu/produits/{produit:id}/{langue}', [App\Http\Controllers\ProduitController::class, 'apercu'])->name('produits.apercu');
+    // Fichiers privés des dossiers (pièces jointes, CV) : droit de consulter le dossier
+    Route::get('/admin/fichiers/{media}', App\Http\Controllers\TelechargementPriveController::class)->name('fichiers.prives');
 });
+
+// Formulaires du site (étape 5) : dépôt d'un dossier numéroté, suivi par numéro et téléphone ; limités par adresse IP
+Route::middleware('throttle:formulaires')->prefix('formulaires')->name('formulaires.')
+    ->controller(App\Http\Controllers\FormulaireController::class)->group(function () {
+        Route::post('/rappel', 'rappel')->name('rappel');
+        Route::post('/credit', 'credit')->name('credit');
+        Route::post('/compte', 'compte')->name('compte');
+        Route::post('/contact', 'contact')->name('contact');
+        Route::post('/signalement', 'signalement')->name('signalement');
+        Route::post('/candidature', 'candidature')->name('candidature');
+    });
+Route::post('/formulaires/suivi', [App\Http\Controllers\FormulaireController::class, 'suivi'])->middleware('throttle:suivi')->name('formulaires.suivi');
 
 // Pages construites avec l'éditeur visuel : /{slug}, déclarée en dernier (les pages du code passent avant)
 Route::get('/{pageSite:slug}', [App\Http\Controllers\PageSiteController::class, 'show'])

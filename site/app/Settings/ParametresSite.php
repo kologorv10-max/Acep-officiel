@@ -16,6 +16,9 @@ class ParametresSite extends Settings
     public string $whatsapp;
     public string $email_contact;
     public string $email_clients;
+    // Services alertés des dossiers déposés sur le site (étape 5) : « Être rappelé », crédit, compte ; candidatures
+    public string $email_demandes;
+    public string $email_recrutement;
     public string $adresse_siege;
 
     // Horaires du réseau (HH:MM)

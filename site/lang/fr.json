@@ -1,0 +1,12 @@
+{
+    "Hello!": "Bonjour,",
+    "Regards,": "Cordialement,",
+    "Whoops!": "Oups !",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Si le bouton « :actionText » ne fonctionne pas, copiez et collez l'adresse ci-dessous dans votre navigateur :",
+    "All rights reserved.": "Tous droits réservés.",
+    "Reset Password Notification": "Réinitialisation de votre mot de passe du back office ACEP Burkina",
+    "You are receiving this email because we received a password reset request for your account.": "Vous recevez ce message parce qu'une réinitialisation du mot de passe de votre compte a été demandée.",
+    "Reset Password": "Choisir un nouveau mot de passe",
+    "This password reset link will expire in :count minutes.": "Ce lien est valable :count minutes.",
+    "If you did not request a password reset, no further action is required.": "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé."
+}

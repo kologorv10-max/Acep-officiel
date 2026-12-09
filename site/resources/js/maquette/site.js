@@ -157,23 +157,74 @@ import { P, svg } from './icones.js';
     if (first) { first.focus(); const live = $('[data-form-alert]', scope.closest('form') || scope); if (live) { live.hidden = false; live.textContent = 'Certains champs sont à corriger. Vos informations ont été conservées.'; } }
     return !first;
   };
-  const ref = p => `${p}-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}`;
+  /* Envoi au serveur (étape 5) : dossier numéroté, accusé de réception par e-mail, alerte au service. Le numéro et la
+     date du serveur s'affichent dans l'encadré de confirmation de la maquette ; les erreurs du serveur sous les champs. */
+  const alerte = (form, msg) => { const live = $('[data-form-alert]', form); if (live) { live.hidden = !msg; live.textContent = msg || ''; } };
+  // Cloudflare Turnstile (invisible) : widget rendu dès que le visiteur commence à remplir le formulaire (le jeton est
+  // prêt à l'envoi), attendu au besoin à l'envoi ; jeton à usage unique, renouvelé après chaque envoi.
+  const scriptTurnstile = () => new Promise(resolve => {
+    let n = 0; const t = () => (window.turnstile || ++n > 50) ? resolve(!!window.turnstile) : setTimeout(t, 200); t();
+  });
+  const rendreTurnstile = w => {
+    if (w.dataset.widget || !window.turnstile) return;
+    const fin = () => { w._attenteJeton = false; if (w._fin) w._fin(); };
+    w._attenteJeton = true;
+    w.dataset.widget = window.turnstile.render(w, { sitekey: w.dataset.sitekey, appearance: 'interaction-only', language: 'fr', callback: fin, 'error-callback': fin });
+  };
+  const preparerTurnstile = form => { const w = $('.cf-turnstile', form); if (w) scriptTurnstile().then(() => rendreTurnstile(w)); };
+  const jetonTurnstile = form => new Promise(async resolve => {
+    const w = $('.cf-turnstile', form);
+    if (!w || !(await scriptTurnstile())) return resolve();
+    const champ = () => $('[name="cf-turnstile-response"]', w);
+    if (champ() && champ().value) return resolve();
+    const limite = setTimeout(() => { w._fin = null; resolve(); }, 20000);
+    w._fin = () => { clearTimeout(limite); w._fin = null; resolve(); };
+    if (!w.dataset.widget) rendreTurnstile(w);
+    else if (!w._attenteJeton) { w._attenteJeton = true; window.turnstile.reset(w.dataset.widget); }
+  });
+  const envoyer = async form => {
+    const bouton = $('button[type="submit"]', form);
+    if (form._enCours) return; form._enCours = true; if (bouton) { bouton.disabled = true; bouton.setAttribute('aria-busy', 'true'); }
+    alerte(form, '');
+    try {
+      await jetonTurnstile(form);
+      const rep = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      const data = await rep.json().catch(() => ({}));
+      if (rep.status === 201) {
+        const ok = form.dataset.success ? $(form.dataset.success) : ($('[data-success]', form.parentElement) || $('[data-success]', form.closest('[data-panel]') || form.closest('section') || document));
+        $$('[data-ref]', ok || document).forEach(n => n.textContent = data.numero);
+        $$('[data-echo]', ok || document).forEach(n => { const f = form.elements[n.dataset.echo]; n.textContent = f ? f.value : ''; });
+        const when = $('[data-when]', ok || document); if (when) when.textContent = data.enregistre_le;
+        form.hidden = true; if (ok) { ok.hidden = false; ok.setAttribute('tabindex', '-1'); ok.focus(); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        document.dispatchEvent(new CustomEvent('acep:formulaire-envoye', { detail: { formulaire: form.id, numero: data.numero } }));
+      } else if (rep.status === 422 && data.errors) {
+        let premier = null; const autres = [];
+        Object.entries(data.errors).forEach(([nom, msgs]) => {
+          const f = form.elements[nom]; const champ = f && (f instanceof RadioNodeList ? f[0] : f);
+          if (champ && champ.type !== 'hidden' && !champ.closest('[aria-hidden="true"]')) { setErr(champ, msgs[0]); premier = premier || champ; } else autres.push(msgs[0]);
+        });
+        alerte(form, ['Certains champs sont à corriger. Vos informations ont été conservées.', ...autres].join(' '));
+        if (premier) premier.focus();
+      } else if (rep.status === 419) alerte(form, 'La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).');
+      else alerte(form, data.message && rep.status === 429 ? data.message : 'L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.');
+    } catch (err) {
+      alerte(form, 'Connexion impossible : vérifiez votre accès à Internet puis réessayez. Vos informations ont été conservées.');
+    } finally {
+      form._enCours = false; if (bouton) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); }
+      const w = $('.cf-turnstile', form); if (w && w.dataset.widget && window.turnstile) { w._attenteJeton = true; window.turnstile.reset(w.dataset.widget); }
+    }
+  };
   const initForms = () => $$('form[data-form]').forEach(form => {
     form.noValidate = true;
+    if (form.getAttribute('action')) form.addEventListener('focusin', () => preparerTurnstile(form), { once: true });
     form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) setErr(e.target, check(e.target)); });
     form.addEventListener('change', e => { if (e.target.type === 'file') { setErr(e.target, check(e.target)); const n = $(`[data-file-name="${e.target.name}"]`, form); if (n) n.textContent = e.target.files[0] ? e.target.files[0].name : 'Aucun fichier choisi'; } });
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!validate(form)) return;
       if (form.elements.site_web && form.elements.site_web.value) return; // anti-spam invisible (champ piège)
-      // Production : envoi au back-office (Laravel), enregistrement horodaté, notification au service, e-mail d'accusé.
-      const r = ref(form.dataset.refPrefix || 'ACEP');
-      const ok = form.dataset.success ? $(form.dataset.success) : ($('[data-success]', form.parentElement) || $('[data-success]', form.closest('[data-panel]') || form.closest('section') || document));
-      $$('[data-ref]', ok || document).forEach(n => n.textContent = r);
-      $$('[data-echo]', ok || document).forEach(n => { const f = form.elements[n.dataset.echo]; n.textContent = f ? f.value : ''; });
-      const when = $('[data-when]', ok || document); if (when) when.textContent = new Date().toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
-      form.hidden = true; if (ok) { ok.hidden = false; ok.setAttribute('tabindex', '-1'); ok.focus(); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      try { const k = 'acep-' + (form.dataset.refPrefix || 'form'); const list = JSON.parse(localStorage.getItem(k) || '[]'); list.push({ ref: r, date: Date.now() }); localStorage.setItem(k, JSON.stringify(list)); } catch (err) {}
+      if (!form.getAttribute('action')) return; // formulaire figé (aperçu de l'éditeur)
+      envoyer(form);
     });
     $$('[data-reset-form]').forEach(b => b.addEventListener('click', () => { const f = $(b.dataset.resetForm); if (!f) return; f.reset(); f.hidden = false; b.closest('[data-success]').hidden = true; const s = f.querySelector('[data-steps]') || (f.matches('[data-steps]') ? f : null); if (s && s._show) s._show(0); }));
   });
@@ -297,10 +348,28 @@ import { P, svg } from './icones.js';
   });
 
   /* ---------------- Suivi d'une réclamation (EX 4.7.1 / 4.7.2) ---------------- */
-  const initTrack = () => $$('form[data-track]').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault(); const inp = $('input', f), out = $('[data-track-result]', f.parentElement), v = inp.value.trim().toUpperCase();
-    if (!/^(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}$/.test(v)) { setErr(inp, 'Numéro attendu au format ACEP-2026-123456 (reçu par SMS).'); out.hidden = true; return; }
-    setErr(inp, ''); $('[data-track-ref]', out).textContent = v; out.hidden = false;
+  // Numéro et téléphone donnés au dépôt ; le serveur ne renvoie que les étapes et messages visibles du client.
+  const ETAT_ETAPE = { fait: 'bg-brand text-white', en_cours: 'bg-mint text-brand-deep', a_venir: 'bg-white text-muted' };
+  const initTrack = () => $$('form[data-track]').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const num = f.elements.numero, tel = f.elements.telephone, out = $('[data-track-result]', f.parentElement), v = num.value.trim().toUpperCase();
+    let erreur = false;
+    if (!/^(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}$/.test(v)) { setErr(num, 'Numéro attendu au format CRE-2026-000123.'); erreur = true; } else setErr(num, '');
+    if (!/^[+\d][\d\s.()-]{7,}$/.test(tel.value.trim())) { setErr(tel, 'Saisissez le téléphone donné lors de votre demande.'); erreur = true; } else setErr(tel, '');
+    if (erreur) { out.hidden = true; (num.getAttribute('aria-invalid') ? num : tel).focus(); return; }
+    try {
+      const rep = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      const d = await rep.json().catch(() => ({}));
+      if (d.trouve) {
+        out.innerHTML = `<p class="text-[13px] text-muted">Dossier <strong class="text-ink" data-track-ref>${esc(d.numero)}</strong> · <span data-track-type>${esc(d.type)}</span></p>
+          <p class="mt-1 text-[15px] font-semibold text-ink" data-track-statut>${esc(d.statut)}</p>
+          <ol data-track-etapes class="mt-4 grid grid-cols-4 gap-2 text-center text-[11px] font-semibold">${d.etapes.map(x => `<li class="flex flex-col items-center gap-1.5"><span class="grid h-11 w-11 place-items-center rounded-full text-[18px] ${ETAT_ETAPE[x.etat]}"><i class="ico " data-icon="${esc(x.icone)}"></i></span>${esc(x.libelle)}</li>`).join('')}</ol>
+          ${d.messages.map(m => `<p class="mt-3 rounded-2xl bg-white p-3 text-[13px]"><span class="block text-[11px] text-muted">${esc(m.date)}</span>${esc(m.texte)}</p>`).join('')}`;
+      } else out.innerHTML = `<p class="text-[13px] font-medium text-[#B42318]" data-track-message>${esc(d.message || (rep.status === 429 ? 'Trop de recherches : réessayez dans une minute.' : 'La recherche n’a pas abouti. Réessayez dans un instant.'))}</p>`;
+    } catch (err) {
+      out.innerHTML = '<p class="text-[13px] font-medium text-[#B42318]" data-track-message>Connexion impossible : vérifiez votre accès à Internet puis réessayez.</p>';
+    }
+    out.hidden = false; renderIcons(out);
   }));
 
   /* ---------------- Chatbot (EX 4.10.2) : réponses issues de la FAQ, puis orientation ---------------- */
@@ -348,11 +417,9 @@ import { P, svg } from './icones.js';
     const q = new URLSearchParams(location.search);
     if (location.hash === '#etre-rappele' && !document.getElementById('etre-rappele')) open();
     if (q.get('demo') === 'formulaire') open('commerce');
-    if (q.get('demo') === 'confirmation') { // aperçu direct de l'écran de confirmation
-      const f = $('#cb-drawer'), ok = $('#cb-drawer-ok'); f.hidden = true; ok.hidden = false;
-      $$('[data-ref]', ok).forEach(n => n.textContent = ref('ACEP')); $$('[data-when]', ok).forEach(n => n.textContent = new Date().toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }));
-      open();
-    }
+    // Retour du serveur (envoi sans le script, ou erreurs) : le tiroir se rouvre sur la confirmation ou les erreurs
+    const okTiroir = $('#cb-drawer-ok'), alerteTiroir = $('#cb-drawer [data-form-alert]');
+    if ((okTiroir && !okTiroir.hidden) || (alerteTiroir && !alerteTiroir.hidden)) open();
   };
 
   /* ---------------- Images : repli si une image manque ---------------- */

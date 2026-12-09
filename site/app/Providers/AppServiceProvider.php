@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Policies\RolePolicy;
 use App\Support\DonneesSite;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -35,5 +38,20 @@ class AppServiceProvider extends ServiceProvider
         // de données (son repère pendant la reprise), @jeton('nom') une valeur des Paramètres (son jeton pendant la reprise)
         Blade::directive('bloc', fn (string $arguments) => "<?php echo \\App\\Support\\BlocsDynamiques::directive({$arguments}); ?>");
         Blade::directive('jeton', fn (string $arguments) => "<?php echo \\App\\Support\\Jetons::directive({$arguments}); ?>");
+
+        // Formulaires du site (étape 5) : 5 dépôts par minute, par adresse IP et par formulaire ; 10 recherches de suivi
+        RateLimiter::for('formulaires', fn (Request $requete) => Limit::perMinute(5)->by($requete->ip().'|'.$requete->path())
+            ->response(fn () => $this->tropDEnvois($requete)));
+        RateLimiter::for('suivi', fn (Request $requete) => Limit::perMinute(10)->by($requete->ip())
+            ->response(fn () => $this->tropDEnvois($requete)));
+    }
+
+    private function tropDEnvois(Request $requete): \Symfony\Component\HttpFoundation\Response
+    {
+        $message = 'Trop d’envois en peu de temps : merci de réessayer dans une minute.';
+
+        return $requete->expectsJson()
+            ? response()->json(['message' => $message], 429)
+            : back()->withErrors(['formulaire' => $message])->withInput(\Illuminate\Support\Arr::except($requete->input(), ['_token']));
     }
 }

@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Anti-robot des formulaires publics (Cloudflare Turnstile, mode invisible). Clés vides = vérification désactivée
+    // (développement et tests uniquement : en production, les deux clés sont obligatoires).
+    'turnstile' => [
+        'site' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];
