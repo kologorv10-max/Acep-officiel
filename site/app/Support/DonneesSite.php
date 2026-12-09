@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 /**
  * Données communes du site public, lues une fois par requête : paramètres, agences publiées, réseau (nombre
  * d'agences et de villes). pourScript() fournit aux scripts de la maquette (resources/js/maquette/site.js) la même
- * structure que l'ancien data.js : contact, agences, villes, faq (assistant), creditRate (taux d'EXEMPLE).
+ * structure que l'ancien data.js : contact, agences, villes, faq (assistant), creditRate (taux du simulateur de crédit, grille en vigueur).
  */
 class DonneesSite
 {
@@ -72,7 +72,7 @@ class DonneesSite
             'villes' => array_keys($this->villes()),
             'faq' => QuestionFaq::query()->publiees()->get()
                 ->map(fn (QuestionFaq $q) => [$q->theme, $q->question, $q->reponse])->all(),
-            'creditRate' => $p->taux_exemple_credit,
+            'creditRate' => GrillesEnVigueur::courantes()->tauxCredit(),
         ];
     }
 }

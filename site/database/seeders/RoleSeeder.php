@@ -26,11 +26,11 @@ class RoleSeeder extends Seeder
 
     /** Modèles accessibles par rôle (super_admin passe par la Gate et n'est pas listé). */
     public const ECRANS = [
-        'general' => ['PageSite', 'ImageSite', 'SectionModele', 'Agence', 'Produit', 'QuestionFaq', 'Article', 'Document', 'OffreEmploi', 'Menu', 'Demande', 'Candidature'],
+        'general' => ['PageSite', 'ImageSite', 'SectionModele', 'Agence', 'Produit', 'QuestionFaq', 'Article', 'Document', 'OffreEmploi', 'Menu', 'Demande', 'Candidature', 'GrilleSimulateur'],
         'communication' => ['PageSite', 'ImageSite', 'SectionModele', 'Agence', 'Produit', 'QuestionFaq', 'Article', 'Document', 'Menu'],
         'reclamations' => ['Demande'],
         'rh' => ['OffreEmploi', 'Candidature'],
-        'technique' => [],
+        'technique' => ['GrilleSimulateur'],
     ];
 
     public function run(): void

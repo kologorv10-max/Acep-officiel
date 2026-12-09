@@ -95,13 +95,6 @@ class ParametresDuSite extends SettingsPage
                             TextInput::make('annees_groupe')->label('Années d’expérience du Groupe ACEP')->integer()->required()->minValue(0),
                         ]),
                 ]),
-                Tab::make('Simulateurs')->schema([
-                    Section::make()->schema([
-                        TextInput::make('taux_exemple_credit')->label('Taux d’exemple du simulateur de crédit')->suffix('% par mois')
-                            ->numeric()->required()->minValue(0)->maxValue(10)->step(0.01)
-                            ->helperText('Taux d’exemple, non officiel : le site le présente toujours comme indicatif.'),
-                    ]),
-                ]),
                 Tab::make('Couleurs')->schema([
                     Section::make()->columns(2)
                         ->description('Les deux couleurs du site (boutons, liens, bandeaux, pied de page) et leurs nuances. Le logo et les photos gardent leurs couleurs. Une paire de couleurs peu lisible est refusée.')

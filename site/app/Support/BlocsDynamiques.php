@@ -71,19 +71,19 @@ class BlocsDynamiques
             ],
             // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
             'simulateur-rapide' => [
-                'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
-                'aide' => 'Section « J’emprunte … sur … » de l’accueil : mensualité estimée au taux d’exemple, non contractuel.',
+                'aide' => 'Section « J’emprunte … sur … » de l’accueil : mensualité estimée au taux de la grille en vigueur, non contractuelle.',
             ],
             'simulateur-credit' => [
-                'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
                 'aide' => 'Simulateur de la page Crédit : montant, durée, activité, mensualité et tableau d’amortissement.',
             ],
             'simulateur-epargne' => [
-                'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Contenus › Produits et services',
+                'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
-                'aide' => 'Simulateur de la page Épargne : dépôt, versements, durée, intérêts aux taux des formules.',
+                'aide' => 'Simulateur de la page Épargne : dépôt, versements, durée, intérêts aux taux de la grille d’épargne en vigueur.',
             ],
             'carte-agences' => [
                 'libelle' => 'Carte des agences', 'titre' => '', 'ecran' => 'Contenus › Agences',
@@ -134,7 +134,7 @@ class BlocsDynamiques
             ],
             // Posés seulement par la reprise d'une page du code (absents du panneau des blocs)
             'simulateur-express' => [
-                'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
+                'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
                 'masque' => true, 'interactif' => true, 'section' => true, 'options' => [], 'aide' => 'Carte du simulateur dans le bandeau de l’accueil.',
             ],
             'faq-accueil' => [

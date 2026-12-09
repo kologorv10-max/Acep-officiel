@@ -86,7 +86,7 @@ class PagesPubliquesTest extends TestCase
     {
         $this->assertSame(11, Produit::query()->publies()->count());
         $this->get('/produits/credit-tpe-plus')->assertSee('15 000 000 F')->assertSee('value="15000000"', false);
-        $this->get('/produits/epargne-projet')->assertSee('<option value="djigui" selected', false);
+        $this->get('/produits/epargne-projet')->assertSee('<option value="djigui" data-rate="3.5" data-mode="periodique" data-duree="6" selected>', false);
         $this->get('/produits/inconnu')->assertNotFound()->assertSee('Cette page n’existe pas (ou plus)')->assertSee('id="siteHeader"', false);
     }
 

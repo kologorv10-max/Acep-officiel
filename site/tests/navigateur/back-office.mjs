@@ -322,6 +322,41 @@ await capture('editeur-couleurs');
 p.on('dialog', (d) => d.accept());
 await aller('/admin');
 
+// Réglages › Grilles des simulateurs (étape 6a) : nouvelle version datée de demain (à venir), taux modifié, le site
+// garde le taux en vigueur ; puis la version à venir est supprimée (état d'origine)
+await aller('/admin/grilles-simulateurs');
+t = await texte();
+verifier(t.includes('En vigueur') && t.includes('Exemple (indicatif)') && t.includes('jusqu’à 8,0 %') && t.includes('2 % par mois'), 'Grilles des simulateurs : grilles en vigueur listées');
+await p.evaluate(() => [...document.querySelectorAll('tr')].find((tr) => tr.innerText.includes('Simulateur de crédit'))
+  .querySelector('button, a') && [...[...document.querySelectorAll('tr')].find((tr) => tr.innerText.includes('Simulateur de crédit')).querySelectorAll('button')].find((b) => b.innerText.includes('Nouvelle version')).click());
+await p.waitForSelector('.fi-modal-window', { visible: true });
+await att(500);
+await Promise.all([
+  p.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }),
+  p.evaluate(() => [...document.querySelectorAll('.fi-modal-window button')].find((b) => /^(Envoyer|Valider|Confirmer|Soumettre)$/.test(b.innerText.trim())).click()),
+]);
+await att(600);
+const urlVersion = p.url();
+verifier(/\/admin\/grilles-simulateurs\/\d+\/edit$/.test(urlVersion) && (await texte()).includes('À venir'), 'Nouvelle version créée (à venir), ouverte pour modification');
+await champ('parametres.taux_mensuel', '1.5');
+await enregistrer();
+await aller('/admin/grilles-simulateurs');
+t = await texte();
+verifier(t.includes('À venir') && t.includes('1,5 % par mois'), 'Version à venir à 1,5 % par mois listée');
+await capture('grilles-simulateurs');
+await aller('/credit');
+verifier((await texte()).includes('taux indicatif de 2 % par mois'), 'Site : le taux en vigueur reste appliqué avant la date d’effet');
+await aller(new URL(urlVersion).pathname);
+await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Supprimer').click());
+await p.waitForSelector('.fi-modal-window', { visible: true });
+await att(400);
+await Promise.all([
+  p.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }),
+  p.evaluate(() => [...document.querySelectorAll('.fi-modal-window button')].find((b) => b.innerText.trim() === 'Supprimer').click()),
+]);
+await att(500);
+verifier(!(await texte()).includes('À venir'), 'Version à venir supprimée (grilles d’origine)');
+
 verifier(!err.length, 'Aucune erreur JavaScript ni erreur 500' + (err.length ? ' : ' + err.join(' | ') : ''));
 await nav.close();
 console.log(echecs ? `\n${echecs} échec(s). Captures : ${CAPTURES}` : `\nTout est bon. Captures : ${CAPTURES}`);

@@ -38,9 +38,6 @@ class ParametresSite extends Settings
     public int $entreprises_financees;
     public int $annees_groupe;
 
-    // Simulateur de crédit : taux d'EXEMPLE (aucun taux de crédit n'est publié par ACEP), en % par mois
-    public float $taux_exemple_credit;
-
     // Couleurs du site (App\Support\CouleursSite) : vides = charte ACEP
     public ?string $couleur_principale;
     public ?string $couleur_secondaire;
