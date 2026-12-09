@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
-            ->navigationGroups(['Site web', 'Contenus', 'Recrutement', 'Réglages'])
+            ->navigationGroups(['Site web', 'Contenus', 'Apparence', 'Recrutement', 'Réglages'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles-acep'))
             ->brandName('ACEP Burkina')
             ->brandLogo(asset('marque/logo-acep.png'))

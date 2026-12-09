@@ -8,12 +8,12 @@
 @section('contenu')
 <section class="bg-cream py-14 md:py-20"><div class="wrap max-w-[760px] text-center">
   <p class="text-[90px] font-semibold leading-none tracking-[-.04em] text-brand md:text-[130px]">404</p>
-  <h1 class="mt-3 text-[28px] font-semibold leading-tight md:text-[38px]">Cette page n’existe pas (ou plus)</h1>
-  <p class="mx-auto mt-3 max-w-[520px] text-[15px] leading-relaxed text-muted">Elle a peut-être changé d’adresse avec le nouveau site. Voici quelques pistes :</p>
+  <h1 class="mt-3 text-[28px] font-semibold leading-tight md:text-[38px]">{{ __('Cette page n’existe pas (ou plus)') }}</h1>
+  <p class="mx-auto mt-3 max-w-[520px] text-[15px] leading-relaxed text-muted">{{ __('Elle a peut-être changé d’adresse avec le nouveau site. Voici quelques pistes :') }}</p>
   <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-    <a href="{{ url('/') }}" class="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-deep sm:w-auto">Retour à l’accueil<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>
-    <a href="{{ url('/credit') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-mint-soft px-6 text-[14px] font-semibold text-brand transition hover:-translate-y-0.5 hover:bg-mint/40 sm:w-auto"><i class="ico " data-icon="coins"></i>Nos crédits</a>
-    <a href="{{ url('/agences') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-mint-soft px-6 text-[14px] font-semibold text-brand transition hover:-translate-y-0.5 hover:bg-mint/40 sm:w-auto"><i class="ico " data-icon="map-pin"></i>Nos agences</a>
+    <a href="{{ url('/') }}" class="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-deep sm:w-auto">{{ __('Retour à l’accueil') }}<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>
+    <a href="{{ url('/credit') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-mint-soft px-6 text-[14px] font-semibold text-brand transition hover:-translate-y-0.5 hover:bg-mint/40 sm:w-auto"><i class="ico " data-icon="coins"></i>{{ __('Nos crédits') }}</a>
+    <a href="{{ url('/agences') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-mint-soft px-6 text-[14px] font-semibold text-brand transition hover:-translate-y-0.5 hover:bg-mint/40 sm:w-auto"><i class="ico " data-icon="map-pin"></i>{{ __('Nos agences') }}</a>
   </div>
 </div></section>
 @endsection

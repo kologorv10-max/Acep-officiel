@@ -9,7 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@yield('titre', 'ACEP Burkina')</title>
   <meta name="description" content="@yield('description')" />
-  <meta name="theme-color" content="#02564A" />
+  <meta name="theme-color" content="{{ \App\Support\CouleursSite::enVigueur($parametres)[0] }}" />
   <link rel="icon" href="{{ asset('images/logo-acep.png') }}" />
   {{-- Poppins hébergée sur le site (pas d'appel à Google Fonts) : graisses les plus utilisées préchargées --}}
   <link rel="preload" href="{{ asset('fonts/poppins/poppins-400-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -22,6 +22,10 @@
   {{-- Données des scripts (coordonnées, agences, assistant, simulateur), lues par resources/js/maquette/data.js --}}
   <script type="application/json" id="acep-donnees">{!! json_encode($site->pourScript(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
+  {{-- Couleurs du site choisies dans Réglages › Paramètres du site (rien avec la charte ACEP) --}}
+  @if (filled($couleursSite = \App\Support\CouleursSite::css($parametres)))
+  <style>{!! $couleursSite !!}</style>
+  @endif
   @stack('head')
 </head>
 <body class="bg-white font-sans text-ink">

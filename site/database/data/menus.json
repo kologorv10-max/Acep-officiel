@@ -1,0 +1,62 @@
+{
+    "principal": {
+        "elements": {
+            "fr": [
+                {"type": "page", "page": "/credit", "libelle": "Crédit", "enfants": [
+                    {"type": "fiches", "rubrique": "credit"},
+                    {"type": "lien", "lien": "/credit#simulateur", "libelle": "Simuler mon crédit", "description": "Résultat immédiat", "icone": "calculator"}
+                ]},
+                {"type": "page", "page": "/epargne", "libelle": "Épargne", "enfants": [
+                    {"type": "fiches", "rubrique": "epargne"},
+                    {"type": "lien", "lien": "/epargne#simulateur", "libelle": "Simuler mon épargne", "description": "Résultat immédiat", "icone": "calculator"}
+                ]},
+                {"type": "page", "page": "/services", "libelle": "Services", "enfants": [
+                    {"type": "lien", "lien": "/services#mobile", "libelle": "ACEPBF Mobile", "description": "Votre compte dans le téléphone", "icone": "smartphone"},
+                    {"type": "fiches", "rubrique": "services"},
+                    {"type": "lien", "lien": "/services#accompagnement", "libelle": "Accompagnement", "description": "Formations et conseils", "icone": "users"}
+                ]},
+                {"type": "page", "page": "/qui-sommes-nous", "libelle": "Qui sommes-nous"},
+                {"type": "page", "page": "/agences", "libelle": "Agences"},
+                {"type": "page", "page": "/actualites", "libelle": "Actualités"}
+            ]
+        }
+    },
+    "pied_1": {
+        "titre": {"fr": "Crédit"},
+        "elements": {
+            "fr": [
+                {"type": "page", "page": "/produits/credit-tpe", "libelle": "Crédit TPE"},
+                {"type": "page", "page": "/produits/credit-pme", "libelle": "Crédit PME"},
+                {"type": "page", "page": "/produits/cautions", "libelle": "Cautions et garanties"},
+                {"type": "lien", "lien": "/credit#simulateur", "libelle": "Simulateur"}
+            ]
+        }
+    },
+    "pied_2": {
+        "titre": {"fr": "Épargne & services"},
+        "elements": {
+            "fr": [
+                {"type": "page", "page": "/epargne", "libelle": "Épargne"},
+                {"type": "lien", "lien": "/services#mobile", "libelle": "ACEPBF Mobile"},
+                {"type": "page", "page": "/produits/sms-banking", "libelle": "SMS Banking"},
+                {"type": "lien", "lien": "/services#accompagnement", "libelle": "Accompagnement"}
+            ]
+        }
+    },
+    "pied_3": {
+        "titre": {"fr": "ACEP"},
+        "elements": {
+            "fr": [
+                {"type": "page", "page": "/qui-sommes-nous", "libelle": "Qui sommes-nous"},
+                {"type": "page", "page": "/agences", "libelle": "Agences"},
+                {"type": "page", "page": "/actualites", "libelle": "Actualités"},
+                {"type": "page", "page": "/faq", "libelle": "Questions fréquentes"},
+                {"type": "page", "page": "/documents", "libelle": "Documents"},
+                {"type": "page", "page": "/contact", "libelle": "Contact"},
+                {"type": "page", "page": "/recrutements", "libelle": "Recrutements", "icone": "briefcase"},
+                {"type": "lien", "lien": "/contact#signaler", "libelle": "Signaler un problème", "icone": "alert-circle"},
+                {"type": "lien", "lien": "/demande#suivi", "libelle": "Suivre ma demande", "icone": "file-search"}
+            ]
+        }
+    }
+}

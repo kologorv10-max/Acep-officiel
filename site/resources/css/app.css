@@ -70,6 +70,15 @@
     .space-y-10 > :not([hidden]) ~ :not([hidden]) { margin-block-start: calc(var(--spacing) * 10); }
 }
 
+/*
+ * Couleurs du site modifiables (App\Support\CouleursSite) : les curseurs des simulateurs écrivent leurs couleurs en dur
+ * dans maquette.css (recopié à chaque import) ; ils suivent ici les variables. :where() = sans priorité, .rng-dark l'emporte.
+ */
+@layer components {
+    :where(input[type=range].rng) { --fill: var(--color-brand); --thumb: var(--color-brand); --track: var(--color-mint-soft); }
+    .rng-dark { --fill: var(--color-mint); }
+}
+
 /* Texte riche saisi au back office (articles, offres d'emploi), nettoyé par App\Support\HtmlSur. */
 @layer components {
     .texte-riche { font-size: 16px; line-height: 1.75; color: var(--color-ink); }

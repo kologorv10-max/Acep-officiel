@@ -24,6 +24,8 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/credit'
   '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite'];
 const SLUGS = PAGES.map((p) => (p === '/' ? 'accueil' : p.slice(1)));
 const LARGEURS = [1366, 390];
+// ZONE=body : page entière, et HTML de l'en-tête, du menu mobile, du pied et de la barre mobile comparé (menus, textes)
+const ZONE = process.env.ZONE || 'main';
 const env = Object.fromEntries(fs.readFileSync(new URL('../../.env', import.meta.url), 'utf8').split(/\r?\n/)
   .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
 const EMAIL = process.env.ADMIN_EMAIL || env.ADMIN_EMAIL;
@@ -49,14 +51,16 @@ async function capturer(dossier) {
     await p.evaluate(() => window.scrollTo(0, 0));
     await att(1200);
     await p.addStyleTag({ content: '.leaflet-tile-pane{visibility:hidden!important}' });
-    const info = await p.evaluate(() => {
-      const m = document.querySelector('main');
+    const info = await p.evaluate((zone) => {
+      const m = document.querySelector(zone);
+      const html = (s) => [...document.querySelectorAll(s)].map((e) => e.outerHTML.replace(/>\s+</g, '><').replace(/\s+/g, ' ')).join('');
       return {
+        cadre: zone === 'main' ? '' : html('#siteHeader, #mobileMenu, footer, #mobile-actions'),
         h: Math.round(m.getBoundingClientRect().height), texte: m.innerText.replace(/\s+/g, ' ').trim(),
         titre: document.title, editeur: !!document.querySelector('.page-editeur'), deborde: document.documentElement.scrollWidth > innerWidth + 1,
       };
-    });
-    await (await p.$('main')).screenshot({ path: path.join(dossier, nomFichier(chemin, largeur) + '.png'), captureBeyondViewport: true });
+    }, ZONE);
+    await (await p.$(ZONE)).screenshot({ path: path.join(dossier, nomFichier(chemin, largeur) + '.png'), captureBeyondViewport: true });
     infos[nomFichier(chemin, largeur)] = { ...info, err };
     console.log(`${largeur} ${chemin.padEnd(18)} hauteur ${info.h}${info.editeur ? ' (éditeur)' : ''}${err.length ? ' ERREURS ' + err.join(' | ') : ''}`);
     await p.close();
@@ -78,9 +82,15 @@ function comparer(avant, apres) {
       taux = 100 * pixelmatch(pa.data, pb.data, d.data, pa.width, pa.height, { threshold: 0.1 }) / (pa.width * pa.height);
       if (taux > 0) fs.writeFileSync(path.join(apres, nom + '-diff.png'), PNG.sync.write(d));
     }
-    const ok = x.texte === y.texte && x.h === y.h && x.titre === y.titre && taux < 0.05 && !y.err.length && !y.deborde;
+    const cadre = (x.cadre || '') === (y.cadre || '');
+    const ok = cadre && x.texte === y.texte && x.h === y.h && x.titre === y.titre && taux < 0.05 && !y.err.length && !y.deborde;
     if (!ok) ecarts++;
-    console.log(`${ok ? 'ok   ' : 'ÉCART'}  ${nom.padEnd(24)} ${y.editeur ? 'éditeur' : 'gabarit'} · hauteur ${x.h}/${y.h} · texte ${x.texte === y.texte ? 'identique' : 'DIFFÉRENT'} · titre ${x.titre === y.titre ? 'identique' : 'DIFFÉRENT'} · ${taux.toFixed(3)} % de pixels${y.err.length ? ' · erreurs : ' + y.err.join(' | ') : ''}`);
+    console.log(`${ok ? 'ok   ' : 'ÉCART'}  ${nom.padEnd(24)} ${y.editeur ? 'éditeur' : 'gabarit'} · hauteur ${x.h}/${y.h} · texte ${x.texte === y.texte ? 'identique' : 'DIFFÉRENT'} · titre ${x.titre === y.titre ? 'identique' : 'DIFFÉRENT'} · ${taux.toFixed(3)} % de pixels${cadre ? '' : ' · EN-TÊTE OU PIED DIFFÉRENT'}${y.err.length ? ' · erreurs : ' + y.err.join(' | ') : ''}`);
+    if (!cadre) {
+      let i = 0; while (i < x.cadre.length && x.cadre[i] === y.cadre[i]) i++;
+      console.log('        avant : …' + x.cadre.slice(Math.max(0, i - 80), i + 120));
+      console.log('        après : …' + y.cadre.slice(Math.max(0, i - 80), i + 120));
+    }
     if (x.texte !== y.texte) {
       let i = 0; while (i < x.texte.length && x.texte[i] === y.texte[i]) i++;
       console.log('        avant : …' + x.texte.slice(Math.max(0, i - 50), i + 80));

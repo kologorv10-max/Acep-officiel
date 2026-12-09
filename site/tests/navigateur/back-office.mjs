@@ -1,7 +1,9 @@
 /**
  * Contrôle du back office dans un vrai navigateur, avec le compte de .env (ADMIN_EMAIL / ADMIN_PASSWORD) :
  * connexion, écrans Agences, FAQ et Paramètres du site (sans erreur JavaScript ni 500), modification d'une agence
- * et d'un paramètre vérifiée sur le site public, puis remise des valeurs d'origine. Captures dans le dossier temporaire.
+ * et d'un paramètre vérifiée sur le site public, puis remise des valeurs d'origine ; listes et éditeurs des actualités
+ * et des fiches (4d) ; menus, textes du site et couleurs modifiés puis remis, lisibilité dans l'éditeur (4e).
+ * Captures dans le dossier temporaire.
  *
  *   npm run controle:admin        (SITE= autre adresse)
  */
@@ -213,6 +215,112 @@ t = await texte();
 verifier(t.includes('Chargé(e) de recouvrement') && t.includes('Clôturée'), 'Liste des offres d’emploi (groupe Recrutement)');
 verifier(t.includes('Recrutement'), 'Groupe « Recrutement » dans le menu');
 await capture('offres');
+
+// Étape 4e : Apparence › Menus, Réglages › Textes du site, couleurs du site (modifiés puis remis)
+await aller('/admin/menus');
+t = await texte();
+verifier(['Menu principal', 'Pied de page : colonne 1', 'Apparence', 'Textes du site'].every((x) => t.includes(x)), 'Apparence › Menus : 4 menus ; entrées Apparence et Textes du site dans le menu');
+const menus = [...new Set(await p.$$eval('a[href*="/admin/menus/"][href$="/edit"]', (a) => a.map((x) => x.href)))];
+await p.goto(menus[0], { waitUntil: 'networkidle2' });
+t = await texte();
+verifier(t.includes('Crédit  →  /credit') || (t.includes('Crédit') && t.includes('sous-menu de 2 éléments')), 'Menu principal : éléments repliés avec leur sous-menu');
+await capture('menu-principal');
+await p.goto(menus[1], { waitUntil: 'networkidle2' });
+await champ('titre', 'Crédit Essai');
+await enregistrer();
+await aller('/faq');
+verifier((await p.content()).includes('aria-label="Crédit Essai"'), 'Titre de colonne du pied de page modifié visible sur le site');
+await p.goto(menus[1], { waitUntil: 'networkidle2' });
+await champ('titre', 'Crédit');
+await enregistrer();
+await aller('/faq');
+verifier((await p.content()).includes('aria-label="Crédit"><p class="eyebrow text-mint">Crédit</p>'), 'Titre d’origine remis (« Crédit »)');
+
+const actionModale = async (ligne, action) => {
+  await p.evaluate((ligne, action) => {
+    const tr = [...document.querySelectorAll('tr')].find((r) => r.innerText.includes(ligne));
+    [...tr.querySelectorAll('button')].find((b) => b.innerText.trim() === action).click();
+  }, ligne, action);
+  await p.waitForSelector('.fi-modal-window', { visible: true });
+  await att(500);
+};
+await aller('/admin/textes-du-site');
+await p.type('input[type="search"]', 'Aller au contenu');
+await att(1500);
+await actionModale('Aller au contenu', 'Modifier');
+await p.$eval('.fi-modal-window textarea', (el) => { el.value = 'Passer au contenu'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+await att(300);
+await p.evaluate(() => [...document.querySelectorAll('.fi-modal-window button')].find((b) => b.innerText.trim() === 'Enregistrer').click());
+await att(1500);
+await aller('/credit');
+verifier((await p.content()).includes('class="skip">Passer au contenu</a>'), 'Textes du site : texte modifié visible sur le site');
+await aller('/admin/textes-du-site');
+await p.type('input[type="search"]', 'Aller au contenu');
+await att(1500);
+await capture('textes-du-site');
+await actionModale('Aller au contenu', 'Rétablir l’origine');
+await p.evaluate(() => [...document.querySelectorAll('.fi-modal-window button')].find((b) => /Confirmer/.test(b.innerText)).click());
+await att(1500);
+await aller('/credit');
+verifier((await p.content()).includes('class="skip">Aller au contenu</a>'), 'Textes du site : texte d’origine rétabli');
+
+await aller('/admin/parametres');
+await onglet('Couleurs');
+// Comme une personne : le champ ouvre la palette, la couleur est saisie, la palette se ferme (Filament envoie alors la
+// valeur et l'aperçu est redessiné)
+const couleur = async (nom, valeur, attendu) => {
+  await p.click(`[id="form.${nom}"]`);
+  await att(300);
+  await champ(nom, valeur);
+  await p.keyboard.press('Escape');
+  await p.mouse.click(700, 140);
+  return p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 10000 }, attendu).then(() => true, () => false);
+};
+verifier(await couleur('couleur_secondaire', '#7A1F5C', 'Peu lisible'), 'Couleurs : paire peu lisible signalée dans l’aperçu');
+await enregistrer();
+verifier((await texte()).includes('il faut au moins 4,5:1'), 'Couleurs : enregistrement refusé avec le contraste');
+const apercuLisible = await couleur('couleur_secondaire', '#F2B705', 'Associations lisibles');
+await capture('couleurs');
+verifier(apercuLisible, 'Couleurs : paire lisible acceptée dans l’aperçu');
+await enregistrer();
+await aller('/credit');
+verifier((await p.content()).includes('--color-mint:#F2B705'), 'Couleurs : couleur secondaire appliquée au site');
+const fondBouton = await p.evaluate(() => getComputedStyle(document.querySelector('.bg-mint')).backgroundColor);
+verifier(fondBouton === 'rgb(242, 183, 5)', `Couleurs : élément .bg-mint repeint (${fondBouton})`);
+await aller('/admin/parametres');
+await onglet('Couleurs');
+await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Rétablir les couleurs d’ACEP').click());
+await att(1500);
+await enregistrer();
+await aller('/credit');
+verifier(!(await p.content()).includes('--color-mint:'), 'Couleurs : charte ACEP rétablie (aucun style ajouté)');
+
+// Éditeur : réglages Couleur du texte / du fond et lisibilité (rien n'est enregistré)
+await p.goto(editeurs.article, { waitUntil: 'networkidle2' });
+await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper(), { timeout: 60000 });
+await att(1500);
+const couleurs = await p.evaluate(async () => {
+  const ed = window.EditeurPagesAcep.instance;
+  const para = ed.getWrapper().find('p').find((c) => c.getEl()?.innerText.trim().length > 20);
+  ed.select(para);
+  await new Promise((r) => setTimeout(r, 300));
+  const options = [...document.querySelectorAll('#ed-styles select')].map((s) => [...s.options].map((o) => o.text).join(','));
+  const lisible = window.AcepLisibilite();
+  para.addStyle({ color: 'var(--color-ink)', 'background-color': 'var(--color-brand-deep)' });
+  await new Promise((r) => setTimeout(r, 600));
+  const illisible = window.AcepLisibilite();
+  const message = document.getElementById('ed-lisibilite').innerText;
+  para.addStyle({ color: 'var(--color-mint)' });
+  await new Promise((r) => setTimeout(r, 600));
+  const repris = window.AcepLisibilite();
+  return { options, lisible, illisible, message, repris };
+});
+verifier(couleurs.options.some((o) => o.includes('Couleur principale') && o.includes('Secondaire pâle')), 'Éditeur : couleurs du site proposées (texte et fond)');
+verifier(couleurs.lisible?.ratio >= 4.5 && couleurs.illisible?.ratio < 4.5 && /Peu lisible/.test(couleurs.message) && couleurs.repris?.ratio >= 4.5,
+  `Éditeur : lisibilité calculée (${couleurs.lisible?.ratio.toFixed(1)} → ${couleurs.illisible?.ratio.toFixed(1)} → ${couleurs.repris?.ratio.toFixed(1)})`);
+await capture('editeur-couleurs');
+p.on('dialog', (d) => d.accept());
+await aller('/admin');
 
 verifier(!err.length, 'Aucune erreur JavaScript ni erreur 500' + (err.length ? ' : ' + err.join(' | ') : ''));
 await nav.close();

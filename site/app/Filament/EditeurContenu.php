@@ -159,6 +159,9 @@ abstract class EditeurContenu extends Page
             'sectionsModeles' => in_array('modeles', $cadre['familles'] ?? ['modeles'], true)
                 ? SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all() : [],
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
+            // Couleurs du site : celles des Réglages dans le cadre, palette des réglages Couleur du texte / du fond
+            'couleursSite' => \App\Support\CouleursSite::css(),
+            'palette' => \App\Support\CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             'autoEnregistrement' => true,

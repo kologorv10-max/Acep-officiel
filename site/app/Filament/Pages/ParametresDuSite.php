@@ -3,12 +3,18 @@
 namespace App\Filament\Pages;
 
 use App\Settings\ParametresSite;
+use App\Support\CouleursSite;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -90,13 +96,58 @@ class ParametresDuSite extends SettingsPage
                             ->helperText('Taux d’exemple, non officiel : le site le présente toujours comme indicatif.'),
                     ]),
                 ]),
+                Tab::make('Couleurs')->schema([
+                    Section::make()->columns(2)
+                        ->description('Les deux couleurs du site (boutons, liens, bandeaux, pied de page) et leurs nuances. Le logo et les photos gardent leurs couleurs. Une paire de couleurs peu lisible est refusée.')
+                        ->headerActions([
+                            Action::make('charte')->label('Rétablir les couleurs d’ACEP')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+                                ->action(function (Set $set) {
+                                    $set('couleur_principale', CouleursSite::PRINCIPALE);
+                                    $set('couleur_secondaire', CouleursSite::SECONDAIRE);
+                                }),
+                        ])
+                        ->schema([
+                            ColorPicker::make('couleur_principale')->label('Couleur principale')->live()
+                                ->helperText('Charte ACEP : vert pin '.CouleursSite::PRINCIPALE.'. Fond des boutons et des bandeaux, liens, pied de page (en plus foncé).')
+                                ->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Couleur attendue sous la forme #RRGGBB.']),
+                            ColorPicker::make('couleur_secondaire')->label('Couleur secondaire')->live()
+                                ->helperText('Charte ACEP : turquoise '.CouleursSite::SECONDAIRE.'. Accents, pastilles, boutons secondaires (et sa version pâle en fond).')
+                                ->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Couleur attendue sous la forme #RRGGBB.'])
+                                ->rule(fn (Get $get) => function (string $attribut, $valeur, \Closure $echec) use ($get) {
+                                    $probleme = CouleursSite::problemes(
+                                        CouleursSite::normaliser($get('couleur_principale')) ?? CouleursSite::PRINCIPALE,
+                                        CouleursSite::normaliser($valeur) ?? CouleursSite::SECONDAIRE,
+                                    );
+                                    if ($probleme) {
+                                        $echec(implode(' ', $probleme));
+                                    }
+                                }),
+                            View::make('filament.parametres.apercu-couleurs')->columnSpanFull()
+                                ->viewData(fn (Get $get) => ['couleurs' => [
+                                    CouleursSite::normaliser($get('couleur_principale')) ?? CouleursSite::PRINCIPALE,
+                                    CouleursSite::normaliser($get('couleur_secondaire')) ?? CouleursSite::SECONDAIRE,
+                                ]]),
+                        ]),
+                ]),
             ]),
         ]);
+    }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        // Couleurs vides = charte : affichées telles quelles dans les sélecteurs
+        $data['couleur_principale'] = ($data['couleur_principale'] ?? null) ?: CouleursSite::PRINCIPALE;
+        $data['couleur_secondaire'] = ($data['couleur_secondaire'] ?? null) ?: CouleursSite::SECONDAIRE;
+
+        return $data;
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $this->avant = app(ParametresSite::class)->toArray();
+        // Couleurs égales à la charte : enregistrées vides (le site garde alors exactement la charte)
+        $data['couleur_principale'] = CouleursSite::aEnregistrer($data['couleur_principale'] ?? null, CouleursSite::PRINCIPALE);
+        $data['couleur_secondaire'] = CouleursSite::aEnregistrer($data['couleur_secondaire'] ?? null, CouleursSite::SECONDAIRE);
 
         return $data;
     }

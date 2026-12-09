@@ -9,6 +9,7 @@ import fr from 'grapesjs/locale/fr';
 import { blocsAcep, CATEGORIES, ORDRE_CATEGORIES } from './blocs';
 import { brancherBlocsDynamiques, STYLES_EDITEUR } from './dynamiques';
 import { brancherSectionsModeles } from './modeles';
+import { brancherLisibilite } from './couleurs';
 import { P, svg } from '../maquette/icones.js';
 
 const traductionFr = fr.default ?? fr;
@@ -25,7 +26,7 @@ const messagesFr = {
             options: { ...traductionFr.traitManager?.traits?.options, target: { false: 'Même onglet', _blank: 'Nouvel onglet' } },
         },
     },
-    styleManager: { ...traductionFr.styleManager, properties: { ...(traductionFr.styleManager?.properties || {}), 'text-align': 'Alignement du texte' } },
+    styleManager: { ...traductionFr.styleManager, properties: { ...(traductionFr.styleManager?.properties || {}), 'text-align': 'Alignement du texte', color: 'Couleur du texte', 'background-color': 'Couleur du fond' } },
 };
 
 /** Message dans le coin de l'écran (notifications de Filament, à défaut la zone d'état de la barre) ; détails en liste. */
@@ -148,14 +149,20 @@ export function demarrer(config) {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
         },
-        // Ni polices ni marges au pixel : la charte reste respectée. Alignement du texte seulement (pas de justifié).
+        // Ni polices ni marges au pixel : la charte reste respectée. Alignement du texte (pas de justifié) et couleurs
+        // du site seulement (App\Support\CouleursSite::PALETTE : variables, elles suivent Réglages › Paramètres du site).
         styleManager: { appendTo: '#ed-styles', sectors: [
             { id: 'alignement', name: 'Mise en forme', open: true, properties: [{
                 property: 'text-align', type: 'radio', label: 'Alignement du texte', default: '',
                 options: [{ id: 'left', label: 'Gauche' }, { id: 'center', label: 'Centré' }, { id: 'right', label: 'Droite' }],
             }] },
+            ...(config.palette ? [{ id: 'couleurs', name: 'Couleurs', open: true, properties: ['color', 'background-color'].map((property) => ({
+                property, type: 'select', default: '',
+                options: [{ id: '', label: 'Par défaut' }, ...Object.entries(config.palette).map(([id, label]) => ({ id, label }))],
+            })) }] : []),
         ] },
     });
+    brancherLisibilite(editeur);
 
     editeur.on('load', () => {
         const rte = editeur.RichTextEditor;
@@ -197,7 +204,8 @@ export function demarrer(config) {
         editeur.getWrapper().addAttributes({ class: config.classeCadre || 'page-editeur', id: config.identifiant });
         // Styles propres à l'éditeur (jamais enregistrés) : blocs de données encadrés, accordéons ouverts à la sélection
         const styles = editeur.Canvas.getDocument().createElement('style');
-        styles.textContent = STYLES_EDITEUR + (config.stylesCadre || '');
+        // Couleurs du site choisies dans les Réglages (App\Support\CouleursSite::css) : l'éditeur montre le site tel qu'il est
+        styles.textContent = STYLES_EDITEUR + (config.stylesCadre || '') + (config.couleursSite || '');
         editeur.Canvas.getDocument().head.appendChild(styles);
         editeur.UndoManager.clear();
         editeur.clearDirtyCount();

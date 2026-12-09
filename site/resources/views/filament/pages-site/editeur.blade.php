@@ -42,6 +42,9 @@
         #ed-traits .gjs-field-wrp { width: 100%; }
         .ed-recherche-blocs { display: block; width: calc(100% - 1.6rem); margin: .8rem; padding: 8px 10px; border: 1px solid #c9d0ce; border-radius: 8px; font: inherit; font-size: 13px; color: #1e2b28; background: #fff; }
         .ed-astuce { margin: .8rem; padding: .7rem .8rem; border-radius: 10px; background: #e3f5f3; font-size: 12px; color: #4b5b57; line-height: 1.45; }
+        #ed-lisibilite { margin: .5rem .8rem .8rem; padding: .55rem .7rem; border-radius: 10px; font-size: 12px; line-height: 1.45; }
+        #ed-lisibilite.ed-lisible { background: #ecfdf3; color: #05603a; }
+        #ed-lisibilite.ed-illisible { background: #fef3f2; color: #b42318; font-weight: 600; }
         .ed-jetons summary { cursor: pointer; font-weight: 600; color: #02564a; }
         .ed-jetons p { margin: .5rem 0; }
         .ed-jetons dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; }
