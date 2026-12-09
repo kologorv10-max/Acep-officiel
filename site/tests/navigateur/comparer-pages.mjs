@@ -6,6 +6,7 @@
  *   node tests/navigateur/comparer-pages.mjs editeur                   ouvre chaque page reprise dans l'éditeur et la
  *                                                                      republie (aller-retour par GrapesJS)
  *
+ * PAGES=/produits/credit-tpe,/actualites/don-de-sang : fiches et actualités (captures et aller-retour par leur éditeur).
  * Le contenu principal (<main>) est comparé ; tuiles de la carte masquées (elles varient d'un chargement à l'autre).
  * Deux captures sans changement donnent zéro écart. SITE= autre adresse ; compte : ADMIN_EMAIL / ADMIN_PASSWORD (.env).
  */
@@ -18,16 +19,17 @@ import { execFileSync } from 'node:child_process';
 
 const SITE = process.env.SITE || 'http://acep-officiel.test';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq',
+// PAGES=/produits/credit-tpe,/actualites/x : autres pages (fiches, actualités)
+const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq',
   '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite'];
-const SLUGS = ['accueil', ...PAGES.slice(1).map((p) => p.slice(1))];
+const SLUGS = PAGES.map((p) => (p === '/' ? 'accueil' : p.slice(1)));
 const LARGEURS = [1366, 390];
 const env = Object.fromEntries(fs.readFileSync(new URL('../../.env', import.meta.url), 'utf8').split(/\r?\n/)
   .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
 const EMAIL = process.env.ADMIN_EMAIL || env.ADMIN_EMAIL;
 const MDP = process.env.ADMIN_PASSWORD || env.ADMIN_PASSWORD;
 const att = (ms) => new Promise((r) => setTimeout(r, ms));
-const nomFichier = (chemin, largeur) => (chemin === '/' ? 'accueil' : chemin.slice(1)) + '-' + largeur;
+const nomFichier = (chemin, largeur) => (chemin === '/' ? 'accueil' : chemin.slice(1).replaceAll('/', '_')) + '-' + largeur;
 const [mode, a, b] = process.argv.slice(2);
 
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
@@ -90,9 +92,15 @@ function comparer(avant, apres) {
 }
 
 async function allerRetourEditeur() {
-  // Identifiants des pages reprises (slug => id), lus en base
-  const ids = JSON.parse(execFileSync('php', ['artisan', 'tinker', '--execute',
-    'echo json_encode(App\\Models\\PageSite::whereIn("slug", ' + JSON.stringify(SLUGS) + ')->pluck("id", "slug"));'], { encoding: 'utf8' }).trim());
+  // Adresse de l'éditeur : pages reprises et actualités (id lu en base), fiches produits (slug)
+  const lire = (modele, slugs) => JSON.parse(execFileSync('php', ['artisan', 'tinker', '--execute',
+    'echo json_encode(App\\Models\\' + modele + '::whereIn("slug", ' + JSON.stringify(slugs) + ')->pluck("id", "slug"));'], { encoding: 'utf8' }).trim() || '{}');
+  const ids = lire('PageSite', SLUGS);
+  const actualites = PAGES.filter((c) => c.startsWith('/actualites/')).map((c) => c.slice(12));
+  const idsActualites = actualites.length ? lire('Article', actualites) : {};
+  const editeur = (chemin, slug) => (chemin.startsWith('/produits/') ? '/admin/produits/' + chemin.slice(10) + '/editeur'
+    : chemin.startsWith('/actualites/') ? idsActualites[chemin.slice(12)] && '/admin/actualites/' + idsActualites[chemin.slice(12)] + '/editeur'
+      : ids[slug] && '/admin/pages/' + ids[slug] + '/editeur');
   const p = await nav.newPage();
   await p.setViewport({ width: 1500, height: 950 });
   const err = [];
@@ -102,9 +110,10 @@ async function allerRetourEditeur() {
   await p.type('input[type="password"]', MDP);
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle2' }), p.keyboard.press('Enter')]);
   let ecarts = 0;
-  for (const slug of SLUGS) {
-    if (!ids[slug]) { console.log('ÉCART  ' + slug + ' : pas encore reprise dans l’éditeur'); ecarts++; continue; }
-    await p.goto(SITE + '/admin/pages/' + ids[slug] + '/editeur', { waitUntil: 'networkidle2' });
+  for (const [n, slug] of SLUGS.entries()) {
+    const adresse = editeur(PAGES[n], slug);
+    if (!adresse) { console.log('ÉCART  ' + slug + ' : pas encore dans l’éditeur'); ecarts++; continue; }
+    await p.goto(SITE + adresse, { waitUntil: 'networkidle2' });
     await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper(), { timeout: 60000 });
     await att(2500);
     const reponse = p.waitForResponse((r) => r.url().includes('/contenu') && r.request().method() === 'POST', { timeout: 60000 });

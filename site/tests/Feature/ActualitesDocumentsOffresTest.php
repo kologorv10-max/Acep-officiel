@@ -176,13 +176,24 @@ class ActualitesDocumentsOffresTest extends TestCase
         Livewire::test(CreateArticle::class)
             ->fillForm([
                 'titre' => 'Ouverture d’une agence', 'slug' => 'ouverture-agence', 'categorie' => 'vie-de-linstitution',
-                'resume' => 'Une nouvelle agence.', 'contenu' => '<p>Nous ouvrons une <strong>agence</strong>.</p>',
-                'publie_le' => now()->subMinute()->format('Y-m-d H:i'), 'publie' => true,
+                'resume' => 'Une nouvelle agence.', 'publie_le' => now()->subMinute()->format('Y-m-d H:i'),
             ])
-            ->call('create')->assertHasNoFormErrors();
-
-        $this->get('/actualites/ouverture-agence')->assertOk()->assertSee('<strong>agence</strong>', false);
+            ->call('create')->assertHasNoFormErrors()
+            // Comme WordPress : brouillon, puis l'éditeur s'ouvre pour écrire le texte
+            ->assertRedirect(\App\Filament\Resources\Articles\ArticleResource::getUrl('editeur', ['record' => Article::where('slug', 'ouverture-agence')->value('id')]));
         $article = Article::where('slug', 'ouverture-agence')->first();
+        $this->get('/actualites/ouverture-agence')->assertNotFound();
+
+        // Texte écrit dans l'éditeur, puis « Publier » (texte d'exemple refusé d'abord)
+        $envoi = fn (string $html, bool $publier) => $this->postJson(route('articles.enregistrer', $article->id), [
+            'langue' => 'fr', 'html' => $html, 'css' => '', 'projet' => '{}', 'publier' => $publier,
+        ]);
+        $envoi('<p>Votre texte ici.</p>', true)->assertStatus(422)->assertJson(['publie' => false]);
+        $this->get('/actualites/ouverture-agence')->assertNotFound();
+        $envoi('<p>Nous ouvrons une <strong>agence</strong>.</p><script>alert(1)</script>', true)->assertOk();
+
+        $this->get('/actualites/ouverture-agence')->assertOk()->assertSee('<strong>agence</strong>', false)->assertDontSee('alert(1)', false);
+        $this->assertSame(1, $article->refresh()->versions()->count());
         $this->assertSame(1, Activity::whereMorphedTo('subject', $article)->where('event', 'created')->count());
     }
 

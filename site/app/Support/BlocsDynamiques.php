@@ -120,6 +120,18 @@ class BlocsDynamiques
                 'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
                 'aide' => 'Candidature en ligne (offre choisie ou candidature spontanée, CV).',
             ],
+            // Fiches produits (étape 4d) : simulateur réglé dans la fiche choisie, formulaire « Être rappelé »
+            'simulateur-fiche' => [
+                'libelle' => 'Simulateur d’une fiche produit', 'titre' => '', 'ecran' => 'Contenus › Produits et services (onglet « Simulateur et rappel »)',
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['produit' => ['Fiche', self::produits()]],
+                'aide' => 'Simulateur de crédit ou d’épargne réglé dans la fiche choisie (montant de départ, formule, activité).',
+            ],
+            'rappel' => [
+                'libelle' => 'Formulaire « Être rappelé »', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Coordonnées',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'aide' => 'Formulaire « Laissez votre numéro, on vous rappelle » du bas des fiches produits.',
+            ],
             // Posés seulement par la reprise d'une page du code (absents du panneau des blocs)
             'simulateur-express' => [
                 'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site (taux d’exemple)',
@@ -192,6 +204,16 @@ class BlocsDynamiques
             Log::error("Bloc de données « {$type} » : ".$e->getMessage());
 
             return '';
+        }
+    }
+
+    /** Fiches produits (slug => nom). */
+    private static function produits(): array
+    {
+        try {
+            return Produit::options() ?: ['' => 'Aucune fiche'];
+        } catch (Throwable) {
+            return ['' => 'Aucune fiche'];
         }
     }
 

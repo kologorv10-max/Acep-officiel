@@ -7,6 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use LaraZeus\SpatieTranslatable\Resources\Pages\CreateRecord\Concerns\Translatable;
 
+/** Nouvelle actualité : titre, adresse, catégorie, photo, date ; puis l'éditeur s'ouvre pour écrire le texte (brouillon). */
 class CreateArticle extends CreateRecord
 {
     use Translatable;
@@ -21,5 +22,15 @@ class CreateArticle extends CreateRecord
     protected function getHeaderActions(): array
     {
         return [LocaleSwitcher::make()];
+    }
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        return [...$data, 'user_id' => auth()->id(), 'publie' => false];
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return ArticleResource::getUrl('editeur', ['record' => $this->getRecord()]);
     }
 }

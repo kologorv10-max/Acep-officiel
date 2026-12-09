@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ContenuEditeur;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,16 +13,19 @@ use Spatie\Translatable\HasTranslations;
 /**
  * Fiche produit ou service (écran Produits du back office ; page /produits/{slug}, sous-menus de l'en-tête).
  * Les notes des chiffres acceptent un lien écrit [texte](/chemin) (adresse du site ou https://).
+ * En-tête de la fiche (nom, sous-titre, montant, photo, boutons) tiré des champs ; corps (sous l'en-tête) écrit dans
+ * l'éditeur visuel (colonne contenu, ContenuEditeur). Corps vide : modèle commun produits/corps, d'après les champs.
  */
 #[Fillable(['slug', 'rubrique', 'icone', 'nom', 'nom_menu', 'accroche_menu', 'titre_seo', 'description', 'sous_titre',
-    'montant_prefixe', 'montant', 'activite', 'image', 'image_alt', 'badge', 'pour_qui', 'pour_quoi', 'chiffres',
-    'conditions', 'pieces', 'simulateur', 'montant_simulation', 'produit_epargne', 'faq', 'publie', 'ordre'])]
+    'montant_prefixe', 'montant', 'activite', 'image', 'image_id', 'image_alt', 'badge', 'pour_qui', 'pour_quoi', 'chiffres',
+    'conditions', 'pieces', 'simulateur', 'montant_simulation', 'produit_epargne', 'faq', 'publie', 'ordre', 'user_id'])]
 class Produit extends Model
 {
-    use HasTranslations, LogsActivity;
+    use ContenuEditeur, HasTranslations, LogsActivity;
 
     public array $translatable = ['nom', 'nom_menu', 'accroche_menu', 'titre_seo', 'description', 'sous_titre',
-        'montant_prefixe', 'montant', 'image_alt', 'badge', 'pour_qui', 'pour_quoi', 'chiffres', 'conditions', 'faq'];
+        'montant_prefixe', 'montant', 'image_alt', 'badge', 'pour_qui', 'pour_quoi', 'chiffres', 'conditions', 'faq',
+        'contenu', 'css', 'brouillon_html', 'brouillon_css', 'brouillon_projet'];
 
     /** Rubriques : libellé et page de la rubrique (fil d'Ariane, lien actif du menu). */
     public const RUBRIQUES = [
@@ -61,6 +65,32 @@ class Produit extends Model
         return url('/produits/'.$this->slug);
     }
 
+    /** Icône « nom|classes » de la maquette (dessinée par le script du site). */
+    public static function iconeHtml(string $valeur): string
+    {
+        [$nom, $classe] = array_pad(explode('|', $valeur, 2), 2, '');
+
+        return '<i class="ico '.e($classe).'" data-icon="'.e($nom).'"></i>';
+    }
+
+    /** Grilles d'icônes : nombre de colonnes selon le nombre d'éléments (classes écrites en entier pour Tailwind). */
+    public static function colonnesIcones(int $n): string
+    {
+        return match (true) {
+            $n >= 6 => 'grid-cols-3 sm:grid-cols-6',
+            $n === 5 => 'grid-cols-3 sm:grid-cols-5',
+            $n === 4 => 'grid-cols-2 sm:grid-cols-4',
+            default => 'grid-cols-3',
+        };
+    }
+
+    /** Fiches proposées dans les réglages d'un bloc (slug => nom), dans l'ordre de l'écran Produits. */
+    public static function options(): array
+    {
+        return self::query()->orderBy('ordre')->orderBy('id')->get(['slug', 'nom'])
+            ->mapWithKeys(fn (self $p) => [$p->slug => (string) $p->nom])->all();
+    }
+
     /** Note d'un chiffre clé : texte échappé, liens [texte](/chemin) rendus comme dans la maquette. */
     public static function noteHtml(?string $note, bool $surFondMenthe): string
     {
@@ -89,8 +119,8 @@ class Produit extends Model
             'sous_titre' => $this->sous_titre,
             'montant' => $this->montant ? [$this->montant_prefixe, $this->montant] : null,
             'activite' => (string) $this->activite,
-            'image' => $this->image,
-            'image_alt' => (string) $this->image_alt,
+            'image' => $this->adresseImage(),
+            'image_alt' => $this->texteAlternatif(),
             'badge' => $this->badge,
             'pour_qui' => $bloc($this->pour_qui),
             'pour_quoi' => $bloc($this->pour_quoi),

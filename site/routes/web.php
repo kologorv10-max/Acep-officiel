@@ -39,6 +39,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/mediatheque/envoi', [App\Http\Controllers\ImageSiteController::class, 'envoyer'])->name('mediatheque.envoi');
     Route::get('/admin/blocs-dynamiques/apercu', [App\Http\Controllers\PageSiteController::class, 'apercuBloc'])->name('pages-site.apercu-bloc');
     Route::post('/admin/sections-modeles/enregistrer', [App\Http\Controllers\SectionModeleController::class, 'enregistrer'])->name('sections-modeles.enregistrer');
+    // Actualités et fiches produits écrites dans l'éditeur (étape 4d)
+    Route::post('/admin/actualites/{article:id}/contenu', [App\Http\Controllers\ContenuEditeurController::class, 'article'])->name('articles.enregistrer');
+    Route::get('/admin/apercu/actualites/{article:id}/{langue}', [App\Http\Controllers\ArticleController::class, 'apercu'])->name('articles.apercu');
+    Route::post('/admin/produits/{produit:id}/contenu', [App\Http\Controllers\ContenuEditeurController::class, 'produit'])->name('produits.enregistrer');
+    Route::get('/admin/apercu/produits/{produit:id}/{langue}', [App\Http\Controllers\ProduitController::class, 'apercu'])->name('produits.apercu');
 });
 
 // Pages construites avec l'éditeur visuel : /{slug}, déclarée en dernier (les pages du code passent avant)

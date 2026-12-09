@@ -4,10 +4,15 @@ namespace App\Filament\Resources\Produits\Pages;
 
 use App\Filament\Resources\Produits\ProduitResource;
 use App\Models\Produit;
+use App\Support\ContenusEditeur;
 use Filament\Resources\Pages\CreateRecord;
 use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use LaraZeus\SpatieTranslatable\Resources\Pages\CreateRecord\Concerns\Translatable;
 
+/**
+ * Nouvelle fiche : en-tête et contenu de départ remplis ici (brouillon), puis l'éditeur s'ouvre sur le corps de la fiche,
+ * construit d'après ces champs (modèle commun), à compléter et à publier.
+ */
 class CreateProduit extends CreateRecord
 {
     use Translatable;
@@ -24,11 +29,19 @@ class CreateProduit extends CreateRecord
         return [LocaleSwitcher::make()];
     }
 
-    /** Nouvelle fiche : en fin de liste (ordre des menus). */
+    /** Nouvelle fiche : en fin de liste (ordre des menus), en brouillon. */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['ordre'] = (int) Produit::max('ordre') + 1;
+        return [...$data, 'ordre' => (int) Produit::withTrashed()->max('ordre') + 1, 'user_id' => auth()->id(), 'publie' => false];
+    }
 
-        return $data;
+    protected function afterCreate(): void
+    {
+        ContenusEditeur::convertirProduit($this->getRecord());
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return ProduitResource::getUrl('editeur', ['record' => $this->getRecord()]);
     }
 }

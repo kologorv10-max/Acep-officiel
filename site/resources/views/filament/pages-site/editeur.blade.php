@@ -71,7 +71,7 @@
     @php($barre = $this->barreEditeur())
     <div class="ed-acep">
         <header class="ed-barre">
-            <a class="ed-retour" href="{{ $barre['retour'] }}" title="Retour aux pages" aria-label="Retour aux pages">←</a>
+            <a class="ed-retour" href="{{ $barre['retour'] }}" title="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}" aria-label="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}">←</a>
             <span class="ed-nom" title="{{ $barre['titre'] }}">{{ $barre['titre'] }}</span>
             <span class="ed-badge ed-badge-{{ $barre['couleur'] }}">{{ $barre['etat'] }}</span>
             @if ($barre['langues'])
@@ -95,7 +95,7 @@
                 @if ($barre['voir'])
                     <a class="ed-btn" href="{{ $barre['voir'] }}" target="_blank" rel="noopener">Voir en ligne</a>
                 @endif
-                <a class="ed-btn" href="{{ $barre['reglages'] }}" title="Réglages de la page" aria-label="Réglages de la page">⚙</a>
+                <a class="ed-btn" href="{{ $barre['reglages'] }}" title="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}" aria-label="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}">⚙</a>
                 <button type="button" class="ed-btn" data-commande="acep-enregistrer" title="Ctrl+S">Enregistrer</button>
                 <button type="button" class="ed-btn ed-btn-vert" data-commande="acep-publier">Publier</button>
             </div>

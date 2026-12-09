@@ -80,41 +80,47 @@ class ImageSite extends Model implements HasMedia
         return $this->origine ? basename($this->origine) : (string) $this->getFirstMedia('image')?->file_name;
     }
 
-    /** HTML et CSS des pages (en ligne et brouillons), mis bout à bout. */
-    private static function textesDesPages(): string
+    /**
+     * Éléments qui peuvent citer une image : pages (HTML et CSS, en ligne et brouillons), actualités et fiches produits
+     * (image mise en avant, texte et CSS de l'éditeur), corbeille comprise. Chacun : [nom affiché, textes, image_id].
+     *
+     * @return list<array{0: string, 1: list<string>, 2: ?int}>
+     */
+    private static function elementsCitants(): array
     {
-        return PageSite::withTrashed()->get(['id', 'html', 'brouillon_html', 'css', 'brouillon_css'])
-            ->flatMap(fn (PageSite $p) => [
-                ...array_values($p->getTranslations('html')), ...array_values($p->getTranslations('brouillon_html')),
-                ...array_values($p->getTranslations('css')), ...array_values($p->getTranslations('brouillon_css')),
-            ])->implode("\n");
+        $textes = fn ($m, array $champs) => collect($champs)->flatMap(fn ($c) => array_values($m->getTranslations($c)))->map(fn ($t) => (string) $t)->all();
+        $corbeille = fn ($m) => $m->trashed() ? ' (corbeille)' : '';
+
+        return [
+            ...PageSite::withTrashed()->get()->map(fn (PageSite $p) => [(string) $p->titre.$corbeille($p), $textes($p, ['html', 'brouillon_html', 'css', 'brouillon_css']), null]),
+            ...Article::withTrashed()->get()->map(fn (Article $a) => ['Actualité : '.$a->titre.$corbeille($a), $textes($a, ['contenu', 'brouillon_html', 'css', 'brouillon_css']), $a->image_id]),
+            ...Produit::withTrashed()->get()->map(fn (Produit $p) => ['Fiche : '.$p->nom.$corbeille($p), $textes($p, ['contenu', 'brouillon_html', 'css', 'brouillon_css']), $p->image_id]),
+        ];
     }
 
-    /** Identifiants des images placées dans une page (en ligne, brouillon ou corbeille). */
+    private function estCiteePar(array $element): bool
+    {
+        [, $textes, $imageId] = $element;
+        $chemins = $this->chemins();
+
+        return $imageId === $this->id
+            || collect($textes)->contains(fn ($t) => collect($chemins)->contains(fn ($c) => str_contains($t, $c)));
+    }
+
+    /** Identifiants des images utilisées (pages, actualités, fiches ; en ligne, brouillon ou corbeille). */
     public static function idsUtilisees(): array
     {
-        $textes = self::textesDesPages();
+        $elements = self::elementsCitants();
 
         return self::with('media')->get()
-            ->filter(fn (ImageSite $i) => collect($i->chemins())->contains(fn ($c) => str_contains($textes, $c)))
+            ->filter(fn (ImageSite $i) => collect($elements)->contains(fn ($e) => $i->estCiteePar($e)))
             ->pluck('id')->values()->all();
     }
 
-    /** Noms des pages qui utilisent cette image. */
+    /** Noms des pages, actualités et fiches qui utilisent cette image. */
     public function pagesUtilisatrices(): array
     {
-        $chemins = $this->chemins();
-        if ($chemins === []) {
-            return [];
-        }
-
-        return PageSite::withTrashed()->get()
-            ->filter(fn (PageSite $p) => collect([
-                ...array_values($p->getTranslations('html')), ...array_values($p->getTranslations('brouillon_html')),
-                ...array_values($p->getTranslations('css')), ...array_values($p->getTranslations('brouillon_css')),
-            ])->contains(fn ($t) => collect($chemins)->contains(fn ($c) => str_contains((string) $t, $c))))
-            ->map(fn (PageSite $p) => (string) $p->titre.($p->trashed() ? ' (corbeille)' : ''))
-            ->values()->all();
+        return collect(self::elementsCitants())->filter(fn ($e) => $this->estCiteePar($e))->map(fn ($e) => $e[0])->values()->all();
     }
 
     /** Élément de la bibliothèque d'images de l'éditeur. */
@@ -127,6 +133,13 @@ class ImageSite extends Model implements HasMedia
         $description = (string) $this->getTranslation('description', $langue);
 
         return ['id' => $this->id, 'src' => $adresse, 'name' => $description !== '' ? $description : $this->nomFichier(), 'alt' => $description];
+    }
+
+    /** Choix d'une image dans un écran (image mise en avant d'une actualité, photo d'une fiche) : id => nom. */
+    public static function options(): array
+    {
+        return self::with('media')->orderByRaw('origine is not null')->latest()->get()
+            ->mapWithKeys(fn (ImageSite $i) => [$i->id => $i->nomFichier().(filled($i->description) ? ' — '.$i->description : '')])->all();
     }
 
     /** Bibliothèque de l'éditeur : images déposées d'abord (plus récentes), puis photos d'origine. */

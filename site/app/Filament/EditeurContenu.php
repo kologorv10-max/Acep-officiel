@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Filament;
+
+use App\Models\Article;
+use App\Models\ImageSite;
+use App\Models\Produit;
+use App\Models\SectionModele;
+use App\Models\VersionContenu;
+use App\Support\BlocsDynamiques;
+use App\Support\VerificationPage;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
+use Filament\Resources\Pages\Page;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Vite;
+
+/**
+ * Éditeur visuel plein écran d'une actualité ou d'une fiche produit (étape 4d), comme l'éditeur des pages
+ * (vue filament.pages-site.editeur, script resources/js/editeur-pages) : brouillon, « Publier », Historique des
+ * versions, Aperçu. Chaque ressource en dérive (EditeurArticle, EditeurProduit) et précise les quelques différences.
+ *
+ * @property Article|Produit $record
+ */
+abstract class EditeurContenu extends Page
+{
+    use InteractsWithRecord;
+
+    protected string $view = 'filament.pages-site.editeur';
+
+    protected Width|string|null $maxContentWidth = 'full';
+
+    /** Langue modifiée (le français seul jusqu'à la version anglaise du site, étape 6). */
+    public string $langue = 'fr';
+
+    /** Nom affiché dans la barre (titre de l'actualité, nom de la fiche). */
+    abstract protected function nom(): string;
+
+    /** L'élément est-il visible sur le site ? */
+    abstract protected function enLigne(): bool;
+
+    /** Route JSON d'enregistrement et route d'aperçu du brouillon. */
+    abstract protected function routesEditeur(): array;
+
+    /** Réglages propres : familles de blocs (null = toutes), classe et styles du cadre, identifiant, libellés. */
+    abstract protected function cadre(): array;
+
+    public function mount(int|string $record): void
+    {
+        $this->record = $this->resolveRecord($record);
+        abort_unless(static::getResource()::canEdit($this->record), 403);
+        if ($this->record->trashed()) {
+            Notification::make()->warning()->title('Cet élément est dans la corbeille')
+                ->body('Restaurez-le (onglet Corbeille, « Restaurer ») pour pouvoir le modifier.')->send();
+            $this->redirect(static::getResource()::getUrl('index', ['tab' => 'corbeille']));
+        }
+    }
+
+    /** Corbeille comprise : mount() redirige au lieu d'une page introuvable. */
+    protected function resolveRecord(int|string $key): \Illuminate\Database\Eloquent\Model
+    {
+        return static::getResource()::getEloquentQuery()->withTrashed()
+            ->where($this->recordRouteKeyName(), $key)->firstOrFail();
+    }
+
+    protected function recordRouteKeyName(): string
+    {
+        return (new (static::getResource()::getModel()))->getRouteKeyName();
+    }
+
+    public function getTitle(): string|Htmlable
+    {
+        return $this->nom();
+    }
+
+    public function getBreadcrumbs(): array
+    {
+        return [static::getResource()::getUrl() => static::getResource()::getPluralModelLabel(), 'Éditeur'];
+    }
+
+    public function barreEditeur(): array
+    {
+        $element = $this->record;
+        [$etat, $couleur] = match (true) {
+            $element instanceof Article && $element->estProgrammee() => ['Programmée le '.$element->publie_le->locale('fr')->translatedFormat('j F à H:i'), 'turquoise'],
+            ! $element->publie => ['Brouillon', 'gris'],
+            $element->brouillonEnAttente($this->langue) => ['Modifications non publiées', 'orange'],
+            default => [$element instanceof Article ? 'Publiée' : 'En ligne', 'vert'],
+        };
+        [, $apercu] = $this->routesEditeur();
+
+        return [
+            'titre' => $this->nom(),
+            'etat' => $etat,
+            'couleur' => $couleur,
+            'retour' => static::getResource()::getUrl(),
+            'retour_libelle' => $this->cadre()['retour'],
+            'langue' => $this->langue,
+            'langues' => [],
+            'apercu' => route($apercu, [$element->id, $this->langue]),
+            'reglages' => static::getResource()::getUrl('edit', ['record' => $element]),
+            'reglages_libelle' => $this->cadre()['reglages'],
+            'voir' => $this->enLigne() ? $element->url() : null,
+        ];
+    }
+
+    /** « Historique » : reprendre une version publiée dans le brouillon. */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('versions')->label('Historique')->icon(Heroicon::OutlinedClock)->color('gray')
+                ->modalHeading('Historique : revenir à une version publiée')
+                ->modalDescription('La version choisie remplace le brouillon. Rien ne change en ligne tant que vous ne cliquez pas sur « Publier ».')
+                ->modalSubmitActionLabel('Reprendre cette version')
+                ->schema([
+                    Select::make('version')->label('Version')->required()
+                        ->options(fn () => $this->record->versions()->where('langue', $this->langue)->with('auteur')->get()
+                            ->mapWithKeys(fn (VersionContenu $v) => [$v->id => $v->created_at->translatedFormat('j F Y à H:i').' — '.($v->auteur?->name ?? 'auteur inconnu')]))
+                        ->placeholder('Aucune version publiée'),
+                ])
+                ->action(function (array $data) {
+                    $this->record->restaurer($this->record->versions()->whereKey($data['version'])->firstOrFail());
+                    Notification::make()->success()->title('Version reprise dans le brouillon')
+                        ->body('Vérifiez-la, puis cliquez sur « Publier » pour la remettre en ligne.')->send();
+
+                    return redirect(static::getResource()::getUrl('editeur', ['record' => $this->record]));
+                }),
+        ];
+    }
+
+    /** Données passées au script de l'éditeur (resources/js/editeur-pages/index.js). */
+    public function configurationEditeur(): array
+    {
+        $element = $this->record;
+        $projet = $element->projet($this->langue);
+        $html = $projet ? null : $element->getTranslation('brouillon_html', $this->langue, false);
+        [$enregistrement] = $this->routesEditeur();
+        $cadre = $this->cadre();
+
+        return [
+            'langue' => $this->langue,
+            'projet' => $projet,
+            'html' => filled($html) ? $html : null,
+            'identifiant' => $cadre['identifiant'],
+            'classeCadre' => $cadre['classe'] ?? 'page-editeur',
+            'stylesCadre' => $cadre['styles'] ?? '',
+            'familles' => $cadre['familles'] ?? null,
+            'styles' => [Vite::asset('resources/css/app.css')],
+            'images' => ImageSite::bibliothequeEditeur($this->langue),
+            'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
+            'enregistrement' => route($enregistrement, $element->id),
+            'jeton' => csrf_token(),
+            'blocsDynamiques' => BlocsDynamiques::definitions(),
+            'apercuBloc' => route('pages-site.apercu-bloc'),
+            'sectionsModeles' => in_array('modeles', $cadre['familles'] ?? ['modeles'], true)
+                ? SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all() : [],
+            'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
+            'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
+            'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
+            'autoEnregistrement' => true,
+        ];
+    }
+}

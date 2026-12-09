@@ -42,6 +42,17 @@ class PagesRemplacables
         return self::$reprise;
     }
 
+    /** Rendu d'un gabarit pour l'éditeur : @bloc et @jeton y écrivent leurs repères (aussi : corps des fiches produits). */
+    public static function pendantReprise(callable $rendu): string
+    {
+        self::$reprise = true;
+        try {
+            return (string) $rendu();
+        } finally {
+            self::$reprise = false;
+        }
+    }
+
     public static function existe(?string $slug): bool
     {
         return $slug !== null && array_key_exists($slug, self::PAGES);
@@ -92,12 +103,7 @@ class PagesRemplacables
     public static function importer(string $slug): array
     {
         abort_unless(self::existe($slug), 404);
-        self::$reprise = true;
-        try {
-            $html = view(self::PAGES[$slug][1])->render();
-        } finally {
-            self::$reprise = false;
-        }
+        $html = self::pendantReprise(fn () => view(self::PAGES[$slug][1])->render());
 
         preg_match('/<title>(.*?)<\/title>/s', $html, $titre);
         preg_match('/<meta name="description" content="([^"]*)"/', $html, $description);

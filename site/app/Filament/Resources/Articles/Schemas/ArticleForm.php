@@ -3,14 +3,14 @@
 namespace App\Filament\Resources\Articles\Schemas;
 
 use App\Models\Article;
-use App\Support\ImagesSite;
+use App\Models\ImageSite;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
@@ -32,14 +32,15 @@ class ArticleForm
                     ->helperText('Lettres minuscules, chiffres et tirets. Ne plus la changer une fois l’article diffusé.'),
                 Textarea::make('resume')->label('Résumé (carte de la liste)')->rows(2)->maxLength(240),
                 Textarea::make('chapo')->label('Chapô (introduction de l’article)')->rows(2)->maxLength(400),
-                RichEditor::make('contenu')->label('Texte de l’article')->required()
-                    ->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote'], ['undo', 'redo']])
-                    ->helperText('Mise en forme simple : titres, gras, listes, citations, liens.'),
+                Text::make(fn (string $operation) => $operation === 'create'
+                    ? 'Le texte de l’actualité s’écrit avec l’éditeur visuel, qui s’ouvre après « Créer ».'
+                    : 'Le texte de l’actualité s’écrit avec l’éditeur visuel : bouton « Modifier le texte avec l’éditeur » en haut de cet écran.'),
             ]),
-            Section::make('Photo')->columns(2)->columnSpanFull()->schema([
-                Select::make('image')->label('Photo')->searchable()->options(ImagesSite::options()),
+            Section::make('Image mise en avant')->columns(2)->columnSpanFull()->schema([
+                Select::make('image_id')->label('Photo (médiathèque)')->searchable()->options(fn () => ImageSite::options())
+                    ->helperText('Photos de l’écran Médias. Pour une nouvelle photo, déposez-la d’abord dans Médias (ou depuis l’éditeur).'),
                 TextInput::make('image_alt')->label('Description de la photo')->maxLength(160)
-                    ->helperText('Lue aux personnes aveugles : décrire ce que montre la photo.'),
+                    ->helperText('Lue aux personnes aveugles : décrire ce que montre la photo. Vide : description de la photo dans Médias.'),
             ]),
             Section::make('Publication')->columns(4)->columnSpanFull()->schema([
                 Select::make('categorie')->label('Catégorie')->options(Article::CATEGORIES)->required()->native(false),
@@ -47,7 +48,8 @@ class ArticleForm
                     ->helperText('Une date future programme la publication.'),
                 Toggle::make('a_la_une')->label('À la une')->inline(false)
                     ->helperText('En grand en tête de la page Actualités (la plus récente des actualités à la une).'),
-                Toggle::make('publie')->label('Publiée')->default(true)->inline(false),
+                Toggle::make('publie')->label('Publiée')->inline(false)->visibleOn('edit')
+                    ->helperText('Le bouton « Publier » de l’éditeur met l’actualité en ligne.'),
             ]),
         ]);
     }

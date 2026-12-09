@@ -18,7 +18,7 @@ class ActualitesDocumentsOffresSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->lire('articles') as $a) {
-            Article::firstOrCreate(['slug' => $a['slug']], $this->traduire($a, (new Article)->translatable));
+            Article::withTrashed()->firstOrCreate(['slug' => $a['slug']], $this->traduire($a, (new Article)->translatable));
         }
 
         foreach ($this->lire('documents') as $d) {

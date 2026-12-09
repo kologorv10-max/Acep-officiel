@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Produits\Schemas;
 
+use App\Models\ImageSite;
 use App\Models\Produit;
 use App\Support\Icones;
-use App\Support\ImagesSite;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
@@ -23,7 +24,13 @@ class ProduitForm
 {
     public static function configure(Schema $schema): Schema
     {
+        // Fiche dont le corps est écrit dans l'éditeur : les onglets du contenu de départ disparaissent
+        $sansCorps = fn (?Produit $record) => blank($record?->getTranslation('contenu', 'fr', false));
+
         return $schema->components([
+            Text::make(fn (?Produit $record) => $sansCorps($record)
+                ? 'Remplissez l’en-tête et le contenu de départ : après « Créer », l’éditeur visuel s’ouvre sur le corps de la fiche, construit d’après ces champs, à compléter puis à publier.'
+                : 'Le corps de la fiche (sous l’en-tête : pour qui, montants, pièces, questions…) se modifie avec l’éditeur visuel, bouton « Modifier la fiche avec l’éditeur ». Ici : l’en-tête, la photo, le simulateur, les menus et le référencement.')->columnSpanFull(),
             Tabs::make('Fiche')->persistTabInQueryString('onglet')->columnSpanFull()->tabs([
                 Tab::make('En-tête')->schema([
                     Section::make()->columns(2)->schema([
@@ -41,18 +48,22 @@ class ProduitForm
                         TextInput::make('montant_prefixe')->label('Montant : mot d’introduction')->maxLength(30)->placeholder('Dès, Jusqu’à, Taux'),
                         TextInput::make('montant')->label('Montant mis en avant')->maxLength(40)->placeholder('100 000 F')
                             ->helperText('Vide : pas d’encadré de montant.'),
-                        Select::make('image')->label('Photo')->required()->searchable()->options(ImagesSite::options()),
+                        Select::make('image_id')->label('Photo (médiathèque)')->searchable()
+                            // Obligatoire sauf pour une fiche qui a encore son ancienne photo de public/images
+                            ->required(fn (?Produit $record) => blank($record?->image))->options(fn () => ImageSite::options())
+                            ->helperText('Photos de l’écran Médias.'),
                         TextInput::make('image_alt')->label('Description de la photo')->maxLength(160)
-                            ->helperText('Lue par les lecteurs d’écran. Vide si la photo est décorative.'),
-                        Toggle::make('publie')->label('Publiée sur le site')->default(true)->inline(false)
+                            ->helperText('Lue par les lecteurs d’écran. Vide : description de la photo dans Médias.'),
+                        Toggle::make('publie')->label('Publiée sur le site')->inline(false)->visibleOn('edit')
                             ->helperText('Décochée : la fiche répond « page introuvable » et sort des menus.'),
                     ]),
                 ]),
-                Tab::make('Pour qui, pour quoi')->schema([
+                // Corps de départ d'une nouvelle fiche (ou d'une fiche pas encore passée dans l'éditeur) : ensuite, l'éditeur
+                Tab::make('Pour qui, pour quoi')->visible($sansCorps)->schema([
                     self::bloc('pour_qui', 'Premier encadré', 'Pour qui ?'),
                     self::bloc('pour_quoi', 'Second encadré', 'Pour quoi ?'),
                 ]),
-                Tab::make('Chiffres et conditions')->schema([
+                Tab::make('Chiffres et conditions')->visible($sansCorps)->schema([
                     Repeater::make('chiffres')->defaultItems(0)->label('Chiffres clés (bandeau vert)')->maxItems(3)->collapsible()->reorderable()
                         ->itemLabel(fn (array $state) => trim(($state['etiquette'] ?? '').' : '.($state['valeur'] ?? ''), ' :'))
                         ->addActionLabel('Ajouter un chiffre')->columns(3)
@@ -86,7 +97,7 @@ class ProduitForm
                             ->options(Produit::ACTIVITES)->placeholder('Aucune'),
                     ]),
                 ]),
-                Tab::make('Questions')->schema([
+                Tab::make('Questions')->visible($sansCorps)->schema([
                     Repeater::make('faq')->defaultItems(0)->label('Questions de la fiche')->collapsible()->reorderable()
                         ->itemLabel(fn (array $state) => $state['question'] ?? null)->addActionLabel('Ajouter une question')
                         ->schema([

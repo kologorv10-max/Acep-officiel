@@ -61,6 +61,8 @@ export function blocsAcep(images = []) {
 
         // Textes et boutons
         { id: 'titre-section', label: 'Titre de section', category: CATEGORIES.textes, media: vignette('type'), content: titreSection },
+        { id: 'intertitre', label: 'Intertitre (actualité, fiche)', category: CATEGORIES.textes, media: vignette('type'),
+            content: '<h2 class="mt-8 text-[24px] font-semibold leading-tight">Intertitre</h2>' },
         { id: 'sous-titre', label: 'Sous-titre', category: CATEGORIES.textes, media: vignette('type'),
             content: '<h3 class="mt-6 text-[20px] font-semibold leading-snug">Sous-titre</h3>' },
         { id: 'paragraphe', label: 'Paragraphe', category: CATEGORIES.textes, media: vignette('align-left'),

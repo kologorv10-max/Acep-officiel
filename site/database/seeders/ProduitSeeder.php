@@ -14,7 +14,7 @@ class ProduitSeeder extends Seeder
         $traduits = (new Produit)->translatable;
 
         foreach ($fiches as $fiche) {
-            if (Produit::where('slug', $fiche['slug'])->exists()) {
+            if (Produit::withTrashed()->where('slug', $fiche['slug'])->exists()) {
                 continue;
             }
             foreach ($traduits as $champ) {

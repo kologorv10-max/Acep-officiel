@@ -95,11 +95,10 @@ await capture('produits');
 const fiches = await p.$$eval('a[href*="/admin/produits/"][href$="/edit"]', (a) => a.map((x) => x.href));
 await p.goto(fiches.find((h) => h.includes('/credit-pme/')), { waitUntil: 'networkidle2' }); await att(400);
 await capture('produit-entete');
-const ongletsAttendus = ['En-tête', 'Pour qui, pour quoi', 'Chiffres et conditions', 'Simulateur et rappel', 'Questions', 'Menus et référencement'];
-verifier(ongletsAttendus.every((o) => t !== null) && (await p.$$eval('[role="tab"]', (b) => b.map((x) => x.innerText.trim()))).join('|') === ongletsAttendus.join('|'), 'Fiche : 6 onglets dans l’ordre de la page');
-await onglet('Chiffres et conditions');
-await capture('produit-chiffres');
-verifier((await texte()).includes('Maximum'), 'Onglet « Chiffres et conditions » : chiffres repris');
+// Fiche passée dans l'éditeur (étape 4d) : le corps se modifie dans l'éditeur, les Réglages gardent 3 onglets
+const ongletsAttendus = ['En-tête', 'Simulateur et rappel', 'Menus et référencement'];
+verifier((await p.$$eval('[role="tab"]', (b) => b.map((x) => x.innerText.trim()))).join('|') === ongletsAttendus.join('|'), 'Réglages de la fiche : 3 onglets (le corps est dans l’éditeur)');
+verifier((await texte()).includes('Modifier la fiche avec l’éditeur'), 'Réglages de la fiche : bouton « Modifier la fiche avec l’éditeur »');
 await onglet('Menus et référencement');
 const accrocheAvant = await p.$eval('[id="form.accroche_menu"]', (el) => el.value);
 await champ('accroche_menu', 'Essai de menu');
@@ -115,6 +114,7 @@ await aller('/');
 const entete = await p.$eval('header', (h) => h.innerHTML);
 verifier(!entete.includes('Essai de menu') && entete.includes(accrocheAvant), `Ligne du menu d’origine remise (« ${accrocheAvant} »)`);
 await aller('/admin/produits/create');
+verifier((await p.$$('[role="tab"]')).length === 6, 'Nouvelle fiche : 6 onglets (contenu de départ du corps)');
 await onglet('Questions');
 verifier((await p.$$('[id^="form.faq."]')).length === 0 && (await texte()).includes('Ajouter une question'), 'Nouvelle fiche : aucune question vide imposée');
 verifier((await texte()).includes('Nouvelle fiche produit'), 'Titre « Nouvelle fiche produit »');
@@ -173,7 +173,37 @@ await aller('/actualites');
 t = await texte();
 verifier(!t.includes('Résumé d’essai du contrôle') && t.includes(resumeAvant), 'Résumé d’origine remis');
 await aller('/admin/actualites/create');
-verifier((await texte()).includes('Nouvelle actualité') && (await p.$('.fi-fo-rich-editor, [x-data*="richEditor"]')) !== null, 'Création d’une actualité : éditeur de texte riche');
+verifier((await texte()).includes('Nouvelle actualité') && (await texte()).includes('l’éditeur visuel, qui s’ouvre après « Créer »'), 'Création d’une actualité : le texte s’écrit ensuite dans l’éditeur visuel');
+
+// Étape 4d : listes à la façon de WordPress et éditeur visuel des actualités et des fiches
+await aller('/admin/actualites');
+t = await texte();
+verifier(['Toutes', 'Publiées', 'Brouillons', 'Programmées', 'Corbeille'].every((o) => t.includes(o)), 'Actualités : onglets Toutes, Publiées, Brouillons, Programmées, Corbeille');
+verifier((await p.$$('.acep-wp-actions a[href$="/editeur"]')).length >= 6, 'Actualités : lien « Modifier avec l’éditeur » sur chaque ligne');
+const editeurs = { article: await p.$eval('.acep-wp-actions a[href$="/editeur"]', (a) => a.href) };
+await aller('/admin/produits');
+t = await texte();
+verifier(['Crédit', 'Épargne', 'Services', 'Brouillons', 'Corbeille'].every((o) => t.includes(o)), 'Produits et services : onglets par rubrique, Brouillons, Corbeille');
+editeurs.fiche = SITE + '/admin/produits/credit-tpe/editeur';
+for (const [type, adresse] of Object.entries(editeurs)) {
+  await p.goto(adresse, { waitUntil: 'networkidle2' });
+  await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper(), { timeout: 60000 });
+  await att(2000);
+  const etat = await p.evaluate(() => {
+    const ed = window.EditeurPagesAcep.instance;
+    const familles = [...new Set(ed.Blocks.getAll().map((b) => b.get('category')?.label || b.get('category')?.id || b.get('category')))];
+    return { html: ed.getHtml(), familles, classe: ed.getWrapper().getAttributes().class, barre: document.querySelector('.ed-barre').innerText };
+  });
+  await capture('editeur-' + type);
+  if (type === 'article') {
+    verifier(etat.classe.includes('texte-riche') && etat.html.length > 500, 'Éditeur d’une actualité : texte chargé dans la colonne .texte-riche');
+    verifier(!etat.familles.some((f) => /Données|Simulateurs|Sections ACEP/.test(f)), 'Éditeur d’une actualité : blocs de texte et d’images seulement (' + etat.familles.join(', ') + ')');
+  } else {
+    verifier(etat.html.includes('data-acep-bloc="simulateur-fiche"') && etat.html.includes('data-acep-bloc="rappel"'), 'Éditeur d’une fiche : simulateur et « Être rappelé » en blocs reliés aux données');
+    verifier(etat.familles.some((f) => /Simulateurs/.test(f)), 'Éditeur d’une fiche : tous les blocs proposés');
+  }
+  verifier(/Historique/.test(etat.barre) && /Publier/.test(etat.barre), `Éditeur (${type}) : barre avec Historique et Publier`);
+}
 await aller('/admin/documents');
 t = await texte();
 verifier(t.includes('Dépliant « Nos offres »') && t.includes('PDF, 921 Ko') && t.includes('Téléchargements'), 'Liste des documents (fichier, taille, compteur)');

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Produits\Pages\CreateProduit;
 use App\Filament\Resources\Produits\Pages\EditProduit;
+use App\Models\ImageSite;
 use App\Models\Produit;
 use App\Models\User;
 use App\Support\Icones;
@@ -77,16 +78,31 @@ class ProduitsTest extends TestCase
     {
         $this->actingAs($this->communication());
 
+        $photo = ImageSite::create(['origine' => 'images/agriculteur.jpg']);
         Livewire::test(CreateProduit::class)->fillForm([
             'nom' => 'Crédit Agricole Campagne', 'slug' => 'credit-campagne', 'rubrique' => 'credit', 'icone' => 'sprout',
-            'sous_titre' => 'Intrants · Récolte', 'badge' => 'Saisonnier', 'image' => 'agriculteur.jpg',
+            'sous_titre' => 'Intrants · Récolte', 'badge' => 'Saisonnier', 'image_id' => $photo->id,
             'description' => 'Financez votre campagne agricole.', 'nom_menu' => 'Crédit campagne', 'accroche_menu' => 'Intrants, récolte',
             'pour_qui' => ['titre' => 'Pour qui ?', 'icone' => 'users', 'elements' => [['icone' => 'sprout', 'libelle' => 'Agriculteurs']]],
             'pour_quoi' => ['titre' => 'Pour quoi ?', 'icone' => 'target', 'elements' => [['icone' => 'coins', 'libelle' => 'Intrants']]],
-            'publie' => true,
-        ])->call('create')->assertHasNoFormErrors();
+        ])->call('create')->assertHasNoFormErrors()
+            // Comme WordPress : la fiche est créée en brouillon et l'éditeur s'ouvre sur son corps (d'après les champs)
+            ->assertRedirect(\App\Filament\Resources\Produits\ProduitResource::getUrl('editeur', ['record' => 'credit-campagne']));
+
+        $fiche = Produit::where('slug', 'credit-campagne')->first();
+        $this->assertFalse($fiche->publie);
+        $this->assertStringContainsString('Agriculteurs', $fiche->brouillon_html);
+        $this->get('/produits/credit-campagne')->assertNotFound();
+        $this->assertStringNotContainsString('Crédit campagne', $this->entete());
+
+        // « Publier » dans l'éditeur
+        $this->postJson(route('produits.enregistrer', $fiche->id), [
+            'langue' => 'fr', 'html' => $fiche->brouillon_html, 'css' => '', 'projet' => '{}', 'publier' => true,
+        ])->assertOk()->assertJson(['publie' => true]);
 
         $this->get('/produits/credit-campagne')->assertOk()->assertSee('Crédit Agricole Campagne')->assertSee('Agriculteurs');
+        // DonneesSite est mémorisé pour la requête (scoped) : le client de test garde la même application
+        $this->app->forgetScopedInstances();
         $this->assertStringContainsString('Crédit campagne', $this->entete());
         $this->assertSame((int) Produit::where('slug', '!=', 'credit-campagne')->max('ordre') + 1, Produit::where('slug', 'credit-campagne')->first()->ordre);
     }

@@ -6,7 +6,7 @@ import grapesjs from 'grapesjs';
 import 'grapesjs/dist/css/grapes.min.css';
 import 'font-awesome/css/font-awesome.min.css';
 import fr from 'grapesjs/locale/fr';
-import { blocsAcep, ORDRE_CATEGORIES } from './blocs';
+import { blocsAcep, CATEGORIES, ORDRE_CATEGORIES } from './blocs';
 import { brancherBlocsDynamiques, STYLES_EDITEUR } from './dynamiques';
 import { brancherSectionsModeles } from './modeles';
 import { P, svg } from '../maquette/icones.js';
@@ -162,6 +162,14 @@ export function demarrer(config) {
         ['underline', 'strikethrough', 'wrap'].forEach((action) => rte.get(action) && rte.remove(action));
         // Recherche dans les blocs ; deux premières familles ouvertes
         const ouvrirFamilles = (toutes) => editeur.Blocks.getCategories().forEach((f) => f.set('open', toutes || ORDRE_CATEGORIES.slice(0, 2).includes(f.get('label') || f.id)));
+        // Familles proposées (actualités : textes et images seulement ; config.familles = clés de CATEGORIES)
+        if (Array.isArray(config.familles)) {
+            const permises = config.familles.map((cle) => CATEGORIES[cle]);
+            editeur.Blocks.getAll().filter((b) => {
+                const famille = b.get('category');
+                return !permises.includes(famille?.label || famille?.id || famille);
+            }).forEach((b) => editeur.Blocks.remove(b.id));
+        }
         editeur.Blocks.render(trierBlocs(editeur.Blocks.getAll().models));
         ouvrirFamilles(false);
         const zone = document.getElementById('ed-blocs');
@@ -184,11 +192,12 @@ export function demarrer(config) {
                 ouvrirFamilles(mots.length > 0);
             });
         }
-        // Le cadre reprend l'enveloppe des pages du site (pages-site/show.blade.php)
-        editeur.getWrapper().addAttributes({ class: 'page-editeur', id: config.identifiant });
+        // Le cadre reprend l'enveloppe des pages du site (pages-site/show.blade.php) ; actualité : colonne de texte
+        // .texte-riche de 920 px (actualites/article.blade.php)
+        editeur.getWrapper().addAttributes({ class: config.classeCadre || 'page-editeur', id: config.identifiant });
         // Styles propres à l'éditeur (jamais enregistrés) : blocs de données encadrés, accordéons ouverts à la sélection
         const styles = editeur.Canvas.getDocument().createElement('style');
-        styles.textContent = STYLES_EDITEUR;
+        styles.textContent = STYLES_EDITEUR + (config.stylesCadre || '');
         editeur.Canvas.getDocument().head.appendChild(styles);
         editeur.UndoManager.clear();
         editeur.clearDirtyCount();

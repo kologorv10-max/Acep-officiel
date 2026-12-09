@@ -49,8 +49,26 @@ class ArticleController extends Controller
         $article = Article::where('slug', $slug)->firstOrFail();
         abort_unless($article->estVisible(), 404);
 
-        $autres = Article::visibles()->whereKeyNot($article->id)->limit(3)->get();
+        return self::article($article, 'contenu', 'css');
+    }
 
-        return view('actualites.article', compact('article', 'autres'));
+    /** Aperçu du brouillon de l'éditeur (comptes autorisés à modifier l'actualité ; jamais indexé). */
+    public function apercu(Article $article, string $langue): View
+    {
+        abort_unless(auth()->user()?->can('update', $article), 403);
+        abort_unless($langue === 'fr', 404);
+
+        return self::article($article, 'brouillon_html', 'brouillon_css', apercu: true);
+    }
+
+    private static function article(Article $article, string $champHtml, string $champCss, bool $apercu = false): View
+    {
+        return view('actualites.article', [
+            'article' => $article,
+            'autres' => Article::visibles()->whereKeyNot($article->id)->limit(3)->get(),
+            'html' => (string) $article->getTranslation($champHtml, 'fr', false),
+            'css' => (string) $article->getTranslation($champCss, 'fr', false),
+            'apercu' => $apercu,
+        ]);
     }
 }

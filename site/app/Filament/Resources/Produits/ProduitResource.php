@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Produits;
 use App\Filament\Concerns\LibellesFrancais;
 use App\Filament\Resources\Produits\Pages\CreateProduit;
 use App\Filament\Resources\Produits\Pages\EditProduit;
+use App\Filament\Resources\Produits\Pages\EditeurProduit;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Produits\Pages\ListProduits;
 use App\Filament\Resources\Produits\Schemas\ProduitForm;
 use App\Filament\Resources\Produits\Tables\ProduitsTable;
@@ -56,6 +59,13 @@ class ProduitResource extends Resource
             'index' => ListProduits::route('/'),
             'create' => CreateProduit::route('/create'),
             'edit' => EditProduit::route('/{record}/edit'),
+            'editeur' => EditeurProduit::route('/{record}/editeur'),
         ];
+    }
+
+    /** Corbeille comprise : les onglets de la liste choisissent. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
     }
 }

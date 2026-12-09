@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ContenuEditeur;
 use App\Support\HtmlSur;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,13 +12,16 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Translatable\HasTranslations;
 
-/** Actualité (écran Actualités du back office ; pages /actualites et /actualites/{slug}). */
-#[Fillable(['slug', 'categorie', 'titre', 'resume', 'chapo', 'contenu', 'image', 'image_alt', 'a_la_une', 'publie', 'publie_le'])]
+/**
+ * Actualité (écran Actualités du back office ; pages /actualites et /actualites/{slug}). Texte écrit dans l'éditeur
+ * visuel (brouillon, publication, historique : ContenuEditeur), image mise en avant de la médiathèque, corbeille.
+ */
+#[Fillable(['slug', 'categorie', 'titre', 'resume', 'chapo', 'contenu', 'image', 'image_id', 'image_alt', 'a_la_une', 'publie', 'publie_le', 'user_id'])]
 class Article extends Model
 {
-    use HasTranslations, LogsActivity;
+    use ContenuEditeur, HasTranslations, LogsActivity;
 
-    public array $translatable = ['titre', 'resume', 'chapo', 'contenu', 'image_alt'];
+    public array $translatable = ['titre', 'resume', 'chapo', 'contenu', 'image_alt', 'css', 'brouillon_html', 'brouillon_css', 'brouillon_projet'];
 
     /** Catégories : clé = valeur data-tags du filtre de la page /actualites. */
     public const CATEGORIES = [
@@ -35,7 +39,8 @@ class Article extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontSubmitEmptyLogs();
+        // Texte de l'article : suivi par l'historique des versions, pas par le journal
+        return LogOptions::defaults()->logFillable()->logExcept(['contenu'])->logOnlyDirty()->dontSubmitEmptyLogs();
     }
 
     /** Visibles : publiées et date de publication passée, les plus récentes d'abord. */
