@@ -26,3 +26,14 @@ Route::view('/recrutements', 'pages.recrutements')->name('recrutements');
 Route::get('/recrutements/{slug}', [App\Http\Controllers\OffreEmploiController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('recrutements.show');
 Route::view('/mentions-legales', 'pages.mentions-legales')->name('mentions-legales');
 Route::view('/confidentialite', 'pages.confidentialite')->name('confidentialite');
+
+// Éditeur visuel (back office) : enregistrement en JSON, aperçu du brouillon, envoi d'images vers la médiathèque
+Route::middleware('auth')->group(function () {
+    Route::post('/admin/pages/{pageSite}/contenu', [App\Http\Controllers\PageSiteController::class, 'enregistrer'])->name('pages-site.enregistrer');
+    Route::get('/admin/apercu/pages/{pageSite}/{langue}', [App\Http\Controllers\PageSiteController::class, 'apercu'])->name('pages-site.apercu');
+    Route::post('/admin/mediatheque/envoi', [App\Http\Controllers\ImageSiteController::class, 'envoyer'])->name('mediatheque.envoi');
+});
+
+// Pages construites avec l'éditeur visuel : /{slug}, déclarée en dernier (les pages du code passent avant)
+Route::get('/{pageSite:slug}', [App\Http\Controllers\PageSiteController::class, 'show'])
+    ->where('pageSite', App\Models\PageSite::MOTIF_SLUG)->name('pages-site.show');

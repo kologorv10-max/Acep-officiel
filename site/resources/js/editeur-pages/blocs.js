@@ -1,0 +1,84 @@
+// Blocs de l'éditeur visuel (panneau de gauche, comme Elementor), d'après le balisage de la maquette officielle v2 :
+// mêmes classes Tailwind que les pages du site (resources/views/pages), compilées par Vite car ce fichier est lu par
+// Tailwind (@source '../js/**/*.js' de app.css). Ne jamais construire une classe par concaténation : Tailwind ne la
+// verrait pas. Toute phrase d'exemple d'un bloc entre dans App\Support\VerificationPage::TEXTES_EXEMPLE (contrôlé
+// par un test) : laissée telle quelle, elle bloque la publication.
+import { svg } from '../maquette/icones.js';
+
+export const CATEGORIES = {
+    mise: 'Mise en page',
+    textes: 'Textes et boutons',
+    images: 'Images',
+    sections: 'Sections ACEP',
+};
+
+export const ORDRE_CATEGORIES = [CATEGORIES.mise, CATEGORIES.textes, CATEGORIES.images, CATEGORIES.sections];
+
+const bouton = (texte = 'Texte du bouton', style = 'vert') => style === 'mint'
+    ? `<a href="#" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-mint px-6 text-[14px] font-semibold text-brand-deep transition hover:-translate-y-0.5 hover:bg-mint-hover">${texte}<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>`
+    : `<a href="#" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-deep">${texte}<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>`;
+
+const titreSection = `<div class="max-w-[760px]"><p class="eyebrow text-brand">Petit titre</p><h2 class="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">Titre de la section</h2><p class="mt-3 max-w-[640px] text-[15px] leading-relaxed text-muted">Une phrase pour présenter la section.</p></div>`;
+
+const carte = (icone, titre) => `<div class="rounded-3xl bg-white p-6 shadow-card"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-[22px] text-white"><i class="ico" data-icon="${icone}"></i></span><h3 class="mt-4 text-[18px] font-semibold leading-snug">${titre}</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p></div>`;
+
+/** Dessins des vignettes absents du jeu d'icônes du site (Lucide), propres à l'éditeur. */
+const DESSINS = {
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'columns-2': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
+    type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
+    'align-left': '<line x1="21" x2="3" y1="6" y2="6"/><line x1="15" x2="3" y1="12" y2="12"/><line x1="17" x2="3" y1="18" y2="18"/>',
+    'mouse-pointer-click': '<path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/>',
+    image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    'panel-top': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+};
+
+/** Vignette d'un bloc : une icône du site, ou un dessin de DESSINS. */
+const vignette = (icone) => {
+    const dessin = DESSINS[icone]
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DESSINS[icone]}</svg>`
+        : svg(icone);
+    return `<span style="display:block;width:30px;height:30px;margin:4px auto 0;color:#02564A">${dessin}</span>`;
+};
+
+export function blocsAcep(images = []) {
+    const photo = images[0]?.src || '/images/epargne-800.webp';
+
+    return [
+        // Mise en page
+        { id: 'section', label: 'Section vide', category: CATEGORIES.mise, media: vignette('layout-grid'),
+            content: '<section class="py-10"><div class="wrap"></div></section>' },
+        { id: 'section-creme', label: 'Section sur fond crème', category: CATEGORIES.mise, media: vignette('layout-grid'),
+            content: '<section class="bg-cream py-10"><div class="wrap"></div></section>' },
+        { id: 'deux-colonnes', label: 'Deux colonnes de texte', category: CATEGORIES.mise, media: vignette('columns-2'),
+            content: '<div class="mt-6 grid gap-8 md:grid-cols-2"><div><h3 class="text-[20px] font-semibold">Première colonne</h3><p class="mt-2 text-[15px] leading-relaxed text-muted">Votre texte ici.</p></div><div><h3 class="text-[20px] font-semibold">Deuxième colonne</h3><p class="mt-2 text-[15px] leading-relaxed text-muted">Votre texte ici.</p></div></div>' },
+
+        // Textes et boutons
+        { id: 'titre-section', label: 'Titre de section', category: CATEGORIES.textes, media: vignette('type'), content: titreSection },
+        { id: 'sous-titre', label: 'Sous-titre', category: CATEGORIES.textes, media: vignette('type'),
+            content: '<h3 class="mt-6 text-[20px] font-semibold leading-snug">Sous-titre</h3>' },
+        { id: 'paragraphe', label: 'Paragraphe', category: CATEGORIES.textes, media: vignette('align-left'),
+            content: '<p class="mt-3 text-[15px] leading-relaxed text-muted">Votre texte ici.</p>' },
+        { id: 'liste', label: 'Liste à puces', category: CATEGORIES.textes, media: vignette('list'),
+            content: '<ul class="mt-4 space-y-2 text-[15px]"><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Premier point</span></li><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Deuxième point</span></li><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Troisième point</span></li></ul>' },
+        { id: 'bouton', label: 'Bouton vert', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
+            content: `<div class="mt-6">${bouton()}</div>` },
+        { id: 'bouton-mint', label: 'Bouton turquoise', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
+            content: `<div class="mt-6">${bouton('Texte du bouton', 'mint')}</div>` },
+
+        // Images
+        { id: 'image', label: 'Image', category: CATEGORIES.images, media: vignette('image'),
+            content: { type: 'image', src: photo, attributes: { alt: 'Description de l\'image', class: 'mt-6 w-full rounded-3xl object-cover', loading: 'lazy' } } },
+        { id: 'texte-image', label: 'Texte et image', category: CATEGORIES.images, media: vignette('image'),
+            content: `<section class="py-10"><div class="wrap grid items-center gap-10 lg:grid-cols-2"><div>${titreSection}<div class="mt-6">${bouton()}</div></div><img src="${photo}" alt="Description de l'image" class="w-full rounded-3xl object-cover" loading="lazy"></div></section>` },
+
+        // Sections ACEP (maquette v2)
+        { id: 'bandeau', label: 'Bandeau de page', category: CATEGORIES.sections, media: vignette('panel-top'),
+            content: `<section class="relative isolate overflow-hidden bg-brand text-white"><img src="${photo}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"><div class="absolute inset-0 -z-10 bg-gradient-to-r from-brand via-brand/90 to-brand/40"></div><div class="wrap py-8 md:py-12"><p class="eyebrow text-mint">Petit titre</p><h1 class="mt-2 max-w-[760px] text-[32px] font-semibold leading-[1.08] tracking-[-.02em] md:text-[46px]">Titre de la page</h1><p class="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/85 md:text-[17px]">Une phrase pour présenter la page.</p><div class="mt-6 flex flex-wrap gap-3">${bouton('Texte du bouton', 'mint')}</div></div></section>` },
+        { id: 'trois-cartes', label: 'Trois cartes avec icône', category: CATEGORIES.sections, media: vignette('layout-grid'),
+            content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-5 md:grid-cols-3">${carte('shield-check', 'Première carte')}${carte('clock', 'Deuxième carte')}${carte('users', 'Troisième carte')}</div></div></section>` },
+        { id: 'appel-action', label: 'Appel à l\'action', category: CATEGORIES.sections, media: vignette('megaphone'),
+            content: `<section class="py-10"><div class="wrap"><div class="flex flex-col gap-5 rounded-[32px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-12"><div><h2 class="text-[26px] font-semibold leading-tight md:text-[32px]">Titre de la section</h2><p class="mt-2 text-[15px] text-white/85">Une phrase qui invite à passer à l'action.</p></div>${bouton('Texte du bouton', 'mint')}</div></div></section>` },
+    ];
+}

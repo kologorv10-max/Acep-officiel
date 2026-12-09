@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Icônes disponibles sur le site (jeu Lucide de resources/js/maquette/site.js, objet P) : listes de choix des écrans
+ * Icônes disponibles sur le site (jeu Lucide de resources/js/maquette/icones.js, objet P) : listes de choix des écrans
  * du back office. Une icône ajoutée au script entre ici (IconesTest compare les deux listes).
  */
 class Icones

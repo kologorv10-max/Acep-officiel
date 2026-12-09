@@ -1,0 +1,133 @@
+{{-- Éditeur visuel en plein écran, comme Elementor : barre du haut (retour, nom, état, appareils, enregistrement,
+     publication), panneau de gauche à trois onglets (Blocs, Réglages, Calques), page au centre.
+     Données : $this->barreEditeur() et $this->configurationEditeur(). Script : resources/js/editeur-pages/index.js. --}}
+<x-filament-panels::page>
+    @assets
+    @vite('resources/js/editeur-pages/index.js')
+    <style>
+        /* Plein écran au-dessus du back office (les fenêtres de Filament, comme « Historique », passent devant) */
+        .ed-acep { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: #f4f4f2; font-family: Poppins, ui-sans-serif, sans-serif; color: #1e2b28; }
+        .ed-barre { display: flex; align-items: center; gap: .6rem; padding: .5rem .9rem; background: #fff; border-bottom: 1px solid #dadada; flex-wrap: wrap; min-height: 56px; }
+        .ed-retour { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid #dadada; color: #02564a; font-size: 18px; text-decoration: none; }
+        .ed-retour:hover { background: #e3f5f3; }
+        .ed-nom { font-weight: 600; font-size: 15px; max-width: 18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ed-badge { font-size: 11.5px; font-weight: 600; padding: .2rem .6rem; border-radius: 20px; white-space: nowrap; }
+        .ed-badge-vert { background: #e3f5f3; color: #02564a; }
+        .ed-badge-gris { background: #eef0ef; color: #4b5b57; }
+        .ed-badge-turquoise { background: #d5f3f0; color: #01403a; }
+        .ed-badge-orange { background: #fff1db; color: #8a4200; }
+        .ed-seg { display: inline-flex; border: 1px solid #dadada; border-radius: 9px; overflow: hidden; margin-left: .4rem; }
+        .ed-seg a, .ed-seg button { padding: .35rem .7rem; font: 500 12.5px Poppins, sans-serif; color: #4b5b57; background: #fff; border: 0; cursor: pointer; text-decoration: none; }
+        .ed-seg .on { background: #02564a; color: #fff; }
+        .ed-droite { margin-left: auto; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+        .ed-etat { color: #4b5b57; font-size: 12px; margin-right: .3rem; }
+        .ed-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .42rem .8rem; border-radius: 9px; font: 600 12.5px Poppins, sans-serif; cursor: pointer; border: 1px solid #dadada; background: #fff; color: #1e2b28; text-decoration: none; }
+        .ed-btn:hover { background: #e3f5f3; }
+        .ed-btn-vert { background: #02564a; border-color: #02564a; color: #fff; }
+        .ed-btn-vert:hover { background: #01403a; }
+        .ed-btn:focus-visible, .ed-seg button:focus-visible, .ed-seg a:focus-visible, .ed-onglets button:focus-visible, .ed-retour:focus-visible { outline: 2px solid #4fc9c0; outline-offset: 2px; }
+        .ed-corps { flex: 1; display: flex; min-height: 0; }
+        .ed-panneau { width: 300px; flex: none; background: #fff; border-right: 1px solid #dadada; display: flex; flex-direction: column; min-height: 0; }
+        .ed-onglets { display: flex; border-bottom: 1px solid #dadada; }
+        .ed-onglets button { flex: 1; padding: .7rem .4rem; font: 600 12.5px Poppins, sans-serif; color: #4b5b57; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+        .ed-onglets button.on { color: #02564a; border-bottom-color: #02564a; }
+        /* Notifications de Filament sous la barre : elles ne recouvrent pas « Enregistrer » ni « Publier » */
+        .fi-no { top: 4.25rem !important; }
+        #ed-calques .gjs-layer-vis { display: none !important; }
+        .ed-contenu { flex: 1; overflow-y: auto; }
+        .ed-contenu [hidden] { display: none !important; }
+        #ed-traits .gjs-trt-trait { flex-direction: column; align-items: stretch; gap: 4px; padding: 8px 12px; }
+        #ed-traits .gjs-label-wrp { width: 100%; min-width: 0; }
+        #ed-traits .gjs-label { font-size: 12px; font-weight: 600; color: #1e2b28; white-space: normal; }
+        #ed-traits .gjs-field-wrp { width: 100%; }
+        .ed-recherche-blocs { display: block; width: calc(100% - 1.6rem); margin: .8rem; padding: 8px 10px; border: 1px solid #c9d0ce; border-radius: 8px; font: inherit; font-size: 13px; color: #1e2b28; background: #fff; }
+        .ed-astuce { margin: .8rem; padding: .7rem .8rem; border-radius: 10px; background: #e3f5f3; font-size: 12px; color: #4b5b57; line-height: 1.45; }
+        .ed-vide { padding: 1.2rem .9rem; font-size: 12.5px; color: #4b5b57; }
+        .ed-canevas { flex: 1; min-width: 0; position: relative; }
+        .ed-canevas #gjs { height: 100%; }
+        /* GrapesJS aux couleurs d'ACEP, panneaux clairs */
+        .ed-acep .gjs-one-bg { background-color: #fff; }
+        .ed-acep .gjs-two-color { color: #1e2b28; }
+        .ed-acep .gjs-three-bg { background-color: #4fc9c0; color: #01403a; }
+        .ed-acep .gjs-four-color, .ed-acep .gjs-four-color-h:hover { color: #02564a; }
+        .ed-acep .gjs-cv-canvas { width: 100%; height: 100%; top: 0; left: 0; background: #e6e9e8; }
+        .ed-acep .gjs-blocks-c { padding: .4rem; }
+        .ed-acep .gjs-block { width: calc(50% - 10px); min-height: 84px; margin: 5px; border-radius: 10px; border: 1px solid #dadada; box-shadow: none; color: #1e2b28; }
+        .ed-acep .gjs-block:hover { border-color: #4fc9c0; color: #02564a; }
+        .ed-acep .gjs-block-label { font: 500 11.5px/1.3 Poppins, sans-serif; }
+        .ed-acep .gjs-block-category .gjs-title { font: 600 12px Poppins, sans-serif; background: #f4f4f2; color: #02564a; border-bottom: 1px solid #e6e9e8; }
+        .ed-acep .gjs-layer-name, .ed-acep .gjs-trt-trait, .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-sm-label { font-family: Poppins, sans-serif; }
+        .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-trt-header { background: #f4f4f2; color: #02564a; font-weight: 600; }
+        .ed-acep .gjs-field { background: #fafafa; border: 1px solid #dadada; color: #1e2b28; }
+        @media (max-width: 900px) { .ed-panneau { width: 240px; } .ed-nom { max-width: 9rem; } }
+    </style>
+    @endassets
+
+    @php($barre = $this->barreEditeur())
+    <div class="ed-acep">
+        <header class="ed-barre">
+            <a class="ed-retour" href="{{ $barre['retour'] }}" title="Retour aux pages" aria-label="Retour aux pages">←</a>
+            <span class="ed-nom" title="{{ $barre['titre'] }}">{{ $barre['titre'] }}</span>
+            <span class="ed-badge ed-badge-{{ $barre['couleur'] }}">{{ $barre['etat'] }}</span>
+            @if ($barre['langues'])
+                <nav class="ed-seg" aria-label="Langue de la version modifiée">
+                    @foreach ($barre['langues'] as $code => $adresse)
+                        <a href="{{ $adresse }}" @class(['on' => $code === $barre['langue']]) @if ($code === $barre['langue']) aria-current="true" @endif>{{ strtoupper($code) }}</a>
+                    @endforeach
+                </nav>
+            @endif
+            <div class="ed-seg" role="group" aria-label="Aperçu selon l'appareil" wire:ignore>
+                <button type="button" class="on" data-appareil="ordinateur">Ordinateur</button>
+                <button type="button" data-appareil="tablette">Tablette</button>
+                <button type="button" data-appareil="telephone">Téléphone</button>
+            </div>
+            <div class="ed-droite">
+                <span class="ed-etat" id="etat-editeur" role="status" aria-live="polite" wire:ignore></span>
+                <button type="button" class="ed-btn" data-commande="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+                <button type="button" class="ed-btn" data-commande="retablir" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
+                <button type="button" class="ed-btn" wire:click="mountAction('versions')">Historique</button>
+                <a class="ed-btn" href="{{ $barre['apercu'] }}" target="_blank" rel="noopener">Aperçu</a>
+                @if ($barre['voir'])
+                    <a class="ed-btn" href="{{ $barre['voir'] }}" target="_blank" rel="noopener">Voir en ligne</a>
+                @endif
+                <a class="ed-btn" href="{{ $barre['reglages'] }}" title="Réglages de la page" aria-label="Réglages de la page">⚙</a>
+                <button type="button" class="ed-btn" data-commande="acep-enregistrer" title="Ctrl+S">Enregistrer</button>
+                <button type="button" class="ed-btn ed-btn-vert" data-commande="acep-publier">Publier</button>
+            </div>
+        </header>
+
+        <div class="ed-corps" wire:ignore>
+            <aside class="ed-panneau" aria-label="Blocs et réglages">
+                <div class="ed-onglets" role="tablist">
+                    <button type="button" role="tab" class="on" data-onglet="blocs" aria-selected="true">＋ Blocs</button>
+                    <button type="button" role="tab" data-onglet="reglages" aria-selected="false">✎ Réglages</button>
+                    <button type="button" role="tab" data-onglet="calques" aria-selected="false">≡ Calques</button>
+                </div>
+                <div class="ed-contenu">
+                    <div data-panneau="blocs">
+                        <div id="ed-blocs"></div>
+                        <p class="ed-astuce">Cliquez sur un bloc pour l'ajouter après l'élément sélectionné (ou en bas de la page), ou faites-le glisser à l'endroit voulu. Cliquez sur un texte de la page pour le modifier directement.</p>
+                    </div>
+                    <div data-panneau="reglages" hidden>
+                        <p class="ed-vide" id="ed-rien">Cliquez sur un élément de la page pour voir ses réglages.</p>
+                        <div id="ed-traits"></div>
+                        <div id="ed-styles"></div>
+                    </div>
+                    <div data-panneau="calques" hidden><div id="ed-calques"></div></div>
+                </div>
+            </aside>
+            <div class="ed-canevas"><div id="gjs"></div></div>
+        </div>
+    </div>
+
+    @script
+    <script>
+        // Le module de l'éditeur (type="module") peut finir de charger après ce script
+        const configuration = @js($this->configurationEditeur());
+        // État de la barre (publiée, modifications non publiées) mis à jour après chaque enregistrement
+        configuration.apresEnregistrement = () => $wire.$refresh();
+        const lancer = () => window.EditeurPagesAcep ? window.EditeurPagesAcep.demarrer(configuration) : setTimeout(lancer, 50);
+        lancer();
+    </script>
+    @endscript
+</x-filament-panels::page>

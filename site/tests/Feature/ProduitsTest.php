@@ -102,7 +102,7 @@ class ProduitsTest extends TestCase
 
     public function test_la_liste_des_icones_correspond_au_script_du_site(): void
     {
-        preg_match_all("/'([a-z0-9-]+)': '</", file_get_contents(resource_path('js/maquette/site.js')), $m);
+        preg_match_all("/'([a-z0-9-]+)': '</", file_get_contents(resource_path('js/maquette/icones.js')), $m);
         $this->assertSame($m[1], Icones::LISTE);
     }
 }

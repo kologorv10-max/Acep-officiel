@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Filament\Resources\PagesSite\Pages;
+
+use App\Filament\Resources\PagesSite\PageSiteResource;
+use App\Models\ImageSite;
+use App\Models\PageSite;
+use App\Models\PageSiteVersion;
+use App\Support\VerificationPage;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
+use Filament\Resources\Pages\Page;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Vite;
+use Livewire\Attributes\Url;
+
+/**
+ * Éditeur visuel GrapesJS en plein écran, comme Elementor : barre du haut, panneau à onglets (Blocs, Réglages,
+ * Calques) à gauche, page au centre. Enregistrement par la route JSON pages-site.enregistrer (brouillon ou
+ * publication), contenu nettoyé côté serveur. Une langue à la fois (le français seul jusqu'à l'étape 6).
+ */
+class EditeurPage extends Page
+{
+    use InteractsWithRecord;
+
+    protected static string $resource = PageSiteResource::class;
+
+    protected string $view = 'filament.pages-site.editeur';
+
+    protected Width|string|null $maxContentWidth = 'full';
+
+    #[Url]
+    public string $langue = 'fr';
+
+    public function mount(int|string $record): void
+    {
+        $this->record = $this->resolveRecord($record);
+        abort_unless(PageSiteResource::canEdit($this->record), 403);
+        // Page à la corbeille : l'adresse d'enregistrement l'ignore, elle ne pourrait pas être enregistrée
+        if ($this->record->trashed()) {
+            Notification::make()->warning()->title('Cette page est dans la corbeille')
+                ->body('Restaurez-la (onglet Corbeille, « Restaurer ») pour pouvoir la modifier.')->send();
+            $this->redirect(PageSiteResource::getUrl('index', ['tab' => 'corbeille']));
+
+            return;
+        }
+        $this->langue = array_key_exists($this->langue, PageSite::LANGUES) ? $this->langue : 'fr';
+    }
+
+    public function getTitle(): string|Htmlable
+    {
+        return (string) $this->record->getTranslation('titre', $this->langue);
+    }
+
+    public function getBreadcrumbs(): array
+    {
+        return [PageSiteResource::getUrl() => 'Pages', 'Éditeur'];
+    }
+
+    /** Barre du haut (vue filament.pages-site.editeur) : retour, nom, état, appareils, Historique, Aperçu, Réglages, Enregistrer, Publier. */
+    public function barreEditeur(): array
+    {
+        /** @var PageSite $page */
+        $page = $this->record;
+        [$etat, $couleur] = match (true) {
+            $page->estProgrammee() => [$page->etat(), 'turquoise'],
+            ! $page->publie || blank($page->getTranslation('html', $this->langue, false)) => ['Brouillon', 'gris'],
+            $page->brouillonEnAttente($this->langue) => ['Modifications non publiées', 'orange'],
+            default => ['Publiée', 'vert'],
+        };
+
+        return [
+            'titre' => $page->titre,
+            'etat' => $etat,
+            'couleur' => $couleur,
+            'retour' => PageSiteResource::getUrl(),
+            'langue' => $this->langue,
+            'langues' => count(PageSite::LANGUES) > 1
+                ? collect(PageSite::LANGUES)->mapWithKeys(fn ($nom, $l) => [$l => PageSiteResource::getUrl('editeur', ['record' => $page, 'langue' => $l])])->all()
+                : [],
+            'apercu' => route('pages-site.apercu', [$page, $this->langue]),
+            'reglages' => PageSiteResource::getUrl('edit', ['record' => $page]),
+            'voir' => $page->estEnLigne() ? $page->url() : null,
+        ];
+    }
+
+    /** « Historique » de la barre (mountAction) : reprendre une version publiée dans le brouillon. */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('versions')->label('Historique')->icon(Heroicon::OutlinedClock)->color('gray')
+                ->modalHeading('Historique : revenir à une version publiée')
+                ->modalDescription('La version choisie remplace le brouillon. Rien ne change en ligne tant que vous ne cliquez pas sur « Publier ».')
+                ->modalSubmitActionLabel('Reprendre cette version')
+                ->schema([
+                    Select::make('version')->label('Version')->required()
+                        ->options(fn () => $this->record->versions()->where('langue', $this->langue)->with('auteur')->latest('id')->get()
+                            ->mapWithKeys(fn (PageSiteVersion $v) => [$v->id => $v->created_at->translatedFormat('j F Y à H:i').' — '.($v->auteur?->name ?? 'auteur inconnu')]))
+                        ->placeholder('Aucune version publiée'),
+                ])
+                ->action(function (array $data) {
+                    $version = $this->record->versions()->whereKey($data['version'])->firstOrFail();
+                    $this->record->restaurer($version);
+                    Notification::make()->success()->title('Version reprise dans le brouillon')
+                        ->body('Vérifiez-la, puis cliquez sur « Publier » pour la remettre en ligne.')->send();
+
+                    return redirect(PageSiteResource::getUrl('editeur', ['record' => $this->record, 'langue' => $this->langue]));
+                }),
+        ];
+    }
+
+    /** Données passées au script de l'éditeur (resources/js/editeur-pages/index.js). */
+    public function configurationEditeur(): array
+    {
+        /** @var PageSite $page */
+        $page = $this->record;
+        $projet = $page->projet($this->langue);
+        $html = $projet ? null : $page->getTranslation('brouillon_html', $this->langue, false);
+
+        return [
+            'langue' => $this->langue,
+            'projet' => $projet,
+            'html' => filled($html) ? $html : null,
+            'identifiant' => $page->identifiantHtml(),
+            'styles' => [Vite::asset('resources/css/app.css')],
+            'images' => ImageSite::bibliothequeEditeur($this->langue),
+            'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
+            'enregistrement' => route('pages-site.enregistrer', $page),
+            'jeton' => csrf_token(),
+            'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
+            'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
+            // Brouillon enregistré chaque minute s'il a changé (jamais publié automatiquement)
+            'autoEnregistrement' => true,
+        ];
+    }
+}

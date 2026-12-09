@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -32,7 +33,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
-            ->navigationGroups(['Contenus', 'Recrutement', 'Réglages'])
+            ->navigationGroups(['Site web', 'Contenus', 'Recrutement', 'Réglages'])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles-acep'))
             ->brandName('ACEP Burkina')
             ->brandLogo(asset('marque/logo-acep.png'))
             ->darkModeBrandLogo(asset('marque/logo-acep-blanc.png'))

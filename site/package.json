@@ -7,11 +7,14 @@
         "dev": "vite",
         "controle:maquette": "node tests/navigateur/comparer-maquette.mjs",
         "controle:admin": "node tests/navigateur/back-office.mjs",
+        "controle:editeur": "node tests/navigateur/editeur.mjs",
         "controle": "node tests/navigateur/controle.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
+        "font-awesome": "^4.7.0",
+        "grapesjs": "^0.22.16",
         "laravel-vite-plugin": "^3.1",
         "pixelmatch": "^5.3.0",
         "pngjs": "^7.0.0",

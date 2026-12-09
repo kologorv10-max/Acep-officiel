@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PageSite;
+use App\Support\VerificationPage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/** Pages construites avec l'éditeur visuel (écran « Pages ») : version en ligne, aperçu du brouillon, enregistrement. */
+class PageSiteController extends Controller
+{
+    public function show(PageSite $pageSite): View
+    {
+        abort_unless($pageSite->estEnLigne() && filled($pageSite->getTranslation('html', 'fr', false)), 404);
+
+        return $this->afficher($pageSite, 'html', 'css');
+    }
+
+    /** Aperçu du brouillon (comptes autorisés à modifier la page ; jamais indexé). */
+    public function apercu(PageSite $pageSite, string $langue): View
+    {
+        abort_unless(auth()->user()?->can('update', $pageSite), 403);
+        abort_unless(array_key_exists($langue, PageSite::LANGUES), 404);
+
+        return $this->afficher($pageSite, 'brouillon_html', 'brouillon_css', $langue, apercu: true);
+    }
+
+    /**
+     * Enregistrement depuis l'éditeur (brouillon, et mise en ligne si « publier »). Route JSON plutôt qu'appel
+     * Livewire : un projet de page dépasse vite les limites de taille et de profondeur des données Livewire.
+     */
+    public function enregistrer(Request $requete, PageSite $pageSite): JsonResponse
+    {
+        abort_unless($requete->user()?->can('update', $pageSite), 403);
+        $donnees = $requete->validate([
+            'langue' => ['required', Rule::in(array_keys(PageSite::LANGUES))],
+            'html' => ['present', 'nullable', 'string', 'max:2000000'],
+            'css' => ['present', 'nullable', 'string', 'max:500000'],
+            'projet' => ['required', 'json', 'max:6000000'],
+            'publier' => ['boolean'],
+        ]);
+
+        $pageSite->enregistrerBrouillon($donnees['langue'], (string) $donnees['html'], (string) $donnees['css'], json_decode($donnees['projet'], true));
+
+        $verification = ['bloquants' => [], 'avertissements' => []];
+        if ($requete->boolean('publier')) {
+            $verification = VerificationPage::verifier((string) $pageSite->getTranslation('brouillon_html', $donnees['langue'], false));
+            if ($verification['bloquants']) {
+                return response()->json([
+                    'publie' => false,
+                    'message' => 'Page non publiée (le brouillon est enregistré). À corriger avant de publier :',
+                    'problemes' => $verification['bloquants'],
+                    'avertissements' => $verification['avertissements'],
+                ], 422);
+            }
+            $pageSite->publier($donnees['langue'], $requete->user()->id);
+        }
+
+        return response()->json([
+            'avertissements' => $verification['avertissements'],
+            'publie' => $requete->boolean('publier'),
+            'message' => $requete->boolean('publier')
+                ? 'Page publiée : les modifications sont en ligne.'
+                : 'Brouillon enregistré. Il n\'est pas encore en ligne : cliquez sur « Publier » quand la page est prête.',
+        ]);
+    }
+
+    private function afficher(PageSite $page, string $champHtml, string $champCss, string $langue = 'fr', bool $apercu = false): View
+    {
+        return view('pages-site.show', [
+            'page' => $page,
+            'html' => (string) $page->getTranslation($champHtml, $langue, false),
+            'css' => (string) $page->getTranslation($champCss, $langue, false),
+            'apercu' => $apercu,
+        ]);
+    }
+}
