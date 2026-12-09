@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\PageSite;
+use App\Support\BlocsDynamiques;
 use App\Support\VerificationPage;
+use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -66,6 +68,17 @@ class PageSiteController extends Controller
                 ? 'Page publiée : les modifications sont en ligne.'
                 : 'Brouillon enregistré. Il n\'est pas encore en ligne : cliquez sur « Publier » quand la page est prête.',
         ]);
+    }
+
+    /** Aperçu d'un bloc relié aux données dans l'éditeur (HTML seul, sans gabarit). */
+    public function apercuBloc(Request $requete): Response
+    {
+        abort_unless($requete->user()?->can('viewAny', PageSite::class), 403);
+        $type = (string) $requete->query('type');
+        abort_unless(array_key_exists($type, BlocsDynamiques::definitions()), 404);
+        $options = array_map('strval', array_filter((array) $requete->query('options', []), 'is_scalar'));
+
+        return response(BlocsDynamiques::rendre($type, $options))->header('X-Robots-Tag', 'noindex');
     }
 
     private function afficher(PageSite $page, string $champHtml, string $champCss, string $langue = 'fr', bool $apercu = false): View

@@ -19,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Adresses réservées aux comptes (aperçus, enregistrement de l'éditeur…) : connexion du back office (il n'y a
+        // pas de route « login » ; sans cela, une personne non connectée obtenait une erreur 500)
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

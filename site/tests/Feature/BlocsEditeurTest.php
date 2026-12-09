@@ -1,0 +1,131 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\PagesSite\Pages\EditeurPage;
+use App\Models\Agence;
+use App\Models\PageSite;
+use App\Models\QuestionFaq;
+use App\Models\SectionModele;
+use App\Models\User;
+use App\Settings\ParametresSite;
+use App\Support\BlocsDynamiques;
+use App\Support\NettoyageHtml;
+use Database\Seeders\ActualitesDocumentsOffresSeeder;
+use Database\Seeders\ContenusSeeder;
+use Database\Seeders\ProduitSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** Étape 4b : blocs reliés aux données, accordéon, sections modèles. */
+class BlocsEditeurTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class]);
+    }
+
+    private function avecRole(string $role): User
+    {
+        return tap(User::factory()->create())->assignRole($role);
+    }
+
+    public function test_chaque_bloc_a_son_partiel_et_s_affiche(): void
+    {
+        foreach (array_keys(BlocsDynamiques::definitions()) as $type) {
+            $this->assertFileExists(resource_path('views/partials/blocs/'.$type.'.blade.php'), $type);
+            $this->assertNotSame('', trim(BlocsDynamiques::rendre($type)), 'Bloc vide : '.$type);
+        }
+        $this->assertSame('', BlocsDynamiques::rendre('inconnu'));
+    }
+
+    public function test_options_des_blocs(): void
+    {
+        $credit = BlocsDynamiques::rendre('produits', ['rubrique' => 'credit']);
+        $this->assertStringContainsString('/produits/credit-tpe', $credit);
+        $this->assertStringNotContainsString('/produits/epargne-education', $credit);
+        // Option inconnue : valeur par défaut (toutes les rubriques)
+        $tout = BlocsDynamiques::rendre('produits', ['rubrique' => '<script>']);
+        $this->assertStringContainsString('/produits/epargne-education', $tout);
+        $this->assertStringNotContainsString('<script>', $tout);
+
+        $ville = Agence::publiees()->first()->ville;
+        $agences = BlocsDynamiques::rendre('agences', ['ville' => $ville]);
+        $this->assertSame(Agence::publiees()->where('ville', $ville)->count(), substr_count($agences, 'Itinéraire'));
+
+        $theme = QuestionFaq::publiees()->first()->theme;
+        $faq = BlocsDynamiques::rendre('faq', ['theme' => $theme, 'nombre' => 'tout']);
+        $this->assertSame(QuestionFaq::publiees()->where('theme', $theme)->count(), substr_count($faq, 'data-acc '));
+        $this->assertLessThanOrEqual(5, substr_count(BlocsDynamiques::rendre('faq'), 'data-acc '));
+
+        $this->assertSame(3, substr_count(BlocsDynamiques::rendre('actualites', ['nombre' => '3']), '<article'));
+    }
+
+    public function test_page_publiee_avec_blocs_et_mise_a_jour_automatique(): void
+    {
+        $page = PageSite::create(['slug' => 'nos-offres', 'titre' => ['fr' => 'Nos offres']]);
+        $page->enregistrerBrouillon('fr', '<section><div class="wrap"><h1>Nos offres</h1><div data-acep-bloc="produits" data-rubrique="epargne"></div><div data-acep-bloc="chiffres"></div></div></section>', '', []);
+        $page->publier('fr');
+        // Le repère seul est enregistré
+        $this->assertStringContainsString('<div data-acep-bloc="produits" data-rubrique="epargne"></div>', $page->getTranslation('html', 'fr'));
+
+        $this->get('/nos-offres')->assertOk()->assertSee('/produits/epargne-education', false)->assertDontSee('data-acep-bloc', false)->assertSee('+100 Mds');
+
+        // Une donnée modifiée au back office apparaît d'elle-même
+        $parametres = app(ParametresSite::class);
+        $parametres->milliards_decaisses = 300;
+        $parametres->save();
+        $this->get('/nos-offres')->assertSee('+300 Mds');
+        $this->get('/qui-sommes-nous')->assertSee('+300 Mds');
+    }
+
+    public function test_apercu_d_un_bloc_dans_l_editeur(): void
+    {
+        // Non connecté : vers la connexion du back office (JSON : 401)
+        $this->get(route('pages-site.apercu-bloc', ['type' => 'produits']))->assertRedirect(route('filament.admin.auth.login'));
+        $this->postJson(route('sections-modeles.enregistrer'), ['nom' => 'X', 'html' => 'x'])->assertUnauthorized();
+        $this->actingAs($this->avecRole('rh'))->get(route('pages-site.apercu-bloc', ['type' => 'produits']))->assertForbidden();
+        $this->actingAs($this->avecRole('communication'));
+        $this->get(route('pages-site.apercu-bloc', ['type' => 'produits', 'options' => ['rubrique' => 'services']]))
+            ->assertOk()->assertSee('/produits/sms-banking', false)->assertDontSee('/produits/credit-tpe', false);
+        $this->get(route('pages-site.apercu-bloc', ['type' => 'inconnu']))->assertNotFound();
+    }
+
+    public function test_accordeon_remis_en_etat_au_nettoyage(): void
+    {
+        $html = NettoyageHtml::html('<div data-acc data-open="true"><button class="acc-btn" aria-expanded="false">Q</button><div class="acc-panel"><div><p>R</p></div></div></div><div data-acc data-open="oui"><button class="acc-btn">Q2</button></div>');
+        $this->assertStringContainsString('data-open="true"><button class="acc-btn" aria-expanded="true" type="button"', $html);
+        $this->assertStringContainsString('data-open="false"><button class="acc-btn" type="button" aria-expanded="false"', $html);
+    }
+
+    public function test_sections_modeles(): void
+    {
+        $this->actingAs($this->avecRole('rh'));
+        $this->postJson(route('sections-modeles.enregistrer'), ['nom' => 'X', 'html' => '<section></section>'])->assertForbidden();
+        $this->get('/admin/sections-modeles')->assertForbidden();
+
+        $this->actingAs($this->avecRole('communication'));
+        $this->postJson(route('sections-modeles.enregistrer'), ['nom' => '', 'html' => '<section></section>'])->assertUnprocessable();
+        $this->postJson(route('sections-modeles.enregistrer'), [
+            'nom' => 'Appel à l’action crédit', 'html' => '<section id="ia1"><h2 onclick="alert(1)">Besoin d’un crédit ?</h2><script>alert(2)</script></section>', 'css' => '#ia1{padding:2rem}',
+        ])->assertOk()->assertJsonPath('bloc.nom', 'Appel à l’action crédit');
+        $section = SectionModele::firstOrFail();
+        $this->assertStringNotContainsString('onclick', $section->html);
+        $this->assertStringNotContainsString('<script', $section->html);
+        $this->assertStringStartsWith('<style>#ia1{padding:2rem}</style><section', $section->pourEditeur()['contenu']);
+
+        // Proposée dans l'éditeur, liste et renommage au back office
+        $page = PageSite::create(['slug' => 'essai', 'titre' => ['fr' => 'Essai']]);
+        $config = Livewire::test(EditeurPage::class, ['record' => $page->id])->instance()->configurationEditeur();
+        $this->assertSame('Appel à l’action crédit', $config['sectionsModeles'][0]['nom']);
+        $this->assertArrayHasKey('produits', $config['blocsDynamiques']);
+        $this->get('/admin/sections-modeles')->assertOk()->assertSee('Appel à l’action crédit');
+    }
+}

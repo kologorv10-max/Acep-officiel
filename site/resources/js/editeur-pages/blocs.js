@@ -10,9 +10,11 @@ export const CATEGORIES = {
     textes: 'Textes et boutons',
     images: 'Images',
     sections: 'Sections ACEP',
+    donnees: 'Données du site ↻',
+    modeles: 'Mes sections modèles',
 };
 
-export const ORDRE_CATEGORIES = [CATEGORIES.mise, CATEGORIES.textes, CATEGORIES.images, CATEGORIES.sections];
+export const ORDRE_CATEGORIES = [CATEGORIES.mise, CATEGORIES.textes, CATEGORIES.images, CATEGORIES.sections, CATEGORIES.donnees, CATEGORIES.modeles];
 
 const bouton = (texte = 'Texte du bouton', style = 'vert') => style === 'mint'
     ? `<a href="#" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-mint px-6 text-[14px] font-semibold text-brand-deep transition hover:-translate-y-0.5 hover:bg-mint-hover">${texte}<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="arrow-right"></i></a>`
@@ -21,6 +23,8 @@ const bouton = (texte = 'Texte du bouton', style = 'vert') => style === 'mint'
 const titreSection = `<div class="max-w-[760px]"><p class="eyebrow text-brand">Petit titre</p><h2 class="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">Titre de la section</h2><p class="mt-3 max-w-[640px] text-[15px] leading-relaxed text-muted">Une phrase pour présenter la section.</p></div>`;
 
 const carte = (icone, titre) => `<div class="rounded-3xl bg-white p-6 shadow-card"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-[22px] text-white"><i class="ico" data-icon="${icone}"></i></span><h3 class="mt-4 text-[18px] font-semibold leading-snug">${titre}</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p></div>`;
+
+const question = (texte) => `<div data-acc data-open="false" class="rounded-2xl border border-black/[.07] bg-white"><button type="button" class="acc-btn flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold" aria-expanded="false"><span>${texte}</span><i class="ico acc-chev text-brand transition-transform" data-icon="chevron-down"></i></button><div class="acc-panel"><div><p class="px-5 pb-5 text-[14px] leading-relaxed text-muted">La réponse, en quelques phrases.</p></div></div></div>`;
 
 /** Dessins des vignettes absents du jeu d'icônes du site (Lucide), propres à l'éditeur. */
 const DESSINS = {
@@ -35,7 +39,7 @@ const DESSINS = {
 };
 
 /** Vignette d'un bloc : une icône du site, ou un dessin de DESSINS. */
-const vignette = (icone) => {
+export const vignette = (icone) => {
     const dessin = DESSINS[icone]
         ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DESSINS[icone]}</svg>`
         : svg(icone);
@@ -80,5 +84,7 @@ export function blocsAcep(images = []) {
             content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-5 md:grid-cols-3">${carte('shield-check', 'Première carte')}${carte('clock', 'Deuxième carte')}${carte('users', 'Troisième carte')}</div></div></section>` },
         { id: 'appel-action', label: 'Appel à l\'action', category: CATEGORIES.sections, media: vignette('megaphone'),
             content: `<section class="py-10"><div class="wrap"><div class="flex flex-col gap-5 rounded-[32px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-12"><div><h2 class="text-[26px] font-semibold leading-tight md:text-[32px]">Titre de la section</h2><p class="mt-2 text-[15px] text-white/85">Une phrase qui invite à passer à l'action.</p></div>${bouton('Texte du bouton', 'mint')}</div></div></section>` },
+        { id: 'accordeon', label: 'Accordéon (questions et réponses)', category: CATEGORIES.sections, media: vignette('list'),
+            content: `<section class="py-10"><div class="wrap">${titreSection}<div data-acc-group class="mt-8 space-y-2.5">${question('Première question')}${question('Deuxième question')}${question('Troisième question')}</div></div></section>` },
     ];
 }

@@ -1,6 +1,6 @@
 {{--
   Page construite avec l'éditeur visuel (écran « Pages »), dans le gabarit commun du site. HTML et CSS nettoyés à
-  l'enregistrement (App\Support\NettoyageHtml). Aperçu du brouillon : bandeau et noindex.
+  l'enregistrement (App\Support\NettoyageHtml). Repères des blocs reliés aux données remplacés à l'affichage (BlocsDynamiques). Aperçu du brouillon : bandeau et noindex.
 --}}
 @extends('layouts.site')
 
@@ -21,5 +21,5 @@
 @if ($apercu)
 <p class="sticky top-0 z-40 bg-anthracite px-4 py-2 text-center text-[13px] font-semibold text-white" role="status">Aperçu du brouillon — cette version n’est pas en ligne.</p>
 @endif
-<div class="page-editeur" id="{{ $page->identifiantHtml() }}">{!! $html !!}</div>
+<div class="page-editeur" id="{{ $page->identifiantHtml() }}">{!! \App\Support\BlocsDynamiques::remplacer($html) !!}</div>
 @endsection

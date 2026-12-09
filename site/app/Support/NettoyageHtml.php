@@ -70,6 +70,17 @@ class NettoyageHtml
             }
         }
 
+        // Accordéons (data-acc de la maquette, animés par site.js) : bouton accordé à l'état ouvert / fermé
+        foreach (iterator_to_array($xpath->query('//*[@data-acc]')) as $element) {
+            /** @var DOMElement $element */
+            $ouvert = $element->getAttribute('data-open') === 'true' ? 'true' : 'false';
+            $element->setAttribute('data-open', $ouvert);
+            foreach ($xpath->query('./*[contains(concat(" ", normalize-space(@class), " "), " acc-btn ")] | ./*/*[contains(concat(" ", normalize-space(@class), " "), " acc-btn ")]', $element) as $bouton) {
+                /** @var DOMElement $bouton */
+                $bouton->setAttribute('aria-expanded', $ouvert);
+            }
+        }
+
         $racine = $document->getElementById('racine-nettoyage');
         $sortie = '';
         foreach ($racine?->childNodes ?? [] as $enfant) {

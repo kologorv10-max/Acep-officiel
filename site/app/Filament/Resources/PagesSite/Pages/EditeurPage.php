@@ -6,6 +6,8 @@ use App\Filament\Resources\PagesSite\PageSiteResource;
 use App\Models\ImageSite;
 use App\Models\PageSite;
 use App\Models\PageSiteVersion;
+use App\Models\SectionModele;
+use App\Support\BlocsDynamiques;
 use App\Support\VerificationPage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -131,6 +133,12 @@ class EditeurPage extends Page
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route('pages-site.enregistrer', $page),
             'jeton' => csrf_token(),
+            // Blocs reliés aux données (App\Support\BlocsDynamiques) : définitions et aperçu demandé au serveur
+            'blocsDynamiques' => BlocsDynamiques::definitions(),
+            'apercuBloc' => route('pages-site.apercu-bloc'),
+            // Sections modèles : blocs « Mes sections modèles », icône signet des sections
+            'sectionsModeles' => SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all(),
+            'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             // Brouillon enregistré chaque minute s'il a changé (jamais publié automatiquement)

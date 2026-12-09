@@ -19,7 +19,8 @@ class VerificationPage
         'Une phrase pour présenter la page.', 'Texte du bouton', 'Sous-titre', 'Votre texte ici.',
         'Premier point', 'Deuxième point', 'Troisième point', 'Première colonne', 'Deuxième colonne',
         'Première carte', 'Deuxième carte', 'Troisième carte', 'Une phrase pour expliquer ce point.',
-        'Une phrase qui invite à passer à l\'action.',
+        'Une phrase qui invite à passer à l\'action.', 'Première question', 'Deuxième question', 'Troisième question',
+        'La réponse, en quelques phrases.',
     ];
 
     /** Texte alternatif provisoire des images des blocs. */

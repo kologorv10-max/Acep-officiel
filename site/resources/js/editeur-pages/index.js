@@ -7,6 +7,8 @@ import 'grapesjs/dist/css/grapes.min.css';
 import 'font-awesome/css/font-awesome.min.css';
 import fr from 'grapesjs/locale/fr';
 import { blocsAcep, ORDRE_CATEGORIES } from './blocs';
+import { brancherBlocsDynamiques, STYLES_EDITEUR } from './dynamiques';
+import { brancherSectionsModeles } from './modeles';
 import { P, svg } from '../maquette/icones.js';
 
 const traductionFr = fr.default ?? fr;
@@ -54,7 +56,8 @@ function ajouterAuClic(bloc, editeur) {
     const corps = editeur.getWrapper();
     const contenu = bloc.get('content');
     const html = typeof contenu === 'string' ? contenu.trim() : '';
-    const estSection = html.startsWith('<section');
+    // Section : <section…>, bloc de données en section complète, section modèle (précédée de ses styles)
+    const estSection = html.startsWith('<section') || html.startsWith('<div data-acep-bloc') || html.startsWith('<style');
     const choisi = editeur.getSelected();
     const premierNiveau = (c) => { let x = c; while (x && x.parent() && x.parent() !== corps) x = x.parent(); return x?.parent() === corps ? x : null; };
     let parent = corps;
@@ -109,6 +112,8 @@ function brancherTypes(editeur) {
             dessiner() { this.el.innerHTML = svg(this.model.getAttributes()['data-icon']); },
         },
     });
+    // Éléments ordinaires (textes, boutons, blocs) : pas de réglages techniques (identifiant, titre au survol)
+    ['default', 'text'].forEach((type) => types.addType(type, { model: { defaults: { traits: [] } } }));
     types.addType('link', { model: { defaults: { traits: ['href', { type: 'select', name: 'target', options: [{ id: '', label: 'Même onglet' }, { id: '_blank', label: 'Nouvel onglet' }] }] } } });
     types.addType('image', { model: { defaults: { traits: ['alt'] } } });
     types.addType('acep-section', {
@@ -138,7 +143,7 @@ export function demarrer(config) {
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [brancherTypes],
+        plugins: [brancherTypes, (ed) => brancherBlocsDynamiques(ed, config), (ed) => brancherSectionsModeles(ed, config, informer)],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
@@ -181,6 +186,10 @@ export function demarrer(config) {
         }
         // Le cadre reprend l'enveloppe des pages du site (pages-site/show.blade.php)
         editeur.getWrapper().addAttributes({ class: 'page-editeur', id: config.identifiant });
+        // Styles propres à l'éditeur (jamais enregistrés) : blocs de données encadrés, accordéons ouverts à la sélection
+        const styles = editeur.Canvas.getDocument().createElement('style');
+        styles.textContent = STYLES_EDITEUR;
+        editeur.Canvas.getDocument().head.appendChild(styles);
         editeur.UndoManager.clear();
         editeur.clearDirtyCount();
     });
@@ -223,16 +232,18 @@ export function demarrer(config) {
         doc.querySelectorAll('.acep-a-corriger').forEach((e) => e.classList.remove('acep-a-corriger'));
         const marquer = (e) => e.classList.add('acep-a-corriger');
         doc.body.querySelectorAll('img').forEach((i) => {
-            if (i.getAttribute('aria-hidden') === 'true') return;
+            // Aperçus des blocs de données : contenu du site, pas de la page
+            if (i.closest('[data-acep-bloc]') || i.getAttribute('aria-hidden') === 'true') return;
             if (!i.hasAttribute('alt') || descriptions.has(i.getAttribute('alt').trim())) marquer(i);
         });
         doc.body.querySelectorAll('a').forEach((a) => {
+            if (a.closest('[data-acep-bloc]')) return;
             const adresse = (a.getAttribute('href') || '').trim();
             if (adresse === '' || adresse === '#') marquer(a);
         });
         const parcours = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
         for (let n = parcours.nextNode(); n; n = parcours.nextNode()) {
-            if (exemples.has(n.nodeValue.replace(/\s+/g, ' ').trim()) && n.parentElement) marquer(n.parentElement);
+            if (exemples.has(n.nodeValue.replace(/\s+/g, ' ').trim()) && n.parentElement && !n.parentElement.closest('[data-acep-bloc]')) marquer(n.parentElement);
         }
         doc.querySelector('.acep-a-corriger')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };

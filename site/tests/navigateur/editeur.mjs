@@ -19,6 +19,7 @@ const env = Object.fromEntries(readFileSync(new URL('../../.env', import.meta.ur
 const EMAIL = process.env.ADMIN_EMAIL || env.ADMIN_EMAIL;
 const MDP = process.env.ADMIN_PASSWORD || env.ADMIN_PASSWORD;
 const SLUG = 'essai-controle-editeur';
+const MODELE = 'Section modèle du contrôle';
 const CAPTURES = join(tmpdir(), 'acep-officiel-editeur');
 mkdirSync(CAPTURES, { recursive: true });
 const att = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,7 +36,8 @@ await p.setViewport({ width: 1440, height: 900 });
 const err = [];
 p.on('pageerror', (e) => err.push(e.message));
 p.on('response', (r) => r.status() >= 500 && err.push(r.status() + ' ' + r.url()));
-p.on('dialog', (d) => d.accept());
+// Nom demandé pour une section modèle (prompt) ; autres boîtes : acceptées
+p.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(MODELE) : d.accept()));
 const aller = async (chemin) => { await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 }); await att(400); };
 const capture = (nom) => p.screenshot({ path: join(CAPTURES, nom + '.png') });
 const texte = () => p.evaluate(() => document.body.innerText);
@@ -89,6 +91,55 @@ try {
   verifier(/Poppins/i.test(filet || ''), 'Feuille du site chargée dans l’éditeur (Poppins)');
   await capture('editeur-blocs');
 
+  // Étape 4b — bloc relié aux données : aperçu demandé au serveur, rubrique changée dans Réglages
+  const cadre = 'window.EditeurPagesAcep.instance.Canvas.getDocument()';
+  await cliquerBloc('Produits et services');
+  await p.waitForFunction(`${cadre}.querySelector('[data-acep-bloc="produits"] a[href*="/produits/"]')`, { timeout: 20000 });
+  const liensProduits = () => p.evaluate(() => [...window.EditeurPagesAcep.instance.Canvas.getDocument().querySelectorAll('[data-acep-bloc="produits"] h3 a')].map((a) => a.getAttribute('href')));
+  const tous = await liensProduits();
+  verifier(tous.some((h) => h.includes('credit-tpe')) && tous.some((h) => h.includes('epargne-education')), `Bloc Produits : aperçu de toutes les fiches (${tous.length})`);
+  const traits = await p.evaluate(() => {
+    const ed = window.EditeurPagesAcep.instance;
+    const bloc = ed.getWrapper().find('[data-acep-bloc="produits"]')[0];
+    ed.select(bloc);
+    return bloc.getTraits().map((t) => t.getLabel?.() || t.get('label'));
+  });
+  await att(300);
+  verifier(traits.includes('Rubrique') && !(await p.$eval('[data-panneau="reglages"]', (e) => e.hidden)), 'Bloc sélectionné : réglage « Rubrique » dans l’onglet Réglages');
+  await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected().addAttributes({ 'data-rubrique': 'epargne' }));
+  await p.waitForFunction(`![...${cadre}.querySelectorAll('[data-acep-bloc="produits"] h3 a')].some((a) => a.getAttribute('href').includes('credit-tpe')) && ${cadre}.querySelector('[data-acep-bloc="produits"] h3 a')`, { timeout: 20000 });
+  const epargne = await liensProduits();
+  verifier(epargne.length > 0 && epargne.every((h) => /epargne|depot/.test(h)), `Rubrique « Épargne » : aperçu mis à jour (${epargne.join(', ')})`);
+  const iconesApercu = await p.evaluate(() => [...window.EditeurPagesAcep.instance.Canvas.getDocument().querySelectorAll('[data-acep-bloc] i[data-icon]')].every((i) => i.querySelector('svg')));
+  verifier(iconesApercu, 'Icônes dessinées dans l’aperçu du bloc');
+
+  // Accordéon : le volet s'ouvre quand on sélectionne une question
+  await cliquerBloc('Accordéon (questions et réponses)');
+  const hauteurs = await p.evaluate(() => {
+    const ed = window.EditeurPagesAcep.instance;
+    const item = ed.getWrapper().find('[data-acc]')[0];
+    const panneau = () => item.getEl().querySelector('.acc-panel > div').getBoundingClientRect().height;
+    const avant = panneau();
+    ed.select(item.find('.acc-btn')[0]);
+    return new Promise((r) => setTimeout(() => r([avant, panneau()]), 600));
+  });
+  verifier(hauteurs[0] === 0 && hauteurs[1] > 0, `Accordéon : volet ouvert à la sélection (${hauteurs.map(Math.round).join(' → ')} px)`);
+  await capture('editeur-donnees-accordeon');
+
+  // Section modèle : signet de la barre d'outils d'une section → bloc « Mes sections modèles »
+  const reponseModele = p.waitForResponse((r) => r.url().includes('/sections-modeles/enregistrer'), { timeout: 20000 });
+  await p.evaluate(() => {
+    const ed = window.EditeurPagesAcep.instance;
+    ed.select(ed.getWrapper().components().filter((c) => c.get('tagName') === 'section').pop());
+    const outil = ed.getSelected().get('toolbar').find((o) => o.command === 'acep-enregistrer-modele');
+    if (!outil) throw new Error('Pas de signet dans la barre d’outils');
+    ed.runCommand('acep-enregistrer-modele');
+  });
+  verifier((await reponseModele).status() === 200, 'Section enregistrée comme section modèle');
+  await att(800);
+  const modeles = await p.$$eval('#ed-blocs .gjs-block-label', (l) => l.map((x) => x.textContent.trim()));
+  verifier(modeles.includes(MODELE), 'Section modèle proposée dans les blocs');
+
   // Publication refusée : textes d'exemple, lien « # », image sans description
   const publier = async () => {
     const reponse = p.waitForResponse((r) => r.url().includes('/contenu') && r.request().method() === 'POST', { timeout: 30000 });
@@ -110,6 +161,8 @@ try {
       'Petit titre': 'Nos engagements', 'Titre de la page': 'Une microfinance proche de vous', 'Une phrase pour présenter la page.': 'Des solutions adaptées à chaque projet.',
       'Texte du bouton': 'Voir nos crédits', 'Titre de la section': 'Pourquoi ACEP', 'Une phrase pour présenter la section.': 'Trois raisons de nous faire confiance.',
       'Première carte': 'Sécurité', 'Deuxième carte': 'Rapidité', 'Troisième carte': 'Proximité', 'Une phrase pour expliquer ce point.': 'Un accompagnement de bout en bout.',
+      'Première question': 'Qui peut ouvrir un compte ?', 'Deuxième question': 'Quels documents fournir ?', 'Troisième question': 'Combien de temps pour une réponse ?',
+      'La réponse, en quelques phrases.': 'Votre conseiller vous répond en agence ou par téléphone.',
     };
     ed.getWrapper().find('*').forEach((c) => {
       if (c.is('textnode')) return;
@@ -136,6 +189,15 @@ try {
   const iconesPub = await p.$$eval('main i[data-icon]', (is) => is.map((i) => Boolean(i.querySelector('svg'))));
   verifier(iconesPub.length >= 4 && iconesPub.every(Boolean), 'Page publique : icônes dessinées par le site');
   verifier((await p.title()).includes('Essai du contrôle'), 'Page publique : titre de l’onglet');
+  const liensPub = await p.$$eval('main h3 a[href*="/produits/"]', (as) => as.map((a) => a.getAttribute('href')));
+  verifier(liensPub.length > 0 && liensPub.every((h) => /epargne|depot/.test(h)) && !(await p.content()).includes('data-acep-bloc'), `Page publique : fiches d’épargne à jour à la place du repère (${liensPub.length})`);
+  const acc = await p.evaluate(async () => {
+    const item = document.querySelector('main [data-acc]');
+    item.querySelector('.acc-btn').click();
+    await new Promise((r) => setTimeout(r, 400));
+    return [item.dataset.open, item.querySelector('.acc-btn').getAttribute('aria-expanded'), Math.round(item.querySelector('.acc-panel > div').getBoundingClientRect().height)];
+  });
+  verifier(acc[0] === 'true' && acc[1] === 'true' && acc[2] > 0, `Page publique : accordéon ouvert au clic (${acc.join(', ')})`);
   await p.screenshot({ path: join(CAPTURES, 'page-publique.png'), fullPage: true });
 
   // Médiathèque
@@ -161,6 +223,7 @@ try {
   await capture('erreur').catch(() => {});
 } finally {
   artisan(`App\\Models\\PageSite::withTrashed()->where('slug', '${SLUG}')->get()->each->forceDelete();`);
+  artisan(`App\\Models\\SectionModele::where('nom', '${MODELE}')->delete();`);
 }
 
 verifier(!err.length, 'Aucune erreur JavaScript ni erreur 500' + (err.length ? ' : ' + err.join(' | ') : ''));
