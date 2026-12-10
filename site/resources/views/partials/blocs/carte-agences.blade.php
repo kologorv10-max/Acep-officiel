@@ -14,5 +14,5 @@
   <div data-ag-cities class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('Filtrer par ville') }}"></div>
   <div class="mt-5 grid gap-5 lg:grid-cols-[360px_1fr]">
     <div data-ag-list class="max-h-[460px] space-y-2 overflow-y-auto pr-1"></div>
-    <div class="relative h-[460px] overflow-hidden rounded-[28px] bg-mint-soft"><div data-ag-map class="h-full w-full" role="region" aria-label="{{ __('Carte des agences') }}"></div><div data-ag-card class="absolute bottom-4 left-4 z-[500] w-[300px] max-w-[calc(100%-32px)] rounded-3xl bg-white p-5 shadow-pop"></div></div>
+    <div class="relative h-[460px] overflow-hidden rounded-[28px] bg-mint-soft"><div data-ag-map class="h-full w-full" role="region" aria-label="{{ __('Carte des agences') }}"></div></div>
   </div></div></section>

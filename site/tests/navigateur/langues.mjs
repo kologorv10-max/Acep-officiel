@@ -61,7 +61,7 @@ await p.close();
 await att(1500);
 t = await p.$eval('[data-agences]', (e) => e.innerText);
 const fonds = await p.$$eval('[data-ag-map] .leaflet-control-layers-base label', (l) => l.map((x) => x.innerText.trim()).join(','));
-verifier(/branch/.test(t) && t.includes('Directions') && t.includes('All') && !t.includes('Itinéraire') && fonds === 'OpenStreetMap,Street map,Topographic,Satellite',
+verifier(/branch/.test(t) && t.includes('All') && !t.includes('Itinéraire') && fonds === 'OpenStreetMap,Street map,Topographic,Satellite',
   `Agences : carte et liste en anglais (fonds : ${fonds})`);
 await p.close();
 
