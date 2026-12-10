@@ -37,7 +37,11 @@ class ContenuEditeurController extends Controller
             'css' => ['present', 'nullable', 'string', 'max:500000'],
             'projet' => ['required', 'json', 'max:6000000'],
             'publier' => ['boolean'],
+            // En-tête modifié dans l'éditeur (entete.js) : champs de la fiche ou de l'actualité
+            'champs' => ['sometimes', 'array'],
+            'champs.*' => ['nullable', 'string', 'max:300'],
         ]);
+        $this->enregistrerChamps($element, $donnees['langue'], $donnees['champs'] ?? []);
 
         $element->enregistrerBrouillon($donnees['langue'], (string) $donnees['html'], (string) $donnees['css'], json_decode($donnees['projet'], true));
 
@@ -62,5 +66,38 @@ class ContenuEditeurController extends Controller
                 ? $messagePublie
                 : 'Brouillon enregistré. Il n\'est pas encore en ligne : cliquez sur « Publier » quand le texte est prêt.',
         ]);
+    }
+
+    /** Champs de l'en-tête modifiables dans l'éditeur : textes (traduits) et image de la médiathèque. */
+    public const CHAMPS = [
+        Produit::class => ['nom', 'sous_titre', 'montant_prefixe', 'montant', 'badge'],
+        Article::class => ['titre', 'chapo'],
+    ];
+
+    private function enregistrerChamps(Article|Produit $element, string $langue, array $champs): void
+    {
+        if (! $champs) {
+            return;
+        }
+        foreach (self::CHAMPS[$element::class] as $nom) {
+            if (! array_key_exists($nom, $champs)) {
+                continue;
+            }
+            $valeur = trim(strip_tags((string) $champs[$nom]));
+            if (in_array($nom, ['nom', 'titre'], true) && $valeur === '') {
+                abort(422, $nom === 'nom' ? 'Le nom de la fiche ne peut pas être vide.' : 'Le titre de l’actualité ne peut pas être vide.');
+            }
+            $element->setTranslation($nom, $langue, $valeur);
+        }
+        if (array_key_exists('image', $champs) && filled($champs['image'])) {
+            $image = \App\Models\ImageSite::find((int) $champs['image']);
+            abort_unless($image, 422, 'Image introuvable dans la médiathèque.');
+            if ((int) $element->image_id !== $image->id) {
+                $element->image_id = $image->id;
+                // Le texte alternatif saisi pour l'ancienne image ne convient plus : celui de la médiathèque prend le relais
+                $element->replaceTranslations('image_alt', []);
+            }
+        }
+        $element->save();
     }
 }

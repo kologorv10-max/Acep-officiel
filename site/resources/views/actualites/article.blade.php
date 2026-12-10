@@ -23,14 +23,7 @@
 @if ($apercu)
 <p class="sticky top-0 z-40 bg-anthracite px-4 py-2 text-center text-[13px] font-semibold text-white" role="status">{{ __('Aperçu du brouillon — cette version n’est pas en ligne.') }}</p>
 @endif
-<section class="bg-cream"><div class="wrap max-w-[920px] py-7 md:py-10">
-  <nav aria-label="{{ __('Fil d’Ariane') }}" class="text-[12px] text-muted"><a href="{{ url('/') }}" class="hover:underline">{{ __('Accueil') }}</a> <span aria-hidden="true">/</span> <a href="{{ url('/actualites') }}" class="hover:underline">{{ __('Actualités') }}</a> <span aria-hidden="true">/</span> <span class="font-medium text-ink" aria-current="page">{{ $article->titre }}</span></nav>
-  <p class="mt-6 flex flex-wrap items-center gap-2 text-[12px] text-muted"><a href="{{ url('/actualites?categorie='.$article->categorie) }}#liste" class="rounded-full bg-mint-soft px-2.5 py-1 font-medium text-brand hover:bg-mint/40">{{ $article->libelleCategorie() }}</a>@if ($article->publie_le)<time datetime="{{ $article->publie_le->toDateString() }}">{{ $article->dateLongue() }}</time>@endif</p>
-  <h1 class="mt-3 text-[30px] font-semibold leading-[1.1] tracking-[-.02em] md:text-[42px]">{{ $article->titre }}</h1>
-@if (filled($article->chapo))
-  <p class="mt-4 text-[17px] leading-relaxed text-muted md:text-[19px]">{{ $article->chapo }}</p>
-@endif
-</div></section>
+@include('actualites.en-tete')
 
 <article class="py-8 md:py-10"><div class="wrap max-w-[920px]">
 @if ($image = $article->adresseImage())

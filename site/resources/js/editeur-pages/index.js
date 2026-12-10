@@ -12,6 +12,7 @@ import { brancherSectionsModeles } from './modeles';
 import { brancherLisibilite } from './couleurs';
 import { P, svg } from '../maquette/icones.js';
 import { brancherProprietes } from './proprietes';
+import { brancherEnTete } from './entete';
 
 const traductionFr = fr.default ?? fr;
 // Libellés des réglages : la traduction de GrapesJS l'emporte sur le libellé donné au réglage
@@ -146,7 +147,8 @@ export function demarrer(config) {
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
         plugins: [brancherTypes, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
-            (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur))],
+            (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
+            (ed) => brancherEnTete(ed, config, informer)],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
@@ -275,12 +277,13 @@ export function demarrer(config) {
             const reponse = await fetch(config.enregistrement, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.jeton },
-                body: JSON.stringify({ langue: config.langue, html, css: editeur.getCss({ avoidProtected: true }), projet: JSON.stringify(editeur.getProjectData()), publier }),
+                body: JSON.stringify({ langue: config.langue, html, css: editeur.getCss({ avoidProtected: true }), projet: JSON.stringify(editeur.getProjectData()), publier, champs: window.AcepEnTete?.champs() }),
             });
             const resultat = await reponse.json().catch(() => ({}));
             if (reponse.status === 422 && resultat.problemes) {
                 // Publication refusée : le brouillon est enregistré, les problèmes sont listés et montrés dans la page
                 editeur.clearDirtyCount();
+                window.AcepEnTete?.vider();
                 informer(resultat.message, 'danger', resultat.problemes);
                 signalerProblemes();
                 return;
@@ -298,6 +301,7 @@ export function demarrer(config) {
                 throw new Error(premiere || messages[reponse.status] || ('erreur ' + reponse.status + ' du serveur'));
             }
             editeur.clearDirtyCount();
+            window.AcepEnTete?.vider();
             const etat = document.getElementById('etat-editeur');
             if (etat) etat.textContent = (silencieux ? 'Enregistré automatiquement à ' : 'Enregistré à ') + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
             if (silencieux) return;

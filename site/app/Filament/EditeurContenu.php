@@ -166,6 +166,24 @@ abstract class EditeurContenu extends Page
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             'autoEnregistrement' => true,
+            // En-tête de la page (titre, accroche, image…) affiché au-dessus du contenu, champs modifiables sur place (entete.js)
+            'enTete' => $this->enTete(),
         ];
+    }
+
+    /** En-tête du gabarit de l'élément, en mode édition (data-champ, data-champ-image). */
+    protected function enTete(): ?string
+    {
+        $element = $this->record;
+        $avant = \App\Support\Langues::activer($this->langue);
+        try {
+            return match (true) {
+                $element instanceof \App\Models\Produit => view('produits.en-tete', ['p' => $element->pourFiche(), 'edition' => true])->render(),
+                $element instanceof \App\Models\Article => view('actualites.en-tete', ['article' => $element, 'edition' => true])->render(),
+                default => null,
+            };
+        } finally {
+            \App\Support\Langues::activer($avant);
+        }
     }
 }
