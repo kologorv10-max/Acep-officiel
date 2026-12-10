@@ -176,8 +176,13 @@ class BlocsDynamiques
         return (string) preg_replace_callback('/<div\b([^>]*\bdata-acep-bloc="([a-z-]+)"[^>]*)>\s*<\/div>/', function (array $m) {
             preg_match_all('/\bdata-([a-z]+)="([^"]*)"/', $m[1], $attributs, PREG_SET_ORDER);
             $options = collect($attributs)->mapWithKeys(fn ($a) => [$a[1] => html_entity_decode($a[2], ENT_QUOTES | ENT_HTML5)])->except('acep')->all();
+            $contenu = self::rendre($m[2], $options);
 
-            return self::rendre($m[2], $options);
+            // Éléments du bloc stylés dans l'éditeur (règles « #id > section > … » du CSS de la page) : le repère garde son
+            // identifiant, dans une enveloppe sans effet sur la mise en page (display: contents)
+            return preg_match('/\bid="([A-Za-z][\w-]*)"/', $m[1], $id)
+                ? '<div id="'.$id[1].'" style="display:contents">'.$contenu.'</div>'
+                : $contenu;
         }, $html);
     }
 

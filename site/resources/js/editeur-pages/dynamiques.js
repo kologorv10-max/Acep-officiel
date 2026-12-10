@@ -22,7 +22,7 @@ const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<'
 export const STYLES_EDITEUR = `
 [data-acep-bloc]{position:relative;display:block;min-height:60px;outline:2px dashed #4fc9c0;outline-offset:6px;border-radius:6px}
 [data-acep-bloc] *{cursor:default}
-.acep-dyn-etiquette{position:absolute;top:-18px;left:8px;z-index:9;background:#02564a;color:#fff;font:600 11px/1 Poppins,sans-serif;padding:5px 9px;border-radius:12px}
+[data-acep-bloc][data-etiquette]::before{content:attr(data-etiquette);position:absolute;top:-18px;left:8px;z-index:9;background:#02564a;color:#fff;font:600 11px/1 Poppins,sans-serif;padding:5px 9px;border-radius:12px;pointer-events:none}
 .acep-dyn-attente{padding:1.4rem;text-align:center;color:#4b5b57;font:13px Poppins,sans-serif;background:#f4f4f2;border-radius:12px}
 /* Simulateur express du bandeau de l'accueil : carte posée dans la rangée de photos */
 [data-acep-bloc="simulateur-express"]{display:contents}
@@ -46,7 +46,7 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
         try { sources = script ? JSON.parse(script.textContent) : []; } catch { sources = []; }
         script?.remove();
         racine._sources = sources;
-        const elements = [...racine.querySelectorAll('*')].filter((n) => !n.closest('.acep-dyn-etiquette, option, select, svg, script, style'));
+        const elements = [...racine.querySelectorAll('*')].filter((n) => !n.closest('option, select, svg, script, style'));
         sources.forEach((source, index) => {
             const texte = normaliser(source.texte);
             elements.filter((n) => normaliser(n.textContent) === texte)
@@ -68,22 +68,65 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
         return boite;
     }
 
-    function choisirSousElement(vue, cible) {
+    // Nom lisible d'un élément choisi dans un bloc (encadré du panneau)
+    const NOMS = { a: 'Lien ou bouton', button: 'Bouton', h1: 'Titre', h2: 'Titre', h3: 'Sous-titre', h4: 'Sous-titre', p: 'Paragraphe', img: 'Image',
+        input: 'Champ', select: 'Liste de choix', textarea: 'Zone de texte', label: 'Libellé', form: 'Formulaire', section: 'Section (zone)',
+        li: 'Élément de liste', ul: 'Liste', article: 'Carte', span: 'Texte', i: 'Icône', svg: 'Icône', div: 'Zone' };
+
+    /**
+     * Règle CSS d'un élément d'un bloc de données (comme le style d'un élément de widget dans Elementor) : chemin depuis le
+     * repère du bloc (#id > section > div:nth-of-type(2) > … ; le site garde l'identifiant du repère, BlocsDynamiques).
+     * « semblables » : même chemin sans les rangs (tous les boutons, toutes les cartes… au même endroit du bloc).
+     */
+    function selecteur(vue, element, semblables) {
+        const morceaux = [];
+        for (let n = element; n && n !== vue.el; n = n.parentElement) {
+            const balise = n.tagName.toLowerCase();
+            const memes = [...n.parentElement.children].filter((c) => c.tagName === n.tagName);
+            morceaux.unshift(!semblables && memes.length > 1 ? `${balise}:nth-of-type(${memes.indexOf(n) + 1})` : balise);
+        }
+        if (!vue.model.getAttributes().id) vue.model.addAttributes({ id: vue.model.getId() });
+        return '#' + vue.model.getAttributes().id + ' > ' + morceaux.join(' > ');
+    }
+
+    function styler(vue, element, semblables) {
+        const regle = selecteur(vue, element, semblables);
+        // Après la sélection du bloc par l'éditeur (qui cible alors le bloc lui-même)
+        setTimeout(() => {
+            editeur.StyleManager.select(regle);
+            document.getElementById('ed-styles')?.removeAttribute('hidden');
+            document.querySelector('#ed-styles')?.classList.remove('ed-cache');
+        }, 60);
+        return regle;
+    }
+
+    function choisirSousElement(vue, cible, brut) {
         vue.el.querySelectorAll('.acep-sous-choisi').forEach((n) => n.classList.remove('acep-sous-choisi'));
         const definition = definitions[vue.model.getAttributes()['data-acep-bloc']] || {};
         const boite = encadre();
-        if (cible) {
-            cible.classList.add('acep-sous-choisi');
-            const source = vue.el._sources?.[cible.dataset.acepIndex];
-            boite.innerHTML = `<p class="ed-sous-titre">Texte choisi</p><p class="ed-sous-texte">« ${echapper(source?.texte || '')} »</p>
-                <p class="ed-sous-aide">Texte du site : la modification s'applique partout où il apparaît (aussi dans Réglages › Textes du site).</p>
-                <button type="button" class="ed-sous-bouton">✎ Modifier ici</button> <span class="ed-sous-aide">ou cliquez de nouveau sur le texte</span>`;
-            boite.querySelector('.ed-sous-bouton').addEventListener('click', () => modifierSurPlace(vue, cible));
-        } else {
+        // Élément choisi : le texte modifiable s'il y en a un, sinon l'élément cliqué (icône → son conteneur)
+        let element = cible || brut;
+        if (element && element.closest('svg')) element = element.closest('svg').parentElement;
+        if (!element || element === vue.el || !vue.el.contains(element)) {
             boite.innerHTML = `<p class="ed-sous-titre">${echapper(definition.libelle || 'Bloc de données')}</p>
-                <p class="ed-sous-aide">Les textes encadrés en pointillés au survol se modifient ici : cliquez une fois pour le choisir, une seconde fois pour l’écrire. Les autres contenus de ce bloc viennent des données du site : <strong>${echapper(definition.ecran || '')}</strong>.</p>`;
+                <p class="ed-sous-aide">Cliquez sur n’importe quel élément du bloc (titre, bouton, zone, carte, champ…) pour changer ses couleurs, sa typographie, ses marges ou ses bordures. Les contenus viennent de : <strong>${echapper(definition.ecran || '')}</strong>.</p>`;
+            boite.hidden = false;
+            return;
         }
+        element.classList.add('acep-sous-choisi');
+        const source = cible ? vue.el._sources?.[cible.dataset.acepIndex] : null;
+        const nom = NOMS[element.tagName.toLowerCase()] || 'Élément';
+        const apercuTexte = normaliser(element.textContent).slice(0, 60);
+        boite.innerHTML = `<p class="ed-sous-titre">${echapper(nom)} du bloc</p>${apercuTexte ? `<p class="ed-sous-texte">« ${echapper(apercuTexte)} »</p>` : ''}
+            <p class="ed-sous-aide">Style (panneau ci-dessous) appliqué à :</p>
+            <label class="ed-sous-choix"><input type="radio" name="ed-portee" value="un" checked> cet élément</label>
+            <label class="ed-sous-choix"><input type="radio" name="ed-portee" value="tous"> tous les éléments semblables du bloc</label>
+            ${source ? `<p class="ed-sous-aide" style="margin-top:.5rem">Texte du site : modifiable ici, pour tout le site.</p>
+            <button type="button" class="ed-sous-bouton">✎ Modifier le texte</button> <span class="ed-sous-aide">ou cliquez de nouveau dessus</span>` : ''}`;
+        boite.querySelector('.ed-sous-bouton')?.addEventListener('click', () => modifierSurPlace(vue, cible));
+        boite.querySelectorAll('input[name="ed-portee"]').forEach((r) => r.addEventListener('change', () => styler(vue, element, r.value === 'tous' && r.checked)));
         boite.hidden = false;
+        styler(vue, element, false);
     }
 
     async function modifierSurPlace(vue, cible) {
@@ -158,7 +201,12 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
             },
         },
         view: {
-            init() { this.listenTo(this.model, 'change:attributes', () => this.chargerApercu()); },
+            // Aperçu relu quand les réglages du bloc changent (attributs data-*), pas pour l'identifiant ajouté par un style
+            init() {
+                const reglages = () => JSON.stringify(Object.entries(this.model.getAttributes()).filter(([nom]) => nom.startsWith('data-')));
+                this._reglages = reglages();
+                this.listenTo(this.model, 'change:attributes', () => { if (reglages() !== this._reglages) { this._reglages = reglages(); this.chargerApercu(); } });
+            },
             onRender() {
                 this.chargerApercu();
                 // Aperçu : liens, boutons et formulaires inactifs (on choisit, on ne navigue pas) ; un clic sur un texte du
@@ -169,7 +217,7 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                     const cible = e.target.closest('[data-acep-index]');
                     // Second clic sur le texte déjà choisi : modification sur place
                     if (cible && cible.classList.contains('acep-sous-choisi')) { e.stopPropagation(); modifierSurPlace(this, cible); return; }
-                    choisirSousElement(this, cible);
+                    choisirSousElement(this, cible, e.target);
                 }, true);
                 this.el.addEventListener('submit', (e) => e.preventDefault(), true);
                 this.el.addEventListener('dblclick', (e) => {
@@ -189,8 +237,9 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                     const reponse = await fetch(config.apercuBloc + '?' + params, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
                     const html = reponse.ok ? (await reponse.text()).trim() : '';
                     const mention = definition?.interactif ? 'interactif sur le site (figé ici)' : 'mis à jour automatiquement';
-                    this.el.innerHTML = '<span class="acep-dyn-etiquette">' + libelle + ' · ' + mention + '</span>'
-                        + (html || '<p class="acep-dyn-attente">Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.</p>');
+                    // Étiquette en pseudo-élément (::before) : aucun élément ajouté, les chemins de style restent ceux du site
+                    this.el.dataset.etiquette = (definition?.libelle || type) + ' · ' + mention;
+                    this.el.innerHTML = (html || '<p class="acep-dyn-attente">Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.</p>');
                     // Icônes du site (dessinées par site.js sur le site public)
                     this.el.querySelectorAll('i[data-icon]').forEach((i) => { i.innerHTML = svg(i.dataset.icon); });
                     marquerSources(this.el);

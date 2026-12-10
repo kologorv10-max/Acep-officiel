@@ -62,4 +62,14 @@ class EditionBlocsTest extends TestCase
         $this->postJson(route('pages-site.texte-bloc'), ['cle' => 'Envoyer', 'langue' => 'fr', 'valeur' => 'Valider'])->assertForbidden();
         $this->assertArrayNotHasKey('Envoyer', TextesSite::surcharges('fr'));
     }
+
+    public function test_styles_des_elements_d_un_bloc_identifiant_garde_a_l_affichage(): void
+    {
+        // Repère avec identifiant (élément du bloc stylé dans l'éditeur) : enveloppe sans effet de mise en page
+        $html = \App\Support\BlocsDynamiques::remplacer('<div data-acep-bloc="formulaire-contact" id="i2wf"></div>');
+        $this->assertStringStartsWith('<div id="i2wf" style="display:contents">', $html);
+        $this->assertStringContainsString('<form id="ct"', $html);
+        // Sans identifiant : rendu inchangé (aucune enveloppe)
+        $this->assertStringStartsWith('<section id="contact"', ltrim(\App\Support\BlocsDynamiques::remplacer('<div data-acep-bloc="formulaire-contact"></div>')));
+    }
 }

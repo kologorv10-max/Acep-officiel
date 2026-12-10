@@ -51,6 +51,7 @@
         #ed-sous-element .ed-sous-titre { font-weight: 600; color: #9a3412; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
         #ed-sous-element .ed-sous-texte { margin: .3rem 0; font-weight: 600; color: #1d2939; }
         #ed-sous-element .ed-sous-aide { color: #475467; }
+        #ed-sous-element .ed-sous-choix { display: flex; align-items: center; gap: .4rem; margin-top: .25rem; color: #1d2939; cursor: pointer; }
         #ed-sous-element .ed-sous-bouton { margin-top: .45rem; padding: .35rem .7rem; border-radius: 8px; background: #02564a; color: #fff; font-weight: 600; }
         .acep-couleur { display: grid; gap: .45rem; width: 100%; }
         #ed-styles .gjs-sm-property:has(.acep-couleur) { width: 100%; flex-basis: 100%; }
