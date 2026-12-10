@@ -27,6 +27,13 @@
         </div>
       </div>
     </div>
+    {{-- « Besoin d'aide ? » (refonte, Composants V2) : les trois démarches les plus demandées, en pictogrammes --}}
+    <div class="mt-8 grid gap-3 rounded-[28px] bg-white/[.07] p-4 md:grid-cols-[auto_1fr_1fr_1fr] md:items-center md:p-5">
+      <p class="px-2 text-[18px] font-semibold">{{ __('Besoin d’aide ?') }}</p>
+      <a href="{{ url('/contact') }}#signaler" class="flex min-h-[64px] items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[14px] font-semibold text-ink transition hover:-translate-y-0.5"><img src="{{ asset('images/pictos/signaler.webp') }}" alt="" class="picto-sm" loading="lazy">{{ __('Signaler un problème') }}</a>
+      <a href="{{ url('/demande') }}#suivi" class="flex min-h-[64px] items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[14px] font-semibold text-ink transition hover:-translate-y-0.5"><img src="{{ asset('images/pictos/suivi.webp') }}" alt="" class="picto-sm" loading="lazy">{{ __('Suivre ma demande') }}</a>
+      <a href="{{ url('/agences') }}" class="flex min-h-[64px] items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[14px] font-semibold text-ink transition hover:-translate-y-0.5"><img src="{{ asset('images/pictos/agence.webp') }}" alt="" class="picto-sm" loading="lazy">{{ __('Trouver une agence') }}</a>
+    </div>
     <div class="mt-8 flex flex-col gap-2 border-t border-white/15 pt-5 text-[11px] text-white/70 md:flex-row md:items-center md:justify-between">
       <p>{{ __('© 2026 ACEP Burkina SA ·') }} <a href="{{ url('/mentions-legales') }}" class="hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
       <p class="flex items-center gap-1"><i class="ico " data-icon="globe"></i>@foreach (\App\Support\Langues::LANGUES as $code => $nomLangue)@if (! $loop->first)|@endif<a href="{{ \App\Support\Langues::urlPageCourante($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" data-lang="{{ $code }}" title="{{ $nomLangue }}" @if ($code === \App\Support\Langues::courante()) aria-current="true" class="px-1 font-bold" @else class="px-1 opacity-60" @endif>{{ strtoupper($code) }}</a>@endforeach</p>

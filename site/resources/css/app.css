@@ -16,15 +16,21 @@
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #1E2B28;          /* texte courant */
-    --color-muted: #4B5B57;        /* texte secondaire (contraste AA sur blanc) */
+    /* Neutres chauds de la refonte (Refonte_Acep, Composants V2, 10/12/2026). Les couleurs principale et secondaire
+       restent celles du brandbook ici ; la palette de la refonte (#1E5347, #64CAB8) se choisit dans Réglages › Couleurs. */
+    --color-ink: #10231E;          /* encre */
+    --color-muted: #55665F;        /* texte secondaire (5,8:1 sur blanc) */
+    --color-sable: #F3EEE4;
+    --color-trait: #E3E8E5;
+    --color-erreur: #C2410C;       /* réservé aux erreurs de formulaire */
+    --color-erreur-douce: #FDECE3;
     --color-brand: #02564A;        /* vert pin — PANTONE 3292 C */
     --color-brand-deep: #01403A;
     --color-brand-line: #2C7166;
     --color-mint: #4FC9C0;         /* bleu turquoise — PANTONE 325 C */
     --color-mint-soft: #E3F5F3;
     --color-mint-hover: #3DB8AF;
-    --color-cream: #F4F4F2;        /* fond neutre */
+    --color-cream: #FBF7EF;        /* fond crème de la refonte */
     --color-gris: #DADADA;
     --color-anthracite: #2E2D2C;
 
@@ -77,6 +83,31 @@
 @layer components {
     :where(input[type=range].rng) { --fill: var(--color-brand); --thumb: var(--color-brand); --track: var(--color-mint-soft); }
     .rng-dark { --fill: var(--color-mint); }
+}
+
+/* Variables de maquette.css (recopié à chaque import) alignées sur les neutres de la refonte : hors couche, elles l'emportent. */
+:root { --ink: #10231E; --muted: #55665F; --cream: #FBF7EF; }
+
+/*
+ * Composants de la refonte (Refonte_Acep, 10/12/2026) : pictogrammes illustrés (public/images/pictos, découpés par
+ * outils/decouper-pictos.mjs), soulignement ondulé du titre, flèches pointillées entre étapes.
+ */
+@layer components {
+    .picto { display: block; width: 64px; height: 64px; object-fit: contain; }
+    .picto-lg { width: 96px; height: 96px; }
+    .picto-sm { width: 44px; height: 44px; }
+    .souligne-vague { position: relative; white-space: nowrap; }
+    .souligne-vague::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: -.06em; height: .24em; pointer-events: none;
+        background: var(--color-mint);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 17 2 32 7 T 62 7 T 92 7 T 118 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 17 2 32 7 T 62 7 T 92 7 T 118 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    }
+    @media (min-width: 768px) {
+        .etapes-fleches > li:not(:last-child)::after {
+            content: ''; position: absolute; top: 84px; right: -34px; width: 28px; border-top: 2px dashed var(--color-mint);
+        }
+    }
 }
 
 /* Texte riche saisi au back office (articles, offres d'emploi), nettoyé par App\Support\HtmlSur. */

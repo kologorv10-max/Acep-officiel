@@ -107,7 +107,9 @@ class ApparenceTest extends TestCase
         $pied = $this->pied($html);
         $this->assertStringContainsString('aria-label="À propos"', $pied);
         $this->assertStringContainsString(url('/produits/epargne-education'), $pied);   // liste automatique des fiches d'épargne
-        $this->assertStringNotContainsString('Signaler un problème', $pied);
+        // Colonnes du menu seulement : la carte fixe « Besoin d'aide ? » cite aussi « Signaler un problème »
+        $this->assertStringNotContainsString('Signaler un problème', \Illuminate\Support\Str::before($pied, 'Besoin d’aide ?'));
+        $this->assertStringContainsString('Besoin d’aide ?', $pied);
 
         $this->assertFalse(Menu::lienValide('javascript:alert(1)'));
         $this->assertFalse(Menu::lienValide('//autre-site.com'));
