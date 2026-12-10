@@ -79,8 +79,9 @@ enum TypeDemande: string implements HasColor, HasLabel
     public function conservationMois(): ?int
     {
         return match ($this) {
-            self::Rappel, self::Contact => 12,
-            self::Credit, self::Compte => 24,
+            // Durées de la politique de confidentialité publiée (page Confidentialité)
+            self::Contact => 12,
+            self::Rappel, self::Credit, self::Compte => 24,
             self::Signalement => null,
         };
     }

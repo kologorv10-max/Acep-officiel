@@ -32,6 +32,41 @@ class Agence extends Model
         return $requete->where('publie', true)->orderBy('ordre')->orderBy('id');
     }
 
+    /**
+     * Données structurées schema.org (étape 6b) : une fiche FinancialService par agence, pour le référencement local.
+     * Position GPS seulement si elle est vérifiée ; téléphone de l'agence, sinon celui du réseau.
+     */
+    public function jsonLd(\App\Settings\ParametresSite $parametres): array
+    {
+        return array_filter([
+            '@type' => 'FinancialService',
+            '@id' => url('/agences').'#'.$this->slug,
+            'name' => 'ACEP Burkina — Agence '.$this->nom.($this->est_siege ? ' (siège)' : ''),
+            'url' => url('/agences'),
+            'telephone' => $this->telephone ?: $parametres->telephone,
+            'address' => array_filter([
+                '@type' => 'PostalAddress', 'streetAddress' => $this->quartier ?: null, 'addressLocality' => $this->ville, 'addressCountry' => 'BF',
+            ]),
+            'geo' => $this->gps_verifie ? ['@type' => 'GeoCoordinates', 'latitude' => $this->lat, 'longitude' => $this->lng] : null,
+            'openingHours' => $parametres->horairesSchema(),
+            'parentOrganization' => ['@type' => 'Organization', 'name' => 'ACEP Burkina', 'url' => url('/')],
+        ]);
+    }
+
+    /**
+     * Bloc JSON-LD de toutes les agences publiées (bloc « Carte des agences »). Construit ici et non dans la vue : des clés
+     * « @context » / « @type » écrites dans un gabarit Blade risquent d'être lues comme des directives.
+     *
+     * @param  iterable<Agence>  $agences
+     */
+    public static function jsonLdReseau(iterable $agences, \App\Settings\ParametresSite $parametres): string
+    {
+        return json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => collect($agences)->map(fn (Agence $agence) => $agence->jsonLd($parametres))->values()->all(),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+    }
+
     /** Données lues par le script de la carte et de la liste (window.ACEP_DATA.agences). */
     public function pourScript(): array
     {

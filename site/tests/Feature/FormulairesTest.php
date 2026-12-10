@@ -274,7 +274,7 @@ class FormulairesTest extends TestCase
 
     public function test_conservation_rgpd(): void
     {
-        foreach (['rappel' => 13, 'contact' => 11, 'credit' => 25, 'signalement' => 60] as $type => $mois) {
+        foreach (['rappel' => 23, 'compte' => 25, 'contact' => 11, 'credit' => 25, 'signalement' => 60] as $type => $mois) {
             $demande = Demande::create(['type' => $type, 'nom' => 'Essai', 'telephone' => '70123456']);
             $demande->timestamps = false;
             $demande->forceFill(['updated_at' => now()->subMonths($mois)])->save();
@@ -285,8 +285,8 @@ class FormulairesTest extends TestCase
 
         $this->artisan('model:prune', ['--model' => [Demande::class, Candidature::class]])->assertSuccessful();
 
-        // Rappel de 13 mois et crédit de 25 mois supprimés ; contact de 11 mois gardé ; signalements jamais supprimés
-        $this->assertSame(['contact', 'signalement'], Demande::orderBy('id')->pluck('type')->map->value->all());
+        // Compte et crédit de 25 mois supprimés ; rappel de 23 mois et contact de 11 mois gardés ; signalements jamais supprimés
+        $this->assertSame(['rappel', 'contact', 'signalement'], Demande::orderBy('id')->pluck('type')->map->value->all());
         $this->assertSame(['C'], Candidature::pluck('prenom')->all());
     }
 }

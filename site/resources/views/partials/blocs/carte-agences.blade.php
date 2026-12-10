@@ -1,5 +1,13 @@
 {{-- Carte des agences (Leaflet) avec liste, filtre par ville et « Agence la plus proche » : section complète, données
      des agences publiées (window ACEP, site.js). Pages Accueil et Agences. --}}
+@once
+@push('head')
+  {{-- Fonds de carte (étape 6b) et données structurées des agences pour le référencement local --}}
+  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <script type="application/ld+json">{!! \App\Models\Agence::jsonLdReseau($site->agences(), $parametres) !!}</script>
+@endpush
+@endonce
 <section id="agences" class="scroll-mt-20 py-9" data-agences data-item="row"><div class="wrap">
   <div class='flex flex-wrap items-end justify-between gap-4'><div class=" max-w-[760px]"><p class="eyebrow text-brand">{{ __('Nos agences') }}</p><h2 class="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">{{ __(':n agences, :n2 villes', ['n' => $site->nombreAgences(), 'n2' => count($site->villes())]) }}</h2></div><button type='button' data-ag-near class='inline-flex min-h-[48px] items-center gap-2 rounded-full bg-mint px-5 text-[13px] font-semibold text-brand-deep hover:bg-mint-hover'><i class="ico " data-icon="navigation"></i>{{ __('Agence la plus proche') }}</button></div>
   <p data-ag-status class="mt-2 text-[12px] text-muted" aria-live="polite"></p>

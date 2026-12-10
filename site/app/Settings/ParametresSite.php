@@ -81,4 +81,20 @@ class ParametresSite extends Settings
     {
         return $this->jours_ouverture.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
     }
+
+    /**
+     * Horaires au format schema.org (« Mo-Fr 07:30-16:00 ») d'après « Lundi – vendredi » ; null si les jours ne sont pas
+     * reconnus (données structurées alors sans horaires plutôt que fausses).
+     */
+    public function horairesSchema(): ?string
+    {
+        $jours = ['lundi' => 'Mo', 'mardi' => 'Tu', 'mercredi' => 'We', 'jeudi' => 'Th', 'vendredi' => 'Fr', 'samedi' => 'Sa', 'dimanche' => 'Su'];
+        preg_match_all('/'.implode('|', array_keys($jours)).'/u', mb_strtolower($this->jours_ouverture), $trouves);
+        $codes = array_map(fn ($j) => $jours[$j], $trouves[0]);
+        if (! $codes || count($codes) > 2) {
+            return null;
+        }
+
+        return implode('-', array_unique($codes)).' '.$this->heure_ouverture.'-'.$this->heure_fermeture;
+    }
 }

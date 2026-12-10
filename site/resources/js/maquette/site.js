@@ -338,7 +338,27 @@ import { P, svg } from './icones.js';
     if (mapEl) {
       if (window.L) {
         map = L.map(mapEl, { scrollWheelZoom: false, zoomControl: true }).setView([12.37, -1.52], 7);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+        // Fonds de carte (étape 6b) : OpenStreetMap par défaut (noms des quartiers et des lieux), puis Plan, Topographique
+        // et Satellite d'Esri, sans clé d'API ; si OpenStreetMap ne livre aucune tuile, bascule sur le Plan
+        const esri = (service, nom) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`,
+          { maxZoom: 18, attribution: `${nom} &copy; Esri` });
+        const fonds = {
+          OpenStreetMap: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
+          Plan: esri('World_Street_Map', 'Plan'),
+          Topographique: esri('World_Topo_Map', 'Topographie'),
+          Satellite: esri('World_Imagery', 'Imagerie'),
+        };
+        fonds.OpenStreetMap.addTo(map);
+        let tuileOsm = false, erreursOsm = 0;
+        fonds.OpenStreetMap.on('tileload', () => { tuileOsm = true; });
+        fonds.OpenStreetMap.on('tileerror', () => {
+          if (!tuileOsm && ++erreursOsm >= 4 && map.hasLayer(fonds.OpenStreetMap)) { map.removeLayer(fonds.OpenStreetMap); fonds.Plan.addTo(map); }
+        });
+        const choixFond = L.control.layers(fonds, null, { position: 'topright' }).addTo(map);
+        const bouton = choixFond.getContainer().querySelector('.leaflet-control-layers-toggle');
+        if (bouton) { bouton.title = 'Fond de carte'; bouton.setAttribute('aria-label', 'Choisir le fond de carte'); }
+        mapEl.dataset.fonds = Object.keys(fonds).join(',');
+        map._fondsAcep = fonds;
         // Épingle ACEP dès la création : l'icône par défaut de Leaflet cherchait parfois ses images à la racine du site
         // (/marker-icon.png, 404) quand la feuille de Leaflet n'était pas encore appliquée (constaté le 09/12/2026)
         A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: 'Agence ' + a.nom, keyboard: true }).bindPopup(`<strong>Agence ${esc(a.nom)}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">Itinéraire</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
