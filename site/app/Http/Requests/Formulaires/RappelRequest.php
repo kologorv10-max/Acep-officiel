@@ -22,6 +22,6 @@ class RappelRequest extends FormulairePublicRequest
 
     public function messages(): array
     {
-        return ['activite.required' => 'Choisissez votre activité.', ...parent::messages()];
+        return ['activite.required' => __('Choisissez votre activité.'), ...parent::messages()];
     }
 }

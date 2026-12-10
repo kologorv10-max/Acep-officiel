@@ -18,10 +18,10 @@ class SuiviRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'numero.required' => 'Saisissez votre numéro de dossier.',
-            'numero.regex' => 'Numéro attendu au format CRE-2026-000123.',
-            'telephone.required' => 'Saisissez le téléphone donné lors de votre demande.',
-            'telephone.regex' => 'Numéro invalide (ex. : +226 70 00 00 00).',
+            'numero.required' => __('Saisissez votre numéro de dossier.'),
+            'numero.regex' => __('Numéro attendu au format CRE-2026-000123.'),
+            'telephone.required' => __('Saisissez le téléphone donné lors de votre demande.'),
+            'telephone.regex' => __('Numéro invalide (ex. : +226 70 00 00 00).'),
         ];
     }
 

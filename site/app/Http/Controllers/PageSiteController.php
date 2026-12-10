@@ -20,7 +20,7 @@ class PageSiteController extends Controller
     {
         // Page reprise du code : servie à son adresse d'origine (/accueil → /) par ServirPageEditeur
         if (PagesRemplacables::existe($pageSite->slug)) {
-            return redirect(PagesRemplacables::chemin($pageSite->slug), 301);
+            return redirect(url(PagesRemplacables::chemin($pageSite->slug)), 301);
         }
         abort_unless($pageSite->estEnLigne() && filled($pageSite->getTranslation('html', 'fr', false)), 404);
 
@@ -30,7 +30,7 @@ class PageSiteController extends Controller
     /** Version en ligne d'une page (aussi appelée par ServirPageEditeur pour une page reprise). */
     public function servir(PageSite $pageSite): View
     {
-        return $this->afficher($pageSite, 'html', 'css');
+        return $this->afficher($pageSite, 'html', 'css', \App\Support\Langues::langueDuContenu($pageSite, 'html'));
     }
 
     /** Aperçu du brouillon (comptes autorisés à modifier la page ; jamais indexé). */

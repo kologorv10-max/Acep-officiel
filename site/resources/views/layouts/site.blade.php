@@ -10,6 +10,11 @@
   <title>@yield('titre', 'ACEP Burkina')</title>
   <meta name="description" content="@yield('description')" />
   <meta name="theme-color" content="{{ \App\Support\CouleursSite::enVigueur($parametres)[0] }}" />
+  {{-- Même page dans chaque langue (étape 6c) --}}
+@foreach (\App\Support\Langues::LANGUES as $codeLangue => $nomLangue)
+  <link rel="alternate" hreflang="{{ $codeLangue }}" href="{{ \App\Support\Langues::urlPageCourante($codeLangue) }}" />
+@endforeach
+  <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Langues::urlPageCourante(\App\Support\Langues::PAR_DEFAUT) }}" />
   <link rel="icon" href="{{ asset('images/logo-acep.png') }}" />
   {{-- Poppins hébergée sur le site (pas d'appel à Google Fonts) : graisses les plus utilisées préchargées --}}
   <link rel="preload" href="{{ asset('fonts/poppins/poppins-400-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -35,7 +40,11 @@
 <body class="bg-white font-sans text-ink">
 @include('partials.entete', ['rubrique' => trim($__env->yieldContent('rubrique'))])
 <main id="main">
-@yield('contenu')
+@php($contenuPage = $__env->yieldContent('contenu'))
+@if (\App\Support\Langues::contenuNonTraduit())
+@include('partials.langues.non-traduit')
+@endif
+{!! $contenuPage !!}
 </main>
 @include('partials.pied')
 @include('partials.barre-mobile')

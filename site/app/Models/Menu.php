@@ -79,7 +79,8 @@ class Menu extends Model
     /** Titre de la colonne (pied de page) dans la langue courante, le français à défaut. */
     public function titreAffiche(): string
     {
-        return (string) ($this->getTranslation('titre', app()->getLocale(), false) ?: $this->getTranslation('titre', 'fr', false));
+        // Sans titre anglais : le titre français passe par lang/en.json (titres des menus de départ traduits)
+        return (string) ($this->getTranslation('titre', app()->getLocale(), false) ?: __((string) $this->getTranslation('titre', 'fr', false)));
     }
 
     /**
@@ -90,12 +91,15 @@ class Menu extends Model
      */
     public function liens(): array
     {
-        $elements = $this->getTranslation('elements', app()->getLocale(), false) ?: $this->getTranslation('elements', 'fr', false);
+        $elements = $this->getTranslation('elements', app()->getLocale(), false);
+        // Pas de liste dans la langue courante : liste française, libellés passés par lang/en.json (menus de départ traduits)
+        $traduire = blank($elements) && app()->getLocale() !== 'fr';
+        $elements = $elements ?: $this->getTranslation('elements', 'fr', false);
 
-        return self::preparer(is_array($elements) ? $elements : [], $this->emplacement?->aDesSousMenus() ?? false);
+        return self::preparer(is_array($elements) ? $elements : [], $this->emplacement?->aDesSousMenus() ?? false, $traduire);
     }
 
-    private static function preparer(array $elements, bool $sousMenus): array
+    private static function preparer(array $elements, bool $sousMenus, bool $traduire = false): array
     {
         $liens = [];
         foreach (array_values($elements) as $element) {
@@ -110,20 +114,21 @@ class Menu extends Model
             }
             $cible = trim((string) ($type === 'page' ? ($element['page'] ?? '') : ($element['lien'] ?? '')));
             $libelle = trim((string) ($element['libelle'] ?? ''));
+            $description = trim((string) ($element['description'] ?? ''));
             $url = self::adresse($cible);
             if ($libelle === '' || $url === null) {
                 continue;
             }
             $liens[] = [
                 'type' => $type,
-                'libelle' => Jetons::remplacer(e($libelle)),
-                'description' => Jetons::remplacer(e(trim((string) ($element['description'] ?? '')))),
+                'libelle' => Jetons::remplacer(e($traduire ? __($libelle) : $libelle)),
+                'description' => Jetons::remplacer(e($traduire && $description !== '' ? __($description) : $description)),
                 'url' => $url,
                 'externe' => preg_match('#^https?://#i', $cible) === 1,
                 'icone' => in_array($element['icone'] ?? null, Icones::LISTE, true) ? $element['icone'] : null,
                 'rubrique' => self::rubrique($cible),
                 'cle' => self::CLES_LANGUE[$libelle] ?? null,
-                'enfants' => $sousMenus ? self::preparer((array) ($element['enfants'] ?? []), false) : [],
+                'enfants' => $sousMenus ? self::preparer((array) ($element['enfants'] ?? []), false, $traduire) : [],
             ];
         }
 

@@ -12,7 +12,7 @@ class CandidatureRequest extends FormulairePublicRequest
         return [
             'offre' => ['required', 'string', function (string $attribut, mixed $valeur, \Closure $echec) {
                 if ($valeur !== 'spontanee' && ! OffreEmploi::ouvertes()->where('slug', $valeur)->exists()) {
-                    $echec('Cette offre n’est plus ouverte : choisissez une autre offre ou une candidature spontanée.');
+                    $echec(__('Cette offre n’est plus ouverte : choisissez une autre offre ou une candidature spontanée.'));
                 }
             }],
             'prenom' => self::nom(),

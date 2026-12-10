@@ -79,7 +79,7 @@ class PageSite extends Model
 
     public function estEnLigne(): bool
     {
-        return $this->publie && (! $this->publie_le || $this->publie_le->isPast());
+        return $this->publie && (! $this->publie_le || ! $this->publie_le->isFuture());
     }
 
     public function estProgrammee(): bool

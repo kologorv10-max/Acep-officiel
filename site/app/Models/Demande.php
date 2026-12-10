@@ -175,18 +175,18 @@ class Demande extends Model implements HasMedia
 
         return [
             'numero' => $this->numero,
-            'type' => $this->type->getLabel(),
-            'statut' => $this->libelleStatut(),
+            'type' => __($this->type->getLabel()),
+            'statut' => __($this->libelleStatut()),
             'sans_suite' => $rang === null,
             'etapes' => collect($this->type->etapes())->map(fn (string $libelle, int $i) => [
-                'libelle' => $libelle,
+                'libelle' => __($libelle),
                 'icone' => $this->type->icones()[$i],
                 'etat' => $rang === null ? ($i === 0 ? 'fait' : 'a_venir') : ($i < $rang ? 'fait' : ($i === $rang ? 'en_cours' : 'a_venir')),
             ])->all(),
             'messages' => $this->evenements->where('visible_client', true)->filter(fn ($e) => filled($e->commentaire))
                 ->map(fn (DemandeEvenement $e) => ['date' => $e->created_at?->translatedFormat('j F Y'), 'texte' => $e->commentaire])
                 ->values()->all(),
-            'mis_a_jour' => $this->updated_at?->translatedFormat('j F Y à H\hi'),
+            'mis_a_jour' => $this->updated_at?->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi'),
         ];
     }
 

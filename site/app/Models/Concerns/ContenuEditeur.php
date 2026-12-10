@@ -134,6 +134,6 @@ trait ContenuEditeur
      */
     public static function htmlAffiche(?string $html): string
     {
-        return BlocsDynamiques::remplacer(Jetons::remplacer(NettoyageHtml::html((string) $html)));
+        return BlocsDynamiques::remplacer(Jetons::remplacer(\App\Support\Langues::liensDansLaLangue(NettoyageHtml::html((string) $html))));
     }
 }

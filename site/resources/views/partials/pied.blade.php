@@ -8,7 +8,7 @@
           <li><a href="{{ $parametres->telephoneLien() }}" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="phone"></i></span>{{ $parametres->telephone }}</a></li>
           <li><a href="{{ $parametres->whatsappLien() }}" target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-mint"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="message-circle"></i></span>{{ __('WhatsApp :n', ['n' => $parametres->whatsapp]) }}</a></li>
           <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="clock"></i></span><span data-i18n="top.hours">{{ $parametres->horairesCourts() }}</span></li>
-          <li class="flex items-start gap-3 text-[12px] text-white/80"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="map-pin"></i></span><span class="pt-1">{{ __('Siège : En face du Commissariat central de police, Ouagadougou (agence de Koulouba)') }}</span></li>
+          <li class="flex items-start gap-3 text-[12px] text-white/80"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-mint"><i class="ico " data-icon="map-pin"></i></span><span class="pt-1">{{ __('Siège : :n', ['n' => $parametres->adresse_siege]) }}</span></li>
         </ul>
       </div>
       {{-- Colonnes de liens : Apparence › Menus (emplacements pied_1 à pied_3) --}}
@@ -29,7 +29,7 @@
     </div>
     <div class="mt-8 flex flex-col gap-2 border-t border-white/15 pt-5 text-[11px] text-white/70 md:flex-row md:items-center md:justify-between">
       <p>{{ __('© 2026 ACEP Burkina SA ·') }} <a href="{{ url('/mentions-legales') }}" class="hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
-      <p class="flex items-center gap-1"><i class="ico " data-icon="globe"></i><button type="button" data-lang="fr" class="px-1">FR</button>|<button type="button" data-lang="en" class="px-1">EN</button></p>
+      <p class="flex items-center gap-1"><i class="ico " data-icon="globe"></i>@foreach (\App\Support\Langues::LANGUES as $code => $nomLangue)@if (! $loop->first)|@endif<a href="{{ \App\Support\Langues::urlPageCourante($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" data-lang="{{ $code }}" title="{{ $nomLangue }}" @if ($code === \App\Support\Langues::courante()) aria-current="true" class="px-1 font-bold" @else class="px-1 opacity-60" @endif>{{ strtoupper($code) }}</a>@endforeach</p>
     </div>
   </div>
 </footer>

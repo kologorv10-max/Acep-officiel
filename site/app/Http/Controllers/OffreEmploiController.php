@@ -13,6 +13,8 @@ class OffreEmploiController extends Controller
         $offre = OffreEmploi::publiees()->where('slug', $slug)->firstOrFail();
         abort_unless($offre->aUnePage(), 404);
 
+        \App\Support\Langues::langueDuContenu($offre, 'description');
+
         return view('recrutements.offre', compact('offre'));
     }
 }

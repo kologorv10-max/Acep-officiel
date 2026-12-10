@@ -35,19 +35,19 @@ abstract class FormulairePublicRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'consentement.accepted' => 'Votre accord est nécessaire pour traiter votre demande.',
-            'site_web.prohibited' => 'Envoi refusé.',
-            'cf-turnstile-response.required' => Turnstile::MESSAGE_ABSENT,
-            'telephone.regex' => 'Numéro invalide (ex. : +226 70 00 00 00).',
-            'email.email' => 'Adresse e-mail invalide (ex. : nom@domaine.com).',
-            '*.mimes' => 'Format non accepté. Formats autorisés : :values.',
+            'consentement.accepted' => __('Votre accord est nécessaire pour traiter votre demande.'),
+            'site_web.prohibited' => __('Envoi refusé.'),
+            'cf-turnstile-response.required' => __(Turnstile::MESSAGE_ABSENT),
+            'telephone.regex' => __('Numéro invalide (ex. : +226 70 00 00 00).'),
+            'email.email' => __('Adresse e-mail invalide (ex. : nom@domaine.com).'),
+            '*.mimes' => __('Format non accepté. Formats autorisés : :values.'),
             ...collect(['cnib', 'rccm', 'piece_identite', 'justificatif', 'piece', 'cv', 'lettre'])
-                ->mapWithKeys(fn (string $champ) => [$champ.'.max' => 'Fichier trop lourd : 5 Mo maximum.', $champ.'.uploaded' => 'Le fichier n’a pas pu être envoyé (5 Mo maximum).'])->all(),
-            '*.max' => 'Trop long : :max caractères au maximum.',
-            '*.min' => 'Au moins :min caractères.',
-            '*.required' => 'Ce champ est obligatoire.',
-            '*.in' => 'Veuillez choisir une option de la liste.',
-            '*.exists' => 'Veuillez choisir une option de la liste.',
+                ->mapWithKeys(fn (string $champ) => [$champ.'.max' => __('Fichier trop lourd : 5 Mo maximum.'), $champ.'.uploaded' => __('Le fichier n’a pas pu être envoyé (5 Mo maximum).')])->all(),
+            '*.max' => __('Trop long : :max caractères au maximum.'),
+            '*.min' => __('Au moins :min caractères.'),
+            '*.required' => __('Ce champ est obligatoire.'),
+            '*.in' => __('Veuillez choisir une option de la liste.'),
+            '*.exists' => __('Veuillez choisir une option de la liste.'),
         ];
     }
 

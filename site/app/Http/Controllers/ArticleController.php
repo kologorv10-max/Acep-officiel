@@ -49,25 +49,25 @@ class ArticleController extends Controller
         $article = Article::where('slug', $slug)->firstOrFail();
         abort_unless($article->estVisible(), 404);
 
-        return self::article($article, 'contenu', 'css');
+        return self::article($article, 'contenu', 'css', \App\Support\Langues::langueDuContenu($article, 'contenu'));
     }
 
     /** Aperçu du brouillon de l'éditeur (comptes autorisés à modifier l'actualité ; jamais indexé). */
     public function apercu(Article $article, string $langue): View
     {
         abort_unless(auth()->user()?->can('update', $article), 403);
-        abort_unless($langue === 'fr', 404);
+        abort_unless(array_key_exists($langue, \App\Support\Langues::LANGUES), 404);
 
-        return self::article($article, 'brouillon_html', 'brouillon_css', apercu: true);
+        return self::article($article, 'brouillon_html', 'brouillon_css', $langue, apercu: true);
     }
 
-    private static function article(Article $article, string $champHtml, string $champCss, bool $apercu = false): View
+    private static function article(Article $article, string $champHtml, string $champCss, string $langue = 'fr', bool $apercu = false): View
     {
         return view('actualites.article', [
             'article' => $article,
             'autres' => Article::visibles()->whereKeyNot($article->id)->limit(3)->get(),
-            'html' => (string) $article->getTranslation($champHtml, 'fr', false),
-            'css' => (string) $article->getTranslation($champCss, 'fr', false),
+            'html' => (string) $article->getTranslation($champHtml, $langue, false),
+            'css' => (string) $article->getTranslation($champCss, $langue, false),
             'apercu' => $apercu,
         ]);
     }

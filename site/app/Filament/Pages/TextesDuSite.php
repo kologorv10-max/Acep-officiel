@@ -63,7 +63,7 @@ class TextesDuSite extends Page implements HasTable
                     ->when(filled($zone = $filters['zone']['value'] ?? null), fn ($l) => $l->where('zone', $zone))
                     ->when(($filters['etat']['value'] ?? null) === 'modifies', fn ($l) => $l->where('modifie', true))
                     ->when(filled($search), fn ($l) => $l->filter(fn (array $t) => Str::contains(
-                        Str::ascii(Str::lower($t['fr'].' '.$t['fr_origine'])), Str::ascii(Str::lower($search)))))
+                        Str::ascii(Str::lower($t['fr'].' '.$t['fr_origine'].' '.$t['en'])), Str::ascii(Str::lower($search)))))
                     // Clé de ligne : empreinte du texte d'origine
                     ->keyBy(fn (array $t) => sha1($t['cle']));
 
@@ -73,8 +73,10 @@ class TextesDuSite extends Page implements HasTable
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->columns([
-                TextColumn::make('fr')->label('Texte affiché sur le site')->wrap()->width('70%')
-                    ->description(fn (array $record) => $record['modifie'] ? 'À l’origine : '.$record['fr_origine'] : null),
+                TextColumn::make('fr')->label('Texte affiché sur le site')->wrap()->width('40%')
+                    ->description(fn (array $record) => $record['fr'] !== $record['fr_origine'] ? 'À l’origine : '.$record['fr_origine'] : null),
+                TextColumn::make('en')->label('Version anglaise (/en)')->wrap()->width('32%')
+                    ->description(fn (array $record) => $record['en_modifie'] ? 'À l’origine : '.$record['en_origine'] : null),
                 TextColumn::make('zone')->label('Où')->badge()->color('gray')->wrap(),
                 TextColumn::make('etat')->label('État')->badge()->color('warning')
                     ->state(fn (array $record) => $record['modifie'] ? 'Modifié' : 'D’origine')
@@ -88,22 +90,25 @@ class TextesDuSite extends Page implements HasTable
                 Action::make('modifier')->label('Modifier')->icon(Heroicon::OutlinedPencilSquare)
                     ->modalHeading('Modifier un texte du site')
                     ->modalSubmitActionLabel('Enregistrer')
-                    ->fillForm(fn (array $record) => ['fr' => $record['fr']])
+                    ->fillForm(fn (array $record) => ['fr' => $record['fr'], 'en' => $record['en']])
                     ->schema(fn (array $record) => [
                         Text::make('À l’origine : « '.$record['fr_origine'].' »'),
                         ...(TextesSite::parametres($record['fr_origine']) ? [Text::make('Gardez tels quels les mots précédés de deux-points ('.implode(', ', TextesSite::parametres($record['fr_origine'])).') : le site les remplace par une valeur (nombre, nom…).')] : []),
-                        Textarea::make('fr')->label('Texte')->rows(2)->required()->maxLength(500)
+                        Textarea::make('fr')->label('Texte (français)')->rows(2)->required()->maxLength(500)
+                            ->rule(fn () => $this->regleParametres($record['fr_origine'])),
+                        Textarea::make('en')->label('Version anglaise')->rows(2)->maxLength(500)
+                            ->helperText(filled($record['en_origine']) ? 'À l’origine : « '.$record['en_origine'].' ». Vide = traduction d’origine.' : 'Vide = texte français.')
                             ->rule(fn () => $this->regleParametres($record['fr_origine'])),
                     ])
                     ->action(function (array $record, array $data) {
-                        TextesSite::modifier($record['cle'], $data['fr']);
+                        TextesSite::modifier($record['cle'], $data['fr'], $data['en'] ?? null);
                         Notification::make()->success()->title('Texte enregistré')->body('Il s’affiche sur le site dès maintenant.')->send();
                     }),
                 Action::make('retablir')->label('Rétablir l’origine')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
                     ->visible(fn (array $record) => $record['modifie'])
                     ->requiresConfirmation()
                     ->modalDescription('Le texte d’origine du site revient.')
-                    ->action(fn (array $record) => TextesSite::modifier($record['cle'], null)),
+                    ->action(fn (array $record) => TextesSite::modifier($record['cle'], null, null)),
             ]);
     }
 

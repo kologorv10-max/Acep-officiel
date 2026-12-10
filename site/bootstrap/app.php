@@ -22,8 +22,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // Adresses réservées aux comptes (aperçus, enregistrement de l'éditeur…) : connexion du back office (il n'y a
         // pas de route « login » ; sans cela, une personne non connectée obtenait une erreur 500)
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
+        // Langue du site public (routes/web.php : « langue:fr », « langue:en »)
+        $middleware->alias(['langue' => App\Http\Middleware\DefinirLangue::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Adresse inconnue sous /en (aucune route, donc pas de middleware « langue ») : page d'erreur en anglais
+        $exceptions->render(function (Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) {
+            if ($request->is('en', 'en/*')) {
+                App\Support\Langues::activer('en');
+            }
+
+            return null;
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

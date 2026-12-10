@@ -120,7 +120,7 @@ class FormulaireController extends Controller
         $demande = Demande::pourSuivi($requete->numero, $requete->telephone);
         $reponse = $demande
             ? ['trouve' => true, ...$demande->suivi()]
-            : ['trouve' => false, 'message' => 'Aucun dossier ne correspond à ce numéro et à ce téléphone. Vérifiez votre saisie ou appelez-nous.'];
+            : ['trouve' => false, 'message' => __('Aucun dossier ne correspond à ce numéro et à ce téléphone. Vérifiez votre saisie ou appelez-nous.')];
 
         if ($requete->expectsJson()) {
             return response()->json($reponse, $demande ? 200 : 404);
@@ -194,7 +194,7 @@ class FormulaireController extends Controller
 
     private function confirmer(Request $requete, string $numero, \DateTimeInterface $le): JsonResponse|RedirectResponse
     {
-        $enregistreLe = \Illuminate\Support\Carbon::instance($le)->translatedFormat('j F Y à H\hi');
+        $enregistreLe = \Illuminate\Support\Carbon::instance($le)->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi');
 
         if ($requete->expectsJson()) {
             return response()->json(['numero' => $numero, 'enregistre_le' => $enregistreLe], 201);

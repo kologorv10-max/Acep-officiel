@@ -59,17 +59,32 @@ class ParametresSite extends Settings
         return 'https://wa.me/'.preg_replace('/\D/', '', $this->whatsapp);
     }
 
-    /** « 7h30 » à partir de « 07:30 » */
+    /** « 7h30 » à partir de « 07:30 » (en anglais : « 7:30 ») */
     public static function heure(string $hhmm): string
     {
         [$h, $m] = array_map('intval', explode(':', $hhmm) + [1 => 0]);
 
-        return $h.'h'.str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+        return $h.(\App\Support\Langues::estAnglais() ? ':' : 'h').str_pad((string) $m, 2, '0', STR_PAD_LEFT);
     }
 
-    /** « Lun – ven · 7h30 – 16h00 » (forme courte) */
+    /** Jours d'ouverture en anglais (« Monday – Friday »), d'après le réglage en français ; null si non reconnus. */
+    private function joursEnAnglais(bool $courts): ?string
+    {
+        $schema = $this->horairesSchema();
+        if (! $schema) {
+            return null;
+        }
+        $noms = ['Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thursday', 'Fr' => 'Friday', 'Sa' => 'Saturday', 'Su' => 'Sunday'];
+
+        return collect(explode('-', strtok($schema, ' ')))->map(fn ($c) => $courts ? substr($noms[$c], 0, 3) : $noms[$c])->implode(' – ');
+    }
+
+    /** « Lun – ven · 7h30 – 16h00 » (forme courte ; « Mon – Fri · 7:30 – 16:00 » en anglais) */
     public function horairesCourts(): string
     {
+        if (\App\Support\Langues::estAnglais() && ($jours = $this->joursEnAnglais(true))) {
+            return $jours.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+        }
         $jours = mb_strtolower($this->jours_ouverture);
         $court = str_replace(['lundi', 'vendredi', 'samedi'], ['Lun', 'ven', 'sam'], $jours);
 
@@ -79,7 +94,9 @@ class ParametresSite extends Settings
     /** « Lundi – vendredi, 7h30 – 16h00 » (forme longue) */
     public function horairesLongs(): string
     {
-        return $this->jours_ouverture.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+        $jours = \App\Support\Langues::estAnglais() ? ($this->joursEnAnglais(false) ?? $this->jours_ouverture) : $this->jours_ouverture;
+
+        return $jours.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
     }
 
     /**

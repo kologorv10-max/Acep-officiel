@@ -18,7 +18,8 @@ class ServirPageEditeur
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->isMethod('GET') || $request->isMethod('HEAD')) {
-            $slug = PagesRemplacables::slugPourChemin($request->path());
+            // Chemin sans le préfixe de langue (/en/credit → credit) : même page de l’éditeur dans les deux langues
+            $slug = PagesRemplacables::slugPourChemin(\App\Support\Langues::cheminSansLangue($request->path()));
             $page = $slug ? PageSite::query()->where('slug', $slug)->publiees()->first() : null;
             if ($page && filled($page->getTranslation('html', 'fr', false))) {
                 return response(app(PageSiteController::class)->servir($page));

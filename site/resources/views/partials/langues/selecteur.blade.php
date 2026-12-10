@@ -1,0 +1,3 @@
+{{-- Sélecteur de langue (étape 6c) : même page et même requête dans l'autre langue ; balisage et classes de la maquette
+     (langue courante en gras, l'autre atténuée). --}}
+<div class="flex items-center rounded-full border border-black/10 p-0.5 text-[12px]" role="group" aria-label="{{ __('Langue') }}">@foreach (\App\Support\Langues::LANGUES as $code => $nomLangue)<a href="{{ \App\Support\Langues::urlPageCourante($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" data-lang="{{ $code }}" title="{{ $nomLangue }}" @if ($code === \App\Support\Langues::courante()) aria-current="true" class="rounded-full px-2.5 py-1.5 font-bold" @else class="rounded-full px-2.5 py-1.5 opacity-60" @endif>{{ strtoupper($code) }}</a>@endforeach</div>

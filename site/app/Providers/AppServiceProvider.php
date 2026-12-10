@@ -30,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         // Écran « Rôles » de Shield : policy hors découverte automatique (sinon ouvert à tout compte du back office).
         Gate::policy(Role::class, RolePolicy::class);
 
+        // Site bilingue (étape 6c) : en anglais, url('/x') et route('x') donnent /en/x (App\Support\Langues)
+        \Illuminate\Support\Facades\URL::formatPathUsing(fn (string $chemin) => \App\Support\Langues::formaterChemin($chemin));
+
         // Vues du site public : $parametres (Réglages › Paramètres du site) et $site (agences, réseau, données des scripts)
         View::composer(['layouts.site', 'pages.*', 'partials.*', 'produits.*', 'errors.*'], function ($vue) {
             $site = DonneesSite::courantes();
@@ -50,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function tropDEnvois(Request $requete): \Symfony\Component\HttpFoundation\Response
     {
-        $message = 'Trop d’envois en peu de temps : merci de réessayer dans une minute.';
+        $message = __('Trop d’envois en peu de temps : merci de réessayer dans une minute.');
 
         return $requete->expectsJson()
             ? response()->json(['message' => $message], 429)

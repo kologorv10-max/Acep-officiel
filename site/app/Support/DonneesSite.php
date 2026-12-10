@@ -73,6 +73,18 @@ class DonneesSite
             'faq' => QuestionFaq::query()->publiees()->get()
                 ->map(fn (QuestionFaq $q) => [$q->theme, $q->question, $q->reponse])->all(),
             'creditRate' => GrillesEnVigueur::courantes()->tauxCredit(),
+            // Liens dans la langue courante (assistant)
+            'liens' => ['faq' => url('/faq'), 'contact' => url('/contact').'#contact', 'signaler' => url('/contact').'#signaler'],
+            // Textes écrits par les scripts (étape 6c) : seulement hors français
+            'traductions' => Langues::estAnglais() ? self::traductionsScripts() : (object) [],
         ];
+    }
+
+    /** Textes des scripts (resources/js/maquette/textes.json, relevés par outils/textes-scripts.cjs) dans la langue courante. */
+    public static function traductionsScripts(): array
+    {
+        $cles = json_decode((string) file_get_contents(resource_path('js/maquette/textes.json')), true) ?: [];
+
+        return collect($cles)->mapWithKeys(fn (string $cle) => [$cle => __($cle)])->filter(fn ($traduction, $cle) => $traduction !== $cle)->all();
     }
 }

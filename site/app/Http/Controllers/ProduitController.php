@@ -15,25 +15,25 @@ class ProduitController extends Controller
     {
         $produit = Produit::query()->publies()->where('slug', $slug)->firstOrFail();
 
-        return self::fiche($produit, 'contenu', 'css');
+        return self::fiche($produit, 'contenu', 'css', \App\Support\Langues::langueDuContenu($produit, 'contenu'));
     }
 
     public function apercu(Produit $produit, string $langue): View
     {
         abort_unless(auth()->user()?->can('update', $produit), 403);
-        abort_unless($langue === 'fr', 404);
+        abort_unless(array_key_exists($langue, \App\Support\Langues::LANGUES), 404);
 
-        return self::fiche($produit, 'brouillon_html', 'brouillon_css', apercu: true);
+        return self::fiche($produit, 'brouillon_html', 'brouillon_css', $langue, apercu: true);
     }
 
-    private static function fiche(Produit $produit, string $champHtml, string $champCss, bool $apercu = false): View
+    private static function fiche(Produit $produit, string $champHtml, string $champCss, string $langue = 'fr', bool $apercu = false): View
     {
-        $html = (string) $produit->getTranslation($champHtml, 'fr', false);
+        $html = (string) $produit->getTranslation($champHtml, $langue, false);
 
         return view('produits.fiche', [
             'p' => $produit->pourFiche(),
             'corps' => filled($html) ? $html : null,
-            'css' => (string) $produit->getTranslation($champCss, 'fr', false),
+            'css' => (string) $produit->getTranslation($champCss, $langue, false),
             'apercu' => $apercu,
         ]);
     }

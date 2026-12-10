@@ -32,10 +32,10 @@ class CreditRequest extends FormulairePublicRequest
     public function messages(): array
     {
         return [
-            'eligibilite.accepted' => 'Cette condition est requise pour un crédit ACEP.',
-            'montant.min' => 'Montant minimum : 100 000 FCFA.',
-            'montant.max' => 'Montant maximum : 100 000 000 FCFA.',
-            'montant.integer' => 'Indiquez un montant en chiffres.',
+            'eligibilite.accepted' => __('Cette condition est requise pour un crédit ACEP.'),
+            'montant.min' => __('Montant minimum : 100 000 FCFA.'),
+            'montant.max' => __('Montant maximum : 100 000 000 FCFA.'),
+            'montant.integer' => __('Indiquez un montant en chiffres.'),
             ...parent::messages(),
         ];
     }

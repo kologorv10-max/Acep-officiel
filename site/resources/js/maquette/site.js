@@ -9,7 +9,7 @@ import { P, svg } from './icones.js';
   const D = window.ACEP_DATA || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
+  const fmt = n => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR').replace(/ | /g, ' ');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -32,29 +32,11 @@ import { P, svg } from './icones.js';
     }
   };
 
-  /* ---------------- Bilinguisme (EX 4.11.1 : structure FR / EN de l'interface) ---------------- */
-  const EN = {
-    'nav.about': 'About us', 'nav.credit': 'Loans', 'nav.savings': 'Savings', 'nav.services': 'Services', 'act.track': 'Track my request', 'cta.callback': 'Call me back', 'act.call': 'Call', 'act.wa': 'WhatsApp', 'nav.products': 'Products & services', 'nav.sim': 'Simulators', 'nav.agencies': 'Branches',
-    'nav.news': 'News', 'nav.careers': 'Careers', 'nav.faq': 'FAQ', 'nav.docs': 'Documents', 'nav.contact': 'Contact',
-    'cta.client': 'Become a client', 'cta.credit': 'Apply for a loan', 'act.sim': 'Simulate', 'act.agency': 'Find a branch',
-    'act.contact': 'Contact us', 'act.request': 'Apply online', 'act.claim': 'File a complaint', 'act.title': 'Quick actions',
-    'top.hours': 'Mon – Fri · 7:30 am – 4 pm', 'footer.legal': 'Legal notice', 'footer.privacy': 'Privacy policy', 'footer.terms': 'Terms of use',
-    'footer.app': 'Track your request with ACEPBF Mobile', 'footer.follow': 'Follow us', 'chat.title': 'ACEP assistant',
-    'lang.note': 'The English version of the site is coming soon.',
-  };
-  const initLang = () => {
-    const nodes = $$('[data-i18n]'); nodes.forEach(n => n.dataset.fr = n.textContent);
-    const apply = l => {
-      document.documentElement.lang = l;
-      nodes.forEach(n => { n.textContent = l === 'en' && EN[n.dataset.i18n] ? EN[n.dataset.i18n] : n.dataset.fr; });
-      $$('[data-lang]').forEach(b => { const on = b.dataset.lang === l; b.setAttribute('aria-pressed', on); b.classList.toggle('font-bold', on); b.classList.toggle('opacity-60', !on); });
-      $$('[data-lang-note]').forEach(n => n.hidden = l !== 'en');
-      try { localStorage.setItem('acep-lang', l); } catch (e) {}
-    };
-    $$('[data-lang]').forEach(b => b.addEventListener('click', () => apply(b.dataset.lang)));
-    let l = 'fr'; try { l = localStorage.getItem('acep-lang') || 'fr'; } catch (e) {}
-    apply(l);
-  };
+  /* ---------------- Bilinguisme (étape 6c) ----------------
+     Langue choisie par l'adresse (/en) et traduite par le serveur ; les textes écrits par les scripts passent par traduire() (pas t : nom de variable locale déjà utilisé) :
+     traductions de la langue courante dans ACEP_DATA.traductions (clé = texte français, paramètres :nom). */
+  const traduire = (fr, p = {}) => { let x = (D.traductions && D.traductions[fr]) || fr; Object.entries(p).forEach(([k, v]) => { x = x.split(':' + k).join(v); }); return x; };
+  const LOCALE = document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR';
 
   /* ---------------- Onglets ---------------- */
   const initTabs = (root = document) => $$('[data-tabs]', root).forEach(t => {
@@ -115,7 +97,7 @@ import { P, svg } from './icones.js';
       steps.forEach((s, k) => s.hidden = k !== i);
       prog.forEach((p, k) => { p.dataset.state = k < i ? 'done' : k === i ? 'current' : 'todo'; if (k === i) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); });
       const bar = $('[data-progress-bar]', box); if (bar) bar.style.width = ((i + 1) / steps.length * 100) + '%';
-      const lbl = $('[data-progress-label]', box); if (lbl) lbl.textContent = `Étape ${i + 1} sur ${steps.length}`;
+      const lbl = $('[data-progress-label]', box); if (lbl) lbl.textContent = traduire('Étape :n sur :total', { n: i + 1, total: steps.length });
       box.dispatchEvent(new CustomEvent('acep:step', { detail: i }));
     };
     box.addEventListener('click', e => {
@@ -138,23 +120,23 @@ import { P, svg } from './icones.js';
   const check = f => {
     if (f.disabled || f.closest('[hidden]')) return '';
     const v = f.type === 'checkbox' ? f.checked : (f.value || '').trim();
-    if (f.required && !v) return f.type === 'checkbox' ? (f.dataset.msg || 'Veuillez cocher cette case.') : (f.dataset.msg || 'Ce champ est obligatoire.');
-    if (f.type === 'radio' && f.required) { const g = $$(`input[name="${f.name}"]`, f.form); if (!g.some(x => x.checked)) return f.dataset.msg || 'Veuillez choisir une option.'; }
-    if (v && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Adresse e-mail invalide (ex. : nom@domaine.com).';
-    if (v && f.type === 'tel' && !/^[+\d][\d\s.-]{7,}$/.test(v)) return 'Numéro invalide (ex. : +226 70 00 00 00).';
+    if (f.required && !v) return f.type === 'checkbox' ? (f.dataset.msg || traduire('Veuillez cocher cette case.')) : (f.dataset.msg || traduire('Ce champ est obligatoire.'));
+    if (f.type === 'radio' && f.required) { const g = $$(`input[name="${f.name}"]`, f.form); if (!g.some(x => x.checked)) return f.dataset.msg || traduire('Veuillez choisir une option.'); }
+    if (v && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return traduire('Adresse e-mail invalide (ex. : nom@domaine.com).');
+    if (v && f.type === 'tel' && !/^[+\d][\d\s.-]{7,}$/.test(v)) return traduire('Numéro invalide (ex. : +226 70 00 00 00).');
     if (f.type === 'file' && f.files && f.files[0]) {
       const file = f.files[0], max = +(f.dataset.maxMb || 5), ok = (f.accept || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       const ext = '.' + file.name.split('.').pop().toLowerCase();
-      if (ok.length && !ok.includes(ext)) return `Format non accepté. Formats autorisés : ${ok.join(', ')}.`;
-      if (file.size > max * 1048576) return `Fichier trop lourd (${(file.size / 1048576).toFixed(1)} Mo). Taille maximale : ${max} Mo.`;
+      if (ok.length && !ok.includes(ext)) return traduire('Format non accepté. Formats autorisés : :formats.', { formats: ok.join(', ') });
+      if (file.size > max * 1048576) return traduire('Fichier trop lourd (:taille Mo). Taille maximale : :max Mo.', { taille: (file.size / 1048576).toFixed(1), max });
     }
-    if (f.minLength > 0 && v && v.length < f.minLength) return `Au moins ${f.minLength} caractères.`;
+    if (f.minLength > 0 && v && v.length < f.minLength) return traduire('Au moins :n caractères.', { n: f.minLength });
     return '';
   };
   const validate = scope => {
     let first = null;
     $$('input, select, textarea', scope).forEach(f => { if (f.type === 'radio' && f !== $$(`input[name="${f.name}"]`, scope)[0]) return; const m = check(f); setErr(f, m); if (m && !first) first = f; });
-    if (first) { first.focus(); const live = $('[data-form-alert]', scope.closest('form') || scope); if (live) { live.hidden = false; live.textContent = 'Certains champs sont à corriger. Vos informations ont été conservées.'; } }
+    if (first) { first.focus(); const live = $('[data-form-alert]', scope.closest('form') || scope); if (live) { live.hidden = false; live.textContent = traduire('Certains champs sont à corriger. Vos informations ont été conservées.'); } }
     return !first;
   };
   /* Envoi au serveur (étape 5) : dossier numéroté, accusé de réception par e-mail, alerte au service. Le numéro et la
@@ -203,12 +185,12 @@ import { P, svg } from './icones.js';
           const f = form.elements[nom]; const champ = f && (f instanceof RadioNodeList ? f[0] : f);
           if (champ && champ.type !== 'hidden' && !champ.closest('[aria-hidden="true"]')) { setErr(champ, msgs[0]); premier = premier || champ; } else autres.push(msgs[0]);
         });
-        alerte(form, ['Certains champs sont à corriger. Vos informations ont été conservées.', ...autres].join(' '));
+        alerte(form, [traduire('Certains champs sont à corriger. Vos informations ont été conservées.'), ...autres].join(' '));
         if (premier) premier.focus();
-      } else if (rep.status === 419) alerte(form, 'La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).');
-      else alerte(form, data.message && rep.status === 429 ? data.message : 'L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.');
+      } else if (rep.status === 419) alerte(form, traduire('La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).'));
+      else alerte(form, data.message && rep.status === 429 ? data.message : traduire('L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.'));
     } catch (err) {
-      alerte(form, 'Connexion impossible : vérifiez votre accès à Internet puis réessayez. Vos informations ont été conservées.');
+      alerte(form, traduire('Connexion impossible : vérifiez votre accès à Internet puis réessayez. Vos informations ont été conservées.'));
     } finally {
       form._enCours = false; if (bouton) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); }
       const w = $('.cf-turnstile', form); if (w && w.dataset.widget && window.turnstile) { w._attenteJeton = true; window.turnstile.reset(w.dataset.widget); }
@@ -218,7 +200,7 @@ import { P, svg } from './icones.js';
     form.noValidate = true;
     if (form.getAttribute('action')) form.addEventListener('focusin', () => preparerTurnstile(form), { once: true });
     form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) setErr(e.target, check(e.target)); });
-    form.addEventListener('change', e => { if (e.target.type === 'file') { setErr(e.target, check(e.target)); const n = $(`[data-file-name="${e.target.name}"]`, form); if (n) n.textContent = e.target.files[0] ? e.target.files[0].name : 'Aucun fichier choisi'; } });
+    form.addEventListener('change', e => { if (e.target.type === 'file') { setErr(e.target, check(e.target)); const n = $(`[data-file-name="${e.target.name}"]`, form); if (n) n.textContent = e.target.files[0] ? e.target.files[0].name : traduire('Aucun fichier choisi'); } });
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!validate(form)) return;
@@ -237,14 +219,14 @@ import { P, svg } from './icones.js';
     const render = () => {
       const a = get('amount'), m = get('months') || 12;
       const mens = Math.ceil(a * rate / (1 - Math.pow(1 + rate, -m)) / 10) * 10, total = mens * m;
-      const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k' };
+      const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k' };
       $$('[data-out]', box).forEach(o => { if (o.dataset.out in out) o.textContent = out[o.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
       $$('[name="amount"]', box).forEach(e => { if (e.type !== 'radio' && +e.value !== a && document.activeElement !== e) e.value = a; });
       $$('[data-pick]', box).forEach(b => { const on = +b.dataset.value === get(b.dataset.pick); b.setAttribute('aria-pressed', on); (b.dataset.on || 'bg-brand text-white').split(' ').forEach(c => b.classList.toggle(c, on)); (b.dataset.off || 'bg-mint-soft text-brand').split(' ').forEach(c => b.classList.toggle(c, !on)); });
       const t = $('[data-amort]', box);
       if (t) { let cap = a, rows = ''; for (let k = 1; k <= m; k++) { const it = cap * rate, pr = mens - it; cap = Math.max(0, cap - pr); rows += `<tr class="border-t border-black/5"><td class="py-2 pr-3">${k}</td><td class="py-2 pr-3 text-right">${fmt(mens)}</td><td class="py-2 pr-3 text-right">${fmt(pr)}</td><td class="py-2 pr-3 text-right">${fmt(it)}</td><td class="py-2 text-right">${fmt(cap)}</td></tr>`; } t.innerHTML = rows; }
-      const link = $$('[data-sim-link]', box); link.forEach(l => { const u = new URL(l.getAttribute('href'), location.href); u.searchParams.set('montant', a); u.searchParams.set('duree', m); l.href = u.pathname.split('/').pop() + u.search + u.hash; });
+      const link = $$('[data-sim-link]', box); link.forEach(l => { const u = new URL(l.getAttribute('href'), location.href); u.searchParams.set('montant', a); u.searchParams.set('duree', m); l.href = u.pathname + u.search + u.hash; });
     };
     box.addEventListener('input', render); box.addEventListener('change', render);
     box.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const f = $(`[name="${b.dataset.pick}"]`, box); if (f) { f.value = b.dataset.value; render(); } });
@@ -261,7 +243,7 @@ import { P, svg } from './icones.js';
       const dur = $('[name="duree"]', box); if (dur) { dur.disabled = !!o.dataset.duree; if (o.dataset.duree) dur.value = o.dataset.duree; }
       $$('[data-only="periodique"]', box).forEach(x => x.hidden = mode === 'unique');
       const cap = init * Math.pow(1 + r, n) + (r ? ver * (Math.pow(1 + r, n) - 1) / r : ver * n), dep = init + ver * n;
-      const out = { capital: fmt(cap), depots: fmt(dep), interets: fmt(cap - dep), taux: (taux * 100).toLocaleString('fr-FR') + ' %', duree: n, produit: o.textContent, initial: fmt(init), versement: fmt(ver) };
+      const out = { capital: fmt(cap), depots: fmt(dep), interets: fmt(cap - dep), taux: traduire(':taux %', { taux: (taux * 100).toLocaleString(LOCALE) }), duree: n, produit: o.textContent, initial: fmt(init), versement: fmt(ver) };
       $$('[data-out]', box).forEach(x => { if (x.dataset.out in out) x.textContent = out[x.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
       const bar = $('[data-bar-dep]', box), bi = $('[data-bar-int]', box); if (bar && bi && cap > 0) { bar.style.width = (dep / cap * 100) + '%'; bi.style.width = ((cap - dep) / cap * 100) + '%'; }
@@ -288,29 +270,29 @@ import { P, svg } from './icones.js';
     const dirs = a => `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
     const shown = () => A.filter(a => (S.city === 'all' || a.ville === S.city) && (!S.q || norm(a.nom + ' ' + a.ville + ' ' + a.adresse).includes(norm(S.q))));
     const card = a => `<p class="text-[11px] font-semibold uppercase tracking-[.14em] text-brand">${esc(a.ville)}</p>
-      <h3 class="mt-1 text-[18px] font-semibold text-ink">Agence ${esc(a.nom)}${a.siege ? ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 align-middle text-[10px] font-semibold text-white">Siège</span>' : ''}</h3>
+      <h3 class="mt-1 text-[18px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}${a.siege ? ` <span class="ml-1 rounded-full bg-brand px-2 py-0.5 align-middle text-[10px] font-semibold text-white">${traduire('Siège')}</span>` : ''}</h3>
       <ul class="mt-3 space-y-2 text-[13px] text-muted">
         <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="map-pin"></i>${esc(a.adresse)}</li>
         <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="clock"></i>${esc(C.horaires || '')}</li>
         <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="phone"></i><a class="hover:text-brand" href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}">${esc(a.telephone || C.tel || '')}</a></li>
-        ${S.dist[a.id] ? `<li class="flex gap-2 font-medium text-brand"><i class="ico mt-0.5" data-icon="navigation"></i>À environ ${S.dist[a.id].toFixed(1)} km de vous</li>` : ''}
+        ${S.dist[a.id] ? `<li class="flex gap-2 font-medium text-brand"><i class="ico mt-0.5" data-icon="navigation"></i>${traduire('À environ :km km de vous', { km: S.dist[a.id].toFixed(1) })}</li>` : ''}
       </ul>
       <div class="mt-4 flex flex-wrap gap-2">
-        <a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-deep"><i class="ico" data-icon="navigation"></i>Itinéraire</a>
-        <a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-mint-soft px-4 text-[12px] font-semibold text-brand hover:bg-mint hover:text-white"><i class="ico" data-icon="phone"></i>Appeler</a>
+        <a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-deep"><i class="ico" data-icon="navigation"></i>${traduire('Itinéraire')}</a>
+        <a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-mint-soft px-4 text-[12px] font-semibold text-brand hover:bg-mint hover:text-white"><i class="ico" data-icon="phone"></i>${traduire('Appeler')}</a>
       </div>
-      ${a.gps_verifie === false ? `<p class="mt-3 text-[11px] text-muted">Position approximative sur la carte : appelez l’agence avant de vous déplacer.</p>` : ''}`;
+      ${a.gps_verifie === false ? `<p class="mt-3 text-[11px] text-muted">${traduire('Position approximative sur la carte : appelez l’agence avant de vous déplacer.')}</p>` : ''}`;
     const item = a => {
       const on = a.id === S.sel;
-      if (tpl === 'tile') return `<button type="button" data-ag="${a.id}" class="group w-full rounded-2xl p-4 text-left transition ${on ? 'bg-brand text-white shadow-pop' : 'bg-white text-ink shadow-card hover:-translate-y-0.5'}"><span class="block text-[11px] ${on ? 'text-mint' : 'text-muted'}">${esc(a.ville)}</span><span class="mt-1 block text-[15px] font-semibold">${esc(a.nom)}${a.siege ? ' · Siège' : ''}</span>${S.dist[a.id] ? `<span class="mt-1 block text-[11px] ${on ? 'text-mint-soft' : 'text-brand'}">${S.dist[a.id].toFixed(1)} km</span>` : ''}</button>`;
-      return `<button type="button" data-ag="${a.id}" class="flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${on ? 'border-brand bg-mint-soft' : 'border-black/[.07] bg-white hover:border-brand/40'}"><span><span class="block text-[15px] font-semibold text-ink">Agence ${esc(a.nom)}</span><span class="mt-0.5 block text-[12px] text-muted">${esc(a.ville)} · ${esc(a.adresse)}</span></span><span class="flex shrink-0 flex-col items-end gap-1">${a.siege ? '<span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">Siège</span>' : ''}${S.dist[a.id] ? `<span class="text-[11px] font-medium text-brand">${S.dist[a.id].toFixed(1)} km</span>` : ''}</span></button>`;
+      if (tpl === 'tile') return `<button type="button" data-ag="${a.id}" class="group w-full rounded-2xl p-4 text-left transition ${on ? 'bg-brand text-white shadow-pop' : 'bg-white text-ink shadow-card hover:-translate-y-0.5'}"><span class="block text-[11px] ${on ? 'text-mint' : 'text-muted'}">${esc(a.ville)}</span><span class="mt-1 block text-[15px] font-semibold">${esc(a.nom)}${a.siege ? ' · ' + traduire('Siège') : ''}</span>${S.dist[a.id] ? `<span class="mt-1 block text-[11px] ${on ? 'text-mint-soft' : 'text-brand'}">${S.dist[a.id].toFixed(1)} km</span>` : ''}</button>`;
+      return `<button type="button" data-ag="${a.id}" class="flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${on ? 'border-brand bg-mint-soft' : 'border-black/[.07] bg-white hover:border-brand/40'}"><span><span class="block text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}</span><span class="mt-0.5 block text-[12px] text-muted">${esc(a.ville)} · ${esc(a.adresse)}</span></span><span class="flex shrink-0 flex-col items-end gap-1">${a.siege ? `<span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">${traduire('Siège')}</span>` : ''}${S.dist[a.id] ? `<span class="text-[11px] font-medium text-brand">${S.dist[a.id].toFixed(1)} km</span>` : ''}</span></button>`;
     };
     const render = (fly = true) => {
       const list = shown();
       if (list.length && !list.some(a => a.id === S.sel)) S.sel = list[0].id;
       const sel = A.find(a => a.id === S.sel);
-      if (cityEl) cityEl.innerHTML = ['all', ...(D.villes || [])].map(c => { const on = c === S.city, n = c === 'all' ? A.length : A.filter(a => a.ville === c).length; return `<button type="button" data-city="${esc(c)}" aria-pressed="${on}" class="min-h-[40px] rounded-full px-4 text-[13px] font-medium transition ${on ? 'bg-brand text-white' : 'bg-mint-soft text-brand hover:bg-mint/40'}">${c === 'all' ? 'Toutes' : esc(c)} <span class="opacity-70">(${n})</span></button>`; }).join('');
-      if (listEl) listEl.innerHTML = list.length ? list.map(item).join('') : '<p class="rounded-2xl bg-cream p-5 text-[14px]">Aucune agence ne correspond à votre recherche.</p>';
+      if (cityEl) cityEl.innerHTML = ['all', ...(D.villes || [])].map(c => { const on = c === S.city, n = c === 'all' ? A.length : A.filter(a => a.ville === c).length; return `<button type="button" data-city="${esc(c)}" aria-pressed="${on}" class="min-h-[40px] rounded-full px-4 text-[13px] font-medium transition ${on ? 'bg-brand text-white' : 'bg-mint-soft text-brand hover:bg-mint/40'}">${c === 'all' ? traduire('Toutes') : esc(c)} <span class="opacity-70">(${n})</span></button>`; }).join('');
+      if (listEl) listEl.innerHTML = list.length ? list.map(item).join('') : `<p class="rounded-2xl bg-cream p-5 text-[14px]">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
       if (cardEl && sel) cardEl.innerHTML = card(sel);
       if (countEl) countEl.textContent = list.length;
       renderIcons(root);
@@ -324,13 +306,13 @@ import { P, svg } from './icones.js';
       const a = e.target.closest('[data-ag]'); if (a) { S.sel = a.dataset.ag; S.picked = true; render(); const m = markers[S.sel]; if (m && map) m.openPopup(); }
       const n = e.target.closest('[data-ag-near]'); if (n) {
         const status = $('[data-ag-status]', root);
-        if (!navigator.geolocation) { status && (status.textContent = 'La géolocalisation n’est pas disponible sur cet appareil.'); return; }
-        status && (status.textContent = 'Recherche de votre position…');
+        if (!navigator.geolocation) { status && (status.textContent = traduire('La géolocalisation n’est pas disponible sur cet appareil.')); return; }
+        status && (status.textContent = traduire('Recherche de votre position…'));
         navigator.geolocation.getCurrentPosition(p => {
           A.forEach(a => S.dist[a.id] = hav(p.coords.latitude, p.coords.longitude, a.lat, a.lng));
           A.sort((x, y) => S.dist[x.id] - S.dist[y.id]); S.city = 'all'; S.sel = A[0].id; S.picked = true;
-          status && (status.textContent = `Agence la plus proche : ${A[0].nom} (≈ ${S.dist[A[0].id].toFixed(1)} km).`); render();
-        }, () => { status && (status.textContent = 'Position non disponible : autorisez la localisation ou choisissez une ville.'); }, { timeout: 8000 });
+          status && (status.textContent = traduire('Agence la plus proche : :nom (≈ :km km).', { nom: A[0].nom, km: S.dist[A[0].id].toFixed(1) })); render();
+        }, () => { status && (status.textContent = traduire('Position non disponible : autorisez la localisation ou choisissez une ville.')); }, { timeout: 8000 });
       }
     });
     search && search.addEventListener('input', () => { S.q = search.value; render(); });
@@ -342,27 +324,29 @@ import { P, svg } from './icones.js';
         // et Satellite d'Esri, sans clé d'API ; si OpenStreetMap ne livre aucune tuile, bascule sur le Plan
         const esri = (service, nom) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`,
           { maxZoom: 18, attribution: `${nom} &copy; Esri` });
+        const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+        const plan = esri('World_Street_Map', traduire('Plan'));
         const fonds = {
-          OpenStreetMap: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
-          Plan: esri('World_Street_Map', 'Plan'),
-          Topographique: esri('World_Topo_Map', 'Topographie'),
-          Satellite: esri('World_Imagery', 'Imagerie'),
+          OpenStreetMap: osm,
+          [traduire('Plan')]: plan,
+          [traduire('Topographique')]: esri('World_Topo_Map', traduire('Topographie')),
+          [traduire('Satellite')]: esri('World_Imagery', traduire('Imagerie')),
         };
-        fonds.OpenStreetMap.addTo(map);
+        osm.addTo(map);
         let tuileOsm = false, erreursOsm = 0;
-        fonds.OpenStreetMap.on('tileload', () => { tuileOsm = true; });
-        fonds.OpenStreetMap.on('tileerror', () => {
-          if (!tuileOsm && ++erreursOsm >= 4 && map.hasLayer(fonds.OpenStreetMap)) { map.removeLayer(fonds.OpenStreetMap); fonds.Plan.addTo(map); }
+        osm.on('tileload', () => { tuileOsm = true; });
+        osm.on('tileerror', () => {
+          if (!tuileOsm && ++erreursOsm >= 4 && map.hasLayer(osm)) { map.removeLayer(osm); plan.addTo(map); }
         });
         const choixFond = L.control.layers(fonds, null, { position: 'topright' }).addTo(map);
         const bouton = choixFond.getContainer().querySelector('.leaflet-control-layers-toggle');
-        if (bouton) { bouton.title = 'Fond de carte'; bouton.setAttribute('aria-label', 'Choisir le fond de carte'); }
+        if (bouton) { bouton.title = traduire('Fond de carte'); bouton.setAttribute('aria-label', traduire('Choisir le fond de carte')); }
         mapEl.dataset.fonds = Object.keys(fonds).join(',');
         map._fondsAcep = fonds;
         // Épingle ACEP dès la création : l'icône par défaut de Leaflet cherchait parfois ses images à la racine du site
         // (/marker-icon.png, 404) quand la feuille de Leaflet n'était pas encore appliquée (constaté le 09/12/2026)
-        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: 'Agence ' + a.nom, keyboard: true }).bindPopup(`<strong>Agence ${esc(a.nom)}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">Itinéraire</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
-      } else mapEl.innerHTML = '<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">Carte interactive indisponible hors connexion.</div>';
+        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: traduire('Agence :nom', { nom: a.nom }), keyboard: true }).bindPopup(`<strong>${esc(traduire('Agence :nom', { nom: a.nom }))}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">${traduire('Itinéraire')}</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
+      } else mapEl.innerHTML = `<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">${traduire('Carte interactive indisponible hors connexion.')}</div>`;
     }
     render();
   });
@@ -374,20 +358,20 @@ import { P, svg } from './icones.js';
     e.preventDefault();
     const num = f.elements.numero, tel = f.elements.telephone, out = $('[data-track-result]', f.parentElement), v = num.value.trim().toUpperCase();
     let erreur = false;
-    if (!/^(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}$/.test(v)) { setErr(num, 'Numéro attendu au format CRE-2026-000123.'); erreur = true; } else setErr(num, '');
-    if (!/^[+\d][\d\s.()-]{7,}$/.test(tel.value.trim())) { setErr(tel, 'Saisissez le téléphone donné lors de votre demande.'); erreur = true; } else setErr(tel, '');
+    if (!/^(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}$/.test(v)) { setErr(num, traduire('Numéro attendu au format CRE-2026-000123.')); erreur = true; } else setErr(num, '');
+    if (!/^[+\d][\d\s.()-]{7,}$/.test(tel.value.trim())) { setErr(tel, traduire('Saisissez le téléphone donné lors de votre demande.')); erreur = true; } else setErr(tel, '');
     if (erreur) { out.hidden = true; (num.getAttribute('aria-invalid') ? num : tel).focus(); return; }
     try {
       const rep = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
       const d = await rep.json().catch(() => ({}));
       if (d.trouve) {
-        out.innerHTML = `<p class="text-[13px] text-muted">Dossier <strong class="text-ink" data-track-ref>${esc(d.numero)}</strong> · <span data-track-type>${esc(d.type)}</span></p>
+        out.innerHTML = `<p class="text-[13px] text-muted">${traduire('Dossier')} <strong class="text-ink" data-track-ref>${esc(d.numero)}</strong> · <span data-track-type>${esc(d.type)}</span></p>
           <p class="mt-1 text-[15px] font-semibold text-ink" data-track-statut>${esc(d.statut)}</p>
           <ol data-track-etapes class="mt-4 grid grid-cols-4 gap-2 text-center text-[11px] font-semibold">${d.etapes.map(x => `<li class="flex flex-col items-center gap-1.5"><span class="grid h-11 w-11 place-items-center rounded-full text-[18px] ${ETAT_ETAPE[x.etat]}"><i class="ico " data-icon="${esc(x.icone)}"></i></span>${esc(x.libelle)}</li>`).join('')}</ol>
           ${d.messages.map(m => `<p class="mt-3 rounded-2xl bg-white p-3 text-[13px]"><span class="block text-[11px] text-muted">${esc(m.date)}</span>${esc(m.texte)}</p>`).join('')}`;
-      } else out.innerHTML = `<p class="text-[13px] font-medium text-[#B42318]" data-track-message>${esc(d.message || (rep.status === 429 ? 'Trop de recherches : réessayez dans une minute.' : 'La recherche n’a pas abouti. Réessayez dans un instant.'))}</p>`;
+      } else out.innerHTML = `<p class="text-[13px] font-medium text-[#B42318]" data-track-message>${esc(d.message || (rep.status === 429 ? traduire('Trop de recherches : réessayez dans une minute.') : traduire('La recherche n’a pas abouti. Réessayez dans un instant.')))}</p>`;
     } catch (err) {
-      out.innerHTML = '<p class="text-[13px] font-medium text-[#B42318]" data-track-message>Connexion impossible : vérifiez votre accès à Internet puis réessayez.</p>';
+      out.innerHTML = `<p class="text-[13px] font-medium text-[#B42318]" data-track-message>${traduire('Connexion impossible : vérifiez votre accès à Internet puis réessayez.')}</p>`;
     }
     out.hidden = false; renderIcons(out);
   }));
@@ -397,17 +381,20 @@ import { P, svg } from './icones.js';
     const btn = $('#chatBtn'), panel = $('#chatPanel'); if (!btn || !panel) return;
     const log = $('#chatLog', panel), form = $('#chatForm', panel), input = $('input', form);
     const say = (html, who = 'bot') => { const d = document.createElement('div'); d.className = who === 'bot' ? 'max-w-[85%] rounded-2xl rounded-tl-sm bg-mint-soft px-3.5 py-2.5 text-[13px] text-ink' : 'ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-brand px-3.5 py-2.5 text-[13px] text-white'; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; };
-    const SUG = [['Conditions du crédit', 'conditions credit'], ['Ouvrir un compte', 'pieces compte'], ['Taux d’épargne', 'taux epargne'], ['Horaires', 'horaires'], ['Réclamation', 'reclamation']];
+    // Sujets proposés : libellé et mots cherchés dans la FAQ (traduits avec elle)
+    const SUG = [['Conditions du crédit', 'conditions credit'], ['Ouvrir un compte', 'pieces compte'], ['Taux d’épargne', 'taux epargne'], ['Horaires', 'horaires'], ['Réclamation', 'reclamation']]
+      .map(([l, q]) => [traduire(l), traduire(q)]);
+    const L_ = D.liens || {};
     const chips = () => `<div class="mt-2 flex flex-wrap gap-1.5">${SUG.map(([l, q]) => `<button type="button" data-q="${q}" class="rounded-full border border-brand/30 bg-white px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand hover:text-white">${l}</button>`).join('')}</div>`;
     const answer = q => {
       const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
       let best = null, score = 0;
       (D.faq || []).forEach(([, qq, a]) => { const t = norm(qq + ' ' + a); const s = words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0); if (s > score) { score = s; best = [qq, a]; } });
-      if (best && score >= 1) say(`<strong>${esc(best[0])}</strong><br>${esc(best[1])}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="index.html#faq">Voir toute la FAQ</a>`);
-      else say(`Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :<div class="mt-2 flex flex-wrap gap-1.5"><a class="rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-white" href="${(D.contact || {}).wa_href}" target="_blank" rel="noopener">WhatsApp</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="services.html#contact">Formulaire de contact</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="services.html#signaler">Signaler un problème</a></div>`);
+      if (best && score >= 1) say(`<strong>${esc(best[0])}</strong><br>${esc(best[1])}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="${esc(L_.faq || '/faq')}">${traduire('Voir toute la FAQ')}</a>`);
+      else say(`${traduire('Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :')}<div class="mt-2 flex flex-wrap gap-1.5"><a class="rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-white" href="${(D.contact || {}).wa_href}" target="_blank" rel="noopener">WhatsApp</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.contact || '/contact#contact')}">${traduire('Formulaire de contact')}</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.signaler || '/contact#signaler')}">${traduire('Signaler un problème')}</a></div>`);
     };
     let started = false;
-    const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o); if (o && !started) { started = true; say('Bonjour 👋 Je suis l’assistant ACEP. Posez votre question ou choisissez un sujet :' + chips()); } if (o) input.focus(); };
+    const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o); if (o && !started) { started = true; say(traduire('Bonjour 👋 Je suis l’assistant ACEP. Posez votre question ou choisissez un sujet :') + chips()); } if (o) input.focus(); };
     btn.addEventListener('click', () => open(panel.hidden)); $('#chatClose', panel).addEventListener('click', () => open(false));
     panel.addEventListener('click', e => { const c = e.target.closest('[data-q]'); if (c) { say(esc(c.textContent), 'me'); answer(c.dataset.q); } });
     form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; say(esc(v), 'me'); input.value = ''; setTimeout(() => answer(v), 250); });
@@ -445,6 +432,6 @@ import { P, svg } from './icones.js';
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
-  const boot = () => { renderIcons(); initHeader(); initLang(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

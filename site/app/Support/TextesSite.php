@@ -64,18 +64,25 @@ class TextesSite
     /**
      * Lignes de l'écran : un texte par clé, avec son texte d'origine et son texte affiché.
      *
-     * @return Collection<int, array{cle: string, zone: string, fr: string, fr_origine: string, modifie: bool}>
+     * Anglais (étape 6c) : texte d'origine = traduction de lang/en.json, modifiable aussi.
+     *
+     * @return Collection<int, array{cle: string, zone: string, fr: string, fr_origine: string, modifie: bool, en: string, en_origine: string, en_modifie: bool}>
      */
     public static function catalogue(): Collection
     {
         $fr = self::surcharges('fr');
+        $en = self::surcharges('en');
+        $enOrigine = self::anglaisOrigine();
 
         return collect(self::zones())->map(fn (string $zone, string $cle) => [
             'cle' => (string) $cle,
             'zone' => $zone,
             'fr' => $fr[$cle] ?? (string) $cle,
             'fr_origine' => (string) $cle,
-            'modifie' => isset($fr[$cle]),
+            'modifie' => isset($fr[$cle]) || isset($en[$cle]),
+            'en' => $en[$cle] ?? ($enOrigine[$cle] ?? ''),
+            'en_origine' => $enOrigine[$cle] ?? '',
+            'en_modifie' => isset($en[$cle]),
         ])->values()
             // Rubriques dans l'ordre de ZONES (« Autres textes » en dernier), textes par ordre alphabétique
             ->sortBy([fn ($a, $b) => self::rang($a['zone']) <=> self::rang($b['zone']), fn ($a, $b) => strcoll($a['fr'], $b['fr'])])->values();
@@ -172,17 +179,30 @@ class TextesSite
     }
 
     /** Enregistre le texte affiché d'une clé (vide ou égal à l'origine : texte d'origine). Balises retirées. */
-    public static function modifier(string $cle, ?string $fr): void
+    public static function modifier(string $cle, ?string $fr, string|false|null $en = false): void
     {
         $fr = filled($fr) ? trim(strip_tags($fr)) : null;
         $fr = $fr === $cle || $fr === '' ? null : $fr;
 
         $texte = TexteSite::pourCle($cle);
+        // Anglais (false = inchangé) : égal à la traduction d'origine ou vide = pas de surcharge
+        if ($en !== false) {
+            $en = filled($en) ? trim(strip_tags($en)) : null;
+            $texte->en = $en === (self::anglaisOrigine()[$cle] ?? null) || $en === '' ? null : $en;
+        }
         if ($fr === null && blank($texte->en)) {
             $texte->exists && $texte->delete();
 
             return;
         }
         $texte->fill(['fr' => $fr])->save();
+    }
+
+    /** Traductions anglaises d'origine (lang/en.json, sans les modifications du back office). */
+    public static function anglaisOrigine(): array
+    {
+        static $traductions;
+
+        return $traductions ??= json_decode((string) @file_get_contents(lang_path('en.json')), true) ?: [];
     }
 }

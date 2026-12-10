@@ -60,7 +60,7 @@ class GrillesEnVigueur
     /** Libellé d'une formule dans la liste du simulateur : « Dépôt à terme (DAT) · jusqu’à 8,0 % » */
     public static function libelleFormule(array $formule): string
     {
-        return $formule['nom'].' · '.(! empty($formule['jusqua']) ? __('jusqu’à').' ' : '')
+        return __($formule['nom']).' · '.(! empty($formule['jusqua']) ? __('jusqu’à').' ' : '')
             .number_format((float) $formule['taux'], 1, ',', ' ').' %';
     }
 }

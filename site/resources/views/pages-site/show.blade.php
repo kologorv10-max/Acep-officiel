@@ -26,5 +26,5 @@
 @if ($apercu)
 <p class="sticky top-0 z-40 bg-anthracite px-4 py-2 text-center text-[13px] font-semibold text-white" role="status">{{ __('Aperçu du brouillon — cette version n’est pas en ligne.') }}</p>
 @endif
-<div class="page-editeur" id="{{ $page->identifiantHtml() }}">{!! \App\Support\BlocsDynamiques::remplacer(\App\Support\Jetons::remplacer($html)) !!}</div>
+<div class="page-editeur" id="{{ $page->identifiantHtml() }}"@if (\App\Support\Langues::contenuNonTraduit()) lang="fr"@endif>{!! \App\Support\BlocsDynamiques::remplacer(\App\Support\Jetons::remplacer(\App\Support\Langues::liensDansLaLangue($html))) !!}</div>
 @endsection
