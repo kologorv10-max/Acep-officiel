@@ -239,20 +239,17 @@ class ApparenceTest extends TestCase
         $this->assertSame(null, CouleursSite::normaliser('red;}body{display:none'));
     }
 
-    public function test_ecran_couleurs_refuse_une_paire_peu_lisible_et_garde_la_charte_vide(): void
+    public function test_ecran_couleurs_libres_signale_une_paire_peu_lisible_et_garde_la_charte_vide(): void
     {
         $this->actingAs($this->avecRole('general'));
 
+        // Couleurs libres : une paire peu lisible est signalée dans l'aperçu, mais enregistrée
         Livewire::test(ParametresDuSite::class)
             ->fillForm(['couleur_principale' => '#FFD400', 'couleur_secondaire' => '#4FC9C0'])
+            ->assertSee('Conseil de lisibilité')
             ->call('save')
-            ->assertHasFormErrors(['couleur_secondaire']);
-
-        Livewire::test(ParametresDuSite::class)
-            ->assertFormSet(['couleur_principale' => CouleursSite::PRINCIPALE])
-            ->fillForm(['couleur_principale' => '#02564a', 'couleur_secondaire' => '#7A1F5C'])
-            ->call('save')
-            ->assertHasFormErrors(['couleur_secondaire']);   // secondaire trop foncée : pied de page illisible
+            ->assertHasNoFormErrors();
+        $this->assertSame('#FFD400', app(ParametresSite::class)->refresh()->couleur_principale);
 
         Livewire::test(ParametresDuSite::class)
             ->fillForm(['couleur_principale' => '#02564a', 'couleur_secondaire' => '#F2B705'])

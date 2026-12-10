@@ -27,10 +27,113 @@ export const STYLES_EDITEUR = `
 /* Simulateur express du bandeau de l'accueil : carte posée dans la rangée de photos */
 [data-acep-bloc="simulateur-express"]{display:contents}
 [data-acc].gjs-selected>.acc-panel,[data-acc]:has(.gjs-selected)>.acc-panel{grid-template-rows:1fr}
+/* Textes modifiables d'un bloc de données (EditionBlocs) */
+[data-acep-bloc] [data-acep-index]{cursor:text!important}
+[data-acep-bloc] [data-acep-index]:hover{outline:1px dashed #4fc9c0;outline-offset:2px}
+[data-acep-bloc] .acep-sous-choisi{outline:2px solid #e4572e!important;outline-offset:2px}
+[data-acep-bloc] [contenteditable="true"],[data-acep-bloc] [contenteditable="plaintext-only"]{outline:2px solid #e4572e!important;background:rgba(255,255,255,.92);color:#1d2939!important;cursor:text}
 `;
 
-export function brancherBlocsDynamiques(editeur, config) {
+const normaliser = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+
+export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
     const definitions = config.blocsDynamiques || {};
+
+    /** Textes fixes de l'aperçu (sources envoyées par le serveur) : éléments marqués data-acep-index. */
+    function marquerSources(racine) {
+        const script = racine.querySelector('script.acep-sources');
+        let sources = [];
+        try { sources = script ? JSON.parse(script.textContent) : []; } catch { sources = []; }
+        script?.remove();
+        racine._sources = sources;
+        const elements = [...racine.querySelectorAll('*')].filter((n) => !n.closest('.acep-dyn-etiquette, option, select, svg, script, style'));
+        sources.forEach((source, index) => {
+            const texte = normaliser(source.texte);
+            elements.filter((n) => normaliser(n.textContent) === texte)
+                // Le plus profond seulement (pas le parent qui ne contient que lui)
+                .filter((n) => ![...n.children].some((enfant) => normaliser(enfant.textContent) === texte))
+                .forEach((n) => { n.dataset.acepIndex = index; });
+        });
+    }
+
+    /** Encadré du panneau Réglages : origine de l'élément cliqué dans un bloc de données. */
+    function encadre() {
+        let boite = document.getElementById('ed-sous-element');
+        if (!boite) {
+            boite = document.createElement('div');
+            boite.id = 'ed-sous-element';
+            const traits = document.getElementById('ed-traits');
+            (traits?.parentElement || document.body).insertBefore(boite, traits);
+        }
+        return boite;
+    }
+
+    function choisirSousElement(vue, cible) {
+        vue.el.querySelectorAll('.acep-sous-choisi').forEach((n) => n.classList.remove('acep-sous-choisi'));
+        const definition = definitions[vue.model.getAttributes()['data-acep-bloc']] || {};
+        const boite = encadre();
+        if (cible) {
+            cible.classList.add('acep-sous-choisi');
+            const source = vue.el._sources?.[cible.dataset.acepIndex];
+            boite.innerHTML = `<p class="ed-sous-titre">Texte choisi</p><p class="ed-sous-texte">« ${echapper(source?.texte || '')} »</p>
+                <p class="ed-sous-aide">Texte du site : la modification s'applique partout où il apparaît (aussi dans Réglages › Textes du site).</p>
+                <button type="button" class="ed-sous-bouton">✎ Modifier ici</button> <span class="ed-sous-aide">ou cliquez de nouveau sur le texte</span>`;
+            boite.querySelector('.ed-sous-bouton').addEventListener('click', () => modifierSurPlace(vue, cible));
+        } else {
+            boite.innerHTML = `<p class="ed-sous-titre">${echapper(definition.libelle || 'Bloc de données')}</p>
+                <p class="ed-sous-aide">Les textes encadrés en pointillés au survol se modifient ici : cliquez une fois pour le choisir, une seconde fois pour l’écrire. Les autres contenus de ce bloc viennent des données du site : <strong>${echapper(definition.ecran || '')}</strong>.</p>`;
+        }
+        boite.hidden = false;
+    }
+
+    async function modifierSurPlace(vue, cible) {
+        const source = vue.el._sources?.[cible.dataset.acepIndex];
+        if (!source || cible.isContentEditable) return;
+        const avant = cible.textContent;
+        cible.contentEditable = 'plaintext-only';
+        if (cible.contentEditable !== 'plaintext-only') cible.contentEditable = 'true';
+        cible.focus();
+        const doc = cible.ownerDocument;
+        doc.getSelection()?.selectAllChildren(cible);
+        let fini = false;
+        const terminer = async (garder) => {
+            if (fini) return;
+            fini = true;
+            cible.removeAttribute('contenteditable');
+            const valeur = normaliser(cible.textContent);
+            if (!garder || valeur === '' || valeur === normaliser(avant)) { cible.textContent = avant; return; }
+            try {
+                const reponse = await fetch(config.texteBloc, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.jeton },
+                    body: JSON.stringify({ cle: source.cle, langue: config.langue || 'fr', valeur }),
+                });
+                if (!reponse.ok) throw new Error((await reponse.json().catch(() => ({}))).message || 'Erreur ' + reponse.status);
+                informer('Texte enregistré : il s’affiche partout sur le site.');
+                // Tous les aperçus de blocs relus (le même texte peut figurer ailleurs)
+                editeur.getWrapper().find('[data-acep-bloc]').forEach((c) => c.view?.chargerApercu?.());
+            } catch (e) {
+                cible.textContent = avant;
+                informer('Texte non enregistré : ' + e.message, 'danger');
+            }
+        };
+        cible.addEventListener('keydown', (e) => {
+            // Raccourcis de l'éditeur (Suppr efface le bloc…) bloqués pendant la saisie
+            e.stopPropagation();
+            if (e.key === 'Enter') { e.preventDefault(); terminer(true); }
+            if (e.key === 'Escape') { e.preventDefault(); terminer(false); }
+            // Espace dans un bouton : Chrome ne l'écrit pas d'office
+            if (e.key === ' ' && cible.closest('button')) { e.preventDefault(); doc.execCommand('insertText', false, ' '); }
+        });
+        cible.addEventListener('keyup', (e) => e.stopPropagation());
+        // Enregistré en quittant le texte ; écoute posée après coup (le double-clic de l'éditeur déplace d'abord le focus)
+        setTimeout(() => {
+            if (fini) return;
+            cible.focus();
+            doc.getSelection()?.selectAllChildren(cible);
+            cible.addEventListener('blur', () => terminer(true), { once: true });
+        }, 250);
+    }
 
     editeur.DomComponents.addType(TYPE, {
         isComponent: (el) => (el.getAttribute && el.getAttribute('data-acep-bloc') ? { type: TYPE } : false),
@@ -58,8 +161,21 @@ export function brancherBlocsDynamiques(editeur, config) {
             init() { this.listenTo(this.model, 'change:attributes', () => this.chargerApercu()); },
             onRender() {
                 this.chargerApercu();
-                // Aperçu : liens et boutons inactifs (on choisit le bloc, on ne navigue pas)
-                this.el.addEventListener('click', (e) => { if (e.target.closest('a, button')) e.preventDefault(); }, true);
+                // Aperçu : liens, boutons et formulaires inactifs (on choisit, on ne navigue pas) ; un clic sur un texte du
+                // bloc le désigne (encadré du panneau Réglages), un double-clic le modifie sur place
+                this.el.addEventListener('click', (e) => {
+                    if (e.target.closest('a, button, label, input, select, textarea')) e.preventDefault();
+                    if (this.el.querySelector('[contenteditable="true"]')) return;
+                    const cible = e.target.closest('[data-acep-index]');
+                    // Second clic sur le texte déjà choisi : modification sur place
+                    if (cible && cible.classList.contains('acep-sous-choisi')) { e.stopPropagation(); modifierSurPlace(this, cible); return; }
+                    choisirSousElement(this, cible);
+                }, true);
+                this.el.addEventListener('submit', (e) => e.preventDefault(), true);
+                this.el.addEventListener('dblclick', (e) => {
+                    const cible = e.target.closest('[data-acep-index]');
+                    if (cible) { e.preventDefault(); e.stopPropagation(); modifierSurPlace(this, cible); }
+                }, true);
             },
             async chargerApercu() {
                 const attributs = this.model.getAttributes();
@@ -77,6 +193,7 @@ export function brancherBlocsDynamiques(editeur, config) {
                         + (html || '<p class="acep-dyn-attente">Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.</p>');
                     // Icônes du site (dessinées par site.js sur le site public)
                     this.el.querySelectorAll('i[data-icon]').forEach((i) => { i.innerHTML = svg(i.dataset.icon); });
+                    marquerSources(this.el);
                 } catch {
                     this.el.innerHTML = '<p class="acep-dyn-attente">Aperçu indisponible (connexion). Le bloc s\'affichera normalement sur le site.</p>';
                 }

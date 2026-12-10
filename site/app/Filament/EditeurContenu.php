@@ -156,6 +156,7 @@ abstract class EditeurContenu extends Page
             'jeton' => csrf_token(),
             'blocsDynamiques' => BlocsDynamiques::definitions(),
             'apercuBloc' => route('pages-site.apercu-bloc'),
+            'texteBloc' => route('pages-site.texte-bloc'),
             'sectionsModeles' => in_array('modeles', $cadre['familles'] ?? ['modeles'], true)
                 ? SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all() : [],
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,

@@ -276,9 +276,8 @@ const couleur = async (nom, valeur, attendu) => {
   await p.mouse.click(700, 140);
   return p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 10000 }, attendu).then(() => true, () => false);
 };
-verifier(await couleur('couleur_secondaire', '#7A1F5C', 'Peu lisible'), 'Couleurs : paire peu lisible signalée dans l’aperçu');
-await enregistrer();
-verifier((await texte()).includes('il faut au moins 4,5:1'), 'Couleurs : enregistrement refusé avec le contraste');
+// Couleurs libres (10/12/2026) : une paire peu lisible est signalée, plus refusée
+verifier(await couleur('couleur_secondaire', '#7A1F5C', 'Conseil de lisibilité'), 'Couleurs : paire peu lisible signalée dans l’aperçu (sans refus)');
 const apercuLisible = await couleur('couleur_secondaire', '#F2B705', 'Associations lisibles');
 await capture('couleurs');
 verifier(apercuLisible, 'Couleurs : paire lisible acceptée dans l’aperçu');
@@ -304,7 +303,8 @@ const couleurs = await p.evaluate(async () => {
   const para = ed.getWrapper().find('p').find((c) => c.getEl()?.innerText.trim().length > 20);
   ed.select(para);
   await new Promise((r) => setTimeout(r, 300));
-  const options = [...document.querySelectorAll('#ed-styles select')].map((s) => [...s.options].map((o) => o.text).join(','));
+  // Couleurs libres : pastilles des couleurs du site, sélecteur et code couleur
+  const options = [...document.querySelectorAll('#ed-styles .acep-couleur')].map((c) => [...c.querySelectorAll('.acep-pastille')].map((o) => o.title).join(',') + (c.querySelector('input[type=color]') ? ',libre' : ''));
   const lisible = window.AcepLisibilite();
   para.addStyle({ color: 'var(--color-ink)', 'background-color': 'var(--color-brand-deep)' });
   await new Promise((r) => setTimeout(r, 600));
@@ -315,7 +315,7 @@ const couleurs = await p.evaluate(async () => {
   const repris = window.AcepLisibilite();
   return { options, lisible, illisible, message, repris };
 });
-verifier(couleurs.options.some((o) => o.includes('Couleur principale') && o.includes('Secondaire pâle')), 'Éditeur : couleurs du site proposées (texte et fond)');
+verifier(couleurs.options.length >= 2 && couleurs.options.every((o) => o.includes('Couleur principale') && o.includes('Secondaire pâle') && o.endsWith('libre')), 'Éditeur : couleurs du site et couleur libre proposées (texte, fond, bordure)');
 verifier(couleurs.lisible?.ratio >= 4.5 && couleurs.illisible?.ratio < 4.5 && /Peu lisible/.test(couleurs.message) && couleurs.repris?.ratio >= 4.5,
   `Éditeur : lisibilité calculée (${couleurs.lisible?.ratio.toFixed(1)} → ${couleurs.illisible?.ratio.toFixed(1)} → ${couleurs.repris?.ratio.toFixed(1)})`);
 await capture('editeur-couleurs');

@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Resources\Demandes\DemandeResource;
+use App\Models\Demande;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+
+/** Les 6 dernières demandes déposées sur le site (rôles qui traitent les demandes). */
+class DernieresDemandes extends TableWidget
+{
+    protected static ?int $sort = 3;
+
+    protected static bool $isDiscovered = false;
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('viewAny', Demande::class) ?? false;
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->heading('Dernières demandes')
+            ->query(Demande::query()->with('agence')->latest()->limit(6))
+            ->paginated(false)
+            ->recordUrl(fn (Demande $d) => DemandeResource::getUrl('view', ['record' => $d]))
+            ->emptyStateHeading('Aucune demande pour le moment')
+            ->emptyStateDescription('Les demandes déposées sur le site (rappel, crédit, compte, contact, signalement) apparaîtront ici.')
+            ->emptyStateIcon('heroicon-o-inbox')
+            ->columns([
+                TextColumn::make('numero')->label('Numéro')->weight('bold'),
+                TextColumn::make('type')->label('Nature')->badge(),
+                TextColumn::make('nom')->label('Déposant')->state(fn (Demande $d) => $d->nomComplet()),
+                TextColumn::make('agence.nom')->label('Agence')->placeholder('—'),
+                TextColumn::make('statut')->label('État')->badge()->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
+                TextColumn::make('created_at')->label('Reçue')->since(),
+            ]);
+    }
+}

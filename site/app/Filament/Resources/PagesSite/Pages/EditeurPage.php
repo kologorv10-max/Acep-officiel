@@ -136,6 +136,7 @@ class EditeurPage extends Page
             // Blocs reliés aux données (App\Support\BlocsDynamiques) : définitions et aperçu demandé au serveur
             'blocsDynamiques' => BlocsDynamiques::definitions(),
             'apercuBloc' => route('pages-site.apercu-bloc'),
+            'texteBloc' => route('pages-site.texte-bloc'),
             // Sections modèles : blocs « Mes sections modèles », icône signet des sections
             'sectionsModeles' => SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all(),
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,

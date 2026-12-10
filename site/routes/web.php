@@ -8,6 +8,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/apercu/pages/{pageSite}/{langue}', [App\Http\Controllers\PageSiteController::class, 'apercu'])->name('pages-site.apercu');
     Route::post('/admin/mediatheque/envoi', [App\Http\Controllers\ImageSiteController::class, 'envoyer'])->name('mediatheque.envoi');
     Route::get('/admin/blocs-dynamiques/apercu', [App\Http\Controllers\PageSiteController::class, 'apercuBloc'])->name('pages-site.apercu-bloc');
+    Route::post('/admin/blocs-dynamiques/texte', [App\Http\Controllers\PageSiteController::class, 'modifierTexteBloc'])->name('pages-site.texte-bloc');
     Route::post('/admin/sections-modeles/enregistrer', [App\Http\Controllers\SectionModeleController::class, 'enregistrer'])->name('sections-modeles.enregistrer');
     // Actualités et fiches produits écrites dans l'éditeur (étape 4d)
     Route::post('/admin/actualites/{article:id}/contenu', [App\Http\Controllers\ContenuEditeurController::class, 'article'])->name('articles.enregistrer');

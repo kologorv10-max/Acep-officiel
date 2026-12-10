@@ -11,6 +11,7 @@ import { brancherBlocsDynamiques, STYLES_EDITEUR } from './dynamiques';
 import { brancherSectionsModeles } from './modeles';
 import { brancherLisibilite } from './couleurs';
 import { P, svg } from '../maquette/icones.js';
+import { brancherProprietes } from './proprietes';
 
 const traductionFr = fr.default ?? fr;
 // Libellés des réglages : la traduction de GrapesJS l'emporte sur le libellé donné au réglage
@@ -144,22 +145,19 @@ export function demarrer(config) {
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [brancherTypes, (ed) => brancherBlocsDynamiques(ed, config), (ed) => brancherSectionsModeles(ed, config, informer)],
+        plugins: [brancherTypes, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
+            (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur))],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
         },
-        // Ni polices ni marges au pixel : la charte reste respectée. Alignement du texte (pas de justifié) et couleurs
-        // du site seulement (App\Support\CouleursSite::PALETTE : variables, elles suivent Réglages › Paramètres du site).
+        // Alignement du texte ici ; couleurs libres, typographie, espacements et bordures ajoutés par brancherProprietes
+        // (proprietes.js, réglages à la façon d'Elementor ; pastilles = couleurs du site, elles suivent les Réglages).
         styleManager: { appendTo: '#ed-styles', sectors: [
             { id: 'alignement', name: 'Mise en forme', open: true, properties: [{
                 property: 'text-align', type: 'radio', label: 'Alignement du texte', default: '',
                 options: [{ id: 'left', label: 'Gauche' }, { id: 'center', label: 'Centré' }, { id: 'right', label: 'Droite' }],
             }] },
-            ...(config.palette ? [{ id: 'couleurs', name: 'Couleurs', open: true, properties: ['color', 'background-color'].map((property) => ({
-                property, type: 'select', default: '',
-                options: [{ id: '', label: 'Par défaut' }, ...Object.entries(config.palette).map(([id, label]) => ({ id, label }))],
-            })) }] : []),
         ] },
     });
     brancherLisibilite(editeur);
@@ -211,8 +209,10 @@ export function demarrer(config) {
         editeur.clearDirtyCount();
     });
 
-    editeur.on('component:selected', () => {
+    editeur.on('component:selected', (composant) => {
         document.getElementById('ed-rien')?.setAttribute('hidden', '');
+        // Encadré « élément d'un bloc de données » (dynamiques.js) : seulement quand un bloc de données est choisi
+        if (composant?.get('type') !== 'acep-dynamique') document.getElementById('ed-sous-element')?.setAttribute('hidden', '');
         ouvrirOnglet('reglages');
     });
     editeur.on('component:deselected', () => {

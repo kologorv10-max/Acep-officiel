@@ -20,7 +20,8 @@
   </div>
 </div>
 @if ($problemes)
-  <ul style="margin-top:10px;color:#b42318;font-size:13px;list-style:disc;padding-left:1.2em">
+  <p style="margin-top:10px;color:#b54708;font-size:13px;font-weight:600">⚠ Conseil de lisibilité (l’enregistrement reste possible) :</p>
+  <ul style="margin-top:4px;color:#b54708;font-size:13px;list-style:disc;padding-left:1.2em">
     @foreach ($problemes as $probleme)<li>{{ $probleme }}</li>@endforeach
   </ul>
 @else

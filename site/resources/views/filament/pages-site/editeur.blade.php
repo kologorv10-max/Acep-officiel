@@ -45,6 +45,23 @@
         #ed-lisibilite { margin: .5rem .8rem .8rem; padding: .55rem .7rem; border-radius: 10px; font-size: 12px; line-height: 1.45; }
         #ed-lisibilite.ed-lisible { background: #ecfdf3; color: #05603a; }
         #ed-lisibilite.ed-illisible { background: #fef3f2; color: #b42318; font-weight: 600; }
+        /* Couleurs libres (proprietes.js) : pastilles du site, couleurs récentes, sélecteur, code, « Par défaut » */
+        /* Élément choisi dans un bloc de données (dynamiques.js) */
+        #ed-sous-element { margin: .6rem .8rem; padding: .7rem .8rem; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; font-size: 12px; line-height: 1.45; }
+        #ed-sous-element .ed-sous-titre { font-weight: 600; color: #9a3412; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+        #ed-sous-element .ed-sous-texte { margin: .3rem 0; font-weight: 600; color: #1d2939; }
+        #ed-sous-element .ed-sous-aide { color: #475467; }
+        #ed-sous-element .ed-sous-bouton { margin-top: .45rem; padding: .35rem .7rem; border-radius: 8px; background: #02564a; color: #fff; font-weight: 600; }
+        .acep-couleur { display: grid; gap: .45rem; width: 100%; }
+        #ed-styles .gjs-sm-property:has(.acep-couleur) { width: 100%; flex-basis: 100%; }
+        .acep-pastilles { display: flex; flex-wrap: wrap; gap: .35rem; }
+        .acep-recentes { display: contents; }
+        .acep-pastille { width: 24px; height: 24px; border-radius: 999px; border: 1px solid rgba(0,0,0,.18); cursor: pointer; padding: 0; }
+        .acep-pastille.actif { outline: 2px solid #02564a; outline-offset: 2px; }
+        .acep-couleur-libre { display: flex; gap: .35rem; align-items: center; }
+        .acep-couleur-choix { width: 34px; height: 30px; padding: 0; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; flex: none; }
+        .acep-couleur-texte { flex: 1; min-width: 0; height: 30px; border: 1px solid #d0d5dd; border-radius: 6px; padding: 0 .45rem; font-size: 12px; }
+        .acep-couleur-defaut { flex: none; height: 30px; padding: 0 .55rem; border-radius: 6px; font-size: 11px; background: #f2f4f7; color: #344054; }
         .ed-jetons summary { cursor: pointer; font-weight: 600; color: #02564a; }
         .ed-jetons p { margin: .5rem 0; }
         .ed-jetons dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; }

@@ -90,7 +90,16 @@ class PageSiteController extends Controller
         abort_unless(array_key_exists($type, BlocsDynamiques::definitions()), 404);
         $options = array_map('strval', array_filter((array) $requete->query('options', []), 'is_scalar'));
 
-        return response(BlocsDynamiques::rendre($type, $options))->header('X-Robots-Tag', 'noindex');
+        return response(\App\Support\EditionBlocs::apercuAvecSources($type, $options))->header('X-Robots-Tag', 'noindex');
+    }
+
+    /** Texte fixe d'un bloc modifié sur place dans l'éditeur (EditionBlocs ; comme Réglages › Textes du site). */
+    public function modifierTexteBloc(Request $requete): JsonResponse
+    {
+        $donnees = $requete->validate(['cle' => ['required', 'string', 'max:600'], 'langue' => ['required', Rule::in(['fr', 'en'])], 'valeur' => ['required', 'string', 'max:500']]);
+        \App\Support\EditionBlocs::modifierTexte($donnees['cle'], $donnees['langue'], $donnees['valeur']);
+
+        return response()->json(['ok' => true]);
     }
 
     private function afficher(PageSite $page, string $champHtml, string $champCss, string $langue = 'fr', bool $apercu = false): View

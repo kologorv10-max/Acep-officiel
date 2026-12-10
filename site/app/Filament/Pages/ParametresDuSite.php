@@ -97,7 +97,7 @@ class ParametresDuSite extends SettingsPage
                 ]),
                 Tab::make('Couleurs')->schema([
                     Section::make()->columns(2)
-                        ->description('Les deux couleurs du site (boutons, liens, bandeaux, pied de page) et leurs nuances. Le logo et les photos gardent leurs couleurs. Une paire de couleurs peu lisible est refusée.')
+                        ->description('Les deux couleurs du site (boutons, liens, bandeaux, pied de page) et leurs nuances. Le logo et les photos gardent leurs couleurs. Toute couleur est permise ; l’aperçu signale une association peu lisible.')
                         ->headerActions([
                             Action::make('charte')->label('Rétablir les couleurs d’ACEP')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
                                 ->action(function (Set $set) {
@@ -111,16 +111,8 @@ class ParametresDuSite extends SettingsPage
                                 ->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Couleur attendue sous la forme #RRGGBB.']),
                             ColorPicker::make('couleur_secondaire')->label('Couleur secondaire')->live()
                                 ->helperText('Charte ACEP : turquoise '.CouleursSite::SECONDAIRE.'. Accents, pastilles, boutons secondaires (et sa version pâle en fond).')
-                                ->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Couleur attendue sous la forme #RRGGBB.'])
-                                ->rule(fn (Get $get) => function (string $attribut, $valeur, \Closure $echec) use ($get) {
-                                    $probleme = CouleursSite::problemes(
-                                        CouleursSite::normaliser($get('couleur_principale')) ?? CouleursSite::PRINCIPALE,
-                                        CouleursSite::normaliser($valeur) ?? CouleursSite::SECONDAIRE,
-                                    );
-                                    if ($probleme) {
-                                        $echec(implode(' ', $probleme));
-                                    }
-                                }),
+                                ->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Couleur attendue sous la forme #RRGGBB.']),
+                            // Couleurs libres (demande du 10/12/2026) : une paire peu lisible est signalée dans l'aperçu, plus refusée
                             View::make('filament.parametres.apercu-couleurs')->columnSpanFull()
                                 ->viewData(fn (Get $get) => ['couleurs' => [
                                     CouleursSite::normaliser($get('couleur_principale')) ?? CouleursSite::PRINCIPALE,
