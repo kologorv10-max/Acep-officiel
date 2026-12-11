@@ -1,4 +1,4 @@
-{{-- Colonne de liens du pied de page (Apparence › Menus, emplacements pied_1 à pied_3) ; $menu : App\Models\Menu.
+{{-- Colonne de liens du pied de page (Apparence › Menus, emplacements pied_1 à pied_4) ; $menu : App\Models\Menu.
      Maquette définitive : liste ouverte sur ordinateur, accordéon sur téléphone. --}}
 @php($titre = $menu->titreAffiche())
 <nav aria-label="{{ $titre }}" data-acc data-open="false" class="pied-col border-b border-white/15 md:border-0">

@@ -361,6 +361,16 @@ import { P, svg } from './icones.js';
       } else mapEl.innerHTML = `<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">${traduire('Carte interactive indisponible hors connexion.')}</div>`;
     }
     render();
+    // La carte occupe toute la hauteur du panneau voisin, qui grandit une fois la liste des villes affichée (et à chaque
+    // ville ouverte) : sans nouvelle mesure, Leaflet garde sa première taille et laisse des bandes grises sans tuiles
+    if (map && window.ResizeObserver) {
+      let taille = '';
+      new ResizeObserver(() => {
+        const t = mapEl.clientWidth + 'x' + mapEl.clientHeight; if (t === taille) return; taille = t;
+        map.invalidateSize({ pan: false });
+        const list = shown(); if (S.city === 'all' && !S.picked && list.length) map.fitBounds(L.latLngBounds(list.map(a => [a.lat, a.lng])), { padding: [40, 40] });
+      }).observe(mapEl);
+    }
   });
 
   /* ---------------- Suivi d'une réclamation (EX 4.7.1 / 4.7.2) ---------------- */
@@ -454,6 +464,20 @@ import { P, svg } from './icones.js';
       $$('[data-activite]').forEach(sel => { if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
     }));
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initImgs(); renderIcons(); };
+  // Simulateur en fenêtre (accueil) : les liens vers #simulateur l'ouvrent ; ✕, Échap ou un clic à côté le ferment.
+  // « Être rappelé » dans la fenêtre la ferme d'abord : le tiroir de rappel, hors de la fenêtre, serait inerte sinon.
+  const initFenetreSimulateur = () => {
+    const d = $('dialog[data-modale-simulateur]'); if (!d || !d.showModal) return;
+    const ouvrir = () => { if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; } };
+    d.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+    document.addEventListener('click', e => {
+      const lien = e.target.closest('a[href="#simulateur"]');
+      if (lien && !d.contains(lien)) { e.preventDefault(); ouvrir(); return; }
+      const r = d.getBoundingClientRect(), aCote = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+      if (d.open && (aCote || e.target.closest('[data-fermer-modale]') || (d.contains(e.target) && e.target.closest('[data-callback]')))) d.close();
+    }, true);
+    if (location.hash === '#simulateur') ouvrir();
+  };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

@@ -12,9 +12,9 @@
     <nav class="hidden lg:block" aria-label="{{ __('Navigation principale') }}">@include('partials.menus.principal-ordi', ['liens' => $liensMenu])</nav>
     <div class="flex items-center gap-2 lg:gap-3">
       <a href="{{ url('/credit') }}#simulateur" class="grid h-11 w-11 place-items-center rounded-full bg-white text-[19px] text-brand shadow-card lg:hidden" aria-label="{{ __('Simuler mon crédit') }}"><i class="ico" data-icon="calculator"></i></a>
-      <a href="{{ url('/demande') }}#suivi" class="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint-soft lg:inline-flex" title="{{ __('Suivre ma demande') }}"><i class="ico text-[17px] text-mint-hover" data-icon="clipboard-check"></i><span>{{ __('Suivi') }}</span></a>
+      <a href="{{ url('/demande') }}#suivi" class="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint-soft xl:inline-flex" title="{{ __('Suivre ma demande') }}"><i class="ico text-[17px] text-mint-hover" data-icon="clipboard-check"></i><span>{{ __('Suivi') }}</span></a>
       @include('partials.langues.selecteur')
-      <button type="button" data-callback class="hidden h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:bg-brand-deep lg:inline-flex"><i class="ico text-[18px]" data-icon="phone"></i><span data-i18n="cta.callback">{{ __('Être rappelé') }}</span></button>
+      <button type="button" data-callback class="hidden h-12 items-center gap-2.5 whitespace-nowrap w-12 justify-center rounded-full bg-brand px-0 text-[15px] xl:w-auto xl:px-6 font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:bg-brand-deep lg:inline-flex"><i class="ico text-[18px]" data-icon="phone"></i><span class="sr-only xl:not-sr-only" data-i18n="cta.callback">{{ __('Être rappelé') }}</span></button>
       <button id="menuBtn" type="button" class="grid h-11 w-11 place-items-center rounded-full bg-brand text-xl text-white shadow-[0_6px_16px_rgb(30_83_71/.3)] lg:hidden" aria-label="{{ __('Menu') }}" aria-expanded="false" aria-controls="mobileMenu"><i class="ico" data-icon="menu"></i></button>
     </div>
   </div>

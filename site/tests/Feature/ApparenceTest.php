@@ -67,14 +67,14 @@ class ApparenceTest extends TestCase
         $this->assertMatchesRegularExpression('#href="'.preg_quote(url('/credit'), '#').'" class="[^"]*text-brand font-semibold[^"]*"\s+aria-current="page"#', $entete);
         $this->assertStringContainsString('data-i18n="nav.agencies"', $entete);
         $pied = $this->pied($this->page('/credit'));
-        foreach (['Épargne &amp; services', 'Cautions et garanties', 'Signaler un problème', 'data-icon="briefcase"'] as $texte) {
+        foreach (['aria-label="Épargne"', 'aria-label="ACEP"', 'Cautions et garanties', 'Crédit TPE Plus', 'Épargne Projet', 'href="'.url('/recrutements').'"', 'href="'.url('/faq').'"'] as $texte) {
             $this->assertStringContainsString($texte, $pied);
         }
 
         // Le seeder enregistre ces mêmes menus : rendu identique
         $avant = $this->page('/faq');
         $this->seed(MenuSeeder::class);
-        $this->assertSame(4, Menu::count());
+        $this->assertSame(5, Menu::count());   // menu principal + 4 colonnes du pied
         $this->assertSame($avant, $this->page('/faq'));
     }
 
@@ -107,9 +107,8 @@ class ApparenceTest extends TestCase
         $pied = $this->pied($html);
         $this->assertStringContainsString('aria-label="À propos"', $pied);
         $this->assertStringContainsString(url('/produits/epargne-education'), $pied);   // liste automatique des fiches d'épargne
-        // Colonnes du menu seulement : la carte fixe « Besoin d'aide ? » cite aussi « Signaler un problème »
-        $this->assertStringNotContainsString('Signaler un problème', \Illuminate\Support\Str::before($pied, 'Besoin d’aide ?'));
-        $this->assertStringContainsString('Besoin d’aide ?', $pied);
+        $this->assertStringNotContainsString('Accompagnement', $pied);   // colonne remplacée
+        $this->assertStringNotContainsString('Besoin d’aide ?', $pied);   // retiré, comme dans la maquette
 
         $this->assertFalse(Menu::lienValide('javascript:alert(1)'));
         $this->assertFalse(Menu::lienValide('//autre-site.com'));

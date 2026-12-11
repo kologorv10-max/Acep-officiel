@@ -26,36 +26,43 @@
         "elements": {
             "fr": [
                 {"type": "page", "page": "/produits/credit-tpe", "libelle": "Crédit TPE"},
+                {"type": "page", "page": "/produits/credit-tpe-plus", "libelle": "Crédit TPE Plus"},
                 {"type": "page", "page": "/produits/credit-pme", "libelle": "Crédit PME"},
-                {"type": "page", "page": "/produits/cautions", "libelle": "Cautions et garanties"},
-                {"type": "lien", "lien": "/credit#simulateur", "libelle": "Simulateur"}
+                {"type": "page", "page": "/produits/cautions", "libelle": "Cautions et garanties"}
             ]
         }
     },
     "pied_2": {
-        "titre": {"fr": "Épargne & services"},
+        "titre": {"fr": "Épargne"},
         "elements": {
             "fr": [
-                {"type": "page", "page": "/epargne", "libelle": "Épargne"},
-                {"type": "lien", "lien": "/services#mobile", "libelle": "ACEPBF Mobile"},
-                {"type": "page", "page": "/produits/sms-banking", "libelle": "SMS Banking"},
-                {"type": "lien", "lien": "/services#accompagnement", "libelle": "Accompagnement"}
+                {"type": "page", "page": "/epargne", "libelle": "Épargne libre"},
+                {"type": "page", "page": "/produits/depot-a-terme", "libelle": "Dépôt à terme"},
+                {"type": "page", "page": "/produits/epargne-education", "libelle": "Épargne Éducation"},
+                {"type": "page", "page": "/produits/epargne-logement", "libelle": "Épargne Logement"},
+                {"type": "page", "page": "/produits/epargne-projet", "libelle": "Épargne Projet"}
             ]
         }
     },
     "pied_3": {
+        "titre": {"fr": "Services"},
+        "elements": {
+            "fr": [
+                {"type": "lien", "lien": "/services#mobile", "libelle": "ACEPBF Mobile"},
+                {"type": "page", "page": "/produits/sms-banking", "libelle": "SMS Banking"},
+                {"type": "lien", "lien": "/services#accompagnement", "libelle": "Accompagnement"},
+                {"type": "lien", "lien": "/credit#simulateur", "libelle": "Simulateur"}
+            ]
+        }
+    },
+    "pied_4": {
         "titre": {"fr": "ACEP"},
         "elements": {
             "fr": [
                 {"type": "page", "page": "/qui-sommes-nous", "libelle": "Qui sommes-nous"},
                 {"type": "page", "page": "/agences", "libelle": "Agences"},
                 {"type": "page", "page": "/actualites", "libelle": "Actualités"},
-                {"type": "page", "page": "/faq", "libelle": "Questions fréquentes"},
-                {"type": "page", "page": "/documents", "libelle": "Documents"},
-                {"type": "page", "page": "/contact", "libelle": "Contact"},
-                {"type": "page", "page": "/recrutements", "libelle": "Recrutements", "icone": "briefcase"},
-                {"type": "lien", "lien": "/contact#signaler", "libelle": "Signaler un problème", "icone": "alert-circle"},
-                {"type": "lien", "lien": "/demande#suivi", "libelle": "Suivre ma demande", "icone": "file-search"}
+                {"type": "page", "page": "/recrutements", "libelle": "Carrières"}
             ]
         }
     }

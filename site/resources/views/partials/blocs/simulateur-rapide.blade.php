@@ -1,7 +1,10 @@
 {{-- Simulateur rapide de l'accueil (maquette définitive), section complète, calcul par site.js (taux d'exemple de la grille).
      Ordinateur : phrase « J’emprunte [montant] sur [durée] pour mon [activité] », grande mensualité, curseur à bulle.
-     Téléphone : carte à lignes Montant / Durée / Activité, résultat sur fond vert, « Être rappelé ». --}}
+     Téléphone : carte à lignes Montant / Durée / Activité, résultat sur fond vert, « Être rappelé ».
+     Présentation « fenetre » (accueil) : la section est dans une fenêtre <dialog>, ouverte par les liens vers #simulateur
+     de la page et fermée par ✕, Échap ou un clic à côté (site.js, initFenetreSimulateur). --}}
 @php
+  $fenetre = ($options['presentation'] ?? 'section') === 'fenetre';
   $activitesSim = ['commerce' => __('commerce'), 'artisanat' => __('atelier'), 'agriculture' => __('exploitation'), 'transport' => __('transport'), 'services' => __('service'), 'entreprise' => __('entreprise')];
   $dureesSim = [6, 12, 18, 24, 36];
   // Montant de départ : celui de la fiche (onglet « Simulateur et rappel »), sinon 1 500 000 F ; ajouté à la liste au besoin
@@ -9,8 +12,12 @@
   $montantsSim = collect([100000, 250000, 500000, 1000000, 1500000, 3000000, 5000000, $montantDepart])->unique()->sort()->values()->all();
   $activiteDefaut = isset($activiteDefaut) && isset($activitesSim[$activiteDefaut]) ? $activiteDefaut : 'commerce';
 @endphp
+@if ($fenetre)
+<dialog data-modale-simulateur aria-label="{{ __('Simulateur de crédit') }}" class="fenetre-simulateur m-auto max-h-[calc(100dvh-16px)] w-[min(1100px,calc(100vw-16px))] max-w-none overflow-y-auto overscroll-contain rounded-[28px] bg-white p-0 text-ink shadow-pop backdrop:bg-[#0F2A24]/60 backdrop:backdrop-blur-[2px]">
+  <div class="sticky top-0 z-20 flex h-0 justify-end"><button type="button" data-fermer-modale aria-label="{{ __('Fermer') }}" class="mr-3 mt-3 grid h-11 w-11 place-items-center rounded-full bg-white text-[20px] text-ink shadow-card transition hover:bg-mint-soft md:mr-5 md:mt-5"><i class="ico" data-icon="x"></i></button></div>
+@endif
 <section id="simulateur" class="relative scroll-mt-20 overflow-hidden bg-mint-soft py-9 md:bg-white md:py-[72px]">
-  <div aria-hidden="true" class="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 space-y-[22px] md:block"><span class="block h-[52px] w-[280px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[330px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[300px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[240px] rounded-r-full bg-[#F1F4F3]"></span></div>
+  <div aria-hidden="true" class="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 space-y-[22px] {{ $fenetre ? '' : 'md:block' }}"><span class="block h-[52px] w-[280px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[330px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[300px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[240px] rounded-r-full bg-[#F1F4F3]"></span></div>
   <div class="wrap relative">
     {{-- Ordinateur --}}
     <div data-sim="credit" class="hidden text-center md:block">
@@ -37,3 +44,6 @@
     </div>
   </div>
 </section>
+@if ($fenetre)
+</dialog>
+@endif

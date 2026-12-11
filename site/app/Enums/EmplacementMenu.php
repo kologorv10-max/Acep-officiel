@@ -14,6 +14,7 @@ enum EmplacementMenu: string implements HasLabel
     case Pied1 = 'pied_1';
     case Pied2 = 'pied_2';
     case Pied3 = 'pied_3';
+    case Pied4 = 'pied_4';
 
     public function getLabel(): string
     {
@@ -22,6 +23,7 @@ enum EmplacementMenu: string implements HasLabel
             self::Pied1 => 'Pied de page : colonne 1',
             self::Pied2 => 'Pied de page : colonne 2',
             self::Pied3 => 'Pied de page : colonne 3',
+            self::Pied4 => 'Pied de page : colonne 4',
         };
     }
 
@@ -33,6 +35,7 @@ enum EmplacementMenu: string implements HasLabel
             self::Pied1 => 'Première colonne de liens du pied de page (après les coordonnées).',
             self::Pied2 => 'Deuxième colonne de liens du pied de page.',
             self::Pied3 => 'Troisième colonne de liens du pied de page.',
+            self::Pied4 => 'Quatrième colonne de liens du pied de page.',
         };
     }
 

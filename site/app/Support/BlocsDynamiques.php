@@ -72,8 +72,9 @@ class BlocsDynamiques
             // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
             'simulateur-rapide' => [
                 'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
-                'aide' => 'Section « J’emprunte … sur … » de l’accueil : mensualité estimée au taux de la grille en vigueur, non contractuelle.',
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['presentation' => ['Présentation', ['section' => 'Section dans la page', 'fenetre' => 'Fenêtre ouverte par les boutons « Simuler mon crédit »']]],
+                'aide' => 'Simulateur « J’emprunte … sur … » : mensualité estimée au taux de la grille en vigueur, non contractuelle. En fenêtre (accueil), il s’ouvre par les liens vers #simulateur de la page.',
             ],
             'simulateur-credit' => [
                 'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',

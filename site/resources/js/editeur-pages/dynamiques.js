@@ -26,6 +26,8 @@ export const STYLES_EDITEUR = `
 .acep-dyn-attente{padding:1.4rem;text-align:center;color:#4b5b57;font:13px Poppins,sans-serif;background:#f4f4f2;border-radius:12px}
 /* Simulateur express du bandeau de l'accueil : carte posée dans la rangée de photos */
 [data-acep-bloc="simulateur-express"]{display:contents}
+[data-acep-bloc] dialog[data-modale-simulateur]{display:block;position:static;width:auto;max-width:none;max-height:none;margin:0;border:0;box-shadow:none}
+[data-acep-bloc] dialog[data-modale-simulateur] [data-fermer-modale]{display:none}
 [data-acc].gjs-selected>.acc-panel,[data-acc]:has(.gjs-selected)>.acc-panel{grid-template-rows:1fr}
 /* Textes modifiables d'un bloc de données (EditionBlocs) */
 [data-acep-bloc] [data-acep-index]{cursor:text!important}

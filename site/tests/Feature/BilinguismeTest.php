@@ -136,7 +136,7 @@ class BilinguismeTest extends TestCase
 
     public function test_menus_horaires_et_textes_du_site_en_anglais(): void
     {
-        $this->page('/en')->assertSee('Savings &amp; services', false)->assertSee('Mon – Fri · 7:30 – 16:00')->assertSee('Frequently asked questions');
+        $this->page('/en')->assertSee('aria-label="Savings"', false)->assertSee('Micro-business Plus loan')->assertSee('Mon – Fri · 7:30 – 16:00')->assertSee('Get your documents ready');
         $this->page('/')->assertSee('Lun – ven · 7h30 – 16h00');
 
         // Texte modifié au back office en anglais seulement
