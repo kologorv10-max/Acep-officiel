@@ -1,5 +1,7 @@
 [
+  ":n agences",
   ":taux %",
+  "1 agence",
   "À environ :km km de vous",
   "Adresse e-mail invalide (ex. : nom@domaine.com).",
   "Agence :nom",
@@ -44,6 +46,7 @@
   "Réclamation",
   "Saisissez le téléphone donné lors de votre demande.",
   "Satellite",
+  "siège",
   "Siège",
   "Signaler un problème",
   "Taux d’épargne",

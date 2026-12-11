@@ -1,6 +1,6 @@
 /*
  * Site public : Tailwind (compilé par Vite, plus de CDN) avec les jetons de la maquette officielle v2
- * (maquette/assets/tw-config.js : brandbook ACEP, vert pin #02564A, turquoise #4FC9C0, Poppins).
+ * Palette de la maquette définitive (Refonte_Acep/Acep, 10/12/2026) : vert #1E5347, turquoise #64CAB8, Poppins.
  * Styles communs de la maquette : maquette.css ; police : polices.css.
  */
 @import 'tailwindcss';
@@ -16,20 +16,20 @@
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-    /* Neutres chauds de la refonte (Refonte_Acep, Composants V2, 10/12/2026). Les couleurs principale et secondaire
-       restent celles du brandbook ici ; la palette de la refonte (#1E5347, #64CAB8) se choisit dans Réglages › Couleurs. */
+    /* Palette de la maquette définitive (Refonte_Acep/Acep, couleurs relevées sur les captures, 10/12/2026). Réglages ›
+       Couleurs peut la remplacer (App\Support\CouleursSite, mêmes valeurs par défaut). */
     --color-ink: #10231E;          /* encre */
     --color-muted: #55665F;        /* texte secondaire (5,8:1 sur blanc) */
     --color-sable: #F3EEE4;
     --color-trait: #E3E8E5;
     --color-erreur: #C2410C;       /* réservé aux erreurs de formulaire */
     --color-erreur-douce: #FDECE3;
-    --color-brand: #02564A;        /* vert pin — PANTONE 3292 C */
-    --color-brand-deep: #01403A;
-    --color-brand-line: #2C7166;
-    --color-mint: #4FC9C0;         /* bleu turquoise — PANTONE 325 C */
-    --color-mint-soft: #E3F5F3;
-    --color-mint-hover: #3DB8AF;
+    --color-brand: #1E5347;        /* vert de la maquette définitive */
+    --color-brand-deep: #163F36;   /* carte Épargne, pied de page */
+    --color-brand-line: #3A6C61;
+    --color-mint: #64CAB8;         /* turquoise de la maquette définitive */
+    --color-mint-soft: #E3F4EF;    /* fonds clairs des sections */
+    --color-mint-hover: #58B2A2;
     --color-cream: #FBF7EF;        /* fond crème de la refonte */
     --color-gris: #DADADA;
     --color-anthracite: #2E2D2C;
@@ -83,10 +83,14 @@
 @layer components {
     :where(input[type=range].rng) { --fill: var(--color-brand); --thumb: var(--color-brand); --track: var(--color-mint-soft); }
     .rng-dark { --fill: var(--color-mint); }
+    /* Maquette définitive : contenu de 1 200 px de large (marges de 24 px en plus) */
+    .wrap { max-width: 1248px; }
+    /* Colonnes du pied de page : accordéons sur téléphone, toujours ouvertes sur ordinateur */
+    @media (min-width: 768px) { .pied-col > .acc-panel { grid-template-rows: 1fr; } }
 }
 
 /* Variables de maquette.css (recopié à chaque import) alignées sur les neutres de la refonte : hors couche, elles l'emportent. */
-:root { --ink: #10231E; --muted: #55665F; --cream: #FBF7EF; }
+:root { --ink: #10231E; --muted: #55665F; --cream: #FBF7EF; --brand: #1E5347; --brand-deep: #163F36; --mint: #64CAB8; --mint-soft: #E3F4EF; }
 
 /*
  * Composants de la refonte (Refonte_Acep, 10/12/2026) : pictogrammes illustrés (public/images/pictos, découpés par
@@ -129,3 +133,38 @@
 /* Contraste AA de la maquette (turquoise éclairci sur fond vert) : gagnait par sa spécificité avec Tailwind 3,
    doit rester hors couche pour l'emporter sur la classe text-mint. */
 .bg-brand .text-mint, .bg-brand-deep .text-mint, .bg-anthracite .text-mint { color: #74D8D0; }
+
+/* FAQ de l'accueil (maquette définitive) : « + » sur fond menthe, « − » sur vert foncé quand la question est ouverte. */
+@layer components {
+    .faq-carte[data-open=true] { background: #F3F6F5; box-shadow: none; }
+    .faq-signe { background: var(--color-mint-soft); color: var(--color-brand); }
+    .faq-carte[data-open=true] .faq-signe { background: var(--color-brand); color: #fff; }
+    .faq-carte .faq-moins, .faq-carte[data-open=true] .faq-plus { display: none; }
+    .faq-carte[data-open=true] .faq-moins { display: inline-flex; }
+}
+
+/*
+ * Maquette définitive (Refonte_Acep/Acep, 10/12/2026) : vague sous le titre de l'accueil, motifs de fond (grande main
+ * ACEP en barres pâles des sections menthe, petites marques ACEP des sections vertes), flèches courbes pointillées
+ * entre les 3 étapes (ordinateur).
+ */
+@layer components {
+    .vague-titre {
+        background: var(--color-mint);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 30 1, 50 1, 75 7 S 120 13, 145 7 S 190 1, 217 7' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 30 1, 50 1, 75 7 S 120 13, 145 7 S 190 1, 217 7' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    }
+    .motif-main {
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 320'%3E%3Cg fill='%23D3EBE4'%3E%3Cpath d='M150 0h70L120 150q-25 45 10 90l55 80h-75l-50-75q-40-60 5-125z' opacity='.7'/%3E%3Crect x='170' y='40' width='220' height='48' rx='24'/%3E%3Crect x='190' y='112' width='200' height='48' rx='24'/%3E%3Crect x='190' y='184' width='200' height='48' rx='24'/%3E%3Crect x='170' y='256' width='220' height='48' rx='24'/%3E%3C/g%3E%3C/svg%3E") right top / contain no-repeat;
+    }
+    .motif-logos {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='100' viewBox='0 0 120 100'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M48 22a20 20 0 0 0 0 36'/%3E%3Cpath d='M46 32h24M46 40h28M46 48h24'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 120px 100px;
+    }
+    @media (min-width: 768px) {
+        .etapes-courbes > li:not(:last-child)::after {
+            content: ''; position: absolute; top: 40px; left: calc(100% - 45px); width: 130px; height: 28px; pointer-events: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 28'%3E%3Cpath d='M4 20 Q 60 -2 118 16' fill='none' stroke='%2364CAB8' stroke-width='3' stroke-linecap='round' stroke-dasharray='1 8'/%3E%3Cpath d='M108 8 L120 16 L110 25' fill='none' stroke='%2364CAB8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+    }
+}

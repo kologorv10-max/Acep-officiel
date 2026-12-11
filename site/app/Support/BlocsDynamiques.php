@@ -87,7 +87,8 @@ class BlocsDynamiques
             ],
             'carte-agences' => [
                 'libelle' => 'Carte des agences', 'titre' => '', 'ecran' => 'Contenus › Agences',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['presentation' => ['Présentation', ['liste' => 'Liste filtrable et carte', 'villes' => 'Villes en accordéon, carte et fiches (accueil)']]],
                 'aide' => 'Carte, liste filtrable par ville et « Agence la plus proche ». Une seule par page.',
             ],
             'faq-complete' => [

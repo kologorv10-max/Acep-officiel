@@ -1,4 +1,4 @@
-{{-- En-tête et menu mobile (maquette officielle v2). $rubrique : rubrique de la page (lien actif). Menu : Apparence › Menus (emplacement « principal »). --}}
+{{-- En-tête et menu mobile (maquette définitive, Refonte_Acep/Acep). $rubrique : rubrique de la page (lien actif). Menu : Apparence › Menus (emplacement « principal »). --}}
 @php
   $lienMenu = fn (string $r) => $rubrique === $r
       ? 'text-brand font-semibold after:absolute after:inset-x-3 after:-bottom-[2px] after:h-[3px] after:rounded-full after:bg-mint'
@@ -6,20 +6,21 @@
   $liensMenu = \App\Models\Menu::pour('principal')->liens();
 @endphp
 <a href="#main" class="skip">{{ __('Aller au contenu') }}</a>
-<header id="siteHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow">
-  <div class="wrap flex h-[72px] items-center justify-between gap-4">
-    <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ __('ACEP Burkina — accueil') }}"><img src="{{ asset('images/logo-acep.png') }}" alt="{{ __('ACEP — La réussite à portée de main') }}" width="146" height="55" class="h-[44px] w-auto"></a>
+<header id="siteHeader" class="sticky top-0 z-40 border-b border-trait bg-white/95 backdrop-blur transition-shadow">
+  <div class="wrap flex h-[64px] items-center justify-between gap-3 lg:h-[80px]">
+    <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ __('ACEP Burkina — accueil') }}"><img src="{{ asset('images/logo-acep.png') }}" alt="{{ __('ACEP — La réussite à portée de main') }}" width="146" height="55" class="h-[36px] w-auto lg:h-[44px]"></a>
     <nav class="hidden lg:block" aria-label="{{ __('Navigation principale') }}">@include('partials.menus.principal-ordi', ['liens' => $liensMenu])</nav>
-    <div class="flex items-center gap-2">
-      <a href="{{ url('/demande') }}#suivi" class="group relative grid h-11 w-11 place-items-center rounded-full text-[20px] text-brand hover:bg-mint-soft" aria-label="{{ __('Suivre ma demande') }}"><i class="ico " data-icon="file-search"></i><span class="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap rounded-lg bg-anthracite px-2 py-1 text-[11px] text-white group-hover:block" data-i18n="act.track">{{ __('Suivre ma demande') }}</span></a>
-      <div class="hidden sm:block">@include('partials.langues.selecteur')</div>
-      <button type="button" data-callback class="hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-3 text-[14px] font-semibold text-white transition hover:bg-brand-deep lg:inline-flex"><i class="ico " data-icon="phone-incoming"></i><span data-i18n="cta.callback">{{ __('Être rappelé') }}</span></button>
-      <button id="menuBtn" type="button" class="grid h-11 w-11 place-items-center rounded-full bg-mint-soft text-xl text-brand lg:hidden" aria-label="{{ __('Menu') }}" aria-expanded="false" aria-controls="mobileMenu"><i class="ico " data-icon="menu"></i></button>
+    <div class="flex items-center gap-2 lg:gap-3">
+      <a href="{{ url('/credit') }}#simulateur" class="grid h-11 w-11 place-items-center rounded-full bg-white text-[19px] text-brand shadow-card lg:hidden" aria-label="{{ __('Simuler mon crédit') }}"><i class="ico" data-icon="calculator"></i></a>
+      <a href="{{ url('/demande') }}#suivi" class="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint-soft lg:inline-flex" title="{{ __('Suivre ma demande') }}"><i class="ico text-[17px] text-mint-hover" data-icon="clipboard-check"></i><span>{{ __('Suivi') }}</span></a>
+      @include('partials.langues.selecteur')
+      <button type="button" data-callback class="hidden h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:bg-brand-deep lg:inline-flex"><i class="ico text-[18px]" data-icon="phone"></i><span data-i18n="cta.callback">{{ __('Être rappelé') }}</span></button>
+      <button id="menuBtn" type="button" class="grid h-11 w-11 place-items-center rounded-full bg-brand text-xl text-white shadow-[0_6px_16px_rgb(30_83_71/.3)] lg:hidden" aria-label="{{ __('Menu') }}" aria-expanded="false" aria-controls="mobileMenu"><i class="ico" data-icon="menu"></i></button>
     </div>
   </div>
 </header>
-  <div id="mobileMenu" hidden class="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-white lg:hidden">
+  <div id="mobileMenu" hidden class="fixed inset-x-0 bottom-0 top-[64px] z-40 overflow-y-auto bg-white lg:hidden">
     <nav class="wrap pb-28 pt-2" aria-label="{{ __('Navigation mobile') }}">@include('partials.menus.principal-mobile', ['liens' => $liensMenu])
-      <div class="mt-5 flex items-center justify-between"><a href="{{ url('/demande') }}#suivi" class="flex items-center gap-2 text-[15px] font-semibold text-brand"><i class="ico " data-icon="file-search"></i><span data-i18n="act.track">{{ __('Suivre ma demande') }}</span></a>@include('partials.langues.selecteur')</div>
+      <div class="mt-5 flex items-center justify-between"><a href="{{ url('/demande') }}#suivi" class="flex items-center gap-2 text-[15px] font-semibold text-brand"><i class="ico" data-icon="clipboard-check"></i><span data-i18n="act.track">{{ __('Suivre ma demande') }}</span></a><button type="button" data-callback class="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-[14px] font-semibold text-white"><i class="ico" data-icon="phone"></i>{{ __('Être rappelé') }}</button></div>
     </nav>
   </div>

@@ -67,6 +67,7 @@ class DonneesSite
                 'email' => $p->email_contact, 'email_clients' => $p->email_clients,
                 'horaires' => $p->horairesLongs(), 'horaires_court' => $p->horairesCourts(),
                 'siege' => $p->adresse_siege, 'facebook' => $p->facebook,
+                'statut' => StatutAgence::maintenant($p)[1],
             ],
             'agences' => $this->agences()->map->pourScript()->values()->all(),
             'villes' => array_keys($this->villes()),

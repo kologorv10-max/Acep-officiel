@@ -77,7 +77,7 @@ class FormulairesTest extends TestCase
         $this->get('/contact')->assertOk()
             ->assertSee('action="'.route('formulaires.contact').'"', false)->assertSee('action="'.route('formulaires.signalement').'"', false);
         $this->get('/recrutements')->assertOk()->assertSee('action="'.route('formulaires.candidature').'"', false);
-        $this->get('/produits/credit-tpe')->assertOk()->assertSee('<form id="cb-inline" method="post"', false);
+        $this->get('/produits/credit-tpe')->assertOk()->assertSee('<form id="cb-drawer" method="post"', false);
 
         // Plus aucune note de démonstration ni promesse de SMS
         foreach (['/', '/demande', '/contact', '/recrutements', '/produits/credit-tpe'] as $page) {

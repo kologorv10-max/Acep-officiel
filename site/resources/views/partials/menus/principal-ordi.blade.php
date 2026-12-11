@@ -1,8 +1,8 @@
 {{-- Menu principal de l'en-tête, ordinateur (Apparence › Menus, emplacement « principal ») ; balisage de la maquette v2. $liens : Menu::liens() ; $lienMenu : classes du lien (actif ou non). --}}
-<ul class="flex items-center text-[14px] font-medium">
+<ul class="flex items-center text-[15px]">
 @foreach ($liens as $lien)
 @if ($lien['enfants'])
-<li class="dd relative"><a href="{{ $lien['url'] }}" class="relative flex items-center gap-1 whitespace-nowrap px-3 py-2 {{ $lienMenu($lien['rubrique'] ?: '-') }}" @if ($lien['rubrique'] !== '' && $rubrique === $lien['rubrique']) aria-current="page" @endif aria-haspopup="true" @if ($lien['externe']) target="_blank" rel="noopener" @endif><span @if ($lien['cle']) data-i18n="{{ $lien['cle'] }}" @endif>{!! $lien['libelle'] !!}</span><i class="ico text-[12px] opacity-60" data-icon="chevron-down"></i></a>
+<li class="dd relative"><a href="{{ $lien['url'] }}" class="relative flex items-center gap-1 whitespace-nowrap px-3 py-2 {{ $lienMenu($lien['rubrique'] ?: '-') }}" @if ($lien['rubrique'] !== '' && $rubrique === $lien['rubrique']) aria-current="page" @endif aria-haspopup="true" @if ($lien['externe']) target="_blank" rel="noopener" @endif><span @if ($lien['cle']) data-i18n="{{ $lien['cle'] }}" @endif>{!! $lien['libelle'] !!}</span><i class="ico text-[14px] opacity-50" data-icon="chevron-down"></i></a>
 <div class="dd-menu absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3"><ul class="w-[320px] rounded-3xl bg-white p-2 shadow-pop">
 @foreach ($lien['enfants'] as $enfant)
 @if ($enfant['type'] === 'fiches')

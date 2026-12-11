@@ -212,7 +212,7 @@ import { P, svg } from './icones.js';
   });
 
   /* ---------------- Simulateur de crédit (EX 4.5.1) ---------------- */
-  const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); };
+  const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
   const initCredit = () => $$('[data-sim="credit"]').forEach(box => {
     const rate = (+box.dataset.rate || D.creditRate || 2) / 100;
     const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? +c.value : 0; };
@@ -226,8 +226,12 @@ import { P, svg } from './icones.js';
       $$('[data-pick]', box).forEach(b => { const on = +b.dataset.value === get(b.dataset.pick); b.setAttribute('aria-pressed', on); (b.dataset.on || 'bg-brand text-white').split(' ').forEach(c => b.classList.toggle(c, on)); (b.dataset.off || 'bg-mint-soft text-brand').split(' ').forEach(c => b.classList.toggle(c, !on)); });
       const t = $('[data-amort]', box);
       if (t) { let cap = a, rows = ''; for (let k = 1; k <= m; k++) { const it = cap * rate, pr = mens - it; cap = Math.max(0, cap - pr); rows += `<tr class="border-t border-black/5"><td class="py-2 pr-3">${k}</td><td class="py-2 pr-3 text-right">${fmt(mens)}</td><td class="py-2 pr-3 text-right">${fmt(pr)}</td><td class="py-2 pr-3 text-right">${fmt(it)}</td><td class="py-2 text-right">${fmt(cap)}</td></tr>`; } t.innerHTML = rows; }
+      // Activité choisie dans le simulateur : reprise par le formulaire « Être rappelé »
+      const act = $('[data-activite]', box); if (act) $$('[data-callback-activite]', box).forEach(x => { x.dataset.callback = act.value; });
       const link = $$('[data-sim-link]', box); link.forEach(l => { const u = new URL(l.getAttribute('href'), location.href); u.searchParams.set('montant', a); u.searchParams.set('duree', m); l.href = u.pathname + u.search + u.hash; });
     };
+    // Deux listes « Activité » (ordinateur, téléphone) : la valeur choisie dans l'une passe à l'autre
+    box.addEventListener('change', e => { if (e.target.matches('[data-activite]')) $$('[data-activite]', box).forEach(x => { x.value = e.target.value; }); }, true);
     box.addEventListener('input', render); box.addEventListener('change', render);
     box.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const f = $(`[name="${b.dataset.pick}"]`, box); if (f) { f.value = b.dataset.value; render(); } });
     render();
@@ -287,12 +291,19 @@ import { P, svg } from './icones.js';
       if (tpl === 'tile') return `<button type="button" data-ag="${a.id}" class="group w-full rounded-2xl p-4 text-left transition ${on ? 'bg-brand text-white shadow-pop' : 'bg-white text-ink shadow-card hover:-translate-y-0.5'}"><span class="block text-[11px] ${on ? 'text-mint' : 'text-muted'}">${esc(a.ville)}</span><span class="mt-1 block text-[15px] font-semibold">${esc(a.nom)}${a.siege ? ' · ' + traduire('Siège') : ''}</span>${S.dist[a.id] ? `<span class="mt-1 block text-[11px] ${on ? 'text-mint-soft' : 'text-brand'}">${S.dist[a.id].toFixed(1)} km</span>` : ''}</button>`;
       return `<button type="button" data-ag="${a.id}" class="flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${on ? 'border-brand bg-mint-soft' : 'border-black/[.07] bg-white hover:border-brand/40'}"><span><span class="block text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}</span><span class="mt-0.5 block text-[12px] text-muted">${esc(a.ville)} · ${esc(a.adresse)}</span></span><span class="flex shrink-0 flex-col items-end gap-1">${a.siege ? `<span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">${traduire('Siège')}</span>` : ''}${S.dist[a.id] ? `<span class="text-[11px] font-medium text-brand">${S.dist[a.id].toFixed(1)} km</span>` : ''}</span></button>`;
     };
+    // Présentation « ville » (accueil, maquette définitive) : une ligne par ville, ouverte = ses agences
+    const villes = () => (D.villes || []).map(v => {
+      const ags = shown().filter(a => a.ville === v); if (!ags.length) return '';
+      const open = S.city === v, noms = ags.map(a => esc(a.nom) + (a.siege ? ' (' + traduire('siège') + ')' : '')).join(', ');
+      return `<div class="border-b border-white/15"><button type="button" data-ag-ville="${esc(v)}" aria-expanded="${open}" class="flex w-full items-center justify-between gap-4 py-4 text-left"><span><span class="block text-[17px] font-semibold text-white">${esc(v)}</span><span class="mt-1 block text-[13px] leading-snug text-white/75">${ags.length > 1 ? traduire(':n agences', { n: ags.length }) : traduire('1 agence')}${ags.length > 1 || open ? ' · ' + noms : ''}</span></span><i class="ico shrink-0 text-[18px] text-mint transition-transform ${open ? 'rotate-180' : ''}" data-icon="chevron-down"></i></button>${open ? `<div class="flex flex-wrap gap-2 pb-4">${ags.map(a => `<button type="button" data-ag="${a.id}" aria-pressed="${a.id === S.sel}" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition ${a.id === S.sel ? 'bg-mint text-brand-deep' : 'bg-white/10 text-white hover:bg-white/20'}">${esc(a.nom)}</button>`).join('')}</div>` : ''}</div>`;
+    }).join('');
     const render = (fly = true) => {
       const list = shown();
       if (list.length && !list.some(a => a.id === S.sel)) S.sel = list[0].id;
       const sel = A.find(a => a.id === S.sel);
       if (cityEl) cityEl.innerHTML = ['all', ...(D.villes || [])].map(c => { const on = c === S.city, n = c === 'all' ? A.length : A.filter(a => a.ville === c).length; return `<button type="button" data-city="${esc(c)}" aria-pressed="${on}" class="min-h-[40px] rounded-full px-4 text-[13px] font-medium transition ${on ? 'bg-brand text-white' : 'bg-mint-soft text-brand hover:bg-mint/40'}">${c === 'all' ? traduire('Toutes') : esc(c)} <span class="opacity-70">(${n})</span></button>`; }).join('');
-      if (listEl) listEl.innerHTML = list.length ? list.map(item).join('') : `<p class="rounded-2xl bg-cream p-5 text-[14px]">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
+      if (listEl && tpl === 'ville') listEl.innerHTML = list.length ? villes() : `<p class="py-4 text-[14px] text-white/80">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
+      else if (listEl) listEl.innerHTML = list.length ? list.map(item).join('') : `<p class="rounded-2xl bg-cream p-5 text-[14px]">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
       if (cardEl && sel) cardEl.innerHTML = card(sel);
       if (countEl) countEl.textContent = list.length;
       renderIcons(root);
@@ -303,6 +314,7 @@ import { P, svg } from './icones.js';
     };
     root.addEventListener('click', e => {
       const c = e.target.closest('[data-city]'); if (c) { S.city = c.dataset.city; S.picked = false; render(); }
+      const v = e.target.closest('[data-ag-ville]'); if (v) { S.city = S.city === v.dataset.agVille ? 'all' : v.dataset.agVille; S.picked = false; render(); }
       const a = e.target.closest('[data-ag]'); if (a) { S.sel = a.dataset.ag; S.picked = true; render(); const m = markers[S.sel]; if (m && map) m.openPopup(); }
       const n = e.target.closest('[data-ag-near]'); if (n) {
         const status = $('[data-ag-status]', root);
@@ -345,7 +357,7 @@ import { P, svg } from './icones.js';
         map._fondsAcep = fonds;
         // Épingle ACEP dès la création : l'icône par défaut de Leaflet cherchait parfois ses images à la racine du site
         // (/marker-icon.png, 404) quand la feuille de Leaflet n'était pas encore appliquée (constaté le 09/12/2026)
-        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: traduire('Agence :nom', { nom: a.nom }), keyboard: true }).bindPopup(`<strong>${esc(traduire('Agence :nom', { nom: a.nom }))}</strong><br>${esc(a.ville)}<br><a href="${dirs(a)}" target="_blank" rel="noopener">${traduire('Itinéraire')}</a>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
+        A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: traduire('Agence :nom', { nom: a.nom }), keyboard: true }).bindPopup(`<div class="acep-bulle"><p class="text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}${a.siege ? ' · ' + traduire('Siège') : ''}</p><p class="mt-1 text-[12px] text-muted">${esc(a.adresse)}</p>${C.statut ? `<p class="mt-2 inline-block rounded-full bg-mint-soft px-2.5 py-1 text-[11px] font-medium text-brand">${esc(C.statut)}</p>` : ''}<p class="mt-3 flex gap-2"><a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-[12px] font-semibold !text-white">${traduire('Itinéraire')}</a><a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex items-center gap-1.5 rounded-full bg-mint-soft px-3.5 py-2 text-[12px] font-semibold !text-brand">${traduire('Appeler')}</a></p></div>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
       } else mapEl.innerHTML = `<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">${traduire('Carte interactive indisponible hors connexion.')}</div>`;
     }
     render();
@@ -432,6 +444,16 @@ import { P, svg } from './icones.js';
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initImgs(); renderIcons(); };
+  // Pastilles « Mon activité » (page Crédit) : l'activité choisie passe au simulateur et aux boutons « Être rappelé »
+  const initActivites = () => {
+    const chips = $$('[data-choix-activite]'); if (!chips.length) return;
+    chips.forEach(c => c.addEventListener('click', () => {
+      chips.forEach(x => { const on = x === c; x.setAttribute('aria-pressed', on); ['bg-brand', 'text-white'].forEach(k => x.classList.toggle(k, on)); ['bg-white', 'text-ink'].forEach(k => x.classList.toggle(k, !on)); });
+      const v = c.dataset.choixActivite;
+      $$('[data-callback-activite]').forEach(b => { b.dataset.callback = v; });
+      $$('[data-activite]').forEach(sel => { if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+    }));
+  };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

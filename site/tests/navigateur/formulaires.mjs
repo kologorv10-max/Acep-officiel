@@ -78,10 +78,13 @@ await att(400);
 await remplir('cb-drawer', { nom: NOM, telephone: TEL, activite: 'commerce', agence: '*', email: 'essai@exemple.bf' });
 numeros.rappel = await envoyer('cb-drawer', 'rappel', 'ACEP', 'Être rappelé (tiroir)');
 
-// « Être rappelé » en bas d'une fiche produit
+// « Être rappelé » depuis le bandeau d'une fiche produit (maquette définitive : le tiroir, activité de la fiche cochée)
 await aller('/produits/credit-tpe');
-await remplir('cb-inline', { nom: NOM, telephone: TEL, activite: 'artisanat', agence: '*' });
-numeros.rappelFiche = await envoyer('cb-inline', 'rappel', 'ACEP', 'Être rappelé (fiche Crédit TPE)');
+await p.evaluate(() => document.querySelector('section [data-callback="commerce"]').click());
+await att(400);
+verifier(await p.evaluate(() => document.querySelector('#cb-drawer input[name="activite"]:checked')?.value) === 'commerce', 'Tiroir ouvert depuis la fiche : activité de la fiche cochée');
+await remplir('cb-drawer', { nom: NOM, telephone: TEL, activite: 'artisanat', agence: '*' });
+numeros.rappelFiche = await envoyer('cb-drawer', 'rappel', 'ACEP', 'Être rappelé (fiche Crédit TPE)');
 
 // 2. Demande de crédit avec pièce jointe
 await aller('/demande?produit=Cr%C3%A9dit%20TPE&montant=2500000&duree=24');

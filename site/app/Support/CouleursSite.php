@@ -6,7 +6,7 @@ use App\Settings\ParametresSite;
 
 /**
  * Couleurs du site modifiables (Réglages › Paramètres du site › Couleurs, comme les « couleurs globales » d'Elementor) :
- * une couleur principale (vert ACEP, #02564A) et une secondaire (turquoise, #4FC9C0) ; vides = charte ACEP.
+ * une couleur principale (vert, #1E5347) et une secondaire (turquoise, #64CAB8) de la maquette définitive ; vides = ces couleurs.
  *
  * css() redéfinit les jetons de Tailwind (--color-brand…, resources/css/app.css) et les variables de la maquette
  * (--brand…, maquette.css), nuances tirées par color-mix() ; rien n'est écrit avec la charte (rendu identique).
@@ -15,9 +15,9 @@ use App\Settings\ParametresSite;
  */
 class CouleursSite
 {
-    public const PRINCIPALE = '#02564A';
+    public const PRINCIPALE = '#1E5347';
 
-    public const SECONDAIRE = '#4FC9C0';
+    public const SECONDAIRE = '#64CAB8';
 
     /** Couleurs proposées dans l'éditeur visuel : valeur CSS => libellé (variables : elles suivent les Réglages). */
     public const PALETTE = [

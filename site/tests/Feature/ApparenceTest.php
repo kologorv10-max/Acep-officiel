@@ -254,7 +254,7 @@ class ApparenceTest extends TestCase
         $this->assertSame('#FFD400', app(ParametresSite::class)->refresh()->couleur_principale);
 
         Livewire::test(ParametresDuSite::class)
-            ->fillForm(['couleur_principale' => '#02564a', 'couleur_secondaire' => '#F2B705'])
+            ->fillForm(['couleur_principale' => '#1e5347', 'couleur_secondaire' => '#F2B705'])
             ->call('save')
             ->assertHasNoFormErrors();
         $parametres = app(ParametresSite::class)->refresh();

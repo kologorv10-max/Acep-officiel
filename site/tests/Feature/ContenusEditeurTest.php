@@ -71,10 +71,10 @@ class ContenusEditeurTest extends TestCase
             $this->assertSame($avant[$chemin], $this->texte($chemin), $chemin);
         }
 
-        // Corps d'une fiche : simulateur et « Être rappelé » en blocs, coordonnées en jetons, ni Blade ni formulaire
+        // Corps d'une fiche : simulateur en bloc (le tiroir « Être rappelé » remplace le formulaire du bas, maquette définitive), coordonnées en jetons, ni Blade ni formulaire
         $fiche = Produit::where('slug', 'credit-tpe')->first();
         $this->assertStringContainsString('data-acep-bloc="simulateur-fiche" data-produit="credit-tpe"', $fiche->contenu);
-        $this->assertStringContainsString('data-acep-bloc="rappel"', $fiche->contenu);
+        $this->assertStringNotContainsString('data-acep-bloc="rappel"', $fiche->contenu);
         $this->assertStringContainsString('{telephone}', $fiche->contenu);
         foreach (['{{', '@bloc', '<form', '<input', '<!--', app(ParametresSite::class)->telephone] as $interdit) {
             $this->assertStringNotContainsString($interdit, $fiche->contenu, $interdit);

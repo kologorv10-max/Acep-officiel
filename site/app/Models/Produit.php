@@ -65,6 +65,36 @@ class Produit extends Model
         return url('/produits/'.$this->slug);
     }
 
+    /**
+     * Pictogrammes illustrés de la maquette définitive (public/images/pictos) qui remplacent une icône au trait dans
+     * les fiches ; icône sans pictogramme : icône au trait (picto() renvoie null).
+     */
+    public const PICTOS = [
+        'store' => 'marche', 'users' => 'partenariat', 'scissors' => 'couture', 'utensils' => 'restauration',
+        'truck' => 'livraison', 'shopping-bag' => 'boutique', 'wrench' => 'menuiserie', 'coins' => 'argent',
+        'id-card' => 'piece-identite', 'map-pin' => 'agence', 'calendar' => 'echeancier', 'wallet' => 'epargne',
+        'building' => 'boutique', 'landmark' => 'agence', 'briefcase' => 'boutique', 'file-text' => 'contrat',
+        'pen-line' => 'contrat', 'shield-check' => 'securite', 'hourglass' => 'echeancier', 'clock' => 'echeancier',
+        'home' => 'justificatif-domicile', 'smartphone' => 'sms', 'bell' => 'sms', 'message-square' => 'sms',
+        'send' => 'courrier', 'trending-up' => 'menuiserie', 'target' => 'epargne', 'graduation-cap' => 'epargne',
+        'user' => 'photo', 'search' => 'suivi',
+    ];
+
+    public static function picto(string $valeur): ?string
+    {
+        $nom = self::PICTOS[explode('|', $valeur, 2)[0]] ?? null;
+
+        return $nom ? asset('images/pictos/'.$nom.'.webp') : null;
+    }
+
+    /** Pictogramme illustré s'il existe, sinon l'icône au trait. */
+    public static function pictoHtml(string $valeur, string $classe = 'h-10 w-10'): string
+    {
+        $src = self::picto($valeur);
+
+        return $src ? '<img src="'.e($src).'" alt="" class="'.e($classe).' object-contain" loading="lazy">' : self::iconeHtml($valeur);
+    }
+
     /** Icône « nom|classes » de la maquette (dessinée par le script du site). */
     public static function iconeHtml(string $valeur): string
     {

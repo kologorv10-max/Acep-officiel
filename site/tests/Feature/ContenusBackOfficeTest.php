@@ -76,7 +76,7 @@ class ContenusBackOfficeTest extends TestCase
     {
         Agence::where('slug', 'pissy')->update(['publie' => false]);
         $this->get('/agences')->assertDontSee('"id":"pissy"', false);
-        $this->get('/')->assertSee('10 agences');
+        $this->get('/')->assertSee('10 <span class="hidden md:inline">agences</span>', false);
     }
 
     public function test_une_question_creee_au_back_office_apparait_sur_la_faq(): void
