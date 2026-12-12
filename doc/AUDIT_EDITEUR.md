@@ -1,0 +1,252 @@
+# Audit de l'éditeur visuel (GrapesJS) comparé à Elementor
+
+Projet acep-officiel, 12/12/2026. Phase 1 : état des lieux avant tout changement.
+
+## Ce qui a été lu
+
+- **Script de l'éditeur**, `site/resources/js/editeur-pages/` (environ 1 050 lignes) :
+  - `index.js` : initialisation, types d'éléments, ajout au clic, recherche, enregistrement, raccourci Ctrl+S, enregistrement automatique ;
+  - `blocs.js` : 16 blocs, en 7 familles ;
+  - `proprietes.js` : réglages de style (couleurs, typographie, espacements, bordures) ;
+  - `couleurs.js` : contrôle de la lisibilité ;
+  - `dynamiques.js` : 18 blocs reliés aux données, éléments modifiables un à un ;
+  - `modeles.js` : sections modèles ;
+  - `entete.js` : en-tête des actualités et des fiches modifiable sur place.
+- **Vue plein écran** `site/resources/views/filament/pages-site/editeur.blade.php` : barre du haut, onglets Blocs / Réglages / Calques.
+- **Pages Filament** `EditeurPage` (pages) et `EditeurContenu` (actualités, fiches) : configuration, Historique.
+- **Côté serveur** :
+  - `PageSiteResource` : réglages de la page ;
+  - `NettoyageHtml` : sécurité du HTML enregistré ;
+  - `VerificationPage` : contrôles avant publication ;
+  - `BlocsDynamiques`, `EditionBlocs` ;
+  - médiathèque `ImageSite` ;
+  - affichage public `pages-site/show`.
+- **Contrôle navigateur** `tests/navigateur/editeur.mjs`.
+
+**Socle déjà en place :**
+- GrapesJS 0.22.16, en français ;
+- éditeur en plein écran à la façon d'Elementor ;
+- enregistrement du projet JSON et du HTML/CSS par une route JSON, contenu nettoyé côté serveur ;
+- brouillon et publication, versions, vérification avant publication, enregistrement automatique chaque minute ;
+- envoi des images sur le serveur (médiathèque WebP) ;
+- blocs reliés aux données du site.
+
+**Contraintes du projet à garder :**
+- **Charte ACEP** : police Poppins, couleurs de la charte modifiables dans les Réglages.
+- **Classes Tailwind compilées à l'avance** : un bloc ne peut utiliser que des classes présentes dans le code source.
+- **Sécurité** : `NettoyageHtml` retire `script`, `iframe`, `form`, `style` et les attributs `on…`. Aucun code ne peut être injecté depuis l'éditeur.
+- **Accessibilité** : textes alternatifs, contrastes.
+
+Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écarté volontairement (proposé, à confirmer).
+
+## 1. Barre supérieure
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Retour au tableau de bord | lien de la barre | ✅ | `editeur.blade.php` | — | — |
+| Préférences (thème, largeur du panneau) | Panels + CSS | ❌ | `editeur.blade.php` | Menu « ☰ » : largeur du panneau, panneau sombre | P3 |
+| Liste des raccourcis clavier | Modal | ❌ | — | Fenêtre « Raccourcis » (Ctrl+?) | P2 |
+| Bouton « + » vers la bibliothèque | Commands | ⚠️ | `editeur.blade.php` | L'onglet Blocs existe ; ajouter un « + » qui l'ouvre et place le curseur dans la recherche | P3 |
+| Paramètres du site globaux | page Filament à part | ⚠️ | `ParametresDuSite`, `CouleursSite` | Couleurs globales : ✅ (deux couleurs, nuances, lisibilité). Manquent : un accès depuis l'éditeur, les tailles des titres H1–H6 et du texte, le style des boutons, la largeur du contenu. Logo, favicon et police : charte fixe (voir décisions) | P2 |
+| Navigateur / structure | LayerManager | ⚠️ | `index.js` | Sélection, glisser-déposer et renommage par double-clic : natifs. L'œil masque dans l'éditeur seulement. Manquent : **verrouillage**, noms lisibles (« Section : titre »), raccourci Ctrl+I | P2 |
+| Historique : annuler / rétablir | UndoManager | ✅ | `index.js`, vue | — | — |
+| Historique : liste des actions | UndoManager | ❌ | — | Liste des dernières actions dans l'onglet Historique | P3 |
+| Révisions restaurables | `PageSiteVersion` | ⚠️ | `EditeurPage::getHeaderActions` | Seules les versions **publiées** sont gardées (30 par langue). Garder aussi des points de brouillon datés et afficher leur auteur | P2 |
+| Recherche rapide (Finder) | Modal + Commands | ❌ | — | Ctrl+E : aller à une page, une section modèle, un réglage | P3 |
+| Paramètres de la page | formulaire Filament | ⚠️ | `PageSiteResource` | Titre, adresse, description, visibilité et date : ✅, mais sur un autre écran (on quitte l'éditeur). Manquent : panneau **dans l'éditeur**, titre pour les moteurs distinct du titre, mise en page (pleine largeur, sans en-tête ni pied), fond de page | P2 |
+| Sélecteur d'appareil | DeviceManager | ✅ | `index.js` | Ordinateur, tablette (820 px), téléphone (390 px). Largeurs personnalisées : ❌ | P3 |
+| Aperçu dans un nouvel onglet | lien | ✅ | `EditeurPage::barreEditeur` | — | — |
+| Enregistrer / Publier | Commands | ✅ | `index.js` | Le menu « Enregistrer comme modèle de page » manque (voir §5) | P2 |
+| Indicateur de modifications non enregistrées | `getDirtyCount` | ⚠️ | `index.js` | Seule l'heure « Enregistré à… » s'affiche : ajouter une pastille « Modifications non enregistrées » | **P1** |
+| Alerte en quittant sans enregistrer | `beforeunload` | ✅ | `index.js` | — | — |
+
+## 2. Bibliothèque de widgets (onglet Blocs)
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Recherche des widgets | BlockManager | ✅ | `index.js` | — | — |
+| Catégories repliables, icône et libellé, glisser ou cliquer | BlockManager | ✅ | `blocs.js`, `index.js` | — | — |
+| Conteneur réglable (direction, alignement, justification, retour à la ligne, espacement) | type + traits | ❌ | `blocs.js` | Bloc « Conteneur » à réglages fermés (classes Tailwind prévues) | **P1** |
+| Colonnes / grille (1 à 4, ou 1/3 + 2/3) | blocs | ⚠️ | `blocs.js` | Seul « Deux colonnes de texte » existe. Ajouter des colonnes vides 2, 3 et 4, et 1/3 + 2/3, où l'on dépose des blocs | **P1** |
+| Conteneurs imbriqués | natif | ⚠️ | — | Possible, mais rien n'indique où déposer : zones vides en pointillés « Déposez un bloc ici » | **P1** |
+| Titre H1 à H6 | trait | ⚠️ | `blocs.js` | Blocs h2 et h3 seulement : réglage « Niveau du titre » (H1–H4, c'est-à-dire le type de texte) | **P1** |
+| Texte riche | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien. Souligné retiré exprès ; listes absentes | P2 |
+| Image | type `image` + médiathèque | ✅ | — | — | — |
+| Bouton | bloc | ⚠️ | `blocs.js` | Deux blocs (vert, turquoise) : un seul bloc avec un réglage « Style » (plein, turquoise, contour, blanc) | **P1** |
+| Vidéo (YouTube, Vimeo, fichier) | bloc de données | ❌ | — | Les iframes sont retirées par la sécurité : bloc **Vidéo** relié à une adresse YouTube ou Vimeo, rendu par le serveur (`youtube-nocookie`) | **P1** |
+| Icône | type `acep-icone` | ⚠️ | `index.js` | Le type existe (choix dans la liste des icônes du site), mais il n'y a pas de bloc seul | P2 |
+| Séparateur, espaceur | blocs | ❌ | `blocs.js` | Deux blocs simples, avec réglage de hauteur et de style | P2 |
+| Liste d'icônes | bloc | ⚠️ | `blocs.js` | Liste à coches : rendre l'icône de chaque ligne réglable | P2 |
+| Galerie d'images | bloc + script du site | ❌ | — | Bloc galerie (photos de la médiathèque, défilement) | P2 |
+| Carrousel / slider | bloc + script | ❌ | — | Le carrousel de l'accueil n'est pas un bloc libre : bloc « Carrousel de photos » | P2 |
+| Onglets | bloc + `site.js` (`data-tabs`) | ❌ | — | Bloc « Onglets » sur le script du site déjà présent | P3 |
+| Accordéon / bascule | bloc | ✅ | `blocs.js` | — | — |
+| Compteur | bloc de données « Chiffres clés » | ⚠️ | `BlocsDynamiques` | Compteur libre animé | P3 |
+| Barre de progression | — | ❌ | — | Peu utile pour ce site | P3 |
+| Témoignage | bloc | ❌ | — | Bloc « Témoignage » (photo, citation, nom) | P2 |
+| Carte | bloc « Carte des agences » | ✅ | `BlocsDynamiques` | Carte Google Maps libre : 🚫, la carte des agences suffit | — |
+| Boîte d'icône | bloc « Trois cartes avec icône » | ⚠️ | `blocs.js` | Boîte d'icône seule, à poser dans une colonne | P2 |
+| Boîte d'image | — | ❌ | — | Bloc « Carte avec image » | P2 |
+| Notation par étoiles, alerte, compte à rebours | — | ❌ | — | Peu utiles ici. Alerte = encadré d'information | P3 |
+| Icônes des réseaux sociaux | bloc de données | ❌ | — | Liens tirés des Réglages (Facebook, LinkedIn, WhatsApp) | P2 |
+| Partage sur les réseaux sociaux | — | ❌ | — | Liens de partage simples, sans script tiers | P3 |
+| HTML ou code personnalisé, embed | — | 🚫 | `NettoyageHtml` | Écarté : faille de sécurité (scripts) et données envoyées à des tiers. Seuls les embeds sûrs sont prévus (vidéo) | — |
+| Formulaire | blocs fixes | ⚠️ | `BlocsDynamiques` | Formulaires prêts à l'emploi : demande, contact, signalement, candidature, rappel (traitement, RGPD, anti-robot). Un **constructeur de formulaires libre** est à décider | Décision |
+| Tableau de prix | — | 🚫 | — | ACEP ne publie aucun tarif ni taux de crédit | — |
+| Appel à l'action | bloc | ✅ | `blocs.js` | — | — |
+| Menu de navigation, logo | Apparence › Menus | 🚫 | — | En-tête et pied de page communs à tout le site, gérés dans Apparence › Menus et Réglages | — |
+| Fil d'Ariane, titre de la page | bandeau des pages | ⚠️ | `partials/bandeau` | Bloc « Bandeau de page » présent ; fil d'Ariane automatique à ajouter | P3 |
+| Listes de publications ou de produits | blocs de données | ✅ | `dynamiques.js` | Produits, actualités, agences, FAQ, documents, offres, simulateurs… (18 blocs) | — |
+| Widgets globaux (modifiés partout) | type « section partagée » | ❌ | `modeles.js` | Les sections modèles posent une **copie**. Ajouter l'option « Partagée » : un repère dans la page, une seule source modifiée partout | P2 |
+
+## 3. Réglages de l'élément sélectionné
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Trois onglets Contenu / Style / Avancé | Traits + StyleManager | ⚠️ | vue, `index.js` | Un seul onglet « Réglages » où tout est empilé : le partager en **Contenu, Style, Avancé** | **P1** |
+| Contenu : lien, nouvel onglet | traits | ✅ | `index.js` | Ajouter « nofollow » et une liste des pages du site (au lieu de taper l'adresse) | P2 |
+| Contenu : image (changer, texte alternatif) | traits + AssetManager | ⚠️ | `index.js` | Texte alternatif : ✅ ; changer d'image se fait par double-clic. Ajouter un bouton « Changer l'image » | P2 |
+| Contenu : options des widgets de données | traits | ✅ | `dynamiques.js` | — | — |
+| Style : typographie | StyleManager | ⚠️ | `proprietes.js` | Taille, graisse, interligne et casse : ✅. Ajouter l'espacement des lettres et la décoration. Police : charte (voir décisions) | P2 |
+| Style : couleurs (globales et libres) | type `acep-couleur` | ✅ | `proprietes.js`, `couleurs.js` | Pastilles des couleurs du site, couleur libre, « Par défaut », contrôle de lisibilité | — |
+| Style : arrière-plan (dégradé, image, superposition) | StyleManager | ⚠️ | `proprietes.js` | Couleur seule : ajouter image de fond (médiathèque), position, taille, superposition et dégradé | P2 |
+| Style : bordures et coins | StyleManager | ✅ | `proprietes.js` | — | — |
+| Style : ombres | StyleManager | ❌ | — | Liste d'ombres prêtes (aucune, légère, carte, marquée) | P2 |
+| Style : opacité, filtres | StyleManager | ❌ | — | — | P3 |
+| États normal / survol / actif | SelectorManager (états) | ❌ | — | Sélecteur d'état au-dessus des styles (Normal, Survol) | P2 |
+| Avancé : marges et espacements internes | StyleManager | ⚠️ | `proprietes.js` | Présents (dans l'onglet Style). Ajouter le lien des 4 côtés et les unités px, %, em, rem, vw | P2 |
+| Avancé : largeur, hauteur max | StyleManager | ❌ | — | Largeur, largeur max, hauteur min | **P1** |
+| Avancé : position, z-index | StyleManager | ❌ | — | Risque de casser la mise en page ; proposé en P3 | P3 |
+| Avancé : animations d'entrée, effets au survol | classes + `site.js` | ❌ | — | Liste d'animations (apparition en fondu, en glissant), qui respectent « réduire les animations » | P2 |
+| Avancé : masquer sur ordinateur, tablette ou téléphone | classes Tailwind | ❌ | — | Trois cases « Masquer sur… », visibles en transparence dans l'éditeur | **P1** |
+| Avancé : ancre, classes, attributs | traits | ⚠️ | `index.js` | Ancre (id) des sections : ✅. Classes et attributs : réservés au technique (P3) | P3 |
+| CSS personnalisé de l'élément | — | 🚫 | — | Écarté pour les utilisateurs non techniques. Possible pour le rôle « technique » seulement (décision) | Décision |
+| Valeur différente par appareil, avec l'icône d'appareil | DeviceManager + media | ⚠️ | `index.js` | GrapesJS écrit déjà le style pour l'appareil affiché, mais **rien ne le signale** : icône d'appareil à côté des réglages, et valeur « héritée » montrée | **P1** |
+| Réinitialiser un réglage | StyleManager (effacer) | ⚠️ | `proprietes.js` | « Par défaut » existe pour les couleurs ; effacement natif à rendre visible et traduit partout | P2 |
+| Masquer le panneau (agrandir la page) | Commands | ❌ | vue | Bouton et raccourci Ctrl+P | P2 |
+
+## 4. Canevas
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| « + » entre les sections, choix d'une structure | outil de canevas | ❌ | — | Bouton « + » sous la section survolée : choix entre 1, 2, 3 et 4 colonnes ou une section modèle | P2 |
+| Bouton « bibliothèque de modèles » sur la page | Modal | ❌ | — | Avec la bibliothèque (§5) | P3 |
+| Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `modeles.js` | Infobulles à traduire et vérifier | P2 |
+| Menu clic droit | événements + Modal | ❌ | — | Copier, coller, coller le style, réinitialiser le style, dupliquer, enregistrer comme modèle, voir dans Calques, supprimer | P2 |
+| Édition directe du texte | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien : ✅. Ajouter les listes ; couleur et alignement restent dans le panneau | P2 |
+| Repères pendant le glisser-déposer | natif | ✅ | — | — | — |
+| Redimensionnement à la souris | `resizable` | ❌ | — | Seulement les images et la largeur des colonnes, si le résultat reste propre | P3 |
+| Copier-coller entre pages | presse-papiers interne | ❌ | — | Presse-papiers gardé dans le navigateur (`localStorage`) | P3 |
+
+## 5. Bibliothèque de modèles
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Fenêtre Blocs / Pages / Mes modèles | Modal | ❌ | — | Fenêtre « Modèles » à trois onglets | P2 |
+| Sections prêtes à l'emploi | blocs « Sections ACEP » | ⚠️ | `blocs.js` | 4 sections (bandeau, trois cartes, appel à l'action, accordéon) : ajouter héros, chiffres, témoignages, contact, étapes… | P2 |
+| Pages complètes | — | ❌ | — | Modèles de page (présentation, campagne, appel d'offres, événement) au choix à la création | P2 |
+| Mes modèles : enregistrer une section | `SectionModele` | ✅ | `modeles.js` | Icône signet de la section | — |
+| Enregistrer une page comme modèle | — | ❌ | — | « Enregistrer comme modèle de page » dans le menu de Publier | P2 |
+| Aperçu avant insertion | Modal | ❌ | — | Vignette (capture) ou aperçu dans la fenêtre | P3 |
+| Renommer, supprimer | écran Sections modèles | ✅ | Filament | — | — |
+| Importer, exporter (JSON) | — | ❌ | — | Export et import d'une section ou d'une page | P3 |
+
+## 6. Médiathèque
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Envoi vers le serveur (pas en base64) | AssetManager `upload` | ✅ | `index.js`, `ImageSiteController` | WebP 1 600 et 800 px | — |
+| Grille d'aperçus | AssetManager | ✅ | — | — | — |
+| Recherche dans la fenêtre | AssetManager (personnalisé) | ❌ | — | Champ de recherche (nom, description) | P2 |
+| Suppression | écran Médias | ⚠️ | Filament | Dans le back office seulement ; voulu (on vérifie les pages qui l'utilisent) | — |
+| Texte alternatif | description de l'image | ✅ | `index.js` | Repris à l'insertion | — |
+| Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ❌ | — | Arrive avec l'arrière-plan (§3) et la galerie (§2) | P2 |
+
+## 7. Raccourcis clavier
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|
+| Ctrl+Z / Ctrl+Maj+Z | Keymaps natifs | ✅ | — | — |
+| Ctrl+Y | Keymaps | ❌ | Ajouter | P2 |
+| Ctrl+C / Ctrl+V | Keymaps natifs | ✅ | — | — |
+| Ctrl+Maj+V (coller le style) | Keymaps + commande | ❌ | Ajouter | P2 |
+| Ctrl+D (dupliquer) | Keymaps | ❌ | Ajouter | P2 |
+| Suppr / Retour arrière | Keymaps natifs | ✅ | — | — |
+| Ctrl+S | Keymaps | ✅ | — | — |
+| Ctrl+I, Ctrl+P, Ctrl+Maj+M | Keymaps | ❌ | Calques, panneau, appareil | P2 |
+| Ctrl+E, Ctrl+? | Keymaps | ❌ | Recherche rapide, fenêtre des raccourcis | P3 / P2 |
+| Échap (élément parent, puis désélection) | Keymaps | ❌ | Ajouter | P2 |
+
+Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la structure) restent actives. Elles sont à garder ou à retirer selon les essais : une frappe hors d'un texte change d'élément choisi.
+
+## 8. Sauvegarde et rendu
+
+| Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
+|---|---|---|---|---|---|
+| Projet JSON et HTML/CSS en base, par l'API | `getProjectData`, route JSON | ✅ | `index.js`, `PageSiteController` | — | — |
+| Enregistrement automatique du brouillon | minuterie | ✅ | `index.js` | Chaque minute si modifié | — |
+| Révisions datées | `PageSiteVersion` | ⚠️ | — | Publications seulement (voir §1) | P2 |
+| Rendu public identique, responsive compris | `<style>` + `site.js` | ✅ | `pages-site/show` | À contrôler de nouveau pour chaque bloc ajouté (accordéon, carte, simulateurs : ✅) | — |
+| Polices, animations, scripts des widgets | `site.js` | ⚠️ | — | Poppins et accordéons : ✅. Les animations et les nouveaux widgets (galerie, carrousel, onglets) devront être branchés sur `site.js` | avec les blocs |
+| CSS propre, sans doublons | `getCss` | ✅ | — | Règles par identifiant d'élément ; à recontrôler après les réglages par appareil et par état | — |
+| Vérification avant publication | `VerificationPage` | ✅ (en plus d'Elementor) | — | Textes d'exemple, `alt`, liens vides | — |
+
+## Priorités
+
+**P1, indispensable (premier groupe) :**
+1. Partager le panneau de l'élément en trois onglets **Contenu / Style / Avancé**.
+2. **Valeur par appareil** : icône d'appareil près des réglages, valeur héritée signalée, aide « vous réglez la version téléphone ».
+3. **Masquer sur ordinateur, tablette ou téléphone**.
+4. **Mise en page** : conteneur réglable (direction, alignement, espacement), colonnes 2, 3 et 4 et 1/3 + 2/3, zones de dépôt vides visibles.
+5. **Titre H1–H4** (niveau réglable, type de texte) et **bouton unique** à style réglable.
+6. **Largeur, largeur max, hauteur min** (onglet Avancé).
+7. **Bloc Vidéo** YouTube ou Vimeo, sans iframe libre.
+8. **Pastille « Modifications non enregistrées »**.
+
+**P2, important :**
+- réglages de la page dans l'éditeur et titre pour les moteurs ;
+- révisions de brouillon ;
+- verrouillage et noms dans Calques ;
+- raccourcis : Ctrl+D, Ctrl+Y, Ctrl+Maj+V, Échap, Ctrl+I, Ctrl+P, Ctrl+Maj+M, fenêtre d'aide ;
+- menu clic droit ;
+- « + » entre les sections ;
+- arrière-plan (image, dégradé, superposition) et ombres ;
+- états Normal / Survol ;
+- animations d'entrée ;
+- unités et marges liées ;
+- blocs Icône, Séparateur, Espaceur, Liste d'icônes, Galerie, Carrousel, Témoignage, Boîte d'icône, Boîte d'image, Icônes sociales ;
+- sections partagées (widgets globaux) ;
+- bibliothèque de modèles (sections et pages), « enregistrer la page comme modèle » ;
+- recherche dans la médiathèque ;
+- listes dans le texte ;
+- lien choisi dans la liste des pages, nofollow ;
+- panneau masquable ;
+- tailles globales des titres et style global des boutons.
+
+**P3, confort :**
+- préférences (thème, largeur du panneau) ;
+- liste des actions de l'historique ;
+- Finder (Ctrl+E) ;
+- largeurs d'appareil personnalisées ;
+- onglets, compteur, barre de progression, étoiles, alerte, compte à rebours, partage ;
+- opacité et filtres ;
+- position et z-index ;
+- classes et attributs ;
+- redimensionnement à la souris ;
+- copier-coller entre pages ;
+- aperçu et import/export des modèles ;
+- fil d'Ariane.
+
+**Écartés volontairement (🚫, à confirmer) :**
+- HTML ou code personnalisé et embed libre (sécurité, RGPD) ;
+- carte Google Maps libre (la carte des agences suffit) ;
+- tableau de prix (aucun tarif publié) ;
+- menu et logo dans l'éditeur (en-tête et pied communs, gérés dans Apparence et Réglages).
+
+## Décisions attendues avant la phase 2
+
+1. **Formulaires** : garder seulement les formulaires prêts à l'emploi, qui ont déjà leur traitement, leur numéro de suivi, le RGPD et l'anti-robot (conseillé) ? Ou ajouter un constructeur de formulaires libre ? Ce constructeur demanderait un stockage des réponses, des destinataires et des durées de conservation.
+2. **Polices** : garder Poppins seule, comme la charte ACEP (conseillé) ? Ou proposer d'autres polices, qui seraient hébergées sur le site pour rester conformes au RGPD ?
+3. **CSS personnalisé** : interdit à tous (conseillé), ou permis au seul rôle « technique » ?
+4. **Dépendances** : tout est faisable avec les API natives de GrapesJS, **sans nouveau paquet**. Seule exception possible : un plugin officiel de menu contextuel, non indispensable.
+5. **Périmètre** : ces changements valent pour les pages, les actualités et les fiches produits, qui partagent le même éditeur. Les blocs de mise en page et les nouveaux widgets seraient aussi proposés dans les actualités et les fiches.
