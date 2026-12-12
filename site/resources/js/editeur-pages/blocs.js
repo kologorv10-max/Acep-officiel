@@ -8,7 +8,7 @@ import { svg } from '../maquette/icones.js';
 export const CATEGORIES = {
     mise: 'Mise en page',
     textes: 'Textes et boutons',
-    images: 'Images',
+    images: 'Images et vidéo',
     sections: 'Sections ACEP',
     donnees: 'Données du site ↻',
     outils: 'Simulateurs, carte et formulaires ↻',
@@ -36,6 +36,10 @@ const DESSINS = {
     'mouse-pointer-click': '<path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/>',
     image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
     'panel-top': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
+    'columns-3': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+    'columns-4': '<rect width="20" height="18" x="2" y="3" rx="2"/><path d="M7 3v18"/><path d="M12 3v18"/><path d="M17 3v18"/>',
+    'colonnes-1-2': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    conteneur: '<rect width="18" height="18" x="3" y="3" rx="2" stroke-dasharray="3 2"/><rect width="5" height="8" x="6" y="8" rx="1"/><rect width="5" height="8" x="13" y="8" rx="1"/>',
     megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
 };
 
@@ -56,6 +60,17 @@ export function blocsAcep(images = []) {
             content: '<section class="py-10"><div class="wrap"></div></section>' },
         { id: 'section-creme', label: 'Section sur fond crème', category: CATEGORIES.mise, media: vignette('layout-grid'),
             content: '<section class="bg-cream py-10"><div class="wrap"></div></section>' },
+        // Conteneur et colonnes : zones où l'on dépose des blocs (réglages dans l'onglet Contenu, mise-en-page.js)
+        { id: 'conteneur', label: 'Conteneur (éléments côte à côte)', category: CATEGORIES.mise, media: vignette('conteneur'),
+            content: '<div data-conteneur class="mt-6 flex flex-col md:flex-row flex-wrap items-stretch justify-start gap-6"></div>' },
+        { id: 'colonnes-2', label: '2 colonnes', category: CATEGORIES.mise, media: vignette('columns-2'),
+            content: '<div data-colonnes class="mt-6 grid items-stretch gap-6 md:grid-cols-2"><div data-colonne></div><div data-colonne></div></div>' },
+        { id: 'colonnes-3', label: '3 colonnes', category: CATEGORIES.mise, media: vignette('columns-3'),
+            content: '<div data-colonnes class="mt-6 grid items-stretch gap-6 md:grid-cols-3"><div data-colonne></div><div data-colonne></div><div data-colonne></div></div>' },
+        { id: 'colonnes-4', label: '4 colonnes', category: CATEGORIES.mise, media: vignette('columns-4'),
+            content: '<div data-colonnes class="mt-6 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"><div data-colonne></div><div data-colonne></div><div data-colonne></div><div data-colonne></div></div>' },
+        { id: 'colonnes-1-2', label: 'Colonnes 1/3 et 2/3', category: CATEGORIES.mise, media: vignette('colonnes-1-2'),
+            content: '<div data-colonnes class="mt-6 grid items-stretch gap-6 md:grid-cols-3"><div data-colonne></div><div data-colonne class="md:col-span-2"></div></div>' },
         { id: 'deux-colonnes', label: 'Deux colonnes de texte', category: CATEGORIES.mise, media: vignette('columns-2'),
             content: '<div class="mt-6 grid gap-8 md:grid-cols-2"><div><h3 class="text-[20px] font-semibold">Première colonne</h3><p class="mt-2 text-[15px] leading-relaxed text-muted">Votre texte ici.</p></div><div><h3 class="text-[20px] font-semibold">Deuxième colonne</h3><p class="mt-2 text-[15px] leading-relaxed text-muted">Votre texte ici.</p></div></div>' },
 
@@ -69,10 +84,9 @@ export function blocsAcep(images = []) {
             content: '<p class="mt-3 text-[15px] leading-relaxed text-muted">Votre texte ici.</p>' },
         { id: 'liste', label: 'Liste à puces', category: CATEGORIES.textes, media: vignette('list'),
             content: '<ul class="mt-4 space-y-2 text-[15px]"><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Premier point</span></li><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Deuxième point</span></li><li class="flex gap-2"><i class="ico mt-1 text-brand" data-icon="check"></i><span>Troisième point</span></li></ul>' },
-        { id: 'bouton', label: 'Bouton vert', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
+        // Un seul bouton : son style (vert, turquoise, contour, blanc) se choisit dans l'onglet Contenu
+        { id: 'bouton', label: 'Bouton', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
             content: `<div class="mt-6">${bouton()}</div>` },
-        { id: 'bouton-mint', label: 'Bouton turquoise', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
-            content: `<div class="mt-6">${bouton('Texte du bouton', 'mint')}</div>` },
 
         // Images
         { id: 'image', label: 'Image', category: CATEGORIES.images, media: vignette('image'),

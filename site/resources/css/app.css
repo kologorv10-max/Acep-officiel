@@ -182,3 +182,12 @@
 
 /* Cartes Leaflet : leurs calques (z-index 400 à 1000) restent dans la carte et passent sous l'en-tête collant (z-40). */
 .leaflet-container { isolation: isolate; z-index: 0; }
+
+/* Éditeur visuel, onglet Avancé : « Masquer sur ordinateur / tablette / téléphone » (panneau-reglages.js). Mêmes limites
+   que les appareils de l'éditeur (téléphone ≤ 600 px, tablette 601–992 px, ordinateur ≥ 993 px). Dans l'éditeur
+   (html.acep-editeur), rien n'est masqué : l'élément est montré en transparence. */
+@layer utilities {
+    @media (max-width: 600px) { html:not(.acep-editeur) .st-masquer-tel { display: none !important; } }
+    @media (min-width: 601px) and (max-width: 992px) { html:not(.acep-editeur) .st-masquer-tab { display: none !important; } }
+    @media (min-width: 993px) { html:not(.acep-editeur) .st-masquer-ordi { display: none !important; } }
+}

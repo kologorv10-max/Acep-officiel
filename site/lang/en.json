@@ -528,5 +528,8 @@
     "Être rappelé(e)": "Have an adviser call me",
     "Un conseiller vous rappelle avec votre simulation sous les yeux. Notez votre numéro : il sert à suivre votre demande.": "An advisor will call you back with your simulation at hand. Note your number: it lets you track your request.",
     "La simulation n’a pas pu être lue : refaites le calcul puis renvoyez le formulaire.": "The simulation could not be read: run the calculation again, then resend the form.",
-    "Fermé · ouvre :jour à :h": "Closed · opens :jour at :h"
+    "Fermé · ouvre :jour à :h": "Closed · opens :jour at :h",
+    "Vidéo": "Video",
+    "Lire la vidéo": "Play the video",
+    "La vidéo est hébergée par :service, qui recevra votre adresse IP au lancement de la lecture.": "The video is hosted by :service, which will receive your IP address when playback starts."
 }

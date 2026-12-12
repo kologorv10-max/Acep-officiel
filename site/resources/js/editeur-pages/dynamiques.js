@@ -13,7 +13,7 @@ const ICONES = {
     chiffres: 'trending-up', coordonnees: 'phone', offres: 'briefcase',
     'simulateur-rapide': 'calculator', 'simulateur-credit': 'calculator', 'simulateur-epargne': 'coins',
     'carte-agences': 'map', 'faq-complete': 'search', 'actualites-liste': 'file-search', demande: 'send',
-    'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user',
+    'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user', video: 'play',
 };
 
 const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -120,7 +120,7 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
         const nom = NOMS[element.tagName.toLowerCase()] || 'Élément';
         const apercuTexte = normaliser(element.textContent).slice(0, 60);
         boite.innerHTML = `<p class="ed-sous-titre">${echapper(nom)} du bloc</p>${apercuTexte ? `<p class="ed-sous-texte">« ${echapper(apercuTexte)} »</p>` : ''}
-            <p class="ed-sous-aide">Style (panneau ci-dessous) appliqué à :</p>
+            <p class="ed-sous-aide">Réglages des onglets « Style » et « Avancé » appliqués à :</p>
             <label class="ed-sous-choix"><input type="radio" name="ed-portee" value="un" checked> cet élément</label>
             <label class="ed-sous-choix"><input type="radio" name="ed-portee" value="tous"> tous les éléments semblables du bloc</label>
             ${source ? `<p class="ed-sous-aide" style="margin-top:.5rem">Texte du site : modifiable ici, pour tout le site.</p>
@@ -188,12 +188,13 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                 const definition = definitions[this.getAttributes()['data-acep-bloc']];
                 if (!definition) return;
                 this.set('name', definition.libelle);
-                this.set('traits', Object.entries(definition.options).map(([nom, [libelle, choix]]) => ({
-                    type: 'select', name: 'data-' + nom, label: libelle, changeProp: false,
-                    options: Object.entries(choix).map(([id, texte]) => ({ id, label: texte })),
-                })));
+                // Option à choix : liste déroulante ; option libre (choix null) : champ texte (adresse d'une vidéo…)
+                this.set('traits', Object.entries(definition.options).map(([nom, [libelle, choix]]) => (choix === null
+                    ? { type: 'text', name: 'data-' + nom, label: libelle, changeProp: false }
+                    : { type: 'select', name: 'data-' + nom, label: libelle, changeProp: false,
+                        options: Object.entries(choix).map(([id, texte]) => ({ id, label: texte })) })));
                 Object.entries(definition.options).forEach(([nom, [, choix]]) => {
-                    if (this.getAttributes()['data-' + nom] === undefined) this.addAttributes({ ['data-' + nom]: Object.keys(choix)[0] });
+                    if (this.getAttributes()['data-' + nom] === undefined) this.addAttributes({ ['data-' + nom]: choix === null ? '' : Object.keys(choix)[0] });
                 });
             },
             // Seul le repère est enregistré, jamais l'aperçu
@@ -241,7 +242,7 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                     const mention = definition?.interactif ? 'interactif sur le site (figé ici)' : 'mis à jour automatiquement';
                     // Étiquette en pseudo-élément (::before) : aucun élément ajouté, les chemins de style restent ceux du site
                     this.el.dataset.etiquette = (definition?.libelle || type) + ' · ' + mention;
-                    this.el.innerHTML = (html || '<p class="acep-dyn-attente">Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.</p>');
+                    this.el.innerHTML = (html || '<p class="acep-dyn-attente">' + echapper(definition?.vide || 'Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.') + '</p>');
                     // Icônes du site (dessinées par site.js sur le site public)
                     this.el.querySelectorAll('i[data-icon]').forEach((i) => { i.innerHTML = svg(i.dataset.icon); });
                     marquerSources(this.el);
@@ -261,7 +262,8 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
             category: CATEGORIES[definition.famille] || CATEGORIES.donnees,
             media: vignette(ICONES[type] || 'list'),
             attributes: { title: definition.aide + ' Contenu géré dans : ' + definition.ecran + '.' },
-            content: definition.section ? repere
+            // Élément (vidéo) : posé tel quel où l'on veut, même dans une colonne
+            content: definition.section || definition.element ? repere
                 : '<section class="py-10"><div class="wrap"><h2 class="text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">'
                     + echapper(definition.titre) + '</h2><div class="mt-8">' + repere + '</div></div></section>',
         });

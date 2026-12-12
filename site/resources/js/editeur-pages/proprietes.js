@@ -98,9 +98,15 @@ export function brancherProprietes(editeur, palette) {
             { extend: 'text-transform', property: 'text-transform', label: 'Casse', type: 'select', default: '',
                 options: [{ id: '', label: 'Par défaut' }, { id: 'uppercase', label: 'MAJUSCULES' }, { id: 'none', label: 'Normale' }] },
         ] },
-        { id: 'espacements', name: 'Espacements', open: false, properties: [
+        // Onglet Avancé (panneau-reglages.js) : espacements et dimensions
+        { id: 'espacements', name: 'Espacements', open: true, properties: [
             { extend: 'padding', property: 'padding', label: 'Marge intérieure' },
             { extend: 'margin', property: 'margin', label: 'Marge extérieure' },
+        ] },
+        { id: 'dimensions', name: 'Dimensions', open: true, properties: [
+            taille('width', 'Largeur', ['%', 'px', 'vw', 'rem']),
+            taille('max-width', 'Largeur maximale', ['px', '%', 'vw', 'rem']),
+            taille('min-height', 'Hauteur minimale', ['px', 'vh', 'rem']),
         ] },
         { id: 'bordures', name: 'Bordures et coins', open: false, properties: [
             taille('border-width', 'Épaisseur de la bordure', ['px']),

@@ -1,0 +1,185 @@
+/**
+ * Mise en page à la façon d'Elementor (groupe P1 de doc/AUDIT_EDITEUR.md) : conteneur réglable (direction, alignement,
+ * répartition, retour à la ligne, espacement), colonnes, niveau d'un titre (type de texte), style d'un bouton.
+ *
+ * Les réglages écrivent des classes Tailwind écrites ici en toutes lettres : Tailwind lit ce fichier (@source
+ * '../js/**\/*.js' de app.css) et les compile pour le site. Ne jamais construire une classe par concaténation.
+ */
+
+/** Options d'un réglage à classes : [classes, libellé] ; '' = laisser tel quel. */
+export const DIRECTIONS = [
+    ['flex-col md:flex-row', 'Côte à côte (les uns sous les autres sur téléphone)'],
+    ['flex-row', 'Côte à côte sur tous les écrans'],
+    ['flex-col', 'Les uns sous les autres'],
+];
+export const ALIGNEMENTS = [
+    ['items-stretch', 'Même hauteur'],
+    ['items-start', 'En haut'],
+    ['items-center', 'Au milieu'],
+    ['items-end', 'En bas'],
+];
+export const REPARTITIONS = [
+    ['justify-start', 'Au début'],
+    ['justify-center', 'Au centre'],
+    ['justify-end', 'À la fin'],
+    ['justify-between', 'Écartés (espace entre)'],
+];
+export const RETOURS = [
+    ['flex-wrap', 'Passer à la ligne si besoin'],
+    ['flex-nowrap', 'Toujours sur une ligne'],
+];
+export const ESPACEMENTS = [
+    ['gap-0', 'Aucun'],
+    ['gap-3', 'Petit'],
+    ['gap-6', 'Moyen'],
+    ['gap-10', 'Grand'],
+];
+export const STYLES_BOUTON = [
+    ['bg-brand text-white hover:bg-brand-deep', 'Vert plein'],
+    ['bg-mint text-brand-deep hover:bg-mint-hover', 'Turquoise'],
+    ['border-2 border-brand bg-transparent text-brand hover:bg-brand hover:text-white', 'Contour vert'],
+    ['bg-white text-brand-deep hover:bg-mint-soft', 'Blanc'],
+];
+export const TYPES_TEXTE = [
+    ['h1', 'Titre principal (H1, un seul par page)'],
+    ['h2', 'Titre de section (H2)'],
+    ['h3', 'Sous-titre (H3)'],
+    ['h4', 'Petit titre (H4)'],
+    ['p', 'Paragraphe'],
+];
+
+const classesDe = (texte) => texte.split(/\s+/).filter(Boolean);
+
+/** Option dont toutes les classes sont présentes (la plus précise d'abord), sinon ''. */
+function optionActive(composant, options) {
+    const presentes = new Set(composant.getClasses());
+    const trouvees = options.filter(([classes]) => classes && classesDe(classes).every((c) => presentes.has(c)));
+    trouvees.sort((a, b) => classesDe(b[0]).length - classesDe(a[0]).length);
+
+    return trouvees[0]?.[0] ?? '';
+}
+
+function remplirListe(select, options, vide) {
+    select.innerHTML = '';
+    [['', vide], ...options].forEach(([valeur, libelle]) => {
+        const option = document.createElement('option');
+        option.value = valeur;
+        option.textContent = libelle;
+        select.appendChild(option);
+    });
+}
+
+/** Réglage à classes : retire les classes de toutes les options, pose celles de l'option choisie. */
+const traitClasses = (name, label, options, vide = 'Style actuel (inchangé)') => ({ type: 'acep-classes', name, label, choix: options, vide, changeProp: true });
+
+/**
+ * Change la balise d'un élément (h2 → h3…). Même modèle GrapesJS (identifiant, styles, contenu et annulation gardés) :
+ * GrapesJS redessine l'élément quand tagName change (Component.tagUpdated).
+ */
+export function changerBalise(editeur, composant, balise) {
+    const ancienne = (composant.get('tagName') || '').toLowerCase();
+    if (!balise || balise === ancienne) return composant;
+    composant.set('tagName', balise);
+    // Cadre de sélection replacé sur le nouvel élément
+    editeur.select(null);
+    editeur.select(composant);
+
+    return composant;
+}
+
+export function brancherMiseEnPage(editeur) {
+    const traits = editeur.TraitManager;
+    const types = editeur.DomComponents;
+
+    traits.addType('acep-classes', {
+        createInput({ trait }) {
+            const select = document.createElement('select');
+            remplirListe(select, trait.get('choix'), trait.get('vide'));
+            return select;
+        },
+        onEvent({ elInput, component, trait }) {
+            const valeur = elInput.value;
+            if (!valeur) return;
+            const toutes = new Set(trait.get('choix').flatMap(([classes]) => classesDe(classes)));
+            component.removeClass([...toutes]);
+            component.addClass(classesDe(valeur));
+        },
+        onUpdate({ elInput, component, trait }) {
+            elInput.value = optionActive(component, trait.get('choix'));
+        },
+    });
+
+    traits.addType('acep-type-texte', {
+        createInput() {
+            const select = document.createElement('select');
+            remplirListe(select, TYPES_TEXTE, '—');
+            select.querySelector('option[value=""]')?.remove();
+            return select;
+        },
+        onEvent({ elInput, component }) {
+            changerBalise(editeur, component, elInput.value);
+        },
+        onUpdate({ elInput, component }) {
+            elInput.value = (component.get('tagName') || 'p').toLowerCase();
+        },
+    });
+
+    // Textes : niveau du titre ou paragraphe (sauf dans les listes, boutons et liens)
+    types.addType('text', {
+        model: {
+            defaults: { traits: [] },
+            init() {
+                if (/^(h[1-4]|p)$/i.test(this.get('tagName') || '')) {
+                    this.set('traits', [{ type: 'acep-type-texte', name: 'acep-type-texte', label: 'Type de texte', changeProp: true }]);
+                }
+            },
+        },
+    });
+
+    // Liens : destination, ouverture ; un lien en forme de bouton (rond, en ligne) a aussi son style
+    types.addType('link', {
+        model: {
+            defaults: { traits: [] },
+            init() {
+                const liste = ['href', { type: 'select', name: 'target', options: [{ id: '', label: 'Même onglet' }, { id: '_blank', label: 'Nouvel onglet' }] }];
+                const classes = this.getClasses();
+                if (classes.includes('rounded-full') && classes.includes('inline-flex')) liste.push(traitClasses('acep-style-bouton', 'Style du bouton', STYLES_BOUTON));
+                this.set('traits', liste);
+            },
+        },
+    });
+
+    // Conteneur (flexbox) : on y dépose des blocs, réglages de direction, alignement, répartition, espacement
+    types.addType('acep-conteneur', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-conteneur'),
+        model: { defaults: {
+            name: 'Conteneur', droppable: true,
+            traits: [
+                traitClasses('acep-direction', 'Disposition des éléments', DIRECTIONS),
+                traitClasses('acep-alignement', 'Alignement vertical', ALIGNEMENTS),
+                traitClasses('acep-repartition', 'Répartition', REPARTITIONS),
+                traitClasses('acep-retour', 'Retour à la ligne', RETOURS),
+                traitClasses('acep-espacement', 'Espace entre les éléments', ESPACEMENTS),
+            ],
+        } },
+    });
+
+    // Colonnes (grille) et colonne : on dépose des blocs dans chaque colonne
+    types.addType('acep-colonnes', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-colonnes'),
+        model: { defaults: {
+            name: 'Colonnes', droppable: '[data-colonne]',
+            traits: [
+                traitClasses('acep-alignement', 'Alignement vertical', ALIGNEMENTS),
+                traitClasses('acep-espacement', 'Espace entre les colonnes', ESPACEMENTS),
+            ],
+        } },
+    });
+    types.addType('acep-colonne', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-colonne'),
+        model: { defaults: { name: 'Colonne', droppable: true, draggable: '[data-colonnes]', traits: [] } },
+    });
+}

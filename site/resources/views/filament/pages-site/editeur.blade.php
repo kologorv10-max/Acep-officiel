@@ -69,6 +69,27 @@
         .ed-jetons dt { font-family: ui-monospace, monospace; color: #02564a; }
         .ed-jetons dd { margin: 0; overflow-wrap: anywhere; }
         .ed-vide { padding: 1.2rem .9rem; font-size: 12.5px; color: #4b5b57; }
+        .ed-etat-modifie { color: #8a4200; font-weight: 600; }
+        /* Onglets Contenu / Style / Avancé de l'élément sélectionné (panneau-reglages.js) */
+        .ed-sous-onglets { display: flex; gap: .25rem; margin: .6rem .8rem 0; padding: .2rem; background: #f4f4f2; border-radius: 9px; }
+        .ed-sous-onglets button { flex: 1; padding: .4rem .3rem; font: 600 12px Poppins, sans-serif; color: #4b5b57; background: none; border: 0; border-radius: 7px; cursor: pointer; }
+        .ed-sous-onglets button.on { background: #fff; color: #02564a; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+        .ed-sous-onglets button:focus-visible, .ed-seg-petit button:focus-visible { outline: 2px solid #4fc9c0; outline-offset: 1px; }
+        .ed-appareil-choix { margin: .7rem .8rem .3rem; }
+        .ed-groupe-titre { margin: .2rem 0 .4rem; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #02564a; }
+        .ed-seg-petit { margin-left: 0; display: flex; }
+        .ed-seg-petit button { flex: 1; padding: .3rem .2rem; font-size: 11.5px; }
+        .ed-aide { margin: .35rem 0 0; font-size: 11.5px; line-height: 1.4; color: #4b5b57; }
+        .ed-appareil-aide.ed-appareil-autre { color: #8a4200; font-weight: 600; }
+        .ed-pt { display: inline-block; width: 8px; height: 8px; border-radius: 9px; vertical-align: middle; }
+        .ed-pt-vert { background: #02564a; } .ed-pt-orange { background: #b54708; }
+        #ed-visibilite { margin: .4rem .8rem 1rem; }
+        .ed-case { display: flex; align-items: center; gap: .45rem; padding: .25rem 0; font-size: 12.5px; cursor: pointer; }
+        /* Secteurs du gestionnaire de styles selon l'onglet (gjs-sm-sector__<id>, secteurs de proprietes.js) */
+        #ed-styles[data-groupe="style"] :is(.gjs-sm-sector__espacements, .gjs-sm-sector__dimensions) { display: none; }
+        #ed-styles[data-groupe="avance"] :is(.gjs-sm-sector__alignement, .gjs-sm-sector__couleurs, .gjs-sm-sector__typographie, .gjs-sm-sector__bordures),
+        #ed-styles[data-groupe="avance"] #ed-lisibilite { display: none; }
+        .ed-acep .gjs-sm-label .gjs-color-warn, .ed-acep .gjs-color-warn { color: #b54708; }
         .ed-canevas { flex: 1; min-width: 0; position: relative; }
         .ed-canevas #gjs { height: 100%; }
         /* GrapesJS aux couleurs d'ACEP, panneaux clairs */
@@ -143,8 +164,36 @@
                     </div>
                     <div data-panneau="reglages" hidden>
                         <p class="ed-vide" id="ed-rien">Cliquez sur un élément de la page pour voir ses réglages.</p>
-                        <div id="ed-traits"></div>
-                        <div id="ed-styles"></div>
+                        {{-- Comme Elementor : Contenu / Style / Avancé (resources/js/editeur-pages/panneau-reglages.js) --}}
+                        <div class="ed-sous-onglets" role="tablist" aria-label="Réglages de l'élément">
+                            <button type="button" role="tab" class="on" data-sous-onglet="contenu" aria-selected="true">Contenu</button>
+                            <button type="button" role="tab" data-sous-onglet="style" aria-selected="false">Style</button>
+                            <button type="button" role="tab" data-sous-onglet="avance" aria-selected="false">Avancé</button>
+                        </div>
+                        <div data-sous-panneau="contenu">
+                            <p class="ed-vide" id="ed-contenu-vide" hidden>Cet élément n'a pas de réglage de contenu : modifiez son texte directement dans la page, ou passez aux onglets « Style » et « Avancé ».</p>
+                            <div id="ed-traits"></div>
+                        </div>
+                        @foreach (['style' => 'Couleurs, typographie, bordures et alignement', 'avance' => 'Marges, dimensions et visibilité selon l\'appareil'] as $groupe => $resume)
+                            <div data-sous-panneau="{{ $groupe }}" hidden>
+                                <div class="ed-appareil-choix">
+                                    <p class="ed-groupe-titre">{{ $resume }}</p>
+                                    <div class="ed-seg ed-seg-petit" role="group" aria-label="Appareil réglé">
+                                        <button type="button" data-appareil="ordinateur" title="Ordinateur">Ordinateur</button>
+                                        <button type="button" data-appareil="tablette" title="Tablette">Tablette</button>
+                                        <button type="button" data-appareil="telephone" title="Téléphone">Téléphone</button>
+                                    </div>
+                                    <p class="ed-aide ed-appareil-aide"></p>
+                                    <p class="ed-aide ed-legende"><span class="ed-pt ed-pt-vert"></span> réglé pour cet appareil · <span class="ed-pt ed-pt-orange"></span> repris d'un écran plus grand · ✕ revient au réglage par défaut</p>
+                                </div>
+                                @if ($groupe === 'style')
+                                    <div class="ed-place-styles"><div id="ed-styles"></div></div>
+                                @else
+                                    <div class="ed-place-styles"></div>
+                                    <div id="ed-visibilite"></div>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
                     <div data-panneau="calques" hidden><div id="ed-calques"></div></div>
                 </div>

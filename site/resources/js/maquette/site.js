@@ -511,6 +511,15 @@ import { P, svg } from './icones.js';
     if ((okTiroir && !okTiroir.hidden) || (alerteTiroir && !alerteTiroir.hidden)) open();
   };
 
+  /* ---------------- Vidéo (bloc de l'éditeur) : lecteur YouTube ou Vimeo chargé au clic seulement ---------------- */
+  const initVideos = () => $$('[data-video]').forEach(v => $('button', v)?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = v.dataset.video; f.title = v.dataset.videoTitre || traduire('Vidéo');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.className = 'absolute inset-0 h-full w-full border-0';
+    v.replaceChildren(f); f.focus();
+  }, { once: true }));
+
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
@@ -538,6 +547,6 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

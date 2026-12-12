@@ -41,9 +41,32 @@ class BlocsEditeurTest extends TestCase
     {
         foreach (array_keys(BlocsDynamiques::definitions()) as $type) {
             $this->assertFileExists(resource_path('views/partials/blocs/'.$type.'.blade.php'), $type);
-            $this->assertNotSame('', trim(BlocsDynamiques::rendre($type)), 'Bloc vide : '.$type);
+            // Vidéo : rien tant qu'aucune adresse n'est donnée (test_bloc_video)
+            $options = $type === 'video' ? ['adresse' => 'https://youtu.be/dQw4w9WgXcQ'] : [];
+            $this->assertNotSame('', trim(BlocsDynamiques::rendre($type, $options)), 'Bloc vide : '.$type);
         }
         $this->assertSame('', BlocsDynamiques::rendre('inconnu'));
+    }
+
+    public function test_bloc_video(): void
+    {
+        // Rien sans adresse, ni avec une adresse non reconnue
+        $this->assertSame('', trim(BlocsDynamiques::rendre('video')));
+        $this->assertSame('', trim(BlocsDynamiques::rendre('video', ['adresse' => 'https://exemple.com/film.mp4'])));
+
+        // YouTube (toutes les formes d'adresse) : cadre neutre, lecteur youtube-nocookie chargé au clic seulement
+        foreach (['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10', 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'] as $adresse) {
+            $html = BlocsDynamiques::rendre('video', ['adresse' => $adresse, 'titre' => 'Notre agence <b>Ouaga</b>']);
+            $this->assertStringContainsString('data-video="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?', $html, $adresse);
+            $this->assertStringNotContainsString('<iframe', $html);
+            $this->assertStringContainsString('Notre agence Ouaga', $html);
+            $this->assertStringNotContainsString('<b>', $html);
+        }
+
+        // Vimeo, sans suivi
+        $html = BlocsDynamiques::rendre('video', ['adresse' => 'https://vimeo.com/76979871']);
+        $this->assertStringContainsString('https://player.vimeo.com/video/76979871?autoplay=1&amp;dnt=1', $html);
+        $this->assertStringContainsString('Vimeo', $html);
     }
 
     public function test_options_des_blocs(): void

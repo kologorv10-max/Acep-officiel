@@ -57,7 +57,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Sélecteur d'appareil | DeviceManager | ✅ | `index.js` | Ordinateur, tablette (820 px), téléphone (390 px). Largeurs personnalisées : ❌ | P3 |
 | Aperçu dans un nouvel onglet | lien | ✅ | `EditeurPage::barreEditeur` | — | — |
 | Enregistrer / Publier | Commands | ✅ | `index.js` | Le menu « Enregistrer comme modèle de page » manque (voir §5) | P2 |
-| Indicateur de modifications non enregistrées | `getDirtyCount` | ⚠️ | `index.js` | Seule l'heure « Enregistré à… » s'affiche : ajouter une pastille « Modifications non enregistrées » | **P1** |
+| Indicateur de modifications non enregistrées | `getDirtyCount` | ✅ | `index.js` | **Fait** : « ● Modifications non enregistrées » dans la barre, remplacé par « Enregistré à… » | P1 (fait) |
 | Alerte en quittant sans enregistrer | `beforeunload` | ✅ | `index.js` | — | — |
 
 ## 2. Bibliothèque de widgets (onglet Blocs)
@@ -66,14 +66,14 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 |---|---|---|---|---|---|
 | Recherche des widgets | BlockManager | ✅ | `index.js` | — | — |
 | Catégories repliables, icône et libellé, glisser ou cliquer | BlockManager | ✅ | `blocs.js`, `index.js` | — | — |
-| Conteneur réglable (direction, alignement, justification, retour à la ligne, espacement) | type + traits | ❌ | `blocs.js` | Bloc « Conteneur » à réglages fermés (classes Tailwind prévues) | **P1** |
-| Colonnes / grille (1 à 4, ou 1/3 + 2/3) | blocs | ⚠️ | `blocs.js` | Seul « Deux colonnes de texte » existe. Ajouter des colonnes vides 2, 3 et 4, et 1/3 + 2/3, où l'on dépose des blocs | **P1** |
-| Conteneurs imbriqués | natif | ⚠️ | — | Possible, mais rien n'indique où déposer : zones vides en pointillés « Déposez un bloc ici » | **P1** |
-| Titre H1 à H6 | trait | ⚠️ | `blocs.js` | Blocs h2 et h3 seulement : réglage « Niveau du titre » (H1–H4, c'est-à-dire le type de texte) | **P1** |
+| Conteneur réglable (direction, alignement, justification, retour à la ligne, espacement) | type + traits | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : bloc « Conteneur » (disposition, alignement vertical, répartition, retour à la ligne, espace) | P1 (fait) |
+| Colonnes / grille (1 à 4, ou 1/3 + 2/3) | blocs | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : 2, 3, 4 colonnes et 1/3 + 2/3 ; une colonne se déplace dans sa grille | P1 (fait) |
+| Conteneurs imbriqués | natif | ✅ | `index.js` | **Fait** : zones vides en pointillés « Déposez un bloc ici » (éditeur seulement) ; un clic sur un bloc le pose dans la colonne ou le conteneur sélectionné | P1 (fait) |
+| Titre H1 à H6 | trait | ✅ | `mise-en-page.js` | **Fait** : réglage « Type de texte » (H1–H4, paragraphe), styles gardés | P1 (fait) |
 | Texte riche | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien. Souligné retiré exprès ; listes absentes | P2 |
 | Image | type `image` + médiathèque | ✅ | — | — | — |
-| Bouton | bloc | ⚠️ | `blocs.js` | Deux blocs (vert, turquoise) : un seul bloc avec un réglage « Style » (plein, turquoise, contour, blanc) | **P1** |
-| Vidéo (YouTube, Vimeo, fichier) | bloc de données | ❌ | — | Les iframes sont retirées par la sécurité : bloc **Vidéo** relié à une adresse YouTube ou Vimeo, rendu par le serveur (`youtube-nocookie`) | **P1** |
+| Bouton | bloc | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : un seul bloc Bouton, réglage « Style du bouton » (vert plein, turquoise, contour vert, blanc) | P1 (fait) |
+| Vidéo (YouTube, Vimeo, fichier) | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/video`, `site.js` | **Fait** : bloc Vidéo (YouTube, Vimeo) ; cadre neutre, lecteur chargé au clic seulement (youtube-nocookie, Vimeo sans suivi) ; phrase ajoutée à la politique de confidentialité | P1 (fait) |
 | Icône | type `acep-icone` | ⚠️ | `index.js` | Le type existe (choix dans la liste des icônes du site), mais il n'y a pas de bloc seul | P2 |
 | Séparateur, espaceur | blocs | ❌ | `blocs.js` | Deux blocs simples, avec réglage de hauteur et de style | P2 |
 | Liste d'icônes | bloc | ⚠️ | `blocs.js` | Liste à coches : rendre l'icône de chaque ligne réglable | P2 |
@@ -103,7 +103,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
-| Trois onglets Contenu / Style / Avancé | Traits + StyleManager | ⚠️ | vue, `index.js` | Un seul onglet « Réglages » où tout est empilé : le partager en **Contenu, Style, Avancé** | **P1** |
+| Trois onglets Contenu / Style / Avancé | Traits + StyleManager | ✅ | vue, `panneau-reglages.js` | **Fait** : onglets Contenu (réglages de l'élément), Style (couleurs, typographie, bordures, alignement), Avancé (marges, dimensions, visibilité) ; l'onglet choisi reste ouvert d'un élément à l'autre | P1 (fait) |
 | Contenu : lien, nouvel onglet | traits | ✅ | `index.js` | Ajouter « nofollow » et une liste des pages du site (au lieu de taper l'adresse) | P2 |
 | Contenu : image (changer, texte alternatif) | traits + AssetManager | ⚠️ | `index.js` | Texte alternatif : ✅ ; changer d'image se fait par double-clic. Ajouter un bouton « Changer l'image » | P2 |
 | Contenu : options des widgets de données | traits | ✅ | `dynamiques.js` | — | — |
@@ -115,13 +115,13 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Style : opacité, filtres | StyleManager | ❌ | — | — | P3 |
 | États normal / survol / actif | SelectorManager (états) | ❌ | — | Sélecteur d'état au-dessus des styles (Normal, Survol) | P2 |
 | Avancé : marges et espacements internes | StyleManager | ⚠️ | `proprietes.js` | Présents (dans l'onglet Style). Ajouter le lien des 4 côtés et les unités px, %, em, rem, vw | P2 |
-| Avancé : largeur, hauteur max | StyleManager | ❌ | — | Largeur, largeur max, hauteur min | **P1** |
+| Avancé : largeur, hauteur max | StyleManager | ✅ | `proprietes.js` | **Fait** : secteur « Dimensions » (largeur, largeur maximale, hauteur minimale) | P1 (fait) |
 | Avancé : position, z-index | StyleManager | ❌ | — | Risque de casser la mise en page ; proposé en P3 | P3 |
 | Avancé : animations d'entrée, effets au survol | classes + `site.js` | ❌ | — | Liste d'animations (apparition en fondu, en glissant), qui respectent « réduire les animations » | P2 |
-| Avancé : masquer sur ordinateur, tablette ou téléphone | classes Tailwind | ❌ | — | Trois cases « Masquer sur… », visibles en transparence dans l'éditeur | **P1** |
+| Avancé : masquer sur ordinateur, tablette ou téléphone | classes Tailwind | ✅ | `panneau-reglages.js`, `app.css` | **Fait** : trois cases « Masquer sur… », élément en transparence dans l'éditeur, alerte si masqué partout | P1 (fait) |
 | Avancé : ancre, classes, attributs | traits | ⚠️ | `index.js` | Ancre (id) des sections : ✅. Classes et attributs : réservés au technique (P3) | P3 |
 | CSS personnalisé de l'élément | — | 🚫 | — | Écarté pour les utilisateurs non techniques. Possible pour le rôle « technique » seulement (décision) | Décision |
-| Valeur différente par appareil, avec l'icône d'appareil | DeviceManager + media | ⚠️ | `index.js` | GrapesJS écrit déjà le style pour l'appareil affiché, mais **rien ne le signale** : icône d'appareil à côté des réglages, et valeur « héritée » montrée | **P1** |
+| Valeur différente par appareil, avec l'icône d'appareil | DeviceManager + media | ✅ | `panneau-reglages.js` | **Fait** : choix de l'appareil en tête des onglets Style et Avancé (synchronisé avec la barre), aide « vous réglez la version Téléphone », légende vert = réglé ici / orange = repris d'un écran plus grand, ✕ pour revenir | P1 (fait) |
 | Réinitialiser un réglage | StyleManager (effacer) | ⚠️ | `proprietes.js` | « Par défaut » existe pour les couleurs ; effacement natif à rendre visible et traduit partout | P2 |
 | Masquer le panneau (agrandir la page) | Commands | ❌ | vue | Bouton et raccourci Ctrl+P | P2 |
 
@@ -193,7 +193,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 
 ## Priorités
 
-**P1, indispensable (premier groupe) :**
+**P1, indispensable (premier groupe) — fait le 12/12/2026** (contrôle `tests/navigateur/editeur-elementor.mjs`) :
 1. Partager le panneau de l'élément en trois onglets **Contenu / Style / Avancé**.
 2. **Valeur par appareil** : icône d'appareil près des réglages, valeur héritée signalée, aide « vous réglez la version téléphone ».
 3. **Masquer sur ordinateur, tablette ou téléphone**.

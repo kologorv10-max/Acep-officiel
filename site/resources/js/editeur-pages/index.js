@@ -13,6 +13,14 @@ import { brancherLisibilite } from './couleurs';
 import { P, svg } from '../maquette/icones.js';
 import { brancherProprietes } from './proprietes';
 import { brancherEnTete } from './entete';
+import { brancherMiseEnPage } from './mise-en-page';
+import { brancherPanneauReglages, STYLES_VISIBILITE } from './panneau-reglages';
+
+// Zones de dépôt vides (conteneur, colonne, contenu d'une section) : visibles dans l'éditeur seulement
+const STYLES_ZONES_VIDES = `
+[data-conteneur]:empty,[data-colonne]:empty,section>.wrap:empty{min-height:90px;outline:2px dashed #98c9c4;outline-offset:-2px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+[data-conteneur]:empty::before,[data-colonne]:empty::before,section>.wrap:empty::before{content:"Déposez un bloc ici";color:#5b7a75;font:500 13px Poppins,sans-serif}
+`;
 
 const traductionFr = fr.default ?? fr;
 // Libellés des réglages : la traduction de GrapesJS l'emporte sur le libellé donné au réglage
@@ -28,7 +36,9 @@ const messagesFr = {
             options: { ...traductionFr.traitManager?.traits?.options, target: { false: 'Même onglet', _blank: 'Nouvel onglet' } },
         },
     },
-    styleManager: { ...traductionFr.styleManager, properties: { ...(traductionFr.styleManager?.properties || {}), 'text-align': 'Alignement du texte', color: 'Couleur du texte', 'background-color': 'Couleur du fond' } },
+    styleManager: { ...traductionFr.styleManager, properties: { ...(traductionFr.styleManager?.properties || {}), 'text-align': 'Alignement du texte', color: 'Couleur du texte', 'background-color': 'Couleur du fond',
+        // Côtés des marges et des bordures, dimensions
+        'margin-top-sub': 'Haut', 'margin-right-sub': 'Droite', 'margin-bottom-sub': 'Bas', 'margin-left-sub': 'Gauche', 'padding-top-sub': 'Haut', 'padding-right-sub': 'Droite', 'padding-bottom-sub': 'Bas', 'padding-left-sub': 'Gauche', 'border-width-sub': 'Épaisseur', 'border-style-sub': 'Trait', 'border-color-sub': 'Couleur', 'border-top-left-radius-sub': 'Haut gauche', 'border-top-right-radius-sub': 'Haut droite', 'border-bottom-right-radius-sub': 'Bas droite', 'border-bottom-left-radius-sub': 'Bas gauche', padding: 'Marge intérieure', margin: 'Marge extérieure', width: 'Largeur', 'max-width': 'Largeur maximale', 'min-height': 'Hauteur minimale', } },
 };
 
 /** Message dans le coin de l'écran (notifications de Filament, à défaut la zone d'état de la barre) ; détails en liste. */
@@ -52,15 +62,17 @@ function ouvrirOnglet(nom) {
 }
 
 /**
- * Ajout d'un bloc au clic. Section : après la section sélectionnée, sinon en bas de la page. Élément simple : juste
- * après l'élément sélectionné, sinon à la fin du contenu (.wrap) de la dernière section.
+ * Ajout d'un bloc au clic. Section : après la section sélectionnée, sinon en bas de la page. Élément simple : dans le conteneur ou la colonne
+ * sélectionné, sinon juste après l'élément sélectionné, sinon à la fin du contenu (.wrap) de la dernière section.
  */
-function ajouterAuClic(bloc, editeur) {
+function ajouterAuClic(bloc, editeur, config = {}) {
     const corps = editeur.getWrapper();
     const contenu = bloc.get('content');
     const html = typeof contenu === 'string' ? contenu.trim() : '';
     // Section : <section…>, bloc de données en section complète, section modèle (précédée de ses styles)
-    const estSection = html.startsWith('<section') || html.startsWith('<div data-acep-bloc') || html.startsWith('<style');
+    // (un bloc de données « élément », comme la vidéo, se pose comme un élément simple)
+    const typeDonnees = /^<div data-acep-bloc="([a-z-]+)"/.exec(html)?.[1];
+    const estSection = html.startsWith('<section') || html.startsWith('<style') || (typeDonnees && !config.blocsDynamiques?.[typeDonnees]?.element);
     const choisi = editeur.getSelected();
     const premierNiveau = (c) => { let x = c; while (x && x.parent() && x.parent() !== corps) x = x.parent(); return x?.parent() === corps ? x : null; };
     let parent = corps;
@@ -68,6 +80,14 @@ function ajouterAuClic(bloc, editeur) {
     if (estSection) {
         const section = choisi && premierNiveau(choisi);
         if (section) position = section.index() + 1;
+    } else if (choisi && ['acep-conteneur', 'acep-colonne'].includes(choisi.get('type'))) {
+        // Conteneur ou colonne sélectionné : le bloc va dedans, à la fin
+        parent = choisi;
+        position = choisi.components().length;
+    } else if (choisi && choisi.parent() === corps && (choisi.get('tagName') || '').toLowerCase() === 'section') {
+        // Section sélectionnée : le bloc va à la fin de son contenu (.wrap)
+        parent = choisi.find('.wrap')[0] || choisi;
+        position = parent.components().length;
     } else if (choisi && choisi !== corps && choisi.parent()) {
         parent = choisi.parent();
         position = choisi.index() + 1;
@@ -142,13 +162,13 @@ export function demarrer(config) {
             { id: 'tablette', name: 'Tablette', width: '820px', widthMedia: '992px' },
             { id: 'telephone', name: 'Téléphone', width: '390px', widthMedia: '600px' },
         ] },
-        blockManager: { appendTo: '#ed-blocs', blocks: blocsAcep(config.images), appendOnClick: (bloc, ed) => ajouterAuClic(bloc, ed) },
+        blockManager: { appendTo: '#ed-blocs', blocks: blocsAcep(config.images), appendOnClick: (bloc, ed) => ajouterAuClic(bloc, ed, config) },
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [brancherTypes, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
+        plugins: [brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
-            (ed) => brancherEnTete(ed, config, informer)],
+            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
@@ -205,7 +225,7 @@ export function demarrer(config) {
         // Styles propres à l'éditeur (jamais enregistrés) : blocs de données encadrés, accordéons ouverts à la sélection
         const styles = editeur.Canvas.getDocument().createElement('style');
         // Couleurs du site choisies dans les Réglages (App\Support\CouleursSite::css) : l'éditeur montre le site tel qu'il est
-        styles.textContent = STYLES_EDITEUR + (config.stylesCadre || '') + (config.couleursSite || '');
+        styles.textContent = STYLES_EDITEUR + STYLES_VISIBILITE + STYLES_ZONES_VIDES + (config.stylesCadre || '') + (config.couleursSite || '');
         editeur.Canvas.getDocument().head.appendChild(styles);
         editeur.UndoManager.clear();
         editeur.clearDirtyCount();
@@ -284,6 +304,9 @@ export function demarrer(config) {
                 // Publication refusée : le brouillon est enregistré, les problèmes sont listés et montrés dans la page
                 editeur.clearDirtyCount();
                 window.AcepEnTete?.vider();
+                const etatRefus = document.getElementById('etat-editeur');
+                etatRefus?.classList.remove('ed-etat-modifie');
+                if (etatRefus) etatRefus.textContent = 'Brouillon enregistré, publication refusée';
                 informer(resultat.message, 'danger', resultat.problemes);
                 signalerProblemes();
                 return;
@@ -303,6 +326,7 @@ export function demarrer(config) {
             editeur.clearDirtyCount();
             window.AcepEnTete?.vider();
             const etat = document.getElementById('etat-editeur');
+            etat?.classList.remove('ed-etat-modifie');
             if (etat) etat.textContent = (silencieux ? 'Enregistré automatiquement à ' : 'Enregistré à ') + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
             if (silencieux) return;
             editeur.Canvas.getDocument().querySelectorAll('.acep-a-corriger').forEach((e) => e.classList.remove('acep-a-corriger'));
@@ -316,6 +340,15 @@ export function demarrer(config) {
             enCours = false;
         }
     };
+
+    // Indicateur « Modifications non enregistrées » (effacé à l'enregistrement : zone réécrite par enregistrer())
+    editeur.on('update', () => {
+        const etat = document.getElementById('etat-editeur');
+        if (etat && editeur.getDirtyCount() > 0) {
+            etat.textContent = '● Modifications non enregistrées';
+            etat.classList.add('ed-etat-modifie');
+        }
+    });
 
     editeur.Commands.add('acep-enregistrer', { run: () => enregistrer(false) });
     editeur.Commands.add('acep-publier', { run: () => enregistrer(true) });
@@ -338,7 +371,6 @@ export function demarrer(config) {
         const appareil = evenement.target.closest('[data-appareil]');
         if (appareil) {
             editeur.setDevice(appareil.dataset.appareil);
-            document.querySelectorAll('[data-appareil]').forEach((b) => b.classList.toggle('on', b === appareil));
             return;
         }
         const onglet = evenement.target.closest('.ed-onglets [data-onglet]');

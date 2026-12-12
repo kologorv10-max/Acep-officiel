@@ -57,6 +57,15 @@ class BlocsDynamiques
                 'aide' => 'Documents publiés (PDF), avec leur taille ; téléchargements comptés.',
                 'options' => ['titres' => ['Titres des documents', ['h3' => 'Sous le titre de la section', 'h2' => 'Directement sous le bandeau']]],
             ],
+            // Vidéo YouTube ou Vimeo : élément (pas une section) posé où l'on veut ; option libre (adresse). Rien n'est
+            // chargé depuis YouTube ou Vimeo avant le clic sur « Lire la vidéo » (partials/blocs/video, site.js).
+            'video' => [
+                'libelle' => 'Vidéo (YouTube ou Vimeo)', 'titre' => '', 'ecran' => 'réglage « Adresse de la vidéo » du bloc',
+                'element' => true, 'famille' => 'images',
+                'vide' => 'Collez l’adresse d’une vidéo YouTube ou Vimeo dans l’onglet Contenu (réglage « Adresse de la vidéo »).',
+                'options' => ['adresse' => ['Adresse de la vidéo (YouTube ou Vimeo)', null], 'titre' => ['Titre de la vidéo (lu par les lecteurs d’écran)', null]],
+                'aide' => 'Collez l’adresse d’une vidéo YouTube ou Vimeo. Elle ne se charge qu’au clic du visiteur sur « Lire la vidéo ».',
+            ],
             'chiffres' => [
                 'libelle' => 'Chiffres clés', 'titre' => 'ACEP Burkina en chiffres', 'ecran' => 'Réglages › Paramètres du site › Chiffres clés',
                 'aide' => 'Année de création, montants décaissés, entreprises financées, agences, expérience du Groupe.', 'options' => [],
@@ -188,9 +197,11 @@ class BlocsDynamiques
 
             // Éléments du bloc stylés dans l'éditeur (règles « #id > section > … » du CSS de la page) : le repère garde son
             // identifiant, dans une enveloppe sans effet sur la mise en page (display: contents)
-            return preg_match('/\bid="([A-Za-z][\w-]*)"/', $m[1], $id)
-                ? '<div id="'.$id[1].'" style="display:contents">'.$contenu.'</div>'
-                : $contenu;
+            // Classes du repère (Masquer sur… de l'onglet Avancé) gardées sur cette enveloppe
+            $id = preg_match('/\bid="([A-Za-z][\w-]*)"/', $m[1], $i) ? ' id="'.$i[1].'"' : '';
+            $classes = preg_match('/\bclass="([^"]*)"/', $m[1], $c) ? ' class="'.e(html_entity_decode($c[1], ENT_QUOTES | ENT_HTML5)).'"' : '';
+
+            return $id || $classes ? '<div'.$id.$classes.' style="display:contents">'.$contenu.'</div>' : $contenu;
         }, $html);
     }
 
@@ -204,7 +215,10 @@ class BlocsDynamiques
         $valeurs = [];
         foreach ($definition['options'] as $nom => [, $choix]) {
             $valeur = (string) ($options[$nom] ?? '');
-            $valeurs[$nom] = array_key_exists($valeur, $choix) ? $valeur : (string) array_key_first($choix);
+            // Option libre (choix null) : texte sans balise, 300 caractères au plus
+            $valeurs[$nom] = $choix === null
+                ? mb_substr(trim(strip_tags($valeur)), 0, 300)
+                : (array_key_exists($valeur, $choix) ? $valeur : (string) array_key_first($choix));
         }
 
         try {
