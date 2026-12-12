@@ -270,6 +270,10 @@ import { P, svg } from './icones.js';
     const A = D.agences || [], C = D.contact || {}; const S = { city: 'all', q: '', sel: (A.find(a => a.siege) || A[0] || {}).id, dist: {} };
     const listEl = $('[data-ag-list]', root), cityEl = $('[data-ag-cities]', root), cardEl = $('[data-ag-card]', root), mapEl = $('[data-ag-map]', root), search = $('[data-ag-search]', root), countEl = $('[data-ag-count]', root);
     const tpl = root.dataset.item || 'row';
+    // Page Agences (maquette définitive) : villes en pastilles dans le bandeau de la page, hors de la section de la carte ;
+    // bouton « Agence la plus proche » du bandeau ; ville de départ par ?ville=
+    const bandeau = tpl === 'row' ? $$('[data-ag-villes-bandeau]') : [];
+    if (tpl === 'row') { const v0 = new URLSearchParams(location.search).get('ville'); if (v0 && (D.villes || []).includes(v0)) S.city = v0; }
     let map, markers = {};
     const dirs = a => `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
     const shown = () => A.filter(a => (S.city === 'all' || a.ville === S.city) && (!S.q || norm(a.nom + ' ' + a.ville + ' ' + a.adresse).includes(norm(S.q))));
@@ -301,6 +305,7 @@ import { P, svg } from './icones.js';
       const list = shown();
       if (list.length && !list.some(a => a.id === S.sel)) S.sel = list[0].id;
       const sel = A.find(a => a.id === S.sel);
+      bandeau.forEach(el => { const picto = el.dataset.picto || ''; el.innerHTML = ['all', ...(D.villes || [])].map(c => { const on = c === S.city, n = c === 'all' ? A.length : A.filter(a => a.ville === c).length; return `<button type="button" data-ville-bandeau="${esc(c)}" aria-pressed="${on}" class="inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-semibold shadow-card transition hover:-translate-y-0.5 md:pr-3 ${on ? 'bg-brand text-white' : 'bg-white text-ink'}">${picto ? `<img src="${esc(picto)}" alt="" class="h-[30px] w-[30px] rounded-full bg-white object-contain p-0.5">` : ''}${c === 'all' ? traduire('Toutes') : esc(c)} <span class="opacity-70">(${n})</span></button>`; }).join(''); });
       if (cityEl) cityEl.innerHTML = ['all', ...(D.villes || [])].map(c => { const on = c === S.city, n = c === 'all' ? A.length : A.filter(a => a.ville === c).length; return `<button type="button" data-city="${esc(c)}" aria-pressed="${on}" class="min-h-[40px] rounded-full px-4 text-[13px] font-medium transition ${on ? 'bg-brand text-white' : 'bg-mint-soft text-brand hover:bg-mint/40'}">${c === 'all' ? traduire('Toutes') : esc(c)} <span class="opacity-70">(${n})</span></button>`; }).join('');
       if (listEl && tpl === 'ville') listEl.innerHTML = list.length ? villes() : `<p class="py-4 text-[14px] text-white/80">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
       else if (listEl) listEl.innerHTML = list.length ? list.map(item).join('') : `<p class="rounded-2xl bg-cream p-5 text-[14px]">${traduire('Aucune agence ne correspond à votre recherche.')}</p>`;
@@ -328,6 +333,9 @@ import { P, svg } from './icones.js';
       }
     });
     search && search.addEventListener('input', () => { S.q = search.value; render(); });
+    const versCarte = () => { if (root.getBoundingClientRect().top > innerHeight * .6) root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    bandeau.forEach(el => el.addEventListener('click', e => { const b = e.target.closest('[data-ville-bandeau]'); if (!b) return; S.city = b.dataset.villeBandeau; S.picked = false; render(); versCarte(); }));
+    if (tpl === 'row') $$('[data-ag-proche]').forEach(b => b.addEventListener('click', () => { const n = $('[data-ag-near]', root); n && n.click(); versCarte(); }));
     function epingle(active) { return L.divIcon({ className: '', html: `<div class="acep-pin ${active ? 'on' : ''}"></div>`, iconSize: [28, 28], iconAnchor: [14, 14] }); }
     if (mapEl) {
       if (window.L) {

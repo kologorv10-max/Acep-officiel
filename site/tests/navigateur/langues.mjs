@@ -59,7 +59,8 @@ await p.close();
 
 [p] = await ouvrir('/en/agences');
 await att(1500);
-t = await p.$eval('[data-agences]', (e) => e.innerText);
+// Villes : pastilles du bandeau de la page (style Crédit), plus dans la section de la liste
+t = await p.$eval('[data-agences]', (e) => e.innerText) + await p.$eval('[data-ag-villes-bandeau]', (e) => e.innerText);
 const fonds = await p.$$eval('[data-ag-map] .leaflet-control-layers-base label', (l) => l.map((x) => x.innerText.trim()).join(','));
 verifier(/branch/.test(t) && t.includes('All') && !t.includes('Itinéraire') && fonds === 'OpenStreetMap,Street map,Topographic,Satellite',
   `Agences : carte et liste en anglais (fonds : ${fonds})`);

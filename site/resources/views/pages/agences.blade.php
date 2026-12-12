@@ -5,18 +5,55 @@
 @section('rubrique', 'agences')
 @section('leaflet', '1')
 
+@php
+  // Même présentation que les pages Crédit, Épargne et Services (maquette définitive).
+  // [photo, cadrage (classe complète), pictogramme, titre, légende]
+  $agencesImages = [
+    ['images/siege_n-800.webp', 'object-[50%_40%]', 'agence', 'Le siège', 'Koulouba, Ouagadougou'],
+    ['images/acepbobo3-1550x700-800.webp', 'object-[30%_50%]', 'boutique', 'Bobo-Dioulasso', 'Une de nos agences'],
+    ['images/dedans_acep-1550x700.webp', 'object-[60%_50%]', 'assistant', 'Espace d’accueil', 'Un conseiller vous reçoit'],
+  ];
+@endphp
+
 @section('contenu')
-<section class="relative isolate overflow-hidden bg-brand text-white">
-  <img src="{{ asset('images/siege_n-800.webp') }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35">
-  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-brand via-brand/90 to-brand/40"></div>
-  <div class="wrap py-8 md:py-12"><nav aria-label="Fil d’Ariane" class="text-[12px] text-white/75"><a href="{{ url('/') }}" class="hover:underline">Accueil</a> <span aria-hidden="true">/</span> <span class="font-medium text-white" aria-current="page">Agences</span></nav>
-    <p class="eyebrow mt-5 text-mint">Agences</p>
-    <h1 class="mt-2 max-w-[760px] text-[32px] font-semibold leading-[1.08] tracking-[-.02em] md:text-[46px]">@jeton('agences') agences <span class='text-mint'>près de chez vous</span></h1>
-    <p class="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/85 md:text-[17px]">@jeton('horaires_longs').</p>
-    
+<!-- Bandeau -->
+<section class="bg-mint-soft pb-7 pt-6 md:pb-12 md:pt-10">
+  <div class="wrap">
+    <nav aria-label="Fil d’Ariane" class="text-[13px] text-muted md:text-[15px]"><a href="{{ url('/') }}" class="hover:text-brand hover:underline">Accueil</a> <span aria-hidden="true" class="mx-1">›</span> <span aria-current="page">Agences</span></nav>
+    <div class="mt-4 flex flex-col gap-6 md:mt-7 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h1 class="max-w-[640px] text-[30px] font-semibold leading-[1.15] tracking-[-.02em] text-ink md:text-[44px]">@jeton('agences') agences près de chez vous</h1>
+        <span class="vague-titre mt-4 hidden h-3 w-[180px] md:block" aria-hidden="true"></span>
+        <p class="mt-4 text-[15px] text-muted md:text-[16px]">@jeton('horaires_longs').</p>
+      </div>
+      <div class="hidden gap-3 md:flex lg:mb-3"><button type="button" data-ag-proche class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-brand px-6 text-[16px] font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:-translate-y-0.5 hover:bg-brand-deep"><i class="ico" data-icon="route"></i>Agence la plus proche</button><a href="@jeton('telephone_lien')" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand shadow-card transition hover:-translate-y-0.5"><i class="ico" data-icon="phone"></i>Appeler</a></div>
+    </div>
+    <div class="mt-5 flex items-center gap-3 md:mt-7">
+      <p class="hidden shrink-0 text-[15px] font-semibold text-ink md:block">Ma ville :</p>
+      <div data-ag-villes-bandeau data-picto="{{ asset('images/pictos/agence.webp') }}" class="no-scrollbar -mr-5 flex min-h-[38px] gap-2.5 overflow-x-auto pr-5 md:mr-0 md:flex-wrap md:gap-2 md:overflow-visible md:pr-0" role="group" aria-label="Ma ville"></div>
+    </div>
   </div>
 </section>
-@bloc('carte-agences')
-<section class="pb-9"><div class="wrap grid gap-4 md:grid-cols-3"><figure class="overflow-hidden rounded-3xl"><img src="{{ asset('images/siege_n-800.webp') }}" alt="Siège — Koulouba, Ouagadougou" class="aspect-[4/3] w-full object-cover" loading="lazy"><figcaption class="bg-cream px-4 py-2 text-[12px] text-muted">Siège — Koulouba, Ouagadougou</figcaption></figure><figure class="overflow-hidden rounded-3xl"><img src="{{ asset('images/acepbobo3-1550x700-800.webp') }}" alt="Bobo-Dioulasso" class="aspect-[4/3] w-full object-cover" loading="lazy"><figcaption class="bg-cream px-4 py-2 text-[12px] text-muted">Bobo-Dioulasso</figcaption></figure><figure class="overflow-hidden rounded-3xl"><img src="{{ asset('images/dedans_acep-1550x700.webp') }}" alt="Espace d’accueil" class="aspect-[4/3] w-full object-cover" loading="lazy"><figcaption class="bg-cream px-4 py-2 text-[12px] text-muted">Espace d’accueil</figcaption></figure></div>
-<p class="wrap mt-3 text-[12px] text-muted">@jeton('agences') agences, du lundi au vendredi de 7h30 à 16h00. Quatre positions sur la carte sont approximatives : appelez l’agence avant de vous déplacer.</p></section>
+
+<!-- 1. Trouvez votre agence -->
+@bloc('carte-agences', ['titre' => 'numero'])
+
+<!-- 2. Nos agences en images -->
+<section id="photos" class="scroll-mt-24 bg-mint-soft py-8 md:py-16">
+  <div class="wrap">
+    <h2 class="flex items-center gap-3 text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:gap-4 md:text-[34px]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[16px] text-white md:h-11 md:w-11 md:text-[20px]">2</span>Nos agences en images</h2>
+    <ul class="mt-5 grid gap-4 md:mt-9 md:grid-cols-3 md:gap-6">
+      @foreach ($agencesImages as [$photo, $cadrage, $picto, $titre, $legende])
+        <li class="group rounded-[22px] bg-white p-1.5 shadow-card transition hover:-translate-y-1 hover:shadow-pop">
+          <span class="relative block"><span class="block overflow-hidden rounded-[18px]"><img src="{{ asset($photo) }}" alt="{{ $titre }} — {{ $legende }}" class="aspect-[37/22] w-full object-cover {{ $cadrage }} transition duration-500 ease-out group-hover:scale-[1.05]" loading="lazy"></span><span class="absolute -bottom-8 left-3 grid h-[70px] w-[70px] place-items-center rounded-full bg-white shadow-card"><img src="{{ asset('images/pictos/'.$picto.'.webp') }}" alt="" class="h-11 w-11" loading="lazy"></span></span>
+          <span class="block px-4 pb-5 pt-11"><span class="block text-[20px] font-semibold leading-tight text-ink md:text-[22px]">{{ $titre }}</span><span class="mt-2 flex items-center gap-2 text-[14px] text-ink"><i class="ico text-[15px] text-brand" data-icon="check"></i>{{ $legende }}</span></span>
+        </li>
+      @endforeach
+    </ul>
+    <p class="mt-5 text-[13px] text-muted">@jeton('agences') agences, du lundi au vendredi de 7h30 à 16h00. Quatre positions sur la carte sont approximatives : appelez l’agence avant de vous déplacer.</p>
+  </div>
+</section>
+
+<!-- 3. Un conseiller vous rappelle -->
+@include('partials.bandeau-conseiller')
 @endsection

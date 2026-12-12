@@ -67,7 +67,7 @@ class BlocsDynamiques
             ],
             'offres' => [
                 'libelle' => 'Offres d’emploi', 'titre' => 'Offres d’emploi', 'ecran' => 'Recrutement › Offres d’emploi', 'section' => true,
-                'aide' => 'Section complète : offres ouvertes en accordéon, puis les derniers recrutements clôturés.', 'options' => [],
+                'aide' => 'Section complète : offres ouvertes en accordéon, puis les derniers recrutements clôturés. Titre numéroté : comme les pages Crédit et Qui sommes-nous.', 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
             ],
             // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
             'simulateur-rapide' => [
@@ -90,8 +90,11 @@ class BlocsDynamiques
             'carte-agences' => [
                 'libelle' => 'Carte des agences', 'titre' => '', 'ecran' => 'Contenus › Agences',
                 'section' => true, 'famille' => 'outils', 'interactif' => true,
-                'options' => ['presentation' => ['Présentation', ['liste' => 'Liste filtrable et carte', 'villes' => 'Villes en accordéon, carte et fiches (accueil)']]],
-                'aide' => 'Carte, liste filtrable par ville et « Agence la plus proche ». Une seule par page.',
+                'options' => [
+                    'presentation' => ['Présentation', ['liste' => 'Liste filtrable et carte', 'villes' => 'Villes en accordéon, carte et fiches (accueil)']],
+                    'titre' => ['Titre (liste)', ['surtitre' => 'Sur-titre « Nos agences », titre et villes', 'numero' => 'Titre numéroté (1), villes dans le bandeau de la page']],
+                ],
+                'aide' => 'Carte, liste filtrable par ville et « Agence la plus proche ». Une seule par page. Titre numéroté : les villes s’affichent dans le bandeau de la page (zone data-ag-villes-bandeau).',
             ],
             'faq-complete' => [
                 'libelle' => 'FAQ complète (recherche et thèmes)', 'titre' => '', 'ecran' => 'Contenus › FAQ',
@@ -100,7 +103,8 @@ class BlocsDynamiques
             ],
             'actualites-liste' => [
                 'libelle' => 'Liste des actualités (filtres et pages)', 'titre' => '', 'ecran' => 'Site web › Actualités',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['titre' => ['Titre', ['simple' => 'Titre simple', 'numero' => 'Catégories en pastilles sous le bandeau et titres numérotés, comme la page Crédit']]],
                 'aide' => 'Liste complète de la page Actualités : « À la une », filtre par catégorie, pages de 12.',
             ],
             'demande' => [
@@ -120,7 +124,7 @@ class BlocsDynamiques
             ],
             'formulaire-candidature' => [
                 'libelle' => 'Formulaire de candidature', 'titre' => '', 'ecran' => 'Recrutement › Offres d’emploi',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
                 'aide' => 'Candidature en ligne (offre choisie ou candidature spontanée, CV).',
             ],
             // Fiches produits (étape 4d) : simulateur réglé dans la fiche choisie, formulaire « Être rappelé »
