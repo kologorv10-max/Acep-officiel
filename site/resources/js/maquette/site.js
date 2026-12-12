@@ -9,6 +9,8 @@ import { P, svg } from './icones.js';
   const D = window.ACEP_DATA || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // Nombre lu dans un champ (« 1 500 000 », « 1,500,000 ») : chiffres seulement
+  const chiffres = v => +String(v ?? '').replace(/[^\d]/g, '') || 0;
   const fmt = n => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR').replace(/ | /g, ' ');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -258,14 +260,17 @@ import { P, svg } from './icones.js';
   const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
   const initCredit = () => $$('[data-sim="credit"]').forEach(box => {
     const rate = (+box.dataset.rate || D.creditRate || 2) / 100;
-    const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? +c.value : 0; };
+    const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? chiffres(c.value) : 0; };
+    // Montant saisi au clavier (champ texte « 1 500 000 ») ou au curseur : les champs « amount » du simulateur se suivent
+    const suivreMontant = src => { const v = chiffres(src.value); $$('[name="amount"]', box).forEach(e => { if (e !== src && e.type !== 'radio') e.value = e.type === 'text' ? fmt(v) : v; }); };
+    const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 100000000; const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; suivreMontant(f); };
     const render = () => {
       const a = get('amount'), m = get('months') || 12;
       const mens = Math.ceil(a * rate / (1 - Math.pow(1 + rate, -m)) / 10) * 10, total = mens * m;
       const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k' };
       $$('[data-out]', box).forEach(o => { if (o.dataset.out in out) o.textContent = out[o.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
-      $$('[name="amount"]', box).forEach(e => { if (e.type !== 'radio' && +e.value !== a && document.activeElement !== e) e.value = a; });
+      $$('[name="amount"]', box).forEach(e => { if (e.type !== 'radio' && chiffres(e.value) !== a && document.activeElement !== e) e.value = e.type === 'text' ? fmt(a) : a; });
       $$('[data-pick]', box).forEach(b => { const on = +b.dataset.value === get(b.dataset.pick); b.setAttribute('aria-pressed', on); (b.dataset.on || 'bg-brand text-white').split(' ').forEach(c => b.classList.toggle(c, on)); (b.dataset.off || 'bg-mint-soft text-brand').split(' ').forEach(c => b.classList.toggle(c, !on)); });
       const t = $('[data-amort]', box);
       if (t) { let cap = a, rows = ''; for (let k = 1; k <= m; k++) { const it = cap * rate, pr = mens - it; cap = Math.max(0, cap - pr); rows += `<tr class="border-t border-black/5"><td class="py-2 pr-3">${k}</td><td class="py-2 pr-3 text-right">${fmt(mens)}</td><td class="py-2 pr-3 text-right">${fmt(pr)}</td><td class="py-2 pr-3 text-right">${fmt(it)}</td><td class="py-2 text-right">${fmt(cap)}</td></tr>`; } t.innerHTML = rows; }
@@ -276,8 +281,10 @@ import { P, svg } from './icones.js';
     };
     // Deux listes « Activité » (ordinateur, téléphone) : la valeur choisie dans l'une passe à l'autre
     box.addEventListener('change', e => { if (e.target.matches('[data-activite]')) $$('[data-activite]', box).forEach(x => { x.value = e.target.value; }); }, true);
-    box.addEventListener('input', render); box.addEventListener('change', render);
-    box.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const f = $(`[name="${b.dataset.pick}"]`, box); if (f) { f.value = b.dataset.value; render(); } });
+    box.addEventListener('input', e => { if (e.target.name === 'amount') suivreMontant(e.target); render(); });
+    box.addEventListener('change', e => { if (e.target.name === 'amount' && e.target.type !== 'range' && e.target.type !== 'radio' && e.target.tagName === 'INPUT') bornerMontant(e.target); render(); });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'amount' && ['text', 'number'].includes(e.target.type)) { e.preventDefault(); bornerMontant(e.target); render(); } });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const f = $(`[name="${b.dataset.pick}"]`, box); if (f) { f.value = f.type === 'text' ? fmt(+b.dataset.value) : b.dataset.value; if (b.dataset.pick === 'amount') suivreMontant(f); render(); } });
     render();
   });
 
