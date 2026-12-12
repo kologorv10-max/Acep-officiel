@@ -6,6 +6,8 @@
  * '../js/**\/*.js' de app.css) et les compile pour le site. Ne jamais construire une classe par concaténation.
  */
 
+import { PHOTO_GALERIE, PHOTO_CARROUSEL } from './blocs';
+
 /** Options d'un réglage à classes : [classes, libellé] ; '' = laisser tel quel. */
 export const DIRECTIONS = [
     ['flex-col md:flex-row', 'Côte à côte (les uns sous les autres sur téléphone)'],
@@ -33,6 +35,28 @@ export const ESPACEMENTS = [
     ['gap-3', 'Petit'],
     ['gap-6', 'Moyen'],
     ['gap-10', 'Grand'],
+];
+export const SEPARATEURS = [
+    ['border-t border-black/10', 'Trait fin gris'],
+    ['border-t-2 border-brand', 'Trait vert'],
+    ['border-t-4 border-mint', 'Trait épais turquoise'],
+    ['border-t-2 border-dashed border-black/20', 'Tirets'],
+];
+export const MARGES_SEPARATEUR = [
+    ['my-4', 'Petit espace autour'],
+    ['my-8', 'Espace moyen autour'],
+    ['my-12', 'Grand espace autour'],
+];
+export const HAUTEURS = [
+    ['h-4', 'Très petit (16 px)'],
+    ['h-10', 'Petit (40 px)'],
+    ['h-16', 'Moyen (64 px)'],
+    ['h-24', 'Grand (96 px)'],
+];
+export const COLONNES_GALERIE = [
+    ['grid-cols-2 md:grid-cols-3', '3 par ligne (2 sur téléphone)'],
+    ['grid-cols-2 md:grid-cols-4', '4 par ligne (2 sur téléphone)'],
+    ['grid-cols-2', '2 par ligne'],
 ];
 export const STYLES_BOUTON = [
     ['bg-brand text-white hover:bg-brand-deep', 'Vert plein'],
@@ -181,5 +205,48 @@ export function brancherMiseEnPage(editeur) {
         extend: 'default',
         isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-colonne'),
         model: { defaults: { name: 'Colonne', droppable: true, draggable: '[data-colonnes]', traits: [] } },
+    });
+
+    // Séparateur (hr) et espace vide : réglages à classes
+    types.addType('acep-separateur', {
+        isComponent: (el) => el.tagName === 'HR' && el.hasAttribute?.('data-separateur'),
+        model: { defaults: { tagName: 'hr', name: 'Séparateur', droppable: false, traits: [
+            traitClasses('acep-trait', 'Style du trait', SEPARATEURS),
+            traitClasses('acep-marge', 'Espace autour', MARGES_SEPARATEUR),
+        ] } },
+    });
+    types.addType('acep-espaceur', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-espaceur'),
+        model: { defaults: { name: 'Espace vide', droppable: false, traits: [traitClasses('acep-hauteur', 'Hauteur', HAUTEURS)] } },
+    });
+
+    // Galerie et carrousel : photos ajoutées depuis la médiathèque (bouton du panneau), retirées ou déplacées une à une
+    editeur.Commands.add('acep-ajouter-photo', { run(ed) {
+        const zone = ed.getSelected();
+        if (!zone) return;
+        const carrousel = zone.get('type') === 'acep-carrousel';
+        const modele = zone.components().find((c) => c.get('type') === 'image');
+        const classes = modele ? modele.getClasses().join(' ') : (carrousel ? PHOTO_CARROUSEL : PHOTO_GALERIE);
+        // (GrapesJS peut appeler select deux fois pour un même choix : une seule photo ajoutée par ouverture)
+        let fait = false;
+        ed.Assets.open({ select(asset) {
+            if (fait) return;
+            fait = true;
+            const ajout = zone.components().add({ type: 'image', src: asset.getSrc(), attributes: { alt: asset.get('alt') || '', class: classes, loading: 'lazy' } });
+            ed.Assets.close();
+            ed.select(Array.isArray(ajout) ? ajout[0] : ajout);
+        } });
+    } });
+    const boutonPhoto = { type: 'button', name: 'acep-photo', label: 'Photos', text: '＋ Ajouter une photo', full: true, command: 'acep-ajouter-photo' };
+    types.addType('acep-galerie', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-galerie'),
+        model: { defaults: { name: 'Galerie de photos', droppable: 'img', traits: [boutonPhoto, traitClasses('acep-colonnes-galerie', 'Photos par ligne', COLONNES_GALERIE)] } },
+    });
+    types.addType('acep-carrousel', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-carrousel'),
+        model: { defaults: { name: 'Carrousel de photos', droppable: 'img', traits: [boutonPhoto] } },
     });
 }

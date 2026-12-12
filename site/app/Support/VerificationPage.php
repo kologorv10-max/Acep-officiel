@@ -20,11 +20,13 @@ class VerificationPage
         'Premier point', 'Deuxième point', 'Troisième point', 'Première colonne', 'Deuxième colonne',
         'Première carte', 'Deuxième carte', 'Troisième carte', 'Une phrase pour expliquer ce point.',
         'Une phrase qui invite à passer à l\'action.', 'Première question', 'Deuxième question', 'Troisième question',
-        'La réponse, en quelques phrases.',
+        'La réponse, en quelques phrases.', 'Titre de la carte', 'Texte du lien',
+        'Le témoignage du client, en quelques phrases.', 'Prénom Nom', 'Métier, ville', 'Première étape', 'Deuxième étape',
+        'Troisième étape',
     ];
 
     /** Texte alternatif provisoire des images des blocs. */
-    public const DESCRIPTION_EXEMPLE = ['Description de l\'image'];
+    public const DESCRIPTION_EXEMPLE = ['Description de l\'image', 'Photo de la personne'];
 
     /**
      * $titreDansGabarit : texte d'une actualité ou d'une fiche, dont le titre principal (h1) vient du gabarit.

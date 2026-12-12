@@ -66,6 +66,14 @@ class BlocsDynamiques
                 'options' => ['adresse' => ['Adresse de la vidéo (YouTube ou Vimeo)', null], 'titre' => ['Titre de la vidéo (lu par les lecteurs d’écran)', null]],
                 'aide' => 'Collez l’adresse d’une vidéo YouTube ou Vimeo. Elle ne se charge qu’au clic du visiteur sur « Lire la vidéo ».',
             ],
+            // Réseaux sociaux : élément posé où l'on veut (pied d'une section, colonne) ; adresses des Réglages, un réseau sans
+            // adresse n'est pas affiché (partials/blocs/reseaux).
+            'reseaux' => [
+                'libelle' => 'Réseaux sociaux', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Réseaux sociaux',
+                'element' => true,
+                'aide' => 'Liens Facebook, LinkedIn et WhatsApp des Réglages ; un réseau sans adresse n’est pas affiché.',
+                'options' => ['style' => ['Présentation', ['icones' => 'Icônes rondes', 'noms' => 'Icônes et noms']]],
+            ],
             'chiffres' => [
                 'libelle' => 'Chiffres clés', 'titre' => 'ACEP Burkina en chiffres', 'ecran' => 'Réglages › Paramètres du site › Chiffres clés',
                 'aide' => 'Année de création, montants décaissés, entreprises financées, agences, expérience du Groupe.', 'options' => [],

@@ -532,6 +532,35 @@ import { P, svg } from './icones.js';
     els.forEach((el) => obs.observe(el));
   };
 
+  /* ---------------- Carrousels de photos (bloc de l'éditeur [data-carrousel]) : défilement au doigt (CSS
+     scroll-snap), flèches ajoutées ici, masquées s'il n'y a rien à faire défiler ---------------- */
+  const initCarrousels = () => $$('[data-carrousel]').forEach((c) => {
+    const barre = document.createElement('div');
+    barre.className = 'mt-2 flex justify-end gap-2';
+    const fleche = (sens, libelle, icone) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white text-[18px] text-brand transition hover:bg-brand hover:text-white disabled:opacity-40';
+      b.setAttribute('aria-label', libelle);
+      b.innerHTML = `<i class="ico" data-icon="${icone}"></i>`;
+      b.addEventListener('click', () => c.scrollBy({ left: sens * c.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+      return b;
+    };
+    const avant = fleche(-1, traduire('Photo précédente'), 'arrow-left');
+    const apres = fleche(1, traduire('Photo suivante'), 'arrow-right');
+    barre.append(avant, apres);
+    c.after(barre);
+    const maj = () => {
+      barre.hidden = c.scrollWidth <= c.clientWidth + 4;
+      avant.disabled = c.scrollLeft <= 2;
+      apres.disabled = c.scrollLeft + c.clientWidth >= c.scrollWidth - 2;
+    };
+    c.addEventListener('scroll', maj, { passive: true });
+    addEventListener('resize', maj);
+    $$('img', c).forEach((i) => i.addEventListener('load', maj));
+    maj();
+  });
+
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
@@ -559,6 +588,6 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initCarrousels(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

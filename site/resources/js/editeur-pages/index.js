@@ -21,6 +21,7 @@ import { brancherGestes } from './gestes';
 const STYLES_ZONES_VIDES = `
 [data-conteneur]:empty,[data-colonne]:empty,section>.wrap:empty{min-height:90px;outline:2px dashed #98c9c4;outline-offset:-2px;border-radius:8px;display:flex;align-items:center;justify-content:center}
 [data-conteneur]:empty::before,[data-colonne]:empty::before,section>.wrap:empty::before{content:"Déposez un bloc ici";color:#5b7a75;font:500 13px Poppins,sans-serif}
+[data-espaceur]{outline:1px dashed #98c9c4;outline-offset:-1px;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(79,201,192,.08) 6px 12px)}
 `;
 
 const traductionFr = fr.default ?? fr;

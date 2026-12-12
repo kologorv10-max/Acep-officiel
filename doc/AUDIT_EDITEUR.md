@@ -70,25 +70,25 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Colonnes / grille (1 à 4, ou 1/3 + 2/3) | blocs | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : 2, 3, 4 colonnes et 1/3 + 2/3 ; une colonne se déplace dans sa grille | P1 (fait) |
 | Conteneurs imbriqués | natif | ✅ | `index.js` | **Fait** : zones vides en pointillés « Déposez un bloc ici » (éditeur seulement) ; un clic sur un bloc le pose dans la colonne ou le conteneur sélectionné | P1 (fait) |
 | Titre H1 à H6 | trait | ✅ | `mise-en-page.js` | **Fait** : réglage « Type de texte » (H1–H4, paragraphe), styles gardés | P1 (fait) |
-| Texte riche | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien. Souligné retiré exprès ; listes absentes | P2 |
+| Texte riche | RichTextEditor | ⚠️ | `index.js` | Gras, italique, lien : ✅. Listes dans un paragraphe : **non retenu** (une liste dans un paragraphe produit un HTML invalide) ; le bloc « Liste à puces » les remplace | P2 (écarté) |
 | Image | type `image` + médiathèque | ✅ | — | — | — |
 | Bouton | bloc | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : un seul bloc Bouton, réglage « Style du bouton » (vert plein, turquoise, contour vert, blanc) | P1 (fait) |
 | Vidéo (YouTube, Vimeo, fichier) | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/video`, `site.js` | **Fait** : bloc Vidéo (YouTube, Vimeo) ; cadre neutre, lecteur chargé au clic seulement (youtube-nocookie, Vimeo sans suivi) ; phrase ajoutée à la politique de confidentialité | P1 (fait) |
-| Icône | type `acep-icone` | ⚠️ | `index.js` | Le type existe (choix dans la liste des icônes du site), mais il n'y a pas de bloc seul | P2 |
-| Séparateur, espaceur | blocs | ❌ | `blocs.js` | Deux blocs simples, avec réglage de hauteur et de style | P2 |
-| Liste d'icônes | bloc | ⚠️ | `blocs.js` | Liste à coches : rendre l'icône de chaque ligne réglable | P2 |
-| Galerie d'images | bloc + script du site | ❌ | — | Bloc galerie (photos de la médiathèque, défilement) | P2 |
-| Carrousel / slider | bloc + script | ❌ | — | Le carrousel de l'accueil n'est pas un bloc libre : bloc « Carrousel de photos » | P2 |
+| Icône | type `acep-icone` | ✅ | `blocs.js` | **Fait** : bloc « Icône » (icône choisie dans la liste du site) | P2 (fait) |
+| Séparateur, espaceur | blocs | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : Séparateur (style du trait, espace autour) et Espace vide (4 hauteurs) | P2 (fait) |
+| Liste d'icônes | bloc | ✅ | — | **Vérifié** : l'icône de chaque ligne se choisit dans l'onglet Contenu | P2 (fait) |
+| Galerie d'images | bloc + script du site | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : Galerie de photos (2, 3 ou 4 par ligne), « ＋ Ajouter une photo » depuis la médiathèque, photos retirées ou déplacées une à une | P2 (fait) |
+| Carrousel / slider | bloc + script | ✅ | `blocs.js`, `site.js` | **Fait** : Carrousel de photos (défilement au doigt, CSS scroll-snap, flèches ajoutées par site.js, masquées s'il n'y a rien à faire défiler) | P2 (fait) |
 | Onglets | bloc + `site.js` (`data-tabs`) | ❌ | — | Bloc « Onglets » sur le script du site déjà présent | P3 |
 | Accordéon / bascule | bloc | ✅ | `blocs.js` | — | — |
 | Compteur | bloc de données « Chiffres clés » | ⚠️ | `BlocsDynamiques` | Compteur libre animé | P3 |
 | Barre de progression | — | ❌ | — | Peu utile pour ce site | P3 |
-| Témoignage | bloc | ❌ | — | Bloc « Témoignage » (photo, citation, nom) | P2 |
+| Témoignage | bloc | ✅ | `blocs.js` | **Fait** : bloc Témoignage et section Témoignages | P2 (fait) |
 | Carte | bloc « Carte des agences » | ✅ | `BlocsDynamiques` | Carte Google Maps libre : 🚫, la carte des agences suffit | — |
-| Boîte d'icône | bloc « Trois cartes avec icône » | ⚠️ | `blocs.js` | Boîte d'icône seule, à poser dans une colonne | P2 |
-| Boîte d'image | — | ❌ | — | Bloc « Carte avec image » | P2 |
+| Boîte d'icône | bloc « Trois cartes avec icône » | ✅ | `blocs.js` | **Fait** : Boîte d'icône seule | P2 (fait) |
+| Boîte d'image | — | ✅ | `blocs.js` | **Fait** : Carte avec image (image, titre, texte, lien) | P2 (fait) |
 | Notation par étoiles, alerte, compte à rebours | — | ❌ | — | Peu utiles ici. Alerte = encadré d'information | P3 |
-| Icônes des réseaux sociaux | bloc de données | ❌ | — | Liens tirés des Réglages (Facebook, LinkedIn, WhatsApp) | P2 |
+| Icônes des réseaux sociaux | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/reseaux` | **Fait** : bloc de données Réseaux sociaux (Facebook, LinkedIn, WhatsApp des Réglages ; icônes rondes ou icônes et noms) | P2 (fait) |
 | Partage sur les réseaux sociaux | — | ❌ | — | Liens de partage simples, sans script tiers | P3 |
 | HTML ou code personnalisé, embed | — | 🚫 | `NettoyageHtml` | Écarté : faille de sécurité (scripts) et données envoyées à des tiers. Seuls les embeds sûrs sont prévus (vidéo) | — |
 | Formulaire | blocs fixes | ⚠️ | `BlocsDynamiques` | Formulaires prêts à l'emploi : demande, contact, signalement, candidature, rappel (traitement, RGPD, anti-robot). Un **constructeur de formulaires libre** est à décider | Décision |
@@ -133,7 +133,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Bouton « bibliothèque de modèles » sur la page | Modal | ❌ | — | Avec la bibliothèque (§5) | P3 |
 | Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `gestes.js` | **Fait** : info-bulles françaises (élément parent, déplacer, dupliquer, supprimer) | P2 (fait) |
 | Menu clic droit | événements + Modal | ✅ | `gestes.js` | **Fait** : copier, coller après, dupliquer, copier / coller / réinitialiser le style, enregistrer comme section modèle, verrouiller, voir dans Calques, supprimer (aussi sur une ligne de Calques) | P2 (fait) |
-| Édition directe du texte | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien : ✅. Ajouter les listes ; couleur et alignement restent dans le panneau | P2 |
+| Édition directe du texte | RichTextEditor | ✅ | `index.js` | Gras, italique et lien : ✅. Listes : non retenu (voir Texte riche) ; couleur et alignement restent dans le panneau | P2 (écarté) |
 | Repères pendant le glisser-déposer | natif | ✅ | — | — | — |
 | Redimensionnement à la souris | `resizable` | ❌ | — | Seulement les images et la largeur des colonnes, si le résultat reste propre | P3 |
 | Copier-coller entre pages | presse-papiers interne | ❌ | — | Presse-papiers gardé dans le navigateur (`localStorage`) | P3 |
@@ -143,7 +143,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
 | Fenêtre Blocs / Pages / Mes modèles | Modal | ❌ | — | Fenêtre « Modèles » à trois onglets | P2 |
-| Sections prêtes à l'emploi | blocs « Sections ACEP » | ⚠️ | `blocs.js` | 4 sections (bandeau, trois cartes, appel à l'action, accordéon) : ajouter héros, chiffres, témoignages, contact, étapes… | P2 |
+| Sections prêtes à l'emploi | blocs « Sections ACEP » | ✅ | `blocs.js` | Bandeau, trois cartes, appel à l'action, accordéon, **Témoignages et Étapes (fait)** ; chiffres et contact : blocs de données « Chiffres clés » et « Coordonnées » | P2 (fait) |
 | Pages complètes | — | ❌ | — | Modèles de page (présentation, campagne, appel d'offres, événement) au choix à la création | P2 |
 | Mes modèles : enregistrer une section | `SectionModele` | ✅ | `modeles.js` | Icône signet de la section | — |
 | Enregistrer une page comme modèle | — | ❌ | — | « Enregistrer comme modèle de page » dans le menu de Publier | P2 |
@@ -160,7 +160,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Recherche dans la fenêtre | AssetManager (personnalisé) | ❌ | — | Champ de recherche (nom, description) | P2 |
 | Suppression | écran Médias | ⚠️ | Filament | Dans le back office seulement ; voulu (on vérifie les pages qui l'utilisent) | — |
 | Texte alternatif | description de l'image | ✅ | `index.js` | Repris à l'insertion | — |
-| Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ⚠️ | `fond.js` | Fond : **fait** (médiathèque) ; galerie : avec les blocs (lot c) | P2 |
+| Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ✅ | `fond.js`, `mise-en-page.js` | **Fait** : fond (lot b) et galerie / carrousel | P2 (fait) |
 
 ## 7. Raccourcis clavier
 
@@ -203,7 +203,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 7. **Bloc Vidéo** YouTube ou Vimeo, sans iframe libre.
 8. **Pastille « Modifications non enregistrées »**.
 
-**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, **b. styles (fait le 12/12/2026 : fonds, ombres, survol, animations, marges liées, typographie)**, c. nouveaux blocs, d. page et modèles :
+**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, **b. styles (fait le 12/12/2026 : fonds, ombres, survol, animations, marges liées, typographie)**, **c. nouveaux blocs (fait le 12/12/2026)**, d. page et modèles :
 - réglages de la page dans l'éditeur et titre pour les moteurs ;
 - révisions de brouillon ;
 - verrouillage et noms dans Calques ;

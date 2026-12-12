@@ -27,6 +27,14 @@ const carte = (icone, titre) => `<div class="rounded-3xl bg-white p-6 shadow-car
 
 const question = (texte) => `<div data-acc data-open="false" class="rounded-2xl border border-black/[.07] bg-white"><button type="button" class="acc-btn flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold" aria-expanded="false"><span>${texte}</span><i class="ico acc-chev text-brand transition-transform" data-icon="chevron-down"></i></button><div class="acc-panel"><div><p class="px-5 pb-5 text-[14px] leading-relaxed text-muted">La réponse, en quelques phrases.</p></div></div></div>`;
 
+const temoignage = (photo) => `<figure class="rounded-3xl bg-white p-6 shadow-card"><i class="ico text-[28px] text-mint" data-icon="quote"></i><blockquote class="mt-3 text-[16px] leading-relaxed text-ink">Le témoignage du client, en quelques phrases.</blockquote><figcaption class="mt-5 flex items-center gap-3"><img src="${photo}" alt="Photo de la personne" class="h-12 w-12 rounded-full object-cover" loading="lazy"><span><strong class="block text-[14px]">Prénom Nom</strong><span class="block text-[13px] text-muted">Métier, ville</span></span></figcaption></figure>`;
+
+const etape = (numero, titre) => `<li class="rounded-3xl bg-white p-6 shadow-card"><span class="grid h-10 w-10 place-items-center rounded-full bg-mint text-[16px] font-semibold text-brand-deep">${numero}</span><h3 class="mt-4 text-[18px] font-semibold leading-snug">${titre}</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p></li>`;
+
+// Photos des galeries et carrousels : mêmes classes pour les photos ajoutées ensuite (« Ajouter une photo », mise-en-page.js)
+export const PHOTO_GALERIE = 'aspect-square w-full rounded-2xl object-cover';
+export const PHOTO_CARROUSEL = 'aspect-[4/3] w-[85%] shrink-0 snap-center rounded-3xl object-cover md:w-[46%]';
+
 /** Dessins des vignettes absents du jeu d'icônes du site (Lucide), propres à l'éditeur. */
 const DESSINS = {
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
@@ -40,6 +48,10 @@ const DESSINS = {
     'columns-4': '<rect width="20" height="18" x="2" y="3" rx="2"/><path d="M7 3v18"/><path d="M12 3v18"/><path d="M17 3v18"/>',
     'colonnes-1-2': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     conteneur: '<rect width="18" height="18" x="3" y="3" rx="2" stroke-dasharray="3 2"/><rect width="5" height="8" x="6" y="8" rx="1"/><rect width="5" height="8" x="13" y="8" rx="1"/>',
+    separateur: '<path d="M3 12h18"/><path d="M8 6h8" opacity=".4"/><path d="M8 18h8" opacity=".4"/>',
+    espaceur: '<path d="M12 4v16"/><path d="m8 8 4-4 4 4"/><path d="m8 16 4 4 4-4"/>',
+    galerie: '<rect width="8" height="8" x="3" y="3" rx="1"/><rect width="8" height="8" x="13" y="3" rx="1"/><rect width="8" height="8" x="3" y="13" rx="1"/><rect width="8" height="8" x="13" y="13" rx="1"/>',
+    carrousel: '<rect width="12" height="14" x="6" y="5" rx="2"/><path d="m3 9-1 3 1 3"/><path d="m21 9 1 3-1 3"/>',
     megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
 };
 
@@ -88,11 +100,30 @@ export function blocsAcep(images = []) {
         { id: 'bouton', label: 'Bouton', category: CATEGORIES.textes, media: vignette('mouse-pointer-click'),
             content: `<div class="mt-6">${bouton()}</div>` },
 
+        { id: 'icone', label: 'Icône', category: CATEGORIES.textes, media: vignette('star'),
+            content: '<div class="mt-6 text-[40px] text-brand"><i class="ico" data-icon="shield-check"></i></div>' },
+        { id: 'boite-icone', label: 'Boîte d’icône', category: CATEGORIES.textes, media: vignette('shield-check'), content: carte('shield-check', 'Titre de la carte') },
+        { id: 'carte-image', label: 'Carte avec image', category: CATEGORIES.textes, media: vignette('image'),
+            content: `<div class="overflow-hidden rounded-3xl bg-white shadow-card"><img src="${photo}" alt="Description de l'image" class="aspect-[4/3] w-full object-cover" loading="lazy"><div class="p-6"><h3 class="text-[18px] font-semibold leading-snug">Titre de la carte</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p><a href="#" class="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline">Texte du lien<i class="ico" data-icon="arrow-right"></i></a></div></div>` },
+        { id: 'temoignage', label: 'Témoignage', category: CATEGORIES.textes, media: vignette('quote'), content: temoignage(photo) },
+        // Séparateur et espaceur (réglages dans l'onglet Contenu, mise-en-page.js)
+        { id: 'separateur', label: 'Séparateur', category: CATEGORIES.mise, media: vignette('separateur'),
+            content: '<hr data-separateur class="my-8 border-0 border-t border-black/10">' },
+        { id: 'espaceur', label: 'Espace vide', category: CATEGORIES.mise, media: vignette('espaceur'),
+            content: '<div data-espaceur class="h-10" aria-hidden="true"></div>' },
+
         // Images
         { id: 'image', label: 'Image', category: CATEGORIES.images, media: vignette('image'),
             content: { type: 'image', src: photo, attributes: { alt: 'Description de l\'image', class: 'mt-6 w-full rounded-3xl object-cover', loading: 'lazy' } } },
         { id: 'texte-image', label: 'Texte et image', category: CATEGORIES.images, media: vignette('image'),
             content: `<section class="py-10"><div class="wrap grid items-center gap-10 lg:grid-cols-2"><div>${titreSection}<div class="mt-6">${bouton()}</div></div><img src="${photo}" alt="Description de l'image" class="w-full rounded-3xl object-cover" loading="lazy"></div></section>` },
+
+        // Galerie et carrousel : photos ajoutées par « ＋ Ajouter une photo » (onglet Contenu) ; le carrousel défile au doigt,
+        // flèches ajoutées par site.js (initCarrousels)
+        { id: 'galerie', label: 'Galerie de photos', category: CATEGORIES.images, media: vignette('galerie'),
+            content: `<div data-galerie class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">${[1, 2, 3].map(() => `<img src="${photo}" alt="Description de l'image" class="${PHOTO_GALERIE}" loading="lazy">`).join('')}</div>` },
+        { id: 'carrousel', label: 'Carrousel de photos', category: CATEGORIES.images, media: vignette('carrousel'),
+            content: `<div data-carrousel tabindex="0" role="region" aria-label="Photos" class="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">${[1, 2, 3].map(() => `<img src="${photo}" alt="Description de l'image" class="${PHOTO_CARROUSEL}" loading="lazy">`).join('')}</div>` },
 
         // Sections ACEP (maquette v2)
         { id: 'bandeau', label: 'Bandeau de page', category: CATEGORIES.sections, media: vignette('panel-top'),
@@ -101,6 +132,10 @@ export function blocsAcep(images = []) {
             content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-5 md:grid-cols-3">${carte('shield-check', 'Première carte')}${carte('clock', 'Deuxième carte')}${carte('users', 'Troisième carte')}</div></div></section>` },
         { id: 'appel-action', label: 'Appel à l\'action', category: CATEGORIES.sections, media: vignette('megaphone'),
             content: `<section class="py-10"><div class="wrap"><div class="flex flex-col gap-5 rounded-[32px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-12"><div><h2 class="text-[26px] font-semibold leading-tight md:text-[32px]">Titre de la section</h2><p class="mt-2 text-[15px] text-white/85">Une phrase qui invite à passer à l'action.</p></div>${bouton('Texte du bouton', 'mint')}</div></div></section>` },
+        { id: 'temoignages', label: 'Témoignages', category: CATEGORIES.sections, media: vignette('quote'),
+            content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-5 md:grid-cols-3">${temoignage(photo)}${temoignage(photo)}${temoignage(photo)}</div></div></section>` },
+        { id: 'etapes', label: 'Étapes (1, 2, 3)', category: CATEGORIES.sections, media: vignette('list'),
+            content: `<section class="py-10"><div class="wrap">${titreSection}<ol class="mt-8 grid gap-5 md:grid-cols-3">${etape(1, 'Première étape')}${etape(2, 'Deuxième étape')}${etape(3, 'Troisième étape')}</ol></div></section>` },
         { id: 'accordeon', label: 'Accordéon (questions et réponses)', category: CATEGORIES.sections, media: vignette('list'),
             content: `<section class="py-10"><div class="wrap">${titreSection}<div data-acc-group class="mt-8 space-y-2.5">${question('Première question')}${question('Deuxième question')}${question('Troisième question')}</div></div></section>` },
     ];

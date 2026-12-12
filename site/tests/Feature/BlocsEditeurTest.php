@@ -48,6 +48,22 @@ class BlocsEditeurTest extends TestCase
         $this->assertSame('', BlocsDynamiques::rendre('inconnu'));
     }
 
+    public function test_bloc_reseaux_sociaux(): void
+    {
+        $parametres = app(\App\Settings\ParametresSite::class);
+        $parametres->facebook = 'https://web.facebook.com/ACEPBurkina';
+        $parametres->linkedin = null;
+        $parametres->save();
+
+        $html = BlocsDynamiques::rendre('reseaux');
+        $this->assertStringContainsString('href="https://web.facebook.com/ACEPBurkina"', $html);
+        $this->assertStringContainsString('aria-label="WhatsApp"', $html);
+        // Réseau sans adresse : absent
+        $this->assertStringNotContainsString('LinkedIn', $html);
+        // Présentation « Icônes et noms »
+        $this->assertStringContainsString('Facebook</a>', BlocsDynamiques::rendre('reseaux', ['style' => 'noms']));
+    }
+
     public function test_bloc_video(): void
     {
         // Rien sans adresse, ni avec une adresse non reconnue
