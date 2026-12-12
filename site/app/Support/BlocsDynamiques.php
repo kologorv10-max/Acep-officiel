@@ -181,6 +181,13 @@ class BlocsDynamiques
                 'libelle' => 'Questions de l’accueil', 'titre' => '', 'ecran' => 'Contenus › FAQ (case « Accueil »)',
                 'masque' => true, 'section' => true, 'options' => [], 'aide' => 'Questions de la FAQ choisies pour l’accueil.',
             ],
+            // Section partagée (P3) : posée par les blocs « Mes sections modèles » (modeles.js), jamais depuis cette liste
+            'section' => [
+                'libelle' => 'Section partagée', 'titre' => '', 'ecran' => 'Site web › Sections modèles',
+                'masque' => true, 'section' => true, 'options' => ['section' => ['Section partagée', null]],
+                'aide' => 'Section modifiée une fois pour toutes les pages qui l’utilisent.',
+                'vide' => 'Cette section partagée n’existe plus : retirez ce bloc.',
+            ],
         ];
     }
 

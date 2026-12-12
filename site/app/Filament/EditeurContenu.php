@@ -165,6 +165,8 @@ abstract class EditeurContenu extends Page
             'sectionsModeles' => in_array('modeles', $cadre['familles'] ?? ['modeles'], true)
                 ? SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all() : [],
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
+            // Section partagée sélectionnée : « Modifier la section partagée » ouvre son éditeur (__ID__ remplacé)
+            'editeurSection' => \App\Filament\Resources\SectionsModeles\SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
             // Couleurs du site : celles des Réglages dans le cadre, palette des réglages Couleur du texte / du fond
             'couleursSite' => \App\Support\CouleursSite::css(),
             'palette' => \App\Support\CouleursSite::PALETTE,

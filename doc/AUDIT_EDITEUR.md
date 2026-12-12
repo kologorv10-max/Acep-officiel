@@ -97,7 +97,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Menu de navigation, logo | Apparence › Menus | 🚫 | — | En-tête et pied de page communs à tout le site, gérés dans Apparence › Menus et Réglages | — |
 | Fil d'Ariane, titre de la page | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/fil-ariane` | **Fait** : Fil d'Ariane automatique (Accueil › rubrique › titre de la page, texte foncé ou clair) | P3 (fait) |
 | Listes de publications ou de produits | blocs de données | ✅ | `dynamiques.js` | Produits, actualités, agences, FAQ, documents, offres, simulateurs… (18 blocs) | — |
-| Widgets globaux (modifiés partout) | type « section partagée » | ❌ | `modeles.js` | **Reporté en P3** : demande un éditeur propre à la section partagée et une règle claire (une modification touche toutes les pages). Les sections modèles restent des copies | P3 |
+| Widgets globaux (modifiés partout) | bloc de données « section » | ✅ | `modeles.js`, `dynamiques.js`, `SectionModele`, `EditeurSection`, `partials/blocs/section` | **Fait** : icône maillon d’une section = section partagée (la page ne garde qu’un repère) ; « Modifier la section partagée » ouvre son éditeur (Enregistrer = toutes les pages à jour) ; « Détacher » pose une copie libre ; une section partagée utilisée ne peut être ni supprimée ni rendue libre | P3 (fait) |
 
 ## 3. Réglages de l'élément sélectionné
 
@@ -130,7 +130,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
 | « + » entre les sections, choix d'une structure | outil de canevas | ✅ | `bibliotheque.js` | **Fait** : bouton « + » sous la section survolée (pages) : une, 2, 3 ou 4 colonnes, ou une section prête à l’emploi, insérée juste après | P2 (fait) |
-| Bouton « bibliothèque de modèles » sur la page | Modal | ❌ | — | Avec la bibliothèque (§5) | P3 |
+| Bouton « bibliothèque de modèles » sur la page | Modal | ✅ | `bibliotheque.js` | **Fait** : bouton « Modèles » de la barre ; ouverture automatique sur une page vide | P2 (fait) |
 | Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `gestes.js` | **Fait** : info-bulles françaises (élément parent, déplacer, dupliquer, supprimer) | P2 (fait) |
 | Menu clic droit | événements + Modal | ✅ | `gestes.js` | **Fait** : copier, coller après, dupliquer, copier / coller / réinitialiser le style, enregistrer comme section modèle, verrouiller, voir dans Calques, supprimer (aussi sur une ligne de Calques) | P2 (fait) |
 | Édition directe du texte | RichTextEditor | ✅ | `index.js` | Gras, italique et lien : ✅. Listes : non retenu (voir Texte riche) ; couleur et alignement restent dans le panneau | P2 (écarté) |
@@ -148,8 +148,8 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Mes modèles : enregistrer une section | `SectionModele` | ✅ | `modeles.js` | Icône signet de la section | — |
 | Enregistrer une page comme modèle | — | ✅ | `bibliotheque.js`, `SectionModele` | **Fait** : « Enregistrer cette page comme modèle » (onglet Mes modèles), genre « Page entière » dans l’écran Sections modèles | P2 (fait) |
 | Aperçu avant insertion | Modal | ❌ | — | Vignette (capture) ou aperçu dans la fenêtre | P3 |
-| Renommer, supprimer | écran Sections modèles | ✅ | Filament | — | — |
-| Importer, exporter (JSON) | — | ❌ | — | Export et import d'une section ou d'une page | P3 |
+| Renommer, supprimer | écran Sections modèles | ✅ | Filament | « Réglages » (nom, description, partagée), « Modifier le contenu » (éditeur de la section) | — |
+| Importer, exporter (JSON) | écran Sections modèles | ✅ | `SectionModeleResource`, `SectionModele::exporter()` / `importer()` | **Fait** : « Exporter » (un modèle ou une sélection, fichier .json) et « Importer des modèles » : nettoyés comme à l’enregistrement, nom suivi de « (importé) » s’il existe, repères de sections partagées d’un autre site retirés | P3 (fait) |
 
 ## 6. Médiathèque
 

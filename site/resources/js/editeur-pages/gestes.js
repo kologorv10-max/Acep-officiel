@@ -47,6 +47,11 @@ export function nomLisible(composant, config = {}) {
     const classes = composant.getClasses?.() || [];
     const attributs = composant.getAttributes?.() || {};
     if (type === 'acep-dynamique' || attributs['data-acep-bloc']) {
+        // Section partagée : son nom (sections modèles de la configuration)
+        if (attributs['data-acep-bloc'] === 'section') {
+            const modele = (config.sectionsModeles || []).find((m) => String(m.cle) === String(attributs['data-section']) && m.partage);
+            return 'Section partagée : ' + (modele?.nom || 'introuvable');
+        }
         const libelle = config.blocsDynamiques?.[attributs['data-acep-bloc']]?.libelle;
         return 'Bloc de données : ' + (libelle || attributs['data-acep-bloc'] || '');
     }

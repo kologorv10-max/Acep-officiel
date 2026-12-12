@@ -187,6 +187,29 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
         }, 250);
     }
 
+    // Sections partagées (modeles.js, partial partials/blocs/section)
+    const sectionPartagee = (composant) => {
+        const id = String(composant?.getAttributes()['data-section'] || '');
+        return (config.sectionsModeles || []).find((m) => String(m.cle) === id && m.partage);
+    };
+    editeur.Commands.add('acep-modifier-section', { run(ed) {
+        const id = ed.getSelected()?.getAttributes()['data-section'];
+        if (!id || !config.editeurSection) return;
+        window.open(config.editeurSection.replace('__ID__', encodeURIComponent(id)), '_blank', 'noopener');
+        informer('La section partagée s’ouvre dans un nouvel onglet. Après l’avoir enregistrée, rechargez cette page pour voir la nouvelle version.');
+    } });
+    editeur.Commands.add('acep-detacher-section', { run(ed) {
+        const repere = ed.getSelected();
+        const modele = sectionPartagee(repere);
+        if (!repere || !modele?.copie) { informer('Section partagée introuvable : impossible de la détacher.', 'danger'); return; }
+        if (!window.confirm('Détacher la section « ' + modele.nom + ' » ?\n\nUne copie est posée ici : vous la modifiez dans cette page seulement, elle ne suivra plus les modifications de la section partagée.')) return;
+        const parent = repere.parent();
+        const ajout = parent.components().add(modele.copie, { at: parent.components().indexOf(repere) });
+        repere.remove();
+        ed.select(Array.isArray(ajout) ? ajout[0] : ajout);
+        informer('Section détachée : cette copie se modifie ici, sans toucher les autres pages.');
+    } });
+
     editeur.DomComponents.addType(TYPE, {
         isComponent: (el) => (el.getAttribute && el.getAttribute('data-acep-bloc') ? { type: TYPE } : false),
         model: {
@@ -203,6 +226,15 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                 Object.entries(definition.options).forEach(([nom, [, choix]]) => {
                     if (this.getAttributes()['data-' + nom] === undefined) this.addAttributes({ ['data-' + nom]: choix === null ? '' : Object.keys(choix)[0] });
                 });
+                // Section partagée : son nom, et deux boutons au lieu du numéro (modifier partout, ou détacher une copie)
+                if (this.getAttributes()['data-acep-bloc'] === 'section') {
+                    const modele = sectionPartagee(this);
+                    this.set('name', 'Section partagée : ' + (modele?.nom || 'introuvable'));
+                    this.set('traits', [
+                        { type: 'button', name: 'acep-modifier-section', label: 'Section partagée', text: '✎ Modifier la section partagée ↗', full: true, command: 'acep-modifier-section' },
+                        { type: 'button', name: 'acep-detacher-section', label: false, text: '⎘ Détacher : copie modifiable ici seulement', full: true, command: 'acep-detacher-section' },
+                    ]);
+                }
             },
             // Seul le repère est enregistré, jamais l'aperçu
             toHTML() {
@@ -248,7 +280,7 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                     const html = reponse.ok ? (await reponse.text()).trim() : '';
                     const mention = definition?.interactif ? 'interactif sur le site (figé ici)' : 'mis à jour automatiquement';
                     // Étiquette en pseudo-élément (::before) : aucun élément ajouté, les chemins de style restent ceux du site
-                    this.el.dataset.etiquette = (definition?.libelle || type) + ' · ' + mention;
+                    this.el.dataset.etiquette = (type === 'section' ? this.model.get('name') : (definition?.libelle || type)) + ' · ' + (type === 'section' ? 'modifiée pour toutes les pages' : mention);
                     this.el.innerHTML = (html || '<p class="acep-dyn-attente">' + echapper(definition?.vide || 'Rien à afficher pour l\'instant avec ces réglages : le bloc restera vide sur le site.') + '</p>');
                     // Icônes du site (dessinées par site.js sur le site public)
                     this.el.querySelectorAll('i[data-icon]').forEach((i) => { i.innerHTML = svg(i.dataset.icon); });

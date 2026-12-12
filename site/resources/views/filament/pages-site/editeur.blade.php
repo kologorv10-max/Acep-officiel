@@ -212,6 +212,7 @@
                 <button type="button" class="ed-btn" data-commande="acep-raccourcis" title="Raccourcis clavier (Ctrl+?)" aria-label="Raccourcis clavier">⌨</button>
                 <button type="button" class="ed-btn" data-commande="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
                 <button type="button" class="ed-btn" data-commande="retablir" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
+                @if (empty($barre['section']))
                 <button type="button" class="ed-btn" wire:click="mountAction('versions')">Historique</button>
                 <a class="ed-btn" href="{{ $barre['apercu'] }}" target="_blank" rel="noopener">Aperçu</a>
                 @if ($barre['voir'])
@@ -224,6 +225,10 @@
                 @endif
                 <button type="button" class="ed-btn" data-commande="acep-enregistrer" title="Ctrl+S">Enregistrer</button>
                 <button type="button" class="ed-btn ed-btn-vert" data-commande="acep-publier">Publier</button>
+                @else
+                {{-- Section modèle (EditeurSection) : pas de brouillon, l'enregistrement met la section à jour --}}
+                <button type="button" class="ed-btn ed-btn-vert" data-commande="acep-enregistrer" title="Ctrl+S">{{ $barre['enregistrer_libelle'] ?? 'Enregistrer' }}</button>
+                @endif
             </div>
         </header>
 

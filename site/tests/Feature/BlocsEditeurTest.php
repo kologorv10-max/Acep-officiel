@@ -42,7 +42,12 @@ class BlocsEditeurTest extends TestCase
         foreach (array_keys(BlocsDynamiques::definitions()) as $type) {
             $this->assertFileExists(resource_path('views/partials/blocs/'.$type.'.blade.php'), $type);
             // Vidéo : rien tant qu'aucune adresse n'est donnée (test_bloc_video)
-            $options = $type === 'video' ? ['adresse' => 'https://youtu.be/dQw4w9WgXcQ'] : [];
+            $options = match ($type) {
+                'video' => ['adresse' => 'https://youtu.be/dQw4w9WgXcQ'],
+                // Section partagée : rien sans section existante (SectionsPartageesTest)
+                'section' => ['section' => (string) SectionModele::create(['nom' => 'Bas de page', 'partage' => true, 'html' => '<section><p>Partagée</p></section>'])->id],
+                default => [],
+            };
             $this->assertNotSame('', trim(BlocsDynamiques::rendre($type, $options)), 'Bloc vide : '.$type);
         }
         $this->assertSame('', BlocsDynamiques::rendre('inconnu'));
