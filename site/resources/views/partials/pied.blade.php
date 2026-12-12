@@ -1,5 +1,5 @@
 {{-- Pied de page (maquette définitive, Refonte_Acep 10/12/2026) : logo et signature, trois coordonnées illustrées,
-     quatre colonnes de liens (Apparence › Menus, accordéons sur téléphone), ligne du bas
+     quatre colonnes de liens (Apparence › Menus, accordéons sur téléphone), badges de l’application, ligne du bas
      (siège, pages légales, réseaux, langues) ; main du logo ACEP en filigrane en bas à droite. --}}
 <footer class="relative isolate overflow-hidden bg-[#1B4B40] text-white">
   @include('partials.main-acep', ['tourner' => true, 'classe' => 'pointer-events-none absolute -bottom-[146px] -right-[41px] -z-10 hidden w-[468px] text-white/[.05] lg:block'])
@@ -16,11 +16,17 @@
       </ul>
     </div>
 
-    <div class="mt-8 grid border-t border-white/15 md:mt-10 md:grid-cols-4 md:gap-8 md:pt-10 lg:grid-cols-[repeat(4,200px)] lg:gap-x-5">
+    <div class="mt-8 grid border-t border-white/15 md:mt-10 md:grid-cols-4 md:gap-8 md:pt-10 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-x-10">
       {{-- Colonnes de liens : Apparence › Menus (emplacements pied_1 à pied_4) --}}
       @foreach (['pied_1', 'pied_2', 'pied_3', 'pied_4'] as $emplacement)
       @include('partials.menus.pied', ['menu' => \App\Models\Menu::pour($emplacement)])
       @endforeach
+      {{-- Application ACEPBF Mobile (liens des stores : Réglages › Paramètres du site) --}}
+      <div class="pt-6 md:col-span-4 md:pt-0 lg:col-span-1">
+        <p class="text-[12px] font-medium uppercase tracking-[.04em] text-mint">{{ __('ACEPBF Mobile') }}</p>
+        <p class="mt-4 max-w-[260px] text-[15px] text-white/85">{{ __('Votre compte dans votre téléphone.') }}</p>
+        <div class="mt-4 flex flex-wrap gap-3 lg:flex-col">@include('partials.badges-stores', ['classe' => 'lg:w-[190px]'])</div>
+      </div>
     </div>
 
     <div class="mt-8 flex flex-col gap-2 text-[12px] text-white/75 md:mt-12 md:flex-row md:items-center md:justify-between md:text-[13px]">

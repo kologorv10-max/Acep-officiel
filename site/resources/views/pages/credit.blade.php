@@ -114,13 +114,5 @@
 @bloc('simulateur-rapide')
 
 <!-- 4. Un conseiller vous rappelle -->
-<section class="bg-brand py-8 text-white md:py-14">
-  <div class="wrap flex flex-col items-center gap-5 text-center lg:flex-row lg:justify-between lg:text-left">
-    <div class="flex flex-col items-center gap-4 lg:flex-row lg:gap-6">
-      <span class="flex -space-x-3"><img src="{{ asset('images/mariam.jpg') }}" alt="" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand md:h-[66px] md:w-[66px]" loading="lazy"><img src="{{ asset('images/ousmane.jpg') }}" alt="" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand md:h-[66px] md:w-[66px]" loading="lazy"><img src="{{ asset('images/fatou.jpg') }}" alt="" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand md:h-[66px] md:w-[66px]" loading="lazy"></span>
-      <div><h2 class="text-[20px] font-semibold leading-tight md:text-[32px]">Un conseiller vous rappelle</h2><p class="mt-1 hidden text-[16px] text-white/80 md:block">Gratuit · @jeton('horaires_courts')</p></div>
-    </div>
-    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><button type="button" data-callback="commerce" data-callback-activite class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#7AD3C3] to-mint px-6 text-[16px] font-semibold text-brand-deep transition hover:-translate-y-0.5"><i class="ico" data-icon="phone"></i>Être rappelé</button><a href="@jeton('telephone_lien')" class="hidden min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand transition hover:-translate-y-0.5 sm:inline-flex"><i class="ico" data-icon="phone"></i>Appeler</a><a href="@jeton('whatsapp_lien')" target="_blank" rel="noopener" class="hidden min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-mint/60 bg-mint/15 px-6 text-[16px] font-semibold text-white transition hover:bg-mint/25 sm:inline-flex"><i class="ico" data-icon="message-circle"></i>WhatsApp</a></div>
-  </div>
-</section>
+@include('partials.bandeau-conseiller', ['activite' => 'commerce', 'suitActivite' => true])
 @endsection

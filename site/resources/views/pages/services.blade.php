@@ -4,34 +4,126 @@
 @section('description', 'ACEPBF Mobile, SMS Banking, Mobile Money, accompagnement, attestations, signaler un problème.')
 @section('rubrique', 'services')
 
+@php
+  // Même présentation que la page Crédit (maquette définitive).
+  // [nom, ancre, photo, cadrage (classe complète, lue par Tailwind), pictogramme, ligne 1, ligne 2, lien, libellé du lien]
+  $servicesListe = [
+    ['ACEPBF Mobile', '', 'images/maquette/mobile-cliente.webp', 'object-[50%_25%]', 'sms', 'Application gratuite', 'Solde, échéances, suivi de demande', '#mobile', 'Découvrir l’application'],
+    ['SMS Banking', 'sms', 'images/studio-800.webp', 'object-[50%_20%]', 'courrier', 'Un SMS à chaque opération', 'Votre solde, même sans internet', '/produits/sms-banking', 'Voir le service'],
+    ['Mobile Money', 'mobile-money', 'images/images-7.webp', 'object-[50%_50%]', 'argent', 'Via Moov Money', 'Rembourser et épargner à distance', '/produits/mobile-money', 'Voir le service'],
+    ['Accompagnement', 'accompagnement', 'images/non-financier-800.webp', 'object-[50%_40%]', 'partenariat', 'Formations et conseils', 'Pour développer votre activité', '#contact', 'Nous contacter'],
+    ['Attestations et documents', '', 'images/img_9386-700x430.webp', 'object-[50%_30%]', 'contrat', 'En agence', 'Attestations, relevés, RIB', '#attestations', 'Voir la liste'],
+  ];
+  $atoutsMobile = [
+    ['suivi', 'Suivre ma demande', 'ACEPBF Mobile'],
+    ['sms', 'Alerte à chaque opération', 'SMS Banking'],
+    ['argent', 'Rembourser et épargner', 'Moov Money'],
+    ['whatsapp', 'Parler au conseiller', 'WhatsApp'],
+  ];
+  $attestations = [
+    'Attestation de capacité financière', 'Attestation de garantie financière', 'Attestation de dépôt de capital',
+    'Attestation de compte', 'Attestation de solde', 'Attestation de non-engagement',
+  ];
+  $raccourcisServices = [
+    ['#mobile', 'sms', 'ACEPBF Mobile'], ['#sms', 'courrier', 'SMS Banking'], ['#mobile-money', 'argent', 'Mobile Money'],
+    ['#accompagnement', 'partenariat', 'Accompagnement'], ['#attestations', 'contrat', 'Attestations'],
+    ['#signaler', 'signaler', 'Signaler'], ['#contact', 'appeler', 'Contact'],
+  ];
+@endphp
+
 @section('contenu')
-<section class="relative isolate overflow-hidden bg-brand text-white">
-  <img src="{{ asset('images/images-7.webp') }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35">
-  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-brand via-brand/90 to-brand/40"></div>
-  <div class="wrap py-8 md:py-12"><nav aria-label="Fil d’Ariane" class="text-[12px] text-white/75"><a href="{{ url('/') }}" class="hover:underline">Accueil</a> <span aria-hidden="true">/</span> <span class="font-medium text-white" aria-current="page">Services</span></nav>
-    <p class="eyebrow mt-5 text-mint">Services</p>
-    <h1 class="mt-2 max-w-[760px] text-[32px] font-semibold leading-[1.08] tracking-[-.02em] md:text-[46px]">Votre compte, <span class='text-mint'>sans vous déplacer</span></h1>
-    <p class="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/85 md:text-[17px]">Application, SMS, Mobile Money et accompagnement.</p>
-    <div class="mt-6 flex flex-wrap gap-3"><a href="#mobile" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition hover:-translate-y-0.5 bg-mint text-brand-deep hover:bg-mint-hover ">ACEPBF Mobile<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="smartphone"></i></a><a href="#signaler" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition hover:-translate-y-0.5 border border-white/40 text-white hover:bg-white hover:text-brand ">Signaler un problème<i class="ico transition-transform group-hover:translate-x-0.5" data-icon="alert-circle"></i></a></div>
+<!-- Bandeau -->
+<section class="bg-mint-soft pb-7 pt-6 md:pb-12 md:pt-10">
+  <div class="wrap">
+    <nav aria-label="Fil d’Ariane" class="text-[13px] text-muted md:text-[15px]"><a href="{{ url('/') }}" class="hover:text-brand hover:underline">Accueil</a> <span aria-hidden="true" class="mx-1">›</span> <span aria-current="page">Services</span></nav>
+    <div class="mt-4 flex flex-col gap-6 md:mt-7 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h1 class="max-w-[640px] text-[30px] font-semibold leading-[1.15] tracking-[-.02em] text-ink md:text-[44px]">Votre compte, sans vous déplacer</h1>
+        <span class="vague-titre mt-4 hidden h-3 w-[180px] md:block" aria-hidden="true"></span>
+      </div>
+      <div class="hidden gap-3 md:flex lg:mb-3"><button type="button" data-callback="" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-brand px-6 text-[16px] font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:-translate-y-0.5 hover:bg-brand-deep"><i class="ico" data-icon="phone"></i>Être rappelé</button><a href="#signaler" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand shadow-card transition hover:-translate-y-0.5"><i class="ico" data-icon="alert-circle"></i>Signaler un problème</a></div>
+    </div>
+    <div class="mt-5 flex items-center gap-3 md:mt-7">
+      <p class="hidden shrink-0 text-[15px] font-semibold text-ink md:block">Aller à :</p>
+      <ul class="no-scrollbar -mr-5 flex gap-2.5 overflow-x-auto pr-5 md:mr-0 md:flex-wrap md:gap-2 md:overflow-visible md:pr-0" aria-label="Dans cette page">
+        @foreach ($raccourcisServices as [$ancre, $picto, $libelle])
+          <li class="shrink-0"><a href="{{ $ancre }}" class="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 text-[14px] font-semibold text-ink shadow-card transition hover:-translate-y-0.5 hover:bg-brand hover:text-white md:pr-3"><img src="{{ asset('images/pictos/'.$picto.'.webp') }}" alt="" class="h-[30px] w-[30px] rounded-full bg-white object-contain p-0.5" loading="lazy">{{ $libelle }}</a></li>
+        @endforeach
+      </ul>
+    </div>
   </div>
 </section>
-<nav aria-label="Dans cette page" class="sticky top-[72px] z-20 border-b border-black/5 bg-white/95 backdrop-blur"><ul class="wrap no-scrollbar flex gap-1 overflow-x-auto py-2 text-[13px] font-medium"><li><a href="#mobile" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="smartphone"></i>ACEPBF Mobile</a></li><li><a href="#sms" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="bell"></i>SMS Banking</a></li><li><a href="#mobile-money" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="wallet"></i>Mobile Money</a></li><li><a href="#accompagnement" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="users"></i>Accompagnement</a></li><li><a href="#attestations" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="file-text"></i>Attestations</a></li><li><a href="#signaler" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="alert-circle"></i>Signaler un problème</a></li><li><a href="#contact" class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 hover:bg-mint-soft"><i class="ico text-brand" data-icon="message-square"></i>Contact</a></li></ul></nav>
-<section id="mobile" class="scroll-mt-20 bg-cream py-9"><div class="wrap grid items-center gap-8 lg:grid-cols-[.8fr_1.2fr]">
-  <div class="relative mx-auto w-[250px]" aria-hidden="true"><span class="pill-deco -left-10 top-10 h-12 w-28 bg-mint"></span><span class="pill-deco -right-8 bottom-16 h-12 w-20 bg-brand"></span>
-  <div class="relative rounded-[40px] border-[10px] border-anthracite bg-white p-4 shadow-pop">
-    <div class="mx-auto mb-3 h-1.5 w-16 rounded-full bg-black/10"></div>
-    <img src="{{ asset('images/logo-acep.png') }}" alt="" class="h-7 w-auto">
-    <div class="mt-4 rounded-2xl bg-brand p-4 text-white"><p class="text-[10px] text-mint-soft">Ma demande</p><p class="mt-1 text-[13px] font-semibold">ACEP-2026-014582</p><p class="mt-3 flex items-center gap-1.5 text-[11px]"><span class="h-2 w-2 rounded-full bg-mint"></span>En cours d’étude</p></div>
-    <div class="mt-3 grid grid-cols-3 gap-1 text-center text-[9px] font-semibold"><span class="rounded-xl bg-brand py-2 text-white">Reçue</span><span class="rounded-xl bg-mint py-2 text-brand-deep">Étude</span><span class="rounded-xl bg-mint-soft py-2 text-brand">Accord</span></div>
-    <div class="mt-3 flex items-center gap-2 rounded-2xl bg-mint-soft p-3 text-[11px]"><i class="ico text-brand" data-icon="bell"></i>Échéance le 05/12 <span class="text-muted">· exemple</span></div>
-  </div></div>
-  <div><p class="eyebrow text-brand">Solutions à distance</p><h2 class="mt-2 text-[28px] font-semibold leading-tight md:text-[36px]">ACEPBF Mobile : <span class="text-brand">votre agence dans la poche</span></h2>
-    <ul class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4"><li class="flex flex-col items-center gap-2 rounded-[24px] bg-white p-4 text-center shadow-card"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-mint-soft text-[26px] text-brand"><i class="ico " data-icon="file-search"></i></span><span class="text-[13px] font-semibold leading-tight">Suivre ma demande</span><span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium text-muted">ACEPBF Mobile</span></li><li class="flex flex-col items-center gap-2 rounded-[24px] bg-white p-4 text-center shadow-card"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-mint-soft text-[26px] text-brand"><i class="ico " data-icon="bell"></i></span><span class="text-[13px] font-semibold leading-tight">Alerte à chaque opération</span><span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium text-muted">SMS Banking</span></li><li class="flex flex-col items-center gap-2 rounded-[24px] bg-white p-4 text-center shadow-card"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-mint-soft text-[26px] text-brand"><i class="ico " data-icon="wallet"></i></span><span class="text-[13px] font-semibold leading-tight">Rembourser et épargner</span><span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium text-muted">Moov Money</span></li><li class="flex flex-col items-center gap-2 rounded-[24px] bg-white p-4 text-center shadow-card"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-mint-soft text-[26px] text-brand"><i class="ico " data-icon="message-circle"></i></span><span class="text-[13px] font-semibold leading-tight">Parler au conseiller</span><span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium text-muted">WhatsApp</span></li></ul>
-    <div class="mt-6 flex flex-wrap gap-2"><a href="@jeton('lien_android')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center gap-3 rounded-2xl bg-anthracite px-5 text-white"><i class="ico text-[22px]" data-icon="smartphone"></i><span class="text-[10px] leading-tight">Télécharger sur<br><strong class="text-[14px]">Google Play</strong></span></a><a href="@jeton('lien_ios')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center gap-3 rounded-2xl bg-anthracite px-5 text-white"><i class="ico text-[22px]" data-icon="smartphone"></i><span class="text-[10px] leading-tight">Télécharger sur<br><strong class="text-[14px]">App Store</strong></span></a></div>
+
+<!-- 1. Nos services -->
+<section id="nos-services" class="scroll-mt-24 py-8 md:py-16">
+  <div class="wrap">
+    <h2 class="flex items-center gap-3 text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:gap-4 md:text-[34px]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[16px] text-white md:h-11 md:w-11 md:text-[20px]">1</span>Choisissez votre service</h2>
+    <div class="mt-5 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+      @foreach ($servicesListe as [$nom, $ancre, $photo, $cadrage, $picto, $ligne1, $ligne2, $lien, $libelleLien])
+        <a @if ($ancre) id="{{ $ancre }}" @endif href="{{ str_starts_with($lien, '#') ? $lien : url($lien) }}" class="group flex scroll-mt-28 items-center gap-3 rounded-[18px] bg-white p-2.5 shadow-card transition hover:-translate-y-1 hover:shadow-pop md:flex-col md:items-stretch md:gap-0 md:rounded-[22px] md:p-1.5">
+          <span class="relative block shrink-0"><span class="block overflow-hidden rounded-[12px] md:rounded-[18px]"><img src="{{ asset($photo) }}" alt="" class="h-[92px] w-[92px] object-cover {{ $cadrage }} transition duration-500 ease-out group-hover:scale-[1.05] md:aspect-[37/18] md:h-auto md:w-full" loading="lazy"></span><span class="absolute bottom-1.5 left-1.5 grid h-9 w-9 place-items-center rounded-full bg-white shadow-card md:-bottom-8 md:left-3 md:h-[70px] md:w-[70px]"><img src="{{ asset('images/pictos/'.$picto.'.webp') }}" alt="" class="h-6 w-6 md:h-11 md:w-11" loading="lazy"></span></span>
+          <span class="flex min-w-0 flex-1 flex-col md:px-4 md:pb-5 md:pt-11">
+            <span class="text-[16px] font-semibold leading-tight text-ink md:text-[22px]">{{ $nom }}</span>
+            <span class="mt-1.5 flex items-center gap-2 text-[13px] font-medium text-brand-deep md:mt-3 md:text-[14px] md:font-semibold md:text-ink"><i class="ico text-[15px] text-brand" data-icon="check-circle"></i>{{ $ligne1 }}</span>
+            <span class="mt-1 flex items-center gap-2 text-[12px] leading-snug text-muted md:mt-2 md:text-[14px] md:text-ink"><i class="ico text-[15px] text-brand" data-icon="check"></i>{{ $ligne2 }}</span>
+            <span class="mt-4 hidden items-center gap-2 text-[14px] font-semibold text-brand underline underline-offset-4 md:inline-flex">{{ $libelleLien }}<i class="ico transition-transform group-hover:translate-x-1" data-icon="arrow-right"></i></span>
+          </span>
+          <i class="ico shrink-0 pr-2 text-[20px] text-brand md:hidden" data-icon="arrow-right"></i>
+        </a>
+      @endforeach
+      <div class="hidden flex-col justify-center rounded-[22px] bg-brand p-7 text-white md:flex">
+        <span class="grid h-[72px] w-[72px] place-items-center rounded-full bg-white"><img src="{{ asset('images/pictos/signaler.webp') }}" alt="" class="h-12 w-12" loading="lazy"></span><p class="mt-5 text-[30px] font-semibold leading-tight">Un souci ?</p><p class="mt-3 text-[16px] text-white/85">Signalez-le, un conseiller vous répond.</p>
+        <div class="mt-6 flex flex-wrap gap-3"><a href="#signaler" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#7AD3C3] to-mint px-6 text-[16px] font-semibold text-brand-deep transition hover:-translate-y-0.5"><i class="ico" data-icon="alert-circle"></i>Signaler</a><a href="@jeton('whatsapp_lien')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand transition hover:-translate-y-0.5"><i class="ico" data-icon="message-circle"></i>WhatsApp</a></div>
+      </div>
+    </div>
   </div>
-</div></section>
-<section class="py-9"><div class="wrap space-y-5"><article id="sms" class="scroll-mt-24 grid overflow-hidden rounded-[28px] bg-white shadow-card md:grid-cols-[300px_1fr]"><img src="{{ asset('images/images-7.webp') }}" alt="" class="h-full min-h-[200px] w-full object-cover" loading="lazy"><div class="p-6"><div class="flex items-center gap-3"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-[26px] text-white"><i class="ico " data-icon="bell"></i></span><h3 class="text-[22px] font-semibold">SMS Banking</h3></div><p class="mt-3 text-[14px] text-muted">Un SMS à chaque opération au guichet. Votre solde, même sans internet.</p><p class="mt-2 max-w-[360px] rounded-xl bg-mint-soft px-3.5 py-2.5 text-[12px]">ACEP : dépôt de 50 000 FCFA reçu. Solde : 350 000 FCFA. <span class="text-muted">· exemple</span></p><p class="mt-2 max-w-[360px] rounded-xl bg-mint-soft px-3.5 py-2.5 text-[12px]">Rappel : échéance de 141 840 FCFA le 05/11. <span class="text-muted">· exemple</span></p><div class="mt-4"><button type="button" data-callback="" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition hover:-translate-y-0.5 bg-mint-soft text-brand hover:bg-mint/40"><i class="ico " data-icon="phone-incoming"></i>Être rappelé</button></div></div></article><article id="mobile-money" class="scroll-mt-24 grid overflow-hidden rounded-[28px] bg-white shadow-card md:grid-cols-[300px_1fr]"><img src="{{ asset('images/images-7.webp') }}" alt="" class="h-full min-h-[200px] w-full object-cover" loading="lazy"><div class="p-6"><div class="flex items-center gap-3"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-[26px] text-white"><i class="ico " data-icon="wallet"></i></span><h3 class="text-[22px] font-semibold">Mobile Money</h3></div><p class="mt-3 text-[14px] text-muted">Remboursez vos échéances et épargnez via Moov Money, sans vous déplacer.</p><div class="mt-4"><button type="button" data-callback="" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition hover:-translate-y-0.5 bg-mint-soft text-brand hover:bg-mint/40"><i class="ico " data-icon="phone-incoming"></i>Être rappelé</button></div></div></article><article id="accompagnement" class="scroll-mt-24 grid overflow-hidden rounded-[28px] bg-white shadow-card md:grid-cols-[300px_1fr]"><img src="{{ asset('images/non-financier-800.webp') }}" alt="" class="h-full min-h-[200px] w-full object-cover" loading="lazy"><div class="p-6"><div class="flex items-center gap-3"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-[26px] text-white"><i class="ico " data-icon="users"></i></span><h3 class="text-[22px] font-semibold">Accompagnement des entrepreneurs</h3></div><p class="mt-3 text-[14px] text-muted">Formations et conseils pour développer votre activité.</p><div class="mt-4"><button type="button" data-callback="" class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold transition hover:-translate-y-0.5 bg-mint-soft text-brand hover:bg-mint/40"><i class="ico " data-icon="phone-incoming"></i>Être rappelé</button></div></div></article></div></section>
-<section id="attestations" class="scroll-mt-24 bg-cream py-9"><div class="wrap"><div class=" max-w-[760px]"><p class="eyebrow text-brand">En agence</p><h2 class="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-.02em] md:text-[36px] text-ink">Attestations et documents</h2></div><ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de capacité financière</li><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de garantie financière</li><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de dépôt de capital</li><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de compte</li><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de solde</li><li class="flex items-center gap-3 rounded-2xl bg-white p-3 text-[13px] font-medium shadow-card"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint-soft text-brand"><i class="ico " data-icon="file-text"></i></span>Attestation de non-engagement</li></ul><p class="mt-4 text-[12px] text-muted">Aussi : relevés, RIB, ordres de paiement, carnets, dépôt de chèques.</p></div></section>
+</section>
+
+<!-- 2. ACEPBF Mobile -->
+<section id="mobile" class="scroll-mt-24 bg-mint-soft py-8 md:py-16">
+  <div class="wrap">
+    <h2 class="flex items-center gap-3 text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:gap-4 md:text-[34px]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[16px] text-white md:h-11 md:w-11 md:text-[20px]">2</span>ACEPBF Mobile : votre agence dans la poche</h2>
+    <div class="mt-5 grid items-center gap-8 md:mt-9 lg:grid-cols-[320px_1fr] lg:gap-12">
+      <div class="relative mx-auto w-[250px]" aria-hidden="true"><span class="pill-deco -left-10 top-10 h-12 w-28 bg-mint"></span><span class="pill-deco -right-8 bottom-16 h-12 w-20 bg-brand"></span>
+        <div class="relative rounded-[40px] border-[10px] border-anthracite bg-white p-4 shadow-pop">
+          <div class="mx-auto mb-3 h-1.5 w-16 rounded-full bg-black/10"></div>
+          <img src="{{ asset('images/logo-acep.png') }}" alt="" class="h-7 w-auto">
+          <div class="mt-4 rounded-2xl bg-brand p-4 text-white"><p class="text-[10px] text-mint-soft">Ma demande</p><p class="mt-1 text-[13px] font-semibold">ACEP-2026-014582</p><p class="mt-3 flex items-center gap-1.5 text-[11px]"><span class="h-2 w-2 rounded-full bg-mint"></span>En cours d’étude</p></div>
+          <div class="mt-3 grid grid-cols-3 gap-1 text-center text-[9px] font-semibold"><span class="rounded-xl bg-brand py-2 text-white">Reçue</span><span class="rounded-xl bg-mint py-2 text-brand-deep">Étude</span><span class="rounded-xl bg-mint-soft py-2 text-brand">Accord</span></div>
+          <div class="mt-3 flex items-center gap-2 rounded-2xl bg-mint-soft p-3 text-[11px]"><i class="ico text-brand" data-icon="bell"></i>Échéance le 05/12 <span class="text-muted">· exemple</span></div>
+        </div>
+      </div>
+      <div>
+        <ul class="grid grid-cols-2 gap-2.5 md:gap-5">
+          @foreach ($atoutsMobile as [$picto, $titre, $canal])
+            <li class="flex flex-col items-center gap-2 rounded-[16px] bg-white p-3 text-center shadow-card md:flex-row md:gap-4 md:rounded-[22px] md:p-4 md:text-left">
+              <span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-mint-soft"><img src="{{ asset('images/pictos/'.$picto.'.webp') }}" alt="" class="h-11 w-11" loading="lazy"></span>
+              <span><span class="block text-[14px] font-semibold leading-tight text-ink md:text-[17px]">{{ $titre }}</span><span class="mt-1 inline-block rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-medium text-muted md:text-[12px]">{{ $canal }}</span></span>
+            </li>
+          @endforeach
+        </ul>
+        <div class="mt-6 flex flex-wrap gap-3">@include('partials.badges-stores')</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Attestations et documents -->
+<section id="attestations" class="scroll-mt-24 py-8 md:py-16">
+  <div class="wrap">
+    <h2 class="flex items-center gap-3 text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:gap-4 md:text-[34px]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[16px] text-white md:h-11 md:w-11 md:text-[20px]">3</span>Attestations et documents, en agence</h2>
+    <ul class="mt-5 grid gap-2.5 sm:grid-cols-2 md:mt-9 md:gap-5 lg:grid-cols-3">
+      @foreach ($attestations as $attestation)
+        <li class="flex items-center gap-3 rounded-[18px] bg-mint-soft p-3 text-[15px] font-semibold text-ink"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white"><img src="{{ asset('images/pictos/contrat.webp') }}" alt="" class="h-10 w-10" loading="lazy"></span>{{ $attestation }}</li>
+      @endforeach
+    </ul>
+    <p class="mt-5 text-[13px] text-muted">Aussi : relevés, RIB, ordres de paiement, carnets, dépôt de chèques.</p>
+  </div>
+</section>
+
+<!-- 4. Un conseiller vous rappelle -->
+@include('partials.bandeau-conseiller')
+
 @bloc('formulaire-signaler')
 @bloc('formulaire-contact')
 @endsection

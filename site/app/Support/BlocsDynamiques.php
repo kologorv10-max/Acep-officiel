@@ -83,7 +83,8 @@ class BlocsDynamiques
             ],
             'simulateur-epargne' => [
                 'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['titre' => ['Titre', ['surtitre' => 'Sur-titre « Simulateur » et titre', 'numero' => 'Titre numéroté (3), comme la page Crédit']]],
                 'aide' => 'Simulateur de la page Épargne : dépôt, versements, durée, intérêts aux taux de la grille d’épargne en vigueur.',
             ],
             'carte-agences' => [
