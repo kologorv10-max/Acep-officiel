@@ -109,7 +109,8 @@ class BlocsDynamiques
             ],
             'demande' => [
                 'libelle' => 'Demande de crédit et ouverture de compte', 'titre' => '', 'ecran' => 'Contenus › Agences (liste des agences)',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
+                'section' => true, 'famille' => 'outils', 'interactif' => true,
+                'options' => ['titre' => ['Titres', ['simple' => 'Sans titre de section (fond crème)', 'numero' => 'Titres numérotés « 1 Faire ma demande », « 2 Suivre ma demande », comme la page Crédit']]],
                 'aide' => 'Formulaires de la page Demande (onglets Crédit / Compte) et suivi d’un dossier.',
             ],
             'formulaire-contact' => [

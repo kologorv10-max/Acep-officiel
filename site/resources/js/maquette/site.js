@@ -52,6 +52,15 @@ import { P, svg } from './icones.js';
     tabs.forEach(b => b.addEventListener('click', () => { show(b.dataset.tab); if (t.dataset.hash !== undefined) history.replaceState(null, '', '#' + b.dataset.tab); }));
     const h = location.hash.slice(1);
     show(tabs.some(b => b.dataset.tab === h) ? h : (t.dataset.default || (tabs[0] && tabs[0].dataset.tab)));
+    if (t.dataset.hash !== undefined) {
+      const ouvrir = id => { show(id); (t.closest('section') || t).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#"]'); const id = a && a.getAttribute('href').slice(1);
+        if (id && tabs.some(b => b.dataset.tab === id)) { e.preventDefault(); history.replaceState(null, '', '#' + id); ouvrir(id); }
+      });
+      addEventListener('hashchange', () => { const id = location.hash.slice(1); if (tabs.some(b => b.dataset.tab === id)) ouvrir(id); });
+      if (tabs.some(b => b.dataset.tab === h)) requestAnimationFrame(() => ouvrir(h)); // arrivée directe sur /demande#compte
+    }
   });
 
   /* ---------------- Accordéons ---------------- */
