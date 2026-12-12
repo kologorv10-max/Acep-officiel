@@ -191,3 +191,15 @@
     @media (min-width: 601px) and (max-width: 992px) { html:not(.acep-editeur) .st-masquer-tab { display: none !important; } }
     @media (min-width: 993px) { html:not(.acep-editeur) .st-masquer-ordi { display: none !important; } }
 }
+
+/* Animations d'entrée choisies dans l'éditeur (Avancé › Animation à l'apparition, panneau-reglages.js) : l'élément
+   n'est caché qu'une fois le script prêt (html.anim-pret, site.js initAnimations), puis montré à son arrivée à l'écran
+   (.st-anim-vu). Jamais dans l'éditeur, ni pour les visiteurs qui demandent de réduire les animations. */
+@media (prefers-reduced-motion: no-preference) {
+    html.anim-pret:not(.acep-editeur) :is(.st-anim-fondu, .st-anim-haut, .st-anim-gauche, .st-anim-droite, .st-anim-zoom) { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+    html.anim-pret:not(.acep-editeur) :is(.st-anim-fondu, .st-anim-haut, .st-anim-gauche, .st-anim-droite, .st-anim-zoom):not(.st-anim-vu) { opacity: 0; }
+    html.anim-pret:not(.acep-editeur) .st-anim-haut:not(.st-anim-vu) { transform: translateY(32px); }
+    html.anim-pret:not(.acep-editeur) .st-anim-gauche:not(.st-anim-vu) { transform: translateX(-40px); }
+    html.anim-pret:not(.acep-editeur) .st-anim-droite:not(.st-anim-vu) { transform: translateX(40px); }
+    html.anim-pret:not(.acep-editeur) .st-anim-zoom:not(.st-anim-vu) { transform: scale(.92); }
+}

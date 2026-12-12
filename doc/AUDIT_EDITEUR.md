@@ -107,17 +107,17 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Contenu : lien, nouvel onglet | traits | ✅ | `index.js` | Ajouter « nofollow » et une liste des pages du site (au lieu de taper l'adresse) | P2 |
 | Contenu : image (changer, texte alternatif) | traits + AssetManager | ⚠️ | `index.js` | Texte alternatif : ✅ ; changer d'image se fait par double-clic. Ajouter un bouton « Changer l'image » | P2 |
 | Contenu : options des widgets de données | traits | ✅ | `dynamiques.js` | — | — |
-| Style : typographie | StyleManager | ⚠️ | `proprietes.js` | Taille, graisse, interligne et casse : ✅. Ajouter l'espacement des lettres et la décoration. Police : charte (voir décisions) | P2 |
+| Style : typographie | StyleManager | ✅ | `proprietes.js` | **Fait** : espacement des lettres et décoration (aucune, soulignée, barrée) ajoutés. Police : charte (Poppins seule) | P2 (fait) |
 | Style : couleurs (globales et libres) | type `acep-couleur` | ✅ | `proprietes.js`, `couleurs.js` | Pastilles des couleurs du site, couleur libre, « Par défaut », contrôle de lisibilité | — |
-| Style : arrière-plan (dégradé, image, superposition) | StyleManager | ⚠️ | `proprietes.js` | Couleur seule : ajouter image de fond (médiathèque), position, taille, superposition et dégradé | P2 |
+| Style : arrière-plan (dégradé, image, superposition) | StyleManager | ✅ | `fond.js`, `proprietes.js` | **Fait** : secteur « Arrière-plan » : Aucun / Image (médiathèque, superposition de couleur et opacité) / Dégradé (deux couleurs, direction) ; taille, position, répétition | P2 (fait) |
 | Style : bordures et coins | StyleManager | ✅ | `proprietes.js` | — | — |
-| Style : ombres | StyleManager | ❌ | — | Liste d'ombres prêtes (aucune, légère, carte, marquée) | P2 |
+| Style : ombres | StyleManager | ✅ | `proprietes.js` | **Fait** : Ombre (aucune, légère, carte, marquée) dans « Bordures, coins et ombre » | P2 (fait) |
 | Style : opacité, filtres | StyleManager | ❌ | — | — | P3 |
-| États normal / survol / actif | SelectorManager (états) | ❌ | — | Sélecteur d'état au-dessus des styles (Normal, Survol) | P2 |
-| Avancé : marges et espacements internes | StyleManager | ⚠️ | `proprietes.js` | Présents (dans l'onglet Style). Ajouter le lien des 4 côtés et les unités px, %, em, rem, vw | P2 |
+| États normal / survol / actif | SelectorManager (états) | ✅ | vue, `panneau-reglages.js` | **Fait** : Normal / Au survol en tête de l'onglet Style (règle #id:hover), aide affichée en mode survol | P2 (fait) |
+| Avancé : marges et espacements internes | StyleManager | ✅ | `panneau-reglages.js` | **Fait** : marges dans l'onglet Avancé, unités natives (px, %, em, rem, vh, vw), case « mêmes valeurs sur les 4 côtés » | P2 (fait) |
 | Avancé : largeur, hauteur max | StyleManager | ✅ | `proprietes.js` | **Fait** : secteur « Dimensions » (largeur, largeur maximale, hauteur minimale) | P1 (fait) |
 | Avancé : position, z-index | StyleManager | ❌ | — | Risque de casser la mise en page ; proposé en P3 | P3 |
-| Avancé : animations d'entrée, effets au survol | classes + `site.js` | ❌ | — | Liste d'animations (apparition en fondu, en glissant), qui respectent « réduire les animations » | P2 |
+| Avancé : animations d'entrée, effets au survol | classes + `site.js` | ✅ | `panneau-reglages.js`, `app.css`, `site.js` | **Fait** : « Animation à l'apparition » (fondu, glisse vers le haut / depuis la gauche / la droite, zoom), jouée une fois à l'arrivée à l'écran, rien si « réduire les animations » | P2 (fait) |
 | Avancé : masquer sur ordinateur, tablette ou téléphone | classes Tailwind | ✅ | `panneau-reglages.js`, `app.css` | **Fait** : trois cases « Masquer sur… », élément en transparence dans l'éditeur, alerte si masqué partout | P1 (fait) |
 | Avancé : ancre, classes, attributs | traits | ⚠️ | `index.js` | Ancre (id) des sections : ✅. Classes et attributs : réservés au technique (P3) | P3 |
 | CSS personnalisé de l'élément | — | 🚫 | — | Écarté pour les utilisateurs non techniques. Possible pour le rôle « technique » seulement (décision) | Décision |
@@ -160,7 +160,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Recherche dans la fenêtre | AssetManager (personnalisé) | ❌ | — | Champ de recherche (nom, description) | P2 |
 | Suppression | écran Médias | ⚠️ | Filament | Dans le back office seulement ; voulu (on vérifie les pages qui l'utilisent) | — |
 | Texte alternatif | description de l'image | ✅ | `index.js` | Repris à l'insertion | — |
-| Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ❌ | — | Arrive avec l'arrière-plan (§3) et la galerie (§2) | P2 |
+| Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ⚠️ | `fond.js` | Fond : **fait** (médiathèque) ; galerie : avec les blocs (lot c) | P2 |
 
 ## 7. Raccourcis clavier
 
@@ -203,7 +203,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 7. **Bloc Vidéo** YouTube ou Vimeo, sans iframe libre.
 8. **Pastille « Modifications non enregistrées »**.
 
-**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, b. styles (fonds, ombres, survol, animations), c. nouveaux blocs, d. page et modèles :
+**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, **b. styles (fait le 12/12/2026 : fonds, ombres, survol, animations, marges liées, typographie)**, c. nouveaux blocs, d. page et modèles :
 - réglages de la page dans l'éditeur et titre pour les moteurs ;
 - révisions de brouillon ;
 - verrouillage et noms dans Calques ;

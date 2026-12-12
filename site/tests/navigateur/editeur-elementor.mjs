@@ -263,6 +263,64 @@ try {
   await capture('raccourcis');
   await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.close());
 
+  // ---- Groupe P2-b : styles (fond.js, proprietes.js, panneau-reglages.js) ----
+  const regle = (s) => p.evaluate((x) => { const ed = window.EditeurPagesAcep.instance; return ed.getCss().replace(/\s+/g, ' '); }, s);
+  const proprieteSelect = (nom, texte) => p.evaluate((n, t) => {
+    const s = document.querySelector(`#ed-styles .gjs-sm-property__${n} select`);
+    const o = [...s.options].find((x) => x.textContent.trim() === t);
+    s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true }));
+    return o.value;
+  }, nom, texte);
+  await choisir('section');
+  await sousOnglet('style');
+  await p.evaluate(() => document.querySelectorAll('#ed-styles .gjs-sm-sector-title').forEach((t) => { if (/Arrière-plan|Bordures/.test(t.textContent) && !t.closest('.gjs-sm-sector').classList.contains('gjs-sm-open')) t.click(); }));
+  await att(300);
+  // Dégradé, puis image de la médiathèque avec superposition
+  await p.evaluate(() => document.querySelector('.acep-fond [data-mode="degrade"]').click());
+  await att(300);
+  const degrade = /linear-gradient\(180deg, ?#02564a, ?#4fc9c0\)/i.test(await regle());
+  await p.evaluate(() => document.querySelector('.acep-fond [data-mode="image"]').click());
+  await p.waitForSelector('.gjs-am-asset', { visible: true, timeout: 10000 });
+  await p.evaluate(() => document.querySelector('.gjs-am-asset').click());
+  await att(500);
+  await p.evaluate(() => { const r = document.querySelector('.acep-fond-opacite'); r.value = '0.5'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
+  await att(400);
+  const cssFond = await regle();
+  const fondImage = /background-image:linear-gradient\(rgba\(0, ?0, ?0, ?0\.5\), ?rgba\(0, ?0, ?0, ?0\.5\)\), ?url\(/.test(cssFond.replace(/: /g, ':')) && /background-size:cover/.test(cssFond.replace(/: /g, ':'));
+  const modal = await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.isOpen());
+  verifier(degrade && fondImage && !modal, `Arrière-plan : dégradé, puis image de la médiathèque avec superposition à 50 % (fenêtre refermée : ${!modal})`);
+  await capture('arriere-plan');
+  await proprieteSelect('box-shadow', 'Carte');
+  verifier(/box-shadow:0 8px 24px/.test((await regle()).replace(/: /g, ':')), 'Ombre « Carte » appliquée');
+
+  // Titre : espacement des lettres ; bouton : couleur au survol
+  await choisir('[data-colonne] h4');
+  await p.evaluate(() => window.EditeurPagesAcep.instance.StyleManager.addStyleTargets({ 'letter-spacing': '2px' }));
+  await choisir('[data-colonne] a');
+  await p.evaluate(() => document.querySelector('[data-etat="hover"]').click());
+  await att(200);
+  const aideSurvol = await visible('.ed-etat-aide');
+  await p.evaluate(() => window.EditeurPagesAcep.instance.StyleManager.addStyleTargets({ 'background-color': 'rgb(240, 160, 30)' }));
+  await p.evaluate(() => document.querySelector('[data-etat=""]').click());
+  const cssSurvol = (await regle()).replace(/: /g, ':');
+  verifier(aideSurvol && /:hover\{[^}]*background-color:rgb\(240, ?160, ?30\)/.test(cssSurvol), 'État « Au survol » : couleur écrite dans la règle :hover');
+
+  // Avancé : marges liées, animation à l'apparition
+  await choisir('[data-colonne] h4');
+  await sousOnglet('avance');
+  await p.evaluate(() => { const c = document.getElementById('ed-lier-cotes'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  await p.evaluate(() => {
+    const prop = window.EditeurPagesAcep.instance.StyleManager.getProperty('espacements', 'padding');
+    prop.getProperties()[0].upValue('12px');
+  });
+  await att(300);
+  const marges = await p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).padding);
+  verifier(marges === '12px', `Marges liées : un côté réglé, les quatre suivent (${marges})`);
+  await p.evaluate(() => { const c = document.getElementById('ed-lier-cotes'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  await p.evaluate(() => { const s = document.querySelector('#ed-visibilite select[data-animation]'); s.value = 'st-anim-haut'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  const anim = await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected().getClasses().includes('st-anim-haut') && getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).opacity);
+  verifier(anim === '1', 'Animation « Glisse vers le haut » posée, élément visible dans l’éditeur');
+
   // Indicateur, enregistrement, rechargement
   const etat = await p.$eval('#etat-editeur', (e) => e.textContent);
   verifier(/Modifications non enregistrées/.test(etat), `Indicateur : « ${etat} »`);
@@ -296,6 +354,18 @@ try {
   });
   verifier(publique.cols.length === 2 && publique.cols[1] > publique.cols[0] * 1.7, `Public : colonnes 1/3 et 2/3 (${publique.cols.join(' / ')} px)`);
   verifier(publique.couleur === 'rgb(200, 30, 30)', `Public : couleur du titre (${publique.couleur})`);
+  const stylesPublics = await p.evaluate(() => {
+    const s = getComputedStyle(document.querySelector('[data-colonnes]').closest('section'));
+    const h4 = document.querySelector('[data-colonne] h4');
+    return { fond: s.backgroundImage, ombre: s.boxShadow, lettres: getComputedStyle(h4).letterSpacing, anim: h4.classList.contains('st-anim-vu') && document.documentElement.classList.contains('anim-pret') };
+  });
+  verifier(/rgba\(0, 0, 0, 0\.5\).*url\(/.test(stylesPublics.fond) && /rgba\(2, 42, 36/.test(stylesPublics.ombre), `Public : arrière-plan (image + superposition) et ombre de la section`);
+  verifier(stylesPublics.lettres === '2px' && stylesPublics.anim, `Public : espacement des lettres (${stylesPublics.lettres}), animation jouée à l’arrivée à l’écran (${stylesPublics.anim})`);
+  const boutonPublic = await p.$$eval('[data-colonne] a', (as) => as.findIndex((x) => /Nous écrire/.test(x.textContent)));
+  await (await p.$$('[data-colonne] a'))[boutonPublic].hover();
+  await att(700);
+  const survol = await p.evaluate((i) => getComputedStyle(document.querySelectorAll('[data-colonne] a')[i]).backgroundColor, boutonPublic);
+  verifier(survol === 'rgb(240, 160, 30)', `Public : couleur du bouton au survol (${survol})`);
   verifier(publique.bouton !== 'none' && publique.bord === '2px', `Public : bouton visible sur ordinateur, style contour (${publique.bord})`);
   verifier(publique.video && publique.iframeAvant === 0, 'Public : vidéo en cadre neutre, rien de chargé de YouTube avant le clic');
   await p.click('[data-video] button');

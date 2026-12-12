@@ -89,6 +89,23 @@
         .ed-raccourcis tr + tr { border-top: 1px solid #eaecf0; }
         .ed-raccourcis kbd { display: inline-block; padding: .1rem .45rem; border: 1px solid #d0d5dd; border-bottom-width: 2px; border-radius: 6px; background: #f9fafb; font: 600 12px Poppins, sans-serif; }
         .ed-acep .gjs-mdl-dialog, .ed-acep .gjs-mdl-title { max-width: 620px; font-family: Poppins, sans-serif; }
+        .ed-etats { margin-top: .5rem; }
+        .ed-choix { width: 100%; margin-top: .2rem; padding: .35rem .5rem; border: 1px solid #d0d5dd; border-radius: 7px; font: inherit; font-size: 12.5px; background: #fff; }
+        /* Arrière-plan (fond.js) */
+        #ed-styles .gjs-sm-property:has(.acep-fond) { width: 100%; flex-basis: 100%; }
+        .acep-fond { display: grid; gap: .5rem; width: 100%; font-size: 12px; }
+        .acep-fond [hidden] { display: none !important; }
+        .acep-fond-modes { display: flex; border: 1px solid #d0d5dd; border-radius: 8px; overflow: hidden; }
+        .acep-fond-modes button { flex: 1; padding: .3rem; border: 0; background: #fff; font: 500 12px Poppins, sans-serif; color: #4b5b57; cursor: pointer; }
+        .acep-fond-modes button.on { background: #02564a; color: #fff; }
+        .acep-fond-image, .acep-fond-degrade { display: grid; gap: .45rem; }
+        .acep-fond-apercu { height: 70px; border-radius: 8px; border: 1px dashed #c9d0ce; background: #f4f4f2 center / cover no-repeat; display: grid; place-items: center; color: #667085; }
+        .acep-fond-choisir { padding: .35rem .6rem; border-radius: 7px; background: #e3f5f3; color: #02564a; font-weight: 600; border: 0; cursor: pointer; }
+        .acep-fond-ligne { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+        .acep-fond-ligne input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; }
+        .acep-fond-ligne input[type=range] { flex: 1; }
+        .acep-fond-ligne select { flex: 1; max-width: 60%; padding: .2rem; border: 1px solid #d0d5dd; border-radius: 6px; font: inherit; }
+        .acep-fond-aide { margin: 0; color: #667085; font-size: 11.5px; }
         .ed-etat-modifie { color: #8a4200; font-weight: 600; }
         /* Onglets Contenu / Style / Avancé de l'élément sélectionné (panneau-reglages.js) */
         .ed-sous-onglets { display: flex; gap: .25rem; margin: .6rem .8rem 0; padding: .2rem; background: #f4f4f2; border-radius: 9px; }
@@ -107,7 +124,7 @@
         .ed-case { display: flex; align-items: center; gap: .45rem; padding: .25rem 0; font-size: 12.5px; cursor: pointer; }
         /* Secteurs du gestionnaire de styles selon l'onglet (gjs-sm-sector__<id>, secteurs de proprietes.js) */
         #ed-styles[data-groupe="style"] :is(.gjs-sm-sector__espacements, .gjs-sm-sector__dimensions) { display: none; }
-        #ed-styles[data-groupe="avance"] :is(.gjs-sm-sector__alignement, .gjs-sm-sector__couleurs, .gjs-sm-sector__typographie, .gjs-sm-sector__bordures),
+        #ed-styles[data-groupe="avance"] :is(.gjs-sm-sector__alignement, .gjs-sm-sector__couleurs, .gjs-sm-sector__typographie, .gjs-sm-sector__arriere-plan, .gjs-sm-sector__bordures),
         #ed-styles[data-groupe="avance"] #ed-lisibilite { display: none; }
         .ed-acep .gjs-sm-label .gjs-color-warn, .ed-acep .gjs-color-warn { color: #b54708; }
         .ed-canevas { flex: 1; min-width: 0; position: relative; }
@@ -206,6 +223,15 @@
                                         <button type="button" data-appareil="telephone" title="Téléphone">Téléphone</button>
                                     </div>
                                     <p class="ed-aide ed-appareil-aide"></p>
+                                    @if ($groupe === 'style')
+                                        <div class="ed-seg ed-seg-petit ed-etats" role="group" aria-label="État réglé">
+                                            <button type="button" data-etat="" class="on" aria-pressed="true">Normal</button>
+                                            <button type="button" data-etat="hover" aria-pressed="false">Au survol</button>
+                                        </div>
+                                        <p class="ed-aide ed-etat-aide ed-appareil-autre" hidden>Vous réglez l'aspect au survol de la souris : il se voit sur le site (bouton « Aperçu »), pas dans l'éditeur.</p>
+                                    @else
+                                        <label class="ed-case"><input type="checkbox" id="ed-lier-cotes"> Marges : mêmes valeurs sur les 4 côtés</label>
+                                    @endif
                                     <p class="ed-aide ed-legende"><span class="ed-pt ed-pt-vert"></span> réglé pour cet appareil · <span class="ed-pt ed-pt-orange"></span> repris d'un écran plus grand · ✕ revient au réglage par défaut</p>
                                 </div>
                                 @if ($groupe === 'style')

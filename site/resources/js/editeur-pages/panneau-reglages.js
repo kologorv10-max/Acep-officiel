@@ -12,7 +12,7 @@
 
 /** Secteurs du gestionnaire de styles par onglet. */
 export const SECTEURS = {
-    style: ['alignement', 'couleurs', 'typographie', 'bordures'],
+    style: ['alignement', 'couleurs', 'typographie', 'arriere-plan', 'bordures'],
     avance: ['espacements', 'dimensions'],
 };
 
@@ -28,6 +28,19 @@ export const MASQUER = [
     ['st-masquer-tel', 'Masquer sur téléphone'],
 ];
 
+/**
+ * Animations d'entrée (onglet Avancé) : classes st-anim-* (app.css), jouées par site.js (initAnimations) quand
+ * l'élément arrive à l'écran ; aucune animation si le visiteur a demandé de réduire les animations.
+ */
+export const ANIMATIONS = [
+    ['', 'Aucune'],
+    ['st-anim-fondu', 'Apparition en fondu'],
+    ['st-anim-haut', 'Glisse vers le haut'],
+    ['st-anim-gauche', 'Glisse depuis la gauche'],
+    ['st-anim-droite', 'Glisse depuis la droite'],
+    ['st-anim-zoom', 'Zoom léger'],
+];
+
 /** Styles du cadre de l'éditeur (jamais enregistrés) : éléments masqués sur l'appareil affiché, en transparence. */
 export const STYLES_VISIBILITE = `
 .acep-app-ordinateur .st-masquer-ordi,.acep-app-tablette .st-masquer-tab,.acep-app-telephone .st-masquer-tel{opacity:.35;outline:2px dashed #98a2b3;outline-offset:2px}
@@ -35,6 +48,7 @@ export const STYLES_VISIBILITE = `
 
 export function brancherPanneauReglages(editeur) {
     let onglet = 'contenu';
+    let lierCotes = false;
     const styles = () => document.getElementById('ed-styles');
 
     function ouvrir(nom) {
@@ -85,6 +99,8 @@ export function brancherPanneauReglages(editeur) {
         if (!permis) return;
         const classes = composant.getClasses();
         zone.querySelectorAll('input[data-masquer]').forEach((c) => { c.checked = classes.includes(c.dataset.masquer); });
+        const anim = zone.querySelector('select[data-animation]');
+        if (anim) anim.value = ANIMATIONS.find(([c]) => c && classes.includes(c))?.[0] || '';
     }
 
     function construireVisibilite() {
@@ -93,7 +109,17 @@ export function brancherPanneauReglages(editeur) {
         zone.dataset.pret = '1';
         zone.innerHTML = '<p class="ed-groupe-titre">Visibilité</p>'
             + MASQUER.map(([classe, libelle]) => `<label class="ed-case"><input type="checkbox" data-masquer="${classe}"> ${libelle}</label>`).join('')
-            + '<p class="ed-aide">Dans l’éditeur, un élément masqué reste visible en transparence sur l’appareil concerné.</p>';
+            + '<p class="ed-aide">Dans l’éditeur, un élément masqué reste visible en transparence sur l’appareil concerné.</p>'
+            + '<p class="ed-groupe-titre" style="margin-top:1rem">Animation à l’apparition</p>'
+            + `<select class="ed-choix" data-animation aria-label="Animation à l’apparition">${ANIMATIONS.map(([c, l]) => `<option value="${c}">${l}</option>`).join('')}</select>`
+            + '<p class="ed-aide">Jouée une fois, quand l’élément arrive à l’écran (sur le site, pas dans l’éditeur). Rien ne bouge pour les visiteurs qui ont demandé de réduire les animations.</p>';
+        zone.addEventListener('change', (e) => {
+            const s = e.target.closest('select[data-animation]');
+            const composant = editeur.getSelected();
+            if (!s || !composant) return;
+            ANIMATIONS.forEach(([c]) => c && composant.removeClass(c));
+            if (s.value) composant.addClass(s.value);
+        });
         zone.addEventListener('change', (e) => {
             const c = e.target.closest('input[data-masquer]');
             const composant = editeur.getSelected();
@@ -110,12 +136,41 @@ export function brancherPanneauReglages(editeur) {
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-sous-onglet]');
         if (b) ouvrir(b.dataset.sousOnglet);
+        const etat = e.target.closest('[data-etat]');
+        if (etat) changerEtat(etat.dataset.etat);
+    });
+
+    // État réglé (comme Elementor : Normal / Survol) : les styles s'écrivent alors dans la règle #id:hover
+    function changerEtat(etat) {
+        editeur.SelectorManager.setState(etat);
+        majEtat();
+    }
+    function majEtat() {
+        const etat = editeur.SelectorManager.getState() || '';
+        document.querySelectorAll('[data-etat]').forEach((b) => {
+            const actif = b.dataset.etat === etat;
+            b.classList.toggle('on', actif);
+            b.setAttribute('aria-pressed', String(actif));
+        });
+        document.querySelectorAll('.ed-etat-aide').forEach((p) => { p.hidden = !etat; });
+        const zone = styles();
+        if (zone) zone.dataset.etat = etat;
+    }
+
+    // Marges : « Mêmes valeurs sur les 4 côtés » (un côté changé change les trois autres)
+    document.addEventListener('change', (e) => { if (e.target.id === 'ed-lier-cotes') lierCotes = e.target.checked; });
+    editeur.on('style:property:update', ({ property, value, opts = {} } = {}) => {
+        if (!lierCotes || opts.__lie || !property?.__getParentProp) return;
+        const parent = property.__getParentProp();
+        if (!parent || !['padding', 'margin'].includes(parent.getName?.())) return;
+        parent.getProperties().forEach((p) => { if (p !== property) p.upValue(value, { __lie: true, partial: opts.partial }); });
     });
 
     editeur.on('load', () => {
         construireVisibilite();
         ouvrir(onglet);
         majAppareil();
+        majEtat();
     });
     editeur.on('canvas:frame:load', () => setTimeout(majAppareil, 0));
     editeur.on('change:device', majAppareil);

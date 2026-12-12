@@ -520,6 +520,18 @@ import { P, svg } from './icones.js';
     v.replaceChildren(f); f.focus();
   }, { once: true }));
 
+  /* ---------------- Animations d'entrée (classes st-anim-* posées dans l'éditeur, app.css) ---------------- */
+  const initAnimations = () => {
+    const els = $$('.st-anim-fondu, .st-anim-haut, .st-anim-gauche, .st-anim-droite, .st-anim-zoom');
+    if (!els.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const obs = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('st-anim-vu'); obs.unobserve(e.target); }
+    }), { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
+    // Déjà à l'écran au chargement : montré aussitôt par le premier passage de l'observateur
+    document.documentElement.classList.add('anim-pret');
+    els.forEach((el) => obs.observe(el));
+  };
+
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
@@ -547,6 +559,6 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

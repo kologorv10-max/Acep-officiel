@@ -4,6 +4,8 @@
  * espacements, bordures. Les pastilles des couleurs du site écrivent des variables (var(--color-brand)…) : elles suivent
  * Réglages › Paramètres du site › Couleurs ; une autre couleur est écrite telle quelle.
  */
+import { brancherFond } from './fond';
+
 const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Valeur d'affichage d'une couleur (variables du site lues dans le cadre de l'éditeur)
@@ -26,6 +28,7 @@ function enHex(couleur) {
 }
 
 export function brancherProprietes(editeur, palette) {
+    brancherFond(editeur);
     const recentes = [];
     editeur.StyleManager.addType('acep-couleur', {
         create({ change }) {
@@ -83,6 +86,7 @@ export function brancherProprietes(editeur, palette) {
 
     const couleur = (property, label) => ({ property, label, type: 'acep-couleur', default: '' });
     const taille = (property, label, unites = ['px', 'rem', '%']) => ({ extend: property, property, label, units: unites });
+    const choix = (property, label, options) => ({ property, label, type: 'select', default: '', options: [{ id: '', label: 'Par défaut' }, ...options.map(([id, l]) => ({ id, label: l }))] });
 
     return [
         { id: 'couleurs', name: 'Couleurs', open: true, properties: [
@@ -97,6 +101,15 @@ export function brancherProprietes(editeur, palette) {
             taille('line-height', 'Hauteur de ligne', ['', 'px', 'em']),
             { extend: 'text-transform', property: 'text-transform', label: 'Casse', type: 'select', default: '',
                 options: [{ id: '', label: 'Par défaut' }, { id: 'uppercase', label: 'MAJUSCULES' }, { id: 'none', label: 'Normale' }] },
+            taille('letter-spacing', 'Espacement des lettres', ['px', 'em']),
+            choix('text-decoration', 'Décoration', [['none', 'Aucune'], ['underline', 'Soulignée'], ['line-through', 'Barrée']]),
+        ] },
+        // Arrière-plan (fond.js) : image de la médiathèque avec superposition, ou dégradé
+        { id: 'arriere-plan', name: 'Arrière-plan', open: false, properties: [
+            { property: 'background-image', label: 'Image ou dégradé', type: 'acep-fond', default: '' },
+            choix('background-size', 'Taille de l’image', [['cover', 'Couvrir toute la zone'], ['contain', 'Image entière'], ['auto', 'Taille réelle']]),
+            choix('background-position', 'Position de l’image', [['center', 'Centre'], ['top', 'Haut'], ['bottom', 'Bas'], ['left', 'Gauche'], ['right', 'Droite']]),
+            choix('background-repeat', 'Répétition', [['no-repeat', 'Aucune'], ['repeat', 'Mosaïque']]),
         ] },
         // Onglet Avancé (panneau-reglages.js) : espacements et dimensions
         { id: 'espacements', name: 'Espacements', open: true, properties: [
@@ -108,11 +121,12 @@ export function brancherProprietes(editeur, palette) {
             taille('max-width', 'Largeur maximale', ['px', '%', 'vw', 'rem']),
             taille('min-height', 'Hauteur minimale', ['px', 'vh', 'rem']),
         ] },
-        { id: 'bordures', name: 'Bordures et coins', open: false, properties: [
+        { id: 'bordures', name: 'Bordures, coins et ombre', open: false, properties: [
             taille('border-width', 'Épaisseur de la bordure', ['px']),
             { extend: 'border-style', property: 'border-style', label: 'Style de bordure', type: 'select', default: '',
                 options: [{ id: '', label: 'Par défaut' }, { id: 'none', label: 'Aucune' }, { id: 'solid', label: 'Pleine' }, { id: 'dashed', label: 'Tirets' }] },
             taille('border-radius', 'Arrondi des coins', ['px', '%']),
+            choix('box-shadow', 'Ombre', [['none', 'Aucune'], ['0 1px 3px rgba(16, 24, 40, 0.12)', 'Légère'], ['0 8px 24px rgba(2, 42, 36, 0.12)', 'Carte'], ['0 18px 40px rgba(2, 42, 36, 0.22)', 'Marquée']]),
         ] },
     ];
 }
