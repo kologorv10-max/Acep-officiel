@@ -111,6 +111,11 @@ export function brancherProprietes(editeur, palette) {
             choix('background-position', 'Position de l’image', [['center', 'Centre'], ['top', 'Haut'], ['bottom', 'Bas'], ['left', 'Gauche'], ['right', 'Droite']]),
             choix('background-repeat', 'Répétition', [['no-repeat', 'Aucune'], ['repeat', 'Mosaïque']]),
         ] },
+        // Effets (P3) : opacité et filtres d'image, en valeurs choisies (pas de saisie libre)
+        { id: 'effets', name: 'Effets (opacité, filtre)', open: false, properties: [
+            choix('opacity', 'Opacité', [['1', '100 % (opaque)'], ['0.9', '90 %'], ['0.75', '75 %'], ['0.5', '50 %'], ['0.25', '25 %']]),
+            choix('filter', 'Filtre', [['none', 'Aucun'], ['grayscale(1)', 'Noir et blanc'], ['sepia(0.6)', 'Sépia'], ['brightness(1.15)', 'Plus lumineux'], ['brightness(0.8)', 'Plus sombre'], ['contrast(1.2)', 'Plus contrasté'], ['saturate(1.4)', 'Couleurs plus vives'], ['blur(2px)', 'Flou léger']]),
+        ] },
         // Onglet Avancé (panneau-reglages.js) : espacements et dimensions
         { id: 'espacements', name: 'Espacements', open: true, properties: [
             { extend: 'padding', property: 'padding', label: 'Marge intérieure' },

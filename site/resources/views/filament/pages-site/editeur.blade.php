@@ -33,7 +33,7 @@
         .ed-corps { flex: 1; display: flex; min-height: 0; }
         .ed-panneau { width: 300px; flex: none; background: #fff; border-right: 1px solid #dadada; display: flex; flex-direction: column; min-height: 0; }
         .ed-onglets { display: flex; border-bottom: 1px solid #dadada; }
-        .ed-onglets button { flex: 1; padding: .7rem .4rem; font: 600 12.5px Poppins, sans-serif; color: #4b5b57; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+        .ed-onglets button { flex: 1; padding: .7rem .2rem; white-space: nowrap; font: 600 12px Poppins, sans-serif; color: #4b5b57; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
         .ed-onglets button.on { color: #02564a; border-bottom-color: #02564a; }
         /* Notifications de Filament sous la barre : elles ne recouvrent pas « Enregistrer » ni « Publier » */
         .fi-no { top: 4.25rem !important; }
@@ -112,6 +112,23 @@
         .ed-recherche-medias { width: 100%; margin: 0 0 .7rem; padding: .45rem .6rem; border: 1px solid #d0d5dd; border-radius: 8px; font: 13px Poppins, sans-serif; color: #1e2b28; background: #fff; }
         .ed-case { display: flex; gap: .4rem; align-items: flex-start; font-size: 12px; line-height: 1.35; cursor: pointer; }
         .ed-case input { margin-top: .15rem; }
+        /* P3 : actions, recherche rapide, poignée du panneau (confort.js) */
+        .ed-panneau { position: relative; }
+        .ed-poignee { position: absolute; top: 0; right: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 5; }
+        .ed-poignee:hover, .ed-poignee:focus-visible { background: rgba(79, 201, 192, .45); outline: none; }
+        body.ed-redimension, body.ed-redimension * { cursor: col-resize !important; user-select: none; }
+        body.ed-redimension iframe { pointer-events: none; }
+        .ed-actions { list-style: none; margin: 0; padding: 0 .6rem .8rem; display: grid; gap: .2rem; }
+        .ed-actions button { width: 100%; text-align: left; padding: .4rem .55rem; border: 1px solid transparent; border-radius: 8px; background: none; font: 12.5px Poppins, sans-serif; color: #1e2b28; cursor: pointer; }
+        .ed-actions button:hover, .ed-actions button:focus-visible { background: #e3f5f3; outline: none; }
+        .ed-actions .ed-actuelle { border-color: #02564a; background: #e3f5f3; font-weight: 600; }
+        .ed-actions .ed-annulee { color: #667085; }
+        .ed-recherche-rapide input { width: 100%; padding: .55rem .7rem; border: 1px solid #d0d5dd; border-radius: 9px; font: 14px Poppins, sans-serif; }
+        .ed-recherche-rapide ul { list-style: none; margin: .6rem 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+        .ed-recherche-rapide li { padding: .45rem .6rem; border-radius: 8px; font-size: 13px; cursor: pointer; }
+        .ed-recherche-rapide li[aria-selected="true"], .ed-recherche-rapide li:hover { background: #e3f5f3; }
+        .ed-recherche-rapide small { color: #667085; }
+        .ed-genre { display: inline-block; min-width: 6.5rem; color: #02564a; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
         .ed-etats { margin-top: .5rem; }
         .ed-choix { width: 100%; margin-top: .2rem; padding: .35rem .5rem; border: 1px solid #d0d5dd; border-radius: 7px; font: inherit; font-size: 12.5px; background: #fff; }
         /* Arrière-plan (fond.js) */
@@ -216,6 +233,7 @@
                     <button type="button" role="tab" class="on" data-onglet="blocs" aria-selected="true">＋ Blocs</button>
                     <button type="button" role="tab" data-onglet="reglages" aria-selected="false">✎ Réglages</button>
                     <button type="button" role="tab" data-onglet="calques" aria-selected="false">≡ Calques</button>
+                    <button type="button" role="tab" data-onglet="actions" aria-selected="false" title="Dernières actions : cliquez pour revenir à un état">⟲ Actions</button>
                 </div>
                 <div class="ed-contenu">
                     <div data-panneau="blocs">
@@ -272,6 +290,11 @@
                         @endforeach
                     </div>
                     <div data-panneau="calques" hidden><div id="ed-calques"></div></div>
+                    {{-- Dernières actions (confort.js) : un clic ramène la page à cet état --}}
+                    <div data-panneau="actions" hidden>
+                        <p class="ed-astuce">Cliquez sur une action pour revenir à cet état. Les actions annulées restent rétablissables tant que vous ne modifiez rien.</p>
+                        <ol id="ed-actions" class="ed-actions" aria-label="Dernières actions"></ol>
+                    </div>
                 </div>
             </aside>
             <div class="ed-canevas"><div id="gjs"></div></div>

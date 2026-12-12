@@ -44,15 +44,15 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
 | Retour au tableau de bord | lien de la barre | ✅ | `editeur.blade.php` | — | — |
-| Préférences (thème, largeur du panneau) | Panels + CSS | ❌ | `editeur.blade.php` | Menu « ☰ » : largeur du panneau, panneau sombre | P3 |
+| Préférences (thème, largeur du panneau) | Panels + CSS | ✅ | `confort.js` | **Fait** : largeur du panneau réglable (poignée à droite, flèches du clavier, double-clic = 300 px), retenue dans le navigateur. Panneau sombre : non retenu (lisibilité, charte) | P3 (fait) |
 | Liste des raccourcis clavier | Modal | ✅ | `gestes.js` | **Fait** : fenêtre « Raccourcis clavier » (Ctrl+?, bouton ⌨ de la barre) | P2 (fait) |
 | Bouton « + » vers la bibliothèque | Commands | ⚠️ | `editeur.blade.php` | L'onglet Blocs existe ; ajouter un « + » qui l'ouvre et place le curseur dans la recherche | P3 |
 | Paramètres du site globaux | page Filament à part | ⚠️ | `ParametresDuSite`, `CouleursSite` | Couleurs globales : ✅ (deux couleurs, nuances, lisibilité). Manquent : un accès depuis l'éditeur, les tailles des titres H1–H6 et du texte, le style des boutons, la largeur du contenu. Logo, favicon et police : charte fixe (voir décisions) | P2 |
 | Navigateur / structure | LayerManager | ✅ | `gestes.js` | **Fait** : noms lisibles (« Section : titre », « Titre H2 : … », « Bouton : … », « Colonne 1 », « Bloc de données : … »), relus après chaque modification ; verrouillage par le clic droit (🔒, non sélectionnable dans la page, déverrouillage par clic droit dans Calques) ; Ctrl+I | P2 (fait) |
 | Historique : annuler / rétablir | UndoManager | ✅ | `index.js`, vue | — | — |
-| Historique : liste des actions | UndoManager | ❌ | — | Liste des dernières actions dans l'onglet Historique | P3 |
+| Historique : liste des actions | UndoManager | ✅ | `confort.js` | **Fait** : onglet « ⟲ Actions » (Ajout, Suppression, Style, Réglage, Texte… avec le nom de l’élément) ; un clic ramène la page à cet état, les actions annulées restent rétablissables | P3 (fait) |
 | Révisions restaurables | `PageSiteVersion` | ✅ | `PageSite`, `ContenuEditeur`, `EditeurPage` | **Fait** : en plus des versions publiées, un point de brouillon daté à chaque clic sur « Enregistrer » (pas l'enregistrement automatique, pas de doublon si rien n'a changé), 30 par langue ; Historique : « date — Publiée / Brouillon enregistré — auteur ». Pages, actualités et fiches | P2 (fait) |
-| Recherche rapide (Finder) | Modal + Commands | ❌ | — | Ctrl+E : aller à une page, une section modèle, un réglage | P3 |
+| Recherche rapide (Finder) | Modal + Commands | ✅ | `confort.js` | **Fait** : Ctrl+E : commandes, appareils, sections et titres de la page, blocs, autres pages (ouvertes dans l’éditeur) ; flèches et Entrée | P3 (fait) |
 | Paramètres de la page | formulaire Filament | ✅ | `ReglagesDansEditeur`, `PageSiteResource` | **Fait** : ⚙ ouvre les réglages (titre, adresse, description, visibilité, date) dans une fenêtre, sans quitter l'éditeur (pages, actualités, fiches). Restent en P3 : titre pour les moteurs distinct du titre, mise en page sans en-tête ni pied, fond de page | P2 (fait) |
 | Sélecteur d'appareil | DeviceManager | ✅ | `index.js` | Ordinateur, tablette (820 px), téléphone (390 px). Largeurs personnalisées : ❌ | P3 |
 | Aperçu dans un nouvel onglet | lien | ✅ | `EditeurPage::barreEditeur` | — | — |
@@ -112,7 +112,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Style : arrière-plan (dégradé, image, superposition) | StyleManager | ✅ | `fond.js`, `proprietes.js` | **Fait** : secteur « Arrière-plan » : Aucun / Image (médiathèque, superposition de couleur et opacité) / Dégradé (deux couleurs, direction) ; taille, position, répétition | P2 (fait) |
 | Style : bordures et coins | StyleManager | ✅ | `proprietes.js` | — | — |
 | Style : ombres | StyleManager | ✅ | `proprietes.js` | **Fait** : Ombre (aucune, légère, carte, marquée) dans « Bordures, coins et ombre » | P2 (fait) |
-| Style : opacité, filtres | StyleManager | ❌ | — | — | P3 |
+| Style : opacité, filtres | StyleManager | ✅ | `proprietes.js` | **Fait** : secteur « Effets » de l’onglet Style : opacité (100 à 25 %) et filtre (noir et blanc, sépia, plus lumineux, plus sombre, contrasté, couleurs vives, flou léger) | P3 (fait) |
 | États normal / survol / actif | SelectorManager (états) | ✅ | vue, `panneau-reglages.js` | **Fait** : Normal / Au survol en tête de l'onglet Style (règle #id:hover), aide affichée en mode survol | P2 (fait) |
 | Avancé : marges et espacements internes | StyleManager | ✅ | `panneau-reglages.js` | **Fait** : marges dans l'onglet Avancé, unités natives (px, %, em, rem, vh, vw), case « mêmes valeurs sur les 4 côtés » | P2 (fait) |
 | Avancé : largeur, hauteur max | StyleManager | ✅ | `proprietes.js` | **Fait** : secteur « Dimensions » (largeur, largeur maximale, hauteur minimale) | P1 (fait) |
@@ -136,7 +136,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Édition directe du texte | RichTextEditor | ✅ | `index.js` | Gras, italique et lien : ✅. Listes : non retenu (voir Texte riche) ; couleur et alignement restent dans le panneau | P2 (écarté) |
 | Repères pendant le glisser-déposer | natif | ✅ | — | — | — |
 | Redimensionnement à la souris | `resizable` | ❌ | — | Seulement les images et la largeur des colonnes, si le résultat reste propre | P3 |
-| Copier-coller entre pages | presse-papiers interne | ❌ | — | Presse-papiers gardé dans le navigateur (`localStorage`) | P3 |
+| Copier-coller entre pages | presse-papiers interne | ✅ | `confort.js` | **Fait** : Ctrl+C garde l’élément (et son style) dans le navigateur ; Ctrl+V ou « Coller après » le pose dans une autre page | P3 (fait) |
 
 ## 5. Bibliothèque de modèles
 
@@ -174,7 +174,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Suppr / Retour arrière | Keymaps natifs | ✅ | — | — |
 | Ctrl+S | Keymaps | ✅ | — | — |
 | Ctrl+I, Ctrl+P, Ctrl+Maj+M | Keymaps | ✅ | **Fait** : Calques, panneau, appareil suivant | P2 (fait) |
-| Ctrl+E, Ctrl+? | Keymaps | ⚠️ | Ctrl+? : **fait** (fenêtre des raccourcis) ; Ctrl+E (recherche rapide) reste à faire | P3 |
+| Ctrl+E, Ctrl+? | Keymaps | ✅ | Ctrl+? : **fait** (fenêtre des raccourcis) ; Ctrl+E (recherche rapide) reste à faire | P3 (fait) |
 | Échap (élément parent, puis désélection) | Keymaps | ✅ | **Fait** : parent, puis désélection au premier niveau | P2 (fait) |
 
 Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la structure) restent actives. Elles sont à garder ou à retirer selon les essais : une frappe hors d'un texte change d'élément choisi.

@@ -16,7 +16,7 @@ export const RACCOURCIS = [
     ['Ctrl+S', 'Enregistrer le brouillon'],
     ['Ctrl+Z', 'Annuler'],
     ['Ctrl+Y ou Ctrl+Maj+Z', 'Rétablir'],
-    ['Ctrl+C / Ctrl+V', 'Copier / coller l’élément (collé après l’élément sélectionné)'],
+    ['Ctrl+C / Ctrl+V', 'Copier / coller l’élément (collé après l’élément sélectionné, aussi dans une autre page)'],
     ['Ctrl+D', 'Dupliquer l’élément'],
     ['Ctrl+Maj+V', 'Coller le style copié (Ctrl+C copie aussi le style)'],
     ['Suppr', 'Supprimer l’élément'],
@@ -24,6 +24,7 @@ export const RACCOURCIS = [
     ['Ctrl+I', 'Ouvrir les Calques (structure de la page)'],
     ['Ctrl+P', 'Masquer ou afficher le panneau (page en grand)'],
     ['Ctrl+Maj+M', 'Changer d’appareil (ordinateur, tablette, téléphone)'],
+    ['Ctrl+E', 'Recherche rapide (commande, élément, bloc, page)'],
     ['Ctrl+?', 'Cette aide'],
     ['Clic droit', 'Menu de l’élément (copier, style, verrouiller, Calques…)'],
     ['Double-clic', 'Modifier un texte ou changer une image'],
@@ -182,10 +183,13 @@ export function brancherGestes(editeur, config = {}, informer = () => {}) {
     const fermer = () => { if (menu) menu.hidden = true; };
     function actions(c) {
         const section = c.parent() === editeur.getWrapper() && (c.get('tagName') || '').toLowerCase() === 'section';
-        const pressePapiers = (editeur.getModel().get('clipboard') || []).length > 0;
+        // Presse-papiers de la page, ou copie faite dans une autre page (confort.js, gardée dans le navigateur)
+        let copieAilleurs = false;
+        try { copieAilleurs = Boolean(window.localStorage.getItem('acep-editeur-presse-papiers')); } catch { /* stockage refusé */ }
+        const pressePapiers = (editeur.getModel().get('clipboard') || []).length > 0 || copieAilleurs;
         return [
             ['Copier', 'Ctrl+C', c.get('copyable') !== false, () => { editeur.runCommand('core:copy'); copierStyle(c); }],
-            ['Coller après', 'Ctrl+V', pressePapiers, () => editeur.runCommand('core:paste')],
+            ['Coller après', 'Ctrl+V', pressePapiers, () => editeur.runCommand('acep-coller')],
             ['Dupliquer', 'Ctrl+D', c.get('copyable') !== false, () => editeur.runCommand('tlb-clone')],
             null,
             ['Copier le style', '', true, () => { copierStyle(c); informer('Style copié'); }],

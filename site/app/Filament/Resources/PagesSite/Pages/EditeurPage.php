@@ -154,6 +154,9 @@ class EditeurPage extends Page
             'autoEnregistrement' => true,
             // Liens : liste des pages du site proposée dans le réglage Destination (chemin => nom)
             'pagesSite' => \App\Models\Menu::pagesProposees(),
+            // Recherche rapide (Ctrl+E) : pages de l'éditeur à ouvrir
+            'pagesEditeur' => \App\Models\PageSite::orderBy('slug')->limit(300)->get()
+                ->map(fn (\App\Models\PageSite $p) => [(string) $p->titre, PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
             // Page entière : fenêtre Modèles avec l'onglet Pages, bouton « + » entre les sections
             'pageEntiere' => true,
         ];

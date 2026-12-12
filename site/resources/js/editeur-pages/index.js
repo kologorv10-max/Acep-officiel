@@ -16,6 +16,7 @@ import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
 import { brancherPanneauReglages, STYLES_VISIBILITE } from './panneau-reglages';
 import { brancherGestes } from './gestes';
+import { brancherConfort } from './confort';
 import { brancherBibliotheque, brancherReglagesLiens, TRAITS_LIEN, TRAIT_CHANGER_IMAGE } from './bibliotheque';
 
 // Zones de dépôt vides (conteneur, colonne, contenu d'une section) : visibles dans l'éditeur seulement
@@ -172,7 +173,8 @@ export function demarrer(config) {
         plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
             (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, (ed) => brancherGestes(ed, config, informer),
-            (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config))],
+            (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config)),
+            (ed) => brancherConfort(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config))],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,

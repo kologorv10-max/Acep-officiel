@@ -12,7 +12,7 @@
 
 /** Secteurs du gestionnaire de styles par onglet. */
 export const SECTEURS = {
-    style: ['alignement', 'couleurs', 'typographie', 'arriere-plan', 'bordures'],
+    style: ['alignement', 'couleurs', 'typographie', 'arriere-plan', 'bordures', 'effets'],
     avance: ['espacements', 'dimensions'],
 };
 
