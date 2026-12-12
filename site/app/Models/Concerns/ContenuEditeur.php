@@ -115,7 +115,32 @@ trait ContenuEditeur
             'projet' => $this->projet($langue),
             'user_id' => $auteur,
         ]);
-        $this->versions()->where('langue', $langue)->skip(self::VERSIONS_GARDEES)->take(PHP_INT_MAX)->get()->each->delete();
+        $this->elaguerVersions($langue, \App\Models\PageSiteVersion::PUBLICATION);
+    }
+
+    /** Point de brouillon daté (« Enregistrer » manuel), sauf s'il est identique au dernier point gardé. */
+    public function garderPointBrouillon(string $langue, ?int $auteur = null): void
+    {
+        $html = (string) $this->getTranslation('brouillon_html', $langue, false);
+        $css = (string) $this->getTranslation('brouillon_css', $langue, false);
+        $dernier = $this->versions()->where('langue', $langue)->first();
+        if ($dernier && (string) $dernier->html === $html && (string) $dernier->css === $css) {
+            return;
+        }
+        $this->versions()->create([
+            'langue' => $langue,
+            'type' => \App\Models\PageSiteVersion::BROUILLON,
+            'html' => $html,
+            'css' => $css,
+            'projet' => $this->projet($langue),
+            'user_id' => $auteur,
+        ]);
+        $this->elaguerVersions($langue, \App\Models\PageSiteVersion::BROUILLON);
+    }
+
+    private function elaguerVersions(string $langue, string $type): void
+    {
+        $this->versions()->where('langue', $langue)->where('type', $type)->skip(self::VERSIONS_GARDEES)->take(PHP_INT_MAX)->get()->each->delete();
     }
 
     /** Reprend une version dans le brouillon (à republier). */

@@ -55,6 +55,8 @@ class PageSiteController extends Controller
             'css' => ['present', 'nullable', 'string', 'max:500000'],
             'projet' => ['required', 'json', 'max:6000000'],
             'publier' => ['boolean'],
+            // Enregistrement automatique (chaque minute) : pas de point de brouillon dans l'historique
+            'auto' => ['boolean'],
         ]);
 
         $pageSite->enregistrerBrouillon($donnees['langue'], (string) $donnees['html'], (string) $donnees['css'], json_decode($donnees['projet'], true));
@@ -71,6 +73,8 @@ class PageSiteController extends Controller
                 ], 422);
             }
             $pageSite->publier($donnees['langue'], $requete->user()->id);
+        } elseif (! $requete->boolean('auto')) {
+            $pageSite->garderPointBrouillon($donnees['langue'], $requete->user()->id);
         }
 
         return response()->json([

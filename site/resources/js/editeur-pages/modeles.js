@@ -11,7 +11,8 @@ function ajouterBloc(editeur, modele) {
 }
 
 export function brancherSectionsModeles(editeur, config, informer) {
-    (config.sectionsModeles || []).forEach((modele) => ajouterBloc(editeur, modele));
+    // Modèles de page entière : fenêtre « Modèles » seulement (bibliotheque.js), pas dans les blocs
+    (config.sectionsModeles || []).filter((m) => m.genre !== 'page').forEach((modele) => ajouterBloc(editeur, modele));
     if (!config.enregistrementModele) return;
 
     editeur.Commands.add('acep-enregistrer-modele', {
@@ -26,6 +27,7 @@ export function brancherSectionsModeles(editeur, config, informer) {
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.jeton },
                     body: JSON.stringify({
                         nom: nom.trim(),
+                        genre: 'section',
                         html: section.toHTML(),
                         css: ed.getCss({ component: section, avoidProtected: true, onlyMatched: true }) || '',
                     }),
@@ -33,6 +35,7 @@ export function brancherSectionsModeles(editeur, config, informer) {
                 const resultat = await reponse.json().catch(() => ({}));
                 if (!reponse.ok) throw new Error((resultat.errors && Object.values(resultat.errors)[0]?.[0]) || resultat.message || 'erreur ' + reponse.status);
                 ajouterBloc(ed, resultat.bloc);
+                config.sectionsModeles = [resultat.bloc, ...(config.sectionsModeles || [])];
                 informer(resultat.message);
             } catch (erreur) {
                 informer('Section modèle non enregistrée : ' + erreur.message, 'danger');

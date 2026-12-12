@@ -14,14 +14,17 @@ class SectionModeleController extends Controller
         abort_unless($requete->user()?->can('create', SectionModele::class), 403);
         $donnees = $requete->validate([
             'nom' => ['required', 'string', 'max:80'],
-            'html' => ['required', 'string', 'max:1000000'],
-            'css' => ['nullable', 'string', 'max:300000'],
-        ], ['nom.required' => 'Donnez un nom à la section modèle.']);
+            'genre' => ['sometimes', 'in:section,page'],
+            'html' => ['required', 'string', 'max:2000000'],
+            'css' => ['nullable', 'string', 'max:500000'],
+        ], ['nom.required' => 'Donnez un nom au modèle.', 'html.required' => 'La page est vide : rien à enregistrer.']);
 
-        $section = SectionModele::create($donnees + ['user_id' => $requete->user()->id]);
+        $section = SectionModele::create($donnees + ['genre' => 'section', 'user_id' => $requete->user()->id]);
 
         return response()->json([
-            'message' => 'Section modèle « '.$section->nom.' » enregistrée : elle est dans les blocs, rubrique « Mes sections modèles ».',
+            'message' => $section->genre === 'page'
+                ? 'Modèle de page « '.$section->nom.' » enregistré : bouton « Modèles », onglet « Mes modèles ».'
+                : 'Section modèle « '.$section->nom.' » enregistrée : elle est dans les blocs, rubrique « Mes sections modèles ».',
             'bloc' => $section->pourEditeur(),
         ]);
     }

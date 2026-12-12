@@ -57,17 +57,20 @@ class SectionModeleResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading('Aucune section modèle')
-            ->emptyStateDescription('Dans l’éditeur d’une page, sélectionnez une section puis cliquez sur l’icône signet de sa barre d’outils.')
+            ->emptyStateDescription('Dans l’éditeur d’une page, sélectionnez une section puis cliquez sur l’icône signet de sa barre d’outils ; pour une page entière : bouton « Modèles », onglet « Mes modèles ».')
             ->columns([
                 TextColumn::make('nom')->label('Nom')->searchable()->weight('semibold')
                     ->description(fn (SectionModele $record) => $record->description),
+                TextColumn::make('genre')->label('Type')->badge()
+                    ->formatStateUsing(fn (string $state) => SectionModele::GENRES[$state] ?? $state)
+                    ->color(fn (string $state) => $state === 'page' ? 'info' : 'gray'),
                 TextColumn::make('auteur.name')->label('Auteur')->placeholder('—')->color('gray'),
                 TextColumn::make('created_at')->label('Créée le')->dateTime('d/m/Y à H:i')->sortable()->color('gray'),
             ])
             ->recordActions([
                 EditAction::make()->label('Renommer')->modalHeading('Renommer la section modèle'),
                 DeleteAction::make()->label('Supprimer')
-                    ->modalDescription('La section disparaît du panneau des blocs. Les pages qui l’ont déjà reprise gardent leur copie.'),
+                    ->modalDescription('Le modèle disparaît de l’éditeur. Les pages qui l’ont déjà repris gardent leur copie.'),
             ])
             ->toolbarActions([DeleteBulkAction::make()->label('Supprimer')]);
     }

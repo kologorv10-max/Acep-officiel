@@ -18,6 +18,18 @@ class EditPageSite extends EditRecord
         return 'Réglages : '.$this->getRecord()->titre;
     }
 
+    /** Champs traduits (titre, description) : la valeur française, pas le tableau des langues. */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        foreach ($this->getRecord()->getTranslatableAttributes() as $champ) {
+            if (array_key_exists($champ, $data)) {
+                $data[$champ] = $this->getRecord()->getTranslation($champ, 'fr', false);
+            }
+        }
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

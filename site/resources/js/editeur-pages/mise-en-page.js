@@ -7,6 +7,7 @@
  */
 
 import { PHOTO_GALERIE, PHOTO_CARROUSEL } from './blocs';
+import { TRAITS_LIEN } from './bibliotheque';
 
 /** Options d'un réglage à classes : [classes, libellé] ; '' = laisser tel quel. */
 export const DIRECTIONS = [
@@ -160,12 +161,12 @@ export function brancherMiseEnPage(editeur) {
         },
     });
 
-    // Liens : destination, ouverture ; un lien en forme de bouton (rond, en ligne) a aussi son style
+    // Liens : destination (liste des pages du site), ouverture, nofollow ; un lien en forme de bouton (rond, en ligne) a aussi son style
     types.addType('link', {
         model: {
             defaults: { traits: [] },
             init() {
-                const liste = ['href', { type: 'select', name: 'target', options: [{ id: '', label: 'Même onglet' }, { id: '_blank', label: 'Nouvel onglet' }] }];
+                const liste = [...TRAITS_LIEN];
                 const classes = this.getClasses();
                 if (classes.includes('rounded-full') && classes.includes('inline-flex')) liste.push(traitClasses('acep-style-bouton', 'Style du bouton', STYLES_BOUTON));
                 this.set('traits', liste);

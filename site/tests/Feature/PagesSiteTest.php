@@ -79,7 +79,9 @@ class PagesSiteTest extends TestCase
         $this->envoyer($page, self::HTML_PROPRE, true)->assertOk()->assertJson(['publie' => true]);
         $page->refresh();
         $this->assertTrue($page->estEnLigne());
-        $this->assertSame(1, $page->versions()->count());
+        // Un point de brouillon (premier « Enregistrer »), puis la publication
+        $this->assertSame(1, $page->versions()->where('type', 'publication')->count());
+        $this->assertSame(1, $page->versions()->where('type', 'brouillon')->count());
         $this->assertSame($auteur->id, $page->versions()->first()->user_id);
         $this->get('/nos-engagements')->assertOk()->assertSee('ACEP accompagne les entreprises.')
             ->assertSee('id="p-nos-engagements"', false)->assertDontSee('noindex', false);
@@ -90,8 +92,39 @@ class PagesSiteTest extends TestCase
         $this->assertTrue($page->refresh()->brouillonEnAttente('fr'));
 
         // Reprise d'une version publiée dans le brouillon
-        $page->restaurer($page->versions()->first());
+        $page->restaurer($page->versions()->where('type', 'publication')->first());
         $this->assertStringContainsString('entreprises', $page->refresh()->getTranslation('brouillon_html', 'fr'));
+    }
+
+    public function test_points_de_brouillon_et_reglages_dans_l_editeur(): void
+    {
+        $this->actingAs($this->avecRole('communication'));
+        $page = $this->page();
+
+        // « Enregistrer » garde un point daté ; même contenu : pas de doublon ; enregistrement automatique : rien
+        $this->envoyer($page, self::HTML_PROPRE)->assertOk();
+        $this->envoyer($page, self::HTML_PROPRE)->assertOk();
+        $this->postJson(route('pages-site.enregistrer', $page), ['langue' => 'fr', 'html' => '<p>Autre texte</p>', 'css' => '', 'projet' => '{}', 'auto' => true])->assertOk();
+        $this->assertSame(1, $page->versions()->count());
+        $point = $page->versions()->first();
+        $this->assertSame('brouillon', $point->type);
+        $this->assertStringContainsString('Brouillon enregistré', $point->libelle());
+
+        // Historique : le point est proposé et se reprend dans le brouillon
+        Livewire::test(EditeurPage::class, ['record' => $page->id])
+            ->callAction('versions', ['version' => $point->id])->assertHasNoActionErrors();
+        $this->assertStringContainsString('Nos engagements', $page->refresh()->getTranslation('brouillon_html', 'fr'));
+
+        // Réglages dans une fenêtre de l'éditeur
+        Livewire::test(EditeurPage::class, ['record' => $page->id])
+            ->assertActionVisible('reglages')->assertActionEnabled('reglages')->mountAction('reglages')->assertActionMounted('reglages')
+            ->assertSchemaStateSet(['titre' => 'Nos engagements'], 'mountedActionSchema0')
+            ->setActionData(['titre' => 'Nos engagements renouvelés', 'meta_description' => 'Résumé.'])
+            ->callMountedAction()->assertHasNoActionErrors();
+        $page->refresh();
+        $this->assertSame('Nos engagements renouvelés', $page->titre);
+        $this->assertSame('nos-engagements', $page->slug);
+        $this->assertSame('Résumé.', $page->meta_description);
     }
 
     public function test_publication_refusee_si_texte_d_exemple_ou_image_sans_description(): void

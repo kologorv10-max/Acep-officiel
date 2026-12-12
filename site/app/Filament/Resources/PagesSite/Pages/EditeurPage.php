@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PagesSite\Pages;
 
+use App\Filament\Concerns\ReglagesDansEditeur;
 use App\Filament\Resources\PagesSite\PageSiteResource;
 use App\Models\ImageSite;
 use App\Models\PageSite;
@@ -27,7 +28,7 @@ use Livewire\Attributes\Url;
  */
 class EditeurPage extends Page
 {
-    use InteractsWithRecord;
+    use InteractsWithRecord, ReglagesDansEditeur;
 
     protected static string $resource = PageSiteResource::class;
 
@@ -86,6 +87,7 @@ class EditeurPage extends Page
                 : [],
             'apercu' => route('pages-site.apercu', [$page, $this->langue]),
             'reglages' => PageSiteResource::getUrl('edit', ['record' => $page]),
+            'reglages_action' => true,
             'voir' => $page->estEnLigne() ? $page->url() : null,
         ];
     }
@@ -94,15 +96,18 @@ class EditeurPage extends Page
     protected function getHeaderActions(): array
     {
         return [
+            // ⚙ de la barre : réglages (titre, adresse, description…) dans une fenêtre, sans quitter l'éditeur
+            $this->actionReglages(),
             Action::make('versions')->label('Historique')->icon(Heroicon::OutlinedClock)->color('gray')
-                ->modalHeading('Historique : revenir à une version publiée')
+                ->modalHeading('Historique : revenir à une version')
                 ->modalDescription('La version choisie remplace le brouillon. Rien ne change en ligne tant que vous ne cliquez pas sur « Publier ».')
                 ->modalSubmitActionLabel('Reprendre cette version')
                 ->schema([
                     Select::make('version')->label('Version')->required()
                         ->options(fn () => $this->record->versions()->where('langue', $this->langue)->with('auteur')->latest('id')->get()
-                            ->mapWithKeys(fn (PageSiteVersion $v) => [$v->id => $v->created_at->translatedFormat('j F Y à H:i').' — '.($v->auteur?->name ?? 'auteur inconnu')]))
-                        ->placeholder('Aucune version publiée'),
+                            ->mapWithKeys(fn (PageSiteVersion $v) => [$v->id => $v->libelle()]))
+                        ->placeholder('Aucune version gardée')
+                        ->helperText('« Publiée » : version mise en ligne. « Brouillon enregistré » : point gardé à chaque clic sur « Enregistrer ».'),
                 ])
                 ->action(function (array $data) {
                     $version = $this->record->versions()->whereKey($data['version'])->firstOrFail();
@@ -147,6 +152,10 @@ class EditeurPage extends Page
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             // Brouillon enregistré chaque minute s'il a changé (jamais publié automatiquement)
             'autoEnregistrement' => true,
+            // Liens : liste des pages du site proposée dans le réglage Destination (chemin => nom)
+            'pagesSite' => \App\Models\Menu::pagesProposees(),
+            // Page entière : fenêtre Modèles avec l'onglet Pages, bouton « + » entre les sections
+            'pageEntiere' => true,
         ];
     }
 }

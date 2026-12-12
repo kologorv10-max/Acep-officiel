@@ -16,6 +16,7 @@ import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
 import { brancherPanneauReglages, STYLES_VISIBILITE } from './panneau-reglages';
 import { brancherGestes } from './gestes';
+import { brancherBibliotheque, brancherReglagesLiens, TRAITS_LIEN, TRAIT_CHANGER_IMAGE } from './bibliotheque';
 
 // Zones de dépôt vides (conteneur, colonne, contenu d'une section) : visibles dans l'éditeur seulement
 const STYLES_ZONES_VIDES = `
@@ -139,8 +140,8 @@ function brancherTypes(editeur) {
     });
     // Éléments ordinaires (textes, boutons, blocs) : pas de réglages techniques (identifiant, titre au survol)
     ['default', 'text'].forEach((type) => types.addType(type, { model: { defaults: { traits: [] } } }));
-    types.addType('link', { model: { defaults: { traits: ['href', { type: 'select', name: 'target', options: [{ id: '', label: 'Même onglet' }, { id: '_blank', label: 'Nouvel onglet' }] }] } } });
-    types.addType('image', { model: { defaults: { traits: ['alt'] } } });
+    types.addType('link', { model: { defaults: { traits: TRAITS_LIEN } } });
+    types.addType('image', { model: { defaults: { traits: ['alt', TRAIT_CHANGER_IMAGE] } } });
     types.addType('acep-section', {
         isComponent: (el) => el.tagName === 'SECTION',
         model: { defaults: { tagName: 'section', name: 'Section', traits: ['id'] } },
@@ -168,9 +169,10 @@ export function demarrer(config) {
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
+        plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
-            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, (ed) => brancherGestes(ed, config, informer)],
+            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, (ed) => brancherGestes(ed, config, informer),
+            (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config))],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,
@@ -299,7 +301,7 @@ export function demarrer(config) {
             const reponse = await fetch(config.enregistrement, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.jeton },
-                body: JSON.stringify({ langue: config.langue, html, css: editeur.getCss({ avoidProtected: true }), projet: JSON.stringify(editeur.getProjectData()), publier, champs: window.AcepEnTete?.champs() }),
+                body: JSON.stringify({ langue: config.langue, html, css: editeur.getCss({ avoidProtected: true }), projet: JSON.stringify(editeur.getProjectData()), publier, auto: silencieux, champs: window.AcepEnTete?.champs() }),
             });
             const resultat = await reponse.json().catch(() => ({}));
             if (reponse.status === 422 && resultat.problemes) {

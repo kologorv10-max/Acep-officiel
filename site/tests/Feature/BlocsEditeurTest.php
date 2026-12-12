@@ -165,6 +165,15 @@ class BlocsEditeurTest extends TestCase
         $config = Livewire::test(EditeurPage::class, ['record' => $page->id])->instance()->configurationEditeur();
         $this->assertSame('Appel à l’action crédit', $config['sectionsModeles'][0]['nom']);
         $this->assertArrayHasKey('produits', $config['blocsDynamiques']);
+        $this->assertSame('section', $config['sectionsModeles'][0]['genre']);
+        $this->assertTrue($config['pageEntiere']);
+        $this->assertArrayHasKey('/agences', $config['pagesSite']);
+
+        // Modèle de page entière (fenêtre « Modèles », onglet Mes modèles) ; genre inconnu refusé
+        $this->postJson(route('sections-modeles.enregistrer'), ['nom' => 'Page campagne', 'genre' => 'page', 'html' => '<section><h2>Campagne</h2></section><section><p>Suite</p></section>'])
+            ->assertOk()->assertJsonPath('bloc.genre', 'page')->assertJsonPath('message', fn ($m) => str_contains($m, 'Modèle de page'));
+        $this->postJson(route('sections-modeles.enregistrer'), ['nom' => 'Y', 'genre' => 'site', 'html' => '<p>y</p>'])->assertUnprocessable();
+        $this->assertSame('page', SectionModele::where('nom', 'Page campagne')->value('genre'));
         $this->get('/admin/sections-modeles')->assertOk()->assertSee('Appel à l’action crédit');
     }
 }

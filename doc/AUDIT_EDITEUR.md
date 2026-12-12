@@ -51,9 +51,9 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Navigateur / structure | LayerManager | ✅ | `gestes.js` | **Fait** : noms lisibles (« Section : titre », « Titre H2 : … », « Bouton : … », « Colonne 1 », « Bloc de données : … »), relus après chaque modification ; verrouillage par le clic droit (🔒, non sélectionnable dans la page, déverrouillage par clic droit dans Calques) ; Ctrl+I | P2 (fait) |
 | Historique : annuler / rétablir | UndoManager | ✅ | `index.js`, vue | — | — |
 | Historique : liste des actions | UndoManager | ❌ | — | Liste des dernières actions dans l'onglet Historique | P3 |
-| Révisions restaurables | `PageSiteVersion` | ⚠️ | `EditeurPage::getHeaderActions` | Seules les versions **publiées** sont gardées (30 par langue). Garder aussi des points de brouillon datés et afficher leur auteur | P2 |
+| Révisions restaurables | `PageSiteVersion` | ✅ | `PageSite`, `ContenuEditeur`, `EditeurPage` | **Fait** : en plus des versions publiées, un point de brouillon daté à chaque clic sur « Enregistrer » (pas l'enregistrement automatique, pas de doublon si rien n'a changé), 30 par langue ; Historique : « date — Publiée / Brouillon enregistré — auteur ». Pages, actualités et fiches | P2 (fait) |
 | Recherche rapide (Finder) | Modal + Commands | ❌ | — | Ctrl+E : aller à une page, une section modèle, un réglage | P3 |
-| Paramètres de la page | formulaire Filament | ⚠️ | `PageSiteResource` | Titre, adresse, description, visibilité et date : ✅, mais sur un autre écran (on quitte l'éditeur). Manquent : panneau **dans l'éditeur**, titre pour les moteurs distinct du titre, mise en page (pleine largeur, sans en-tête ni pied), fond de page | P2 |
+| Paramètres de la page | formulaire Filament | ✅ | `ReglagesDansEditeur`, `PageSiteResource` | **Fait** : ⚙ ouvre les réglages (titre, adresse, description, visibilité, date) dans une fenêtre, sans quitter l'éditeur (pages, actualités, fiches). Restent en P3 : titre pour les moteurs distinct du titre, mise en page sans en-tête ni pied, fond de page | P2 (fait) |
 | Sélecteur d'appareil | DeviceManager | ✅ | `index.js` | Ordinateur, tablette (820 px), téléphone (390 px). Largeurs personnalisées : ❌ | P3 |
 | Aperçu dans un nouvel onglet | lien | ✅ | `EditeurPage::barreEditeur` | — | — |
 | Enregistrer / Publier | Commands | ✅ | `index.js` | Le menu « Enregistrer comme modèle de page » manque (voir §5) | P2 |
@@ -97,15 +97,15 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Menu de navigation, logo | Apparence › Menus | 🚫 | — | En-tête et pied de page communs à tout le site, gérés dans Apparence › Menus et Réglages | — |
 | Fil d'Ariane, titre de la page | bandeau des pages | ⚠️ | `partials/bandeau` | Bloc « Bandeau de page » présent ; fil d'Ariane automatique à ajouter | P3 |
 | Listes de publications ou de produits | blocs de données | ✅ | `dynamiques.js` | Produits, actualités, agences, FAQ, documents, offres, simulateurs… (18 blocs) | — |
-| Widgets globaux (modifiés partout) | type « section partagée » | ❌ | `modeles.js` | Les sections modèles posent une **copie**. Ajouter l'option « Partagée » : un repère dans la page, une seule source modifiée partout | P2 |
+| Widgets globaux (modifiés partout) | type « section partagée » | ❌ | `modeles.js` | **Reporté en P3** : demande un éditeur propre à la section partagée et une règle claire (une modification touche toutes les pages). Les sections modèles restent des copies | P3 |
 
 ## 3. Réglages de l'élément sélectionné
 
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
 | Trois onglets Contenu / Style / Avancé | Traits + StyleManager | ✅ | vue, `panneau-reglages.js` | **Fait** : onglets Contenu (réglages de l'élément), Style (couleurs, typographie, bordures, alignement), Avancé (marges, dimensions, visibilité) ; l'onglet choisi reste ouvert d'un élément à l'autre | P1 (fait) |
-| Contenu : lien, nouvel onglet | traits | ✅ | `index.js` | Ajouter « nofollow » et une liste des pages du site (au lieu de taper l'adresse) | P2 |
-| Contenu : image (changer, texte alternatif) | traits + AssetManager | ⚠️ | `index.js` | Texte alternatif : ✅ ; changer d'image se fait par double-clic. Ajouter un bouton « Changer l'image » | P2 |
+| Contenu : lien, nouvel onglet | traits | ✅ | `bibliotheque.js`, `mise-en-page.js` | **Fait** : Destination choisie dans la liste des pages du site (pages, pages de l'éditeur, fiches) ou saisie ; case « nofollow » (jetons du `rel` conservés) | P2 (fait) |
+| Contenu : image (changer, texte alternatif) | traits + AssetManager | ✅ | `bibliotheque.js`, `index.js` | **Fait** : bouton « Changer l’image » (médiathèque ; la description devient le texte alternatif) | P2 (fait) |
 | Contenu : options des widgets de données | traits | ✅ | `dynamiques.js` | — | — |
 | Style : typographie | StyleManager | ✅ | `proprietes.js` | **Fait** : espacement des lettres et décoration (aucune, soulignée, barrée) ajoutés. Police : charte (Poppins seule) | P2 (fait) |
 | Style : couleurs (globales et libres) | type `acep-couleur` | ✅ | `proprietes.js`, `couleurs.js` | Pastilles des couleurs du site, couleur libre, « Par défaut », contrôle de lisibilité | — |
@@ -129,7 +129,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
-| « + » entre les sections, choix d'une structure | outil de canevas | ❌ | — | Bouton « + » sous la section survolée : choix entre 1, 2, 3 et 4 colonnes ou une section modèle | P2 |
+| « + » entre les sections, choix d'une structure | outil de canevas | ✅ | `bibliotheque.js` | **Fait** : bouton « + » sous la section survolée (pages) : une, 2, 3 ou 4 colonnes, ou une section prête à l’emploi, insérée juste après | P2 (fait) |
 | Bouton « bibliothèque de modèles » sur la page | Modal | ❌ | — | Avec la bibliothèque (§5) | P3 |
 | Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `gestes.js` | **Fait** : info-bulles françaises (élément parent, déplacer, dupliquer, supprimer) | P2 (fait) |
 | Menu clic droit | événements + Modal | ✅ | `gestes.js` | **Fait** : copier, coller après, dupliquer, copier / coller / réinitialiser le style, enregistrer comme section modèle, verrouiller, voir dans Calques, supprimer (aussi sur une ligne de Calques) | P2 (fait) |
@@ -142,11 +142,11 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 
 | Fonction Elementor | Équivalent GrapesJS | Statut | Fichier(s) | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|---|
-| Fenêtre Blocs / Pages / Mes modèles | Modal | ❌ | — | Fenêtre « Modèles » à trois onglets | P2 |
+| Fenêtre Blocs / Pages / Mes modèles | Modal | ✅ | `bibliotheque.js` | **Fait** : bouton « Modèles » de la barre, onglets Sections, Pages (pages seulement) et Mes modèles ; masqué s’il n’a rien à proposer (actualités) | P2 (fait) |
 | Sections prêtes à l'emploi | blocs « Sections ACEP » | ✅ | `blocs.js` | Bandeau, trois cartes, appel à l'action, accordéon, **Témoignages et Étapes (fait)** ; chiffres et contact : blocs de données « Chiffres clés » et « Coordonnées » | P2 (fait) |
-| Pages complètes | — | ❌ | — | Modèles de page (présentation, campagne, appel d'offres, événement) au choix à la création | P2 |
+| Pages complètes | — | ✅ | `bibliotheque.js` | **Fait** : présentation, campagne, appel d’offres, événement (composés des blocs ACEP) ; la fenêtre s’ouvre d’elle-même sur une page vide, comme Elementor à la création | P2 (fait) |
 | Mes modèles : enregistrer une section | `SectionModele` | ✅ | `modeles.js` | Icône signet de la section | — |
-| Enregistrer une page comme modèle | — | ❌ | — | « Enregistrer comme modèle de page » dans le menu de Publier | P2 |
+| Enregistrer une page comme modèle | — | ✅ | `bibliotheque.js`, `SectionModele` | **Fait** : « Enregistrer cette page comme modèle » (onglet Mes modèles), genre « Page entière » dans l’écran Sections modèles | P2 (fait) |
 | Aperçu avant insertion | Modal | ❌ | — | Vignette (capture) ou aperçu dans la fenêtre | P3 |
 | Renommer, supprimer | écran Sections modèles | ✅ | Filament | — | — |
 | Importer, exporter (JSON) | — | ❌ | — | Export et import d'une section ou d'une page | P3 |
@@ -157,7 +157,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 |---|---|---|---|---|---|
 | Envoi vers le serveur (pas en base64) | AssetManager `upload` | ✅ | `index.js`, `ImageSiteController` | WebP 1 600 et 800 px | — |
 | Grille d'aperçus | AssetManager | ✅ | — | — | — |
-| Recherche dans la fenêtre | AssetManager (personnalisé) | ❌ | — | Champ de recherche (nom, description) | P2 |
+| Recherche dans la fenêtre | AssetManager (personnalisé) | ✅ | `bibliotheque.js` | **Fait** : champ de recherche (nom, description, nom du fichier) en tête de la médiathèque | P2 (fait) |
 | Suppression | écran Médias | ⚠️ | Filament | Dans le back office seulement ; voulu (on vérifie les pages qui l'utilisent) | — |
 | Texte alternatif | description de l'image | ✅ | `index.js` | Repris à l'insertion | — |
 | Choix d'une image pour un fond ou une galerie | `Assets.open({ select })` | ✅ | `fond.js`, `mise-en-page.js` | **Fait** : fond (lot b) et galerie / carrousel | P2 (fait) |
@@ -185,7 +185,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 |---|---|---|---|---|---|
 | Projet JSON et HTML/CSS en base, par l'API | `getProjectData`, route JSON | ✅ | `index.js`, `PageSiteController` | — | — |
 | Enregistrement automatique du brouillon | minuterie | ✅ | `index.js` | Chaque minute si modifié | — |
-| Révisions datées | `PageSiteVersion` | ⚠️ | — | Publications seulement (voir §1) | P2 |
+| Révisions datées | `PageSiteVersion` | ✅ | — | **Fait** : points de brouillon datés (voir §1) | P2 (fait) |
 | Rendu public identique, responsive compris | `<style>` + `site.js` | ✅ | `pages-site/show` | À contrôler de nouveau pour chaque bloc ajouté (accordéon, carte, simulateurs : ✅) | — |
 | Polices, animations, scripts des widgets | `site.js` | ⚠️ | — | Poppins et accordéons : ✅. Les animations et les nouveaux widgets (galerie, carrousel, onglets) devront être branchés sur `site.js` | avec les blocs |
 | CSS propre, sans doublons | `getCss` | ✅ | — | Règles par identifiant d'élément ; à recontrôler après les réglages par appareil et par état | — |
@@ -203,7 +203,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 7. **Bloc Vidéo** YouTube ou Vimeo, sans iframe libre.
 8. **Pastille « Modifications non enregistrées »**.
 
-**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, **b. styles (fait le 12/12/2026 : fonds, ombres, survol, animations, marges liées, typographie)**, **c. nouveaux blocs (fait le 12/12/2026)**, d. page et modèles :
+**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, **b. styles (fait le 12/12/2026 : fonds, ombres, survol, animations, marges liées, typographie)**, **c. nouveaux blocs (fait le 12/12/2026)**, **d. page et modèles (fait le 12/12/2026 ; sections partagées reportées en P3)** :
 - réglages de la page dans l'éditeur et titre pour les moteurs ;
 - révisions de brouillon ;
 - verrouillage et noms dans Calques ;

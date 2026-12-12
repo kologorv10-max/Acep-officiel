@@ -47,6 +47,7 @@ const DESSINS = {
     'columns-3': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
     'columns-4': '<rect width="20" height="18" x="2" y="3" rx="2"/><path d="M7 3v18"/><path d="M12 3v18"/><path d="M17 3v18"/>',
     'colonnes-1-2': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    'colonne-1': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 9h10" opacity=".5"/><path d="M7 13h10" opacity=".5"/>',
     conteneur: '<rect width="18" height="18" x="3" y="3" rx="2" stroke-dasharray="3 2"/><rect width="5" height="8" x="6" y="8" rx="1"/><rect width="5" height="8" x="13" y="8" rx="1"/>',
     separateur: '<path d="M3 12h18"/><path d="M8 6h8" opacity=".4"/><path d="M8 18h8" opacity=".4"/>',
     espaceur: '<path d="M12 4v16"/><path d="m8 8 4-4 4 4"/><path d="m8 16 4 4 4-4"/>',

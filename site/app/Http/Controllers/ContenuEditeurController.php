@@ -37,6 +37,8 @@ class ContenuEditeurController extends Controller
             'css' => ['present', 'nullable', 'string', 'max:500000'],
             'projet' => ['required', 'json', 'max:6000000'],
             'publier' => ['boolean'],
+            // Enregistrement automatique (chaque minute) : pas de point de brouillon dans l'historique
+            'auto' => ['boolean'],
             // En-tête modifié dans l'éditeur (entete.js) : champs de la fiche ou de l'actualité
             'champs' => ['sometimes', 'array'],
             'champs.*' => ['nullable', 'string', 'max:300'],
@@ -57,6 +59,8 @@ class ContenuEditeurController extends Controller
                 ], 422);
             }
             $element->publier($donnees['langue'], $requete->user()->id);
+        } elseif (! $requete->boolean('auto')) {
+            $element->garderPointBrouillon($donnees['langue'], $requete->user()->id);
         }
 
         return response()->json([

@@ -10,7 +10,11 @@
         .ed-barre { display: flex; align-items: center; gap: .6rem; padding: .5rem .9rem; background: #fff; border-bottom: 1px solid #dadada; flex-wrap: wrap; min-height: 56px; }
         .ed-retour { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid #dadada; color: #02564a; font-size: 18px; text-decoration: none; }
         .ed-retour:hover { background: #e3f5f3; }
-        .ed-nom { font-weight: 600; font-size: 15px; max-width: 18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ed-nom { font-weight: 600; font-size: 15px; max-width: 18rem; min-width: 3rem; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Grand écran : la barre tient sur une ligne, le nom de la page se raccourcit */
+        @media (min-width: 1280px) { .ed-barre, .ed-droite { flex-wrap: nowrap; } .ed-droite { flex-shrink: 0; } }
+        #ed-traits .gjs-btn-prim { width: 100%; margin-top: .3rem; padding: .45rem .8rem; border: 1px solid #02564a; border-radius: 9px; background: #fff; color: #02564a; font: 600 12.5px Poppins, sans-serif; cursor: pointer; }
+        #ed-traits .gjs-btn-prim:hover, #ed-traits .gjs-btn-prim:focus-visible { background: #e3f5f3; outline: none; }
         .ed-badge { font-size: 11.5px; font-weight: 600; padding: .2rem .6rem; border-radius: 20px; white-space: nowrap; }
         .ed-badge-vert { background: #e3f5f3; color: #02564a; }
         .ed-badge-gris { background: #eef0ef; color: #4b5b57; }
@@ -18,7 +22,7 @@
         .ed-badge-orange { background: #fff1db; color: #8a4200; }
         .ed-seg { display: inline-flex; border: 1px solid #dadada; border-radius: 9px; overflow: hidden; margin-left: .4rem; }
         .ed-seg a, .ed-seg button { padding: .35rem .7rem; font: 500 12.5px Poppins, sans-serif; color: #4b5b57; background: #fff; border: 0; cursor: pointer; text-decoration: none; }
-        .ed-seg .on { background: #02564a; color: #fff; }
+        .ed-seg .on, .ed-seg [aria-selected="true"] { background: #02564a; color: #fff; }
         .ed-droite { margin-left: auto; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
         .ed-etat { color: #4b5b57; font-size: 12px; margin-right: .3rem; }
         .ed-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .42rem .8rem; border-radius: 9px; font: 600 12.5px Poppins, sans-serif; cursor: pointer; border: 1px solid #dadada; background: #fff; color: #1e2b28; text-decoration: none; }
@@ -89,6 +93,25 @@
         .ed-raccourcis tr + tr { border-top: 1px solid #eaecf0; }
         .ed-raccourcis kbd { display: inline-block; padding: .1rem .45rem; border: 1px solid #d0d5dd; border-bottom-width: 2px; border-radius: 6px; background: #f9fafb; font: 600 12px Poppins, sans-serif; }
         .ed-acep .gjs-mdl-dialog, .ed-acep .gjs-mdl-title { max-width: 620px; font-family: Poppins, sans-serif; }
+        /* Fenêtre « Modèles », bouton « + » entre les sections, recherche dans la médiathèque (bibliotheque.js) */
+        .ed-bibliotheque { font: 13px Poppins, sans-serif; color: #1e2b28; }
+        .ed-bibliotheque-contenu { margin-top: .8rem; max-height: 60vh; overflow: auto; }
+        .ed-modeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .6rem; margin: .4rem 0; padding: 0; list-style: none; }
+        .ed-modele { display: flex; align-items: center; gap: .6rem; padding: .55rem .65rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; }
+        .ed-modele-vignette { flex: none; width: 40px; }
+        .ed-modele-vignette span { margin: 0 auto !important; }
+        .ed-modele-texte { flex: 1; display: grid; gap: .1rem; min-width: 0; }
+        .ed-modele-texte small { color: #667085; font-size: 11.5px; line-height: 1.35; }
+        .ed-modeles-aide { margin: .3rem 0 .6rem; color: #475467; font-size: 12.5px; }
+        .ed-structures { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: .4rem 0 1rem; padding: 0; list-style: none; }
+        .ed-structures button { display: grid; gap: .3rem; justify-items: center; width: 100%; padding: .8rem .4rem; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff; font: 500 12.5px Poppins, sans-serif; color: #1e2b28; cursor: pointer; }
+        .ed-structures button:hover, .ed-structures button:focus-visible { border-color: #02564a; background: #e3f5f3; outline: none; }
+        .ed-plus { position: absolute; z-index: 20; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: #02564a; color: #fff; font: 600 19px/1 Poppins, sans-serif; box-shadow: 0 2px 8px rgba(2, 42, 36, .3); cursor: pointer; }
+        .ed-plus:hover, .ed-plus:focus-visible { background: #01403a; outline: 2px solid #4fc9c0; }
+        .ed-plus[hidden] { display: none; }
+        .ed-recherche-medias { width: 100%; margin: 0 0 .7rem; padding: .45rem .6rem; border: 1px solid #d0d5dd; border-radius: 8px; font: 13px Poppins, sans-serif; color: #1e2b28; background: #fff; }
+        .ed-case { display: flex; gap: .4rem; align-items: flex-start; font-size: 12px; line-height: 1.35; cursor: pointer; }
+        .ed-case input { margin-top: .15rem; }
         .ed-etats { margin-top: .5rem; }
         .ed-choix { width: 100%; margin-top: .2rem; padding: .35rem .5rem; border: 1px solid #d0d5dd; border-radius: 7px; font: inherit; font-size: 12.5px; background: #fff; }
         /* Arrière-plan (fond.js) */
@@ -168,15 +191,20 @@
             </div>
             <div class="ed-droite">
                 <span class="ed-etat" id="etat-editeur" role="status" aria-live="polite" wire:ignore></span>
+                <button type="button" class="ed-btn" data-commande="acep-modeles" title="Sections et pages prêtes à l’emploi, vos modèles" wire:ignore>Modèles</button>
                 <button type="button" class="ed-btn" data-commande="acep-raccourcis" title="Raccourcis clavier (Ctrl+?)" aria-label="Raccourcis clavier">⌨</button>
                 <button type="button" class="ed-btn" data-commande="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
                 <button type="button" class="ed-btn" data-commande="retablir" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
                 <button type="button" class="ed-btn" wire:click="mountAction('versions')">Historique</button>
                 <a class="ed-btn" href="{{ $barre['apercu'] }}" target="_blank" rel="noopener">Aperçu</a>
                 @if ($barre['voir'])
-                    <a class="ed-btn" href="{{ $barre['voir'] }}" target="_blank" rel="noopener">Voir en ligne</a>
+                    <a class="ed-btn" href="{{ $barre['voir'] }}" target="_blank" rel="noopener" title="Voir la page en ligne">Voir</a>
                 @endif
-                <a class="ed-btn" href="{{ $barre['reglages'] }}" title="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}" aria-label="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}">⚙</a>
+                @if (! empty($barre['reglages_action']))
+                    <button type="button" class="ed-btn" wire:click="mountAction('reglages')" title="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}" aria-label="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}">⚙</button>
+                @else
+                    <a class="ed-btn" href="{{ $barre['reglages'] }}" title="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}" aria-label="{{ $barre['reglages_libelle'] ?? 'Réglages de la page' }}">⚙</a>
+                @endif
                 <button type="button" class="ed-btn" data-commande="acep-enregistrer" title="Ctrl+S">Enregistrer</button>
                 <button type="button" class="ed-btn ed-btn-vert" data-commande="acep-publier">Publier</button>
             </div>

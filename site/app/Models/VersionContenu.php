@@ -7,13 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/** Version publiée d'une actualité ou d'une fiche produit, dans une langue (bouton « Historique » de l'éditeur). */
-#[Fillable(['langue', 'html', 'css', 'projet', 'user_id'])]
+/**
+ * Version d'une actualité ou d'une fiche produit, dans une langue (bouton « Historique » de l'éditeur) : « publication »
+ * ou « brouillon » (point daté à chaque « Enregistrer » manuel), comme PageSiteVersion.
+ */
+#[Fillable(['langue', 'type', 'html', 'css', 'projet', 'user_id'])]
 class VersionContenu extends Model
 {
     public const UPDATED_AT = null;
 
     protected $table = 'versions_contenus';
+
+    protected $attributes = ['type' => PageSiteVersion::PUBLICATION];
 
     protected function casts(): array
     {
@@ -28,5 +33,12 @@ class VersionContenu extends Model
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function libelle(): string
+    {
+        return $this->created_at->translatedFormat('j F Y à H:i').' — '
+            .($this->type === PageSiteVersion::BROUILLON ? 'Brouillon enregistré' : 'Publiée').' — '
+            .($this->auteur?->name ?? 'auteur inconnu');
     }
 }

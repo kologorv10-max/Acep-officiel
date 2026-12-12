@@ -40,7 +40,8 @@ p.on('dialog', (d) => d.accept());
 const aller = async (chemin) => { await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 }); await att(400); };
 const capture = (nom) => p.screenshot({ path: join(CAPTURES, nom + '.png') });
 const ED = 'window.EditeurPagesAcep.instance';
-const attendreEditeur = async () => { await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper?.(), { timeout: 30000 }); await att(900); };
+// Page vide : la fenêtre « Modèles » s'ouvre d'elle-même (bibliotheque.js) ; fermée pour les contrôles suivants
+const attendreEditeur = async () => { await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper?.(), { timeout: 30000 }); await att(900); await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.close()); await att(200); };
 const cliquerBloc = async (libelle) => {
   await p.evaluate(() => document.querySelector('.ed-onglets [data-onglet="blocs"]').click());
   await att(150);

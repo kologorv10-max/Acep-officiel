@@ -111,7 +111,9 @@ class ContenusEditeurTest extends TestCase
         $this->envoyer('articles.enregistrer', $article->id, '<h1>Titre</h1><p>Texte revu par la communication.</p>', true)
             ->assertOk()->assertJsonPath('avertissements.0', 'Le titre principal est déjà en haut de la page : utilisez des intertitres dans le texte.');
         $this->get('/actualites/don-de-sang')->assertSee('Texte revu par la communication.');
-        $this->assertSame(1, VersionContenu::count());
+        // Un point de brouillon (« Enregistrer ») et une publication
+        $this->assertSame(1, VersionContenu::where('type', 'publication')->count());
+        $this->assertSame(1, VersionContenu::where('type', 'brouillon')->count());
 
         // Historique : reprise de la version dans le brouillon, à republier
         $article->refresh();
@@ -119,6 +121,27 @@ class ContenusEditeurTest extends TestCase
         $article->restaurer($article->versions()->first());
         $this->assertStringContainsString('Texte revu par la communication.', $article->refresh()->brouillon_html);
         $this->assertNotSame($avant, $article->contenu);
+    }
+
+    public function test_reglages_dans_une_fenetre_de_l_editeur(): void
+    {
+        ContenusEditeur::convertirTout();
+        $this->actingAs($this->avecRole('communication'));
+        $article = Article::where('slug', 'don-de-sang')->first();
+        Livewire::test(EditeurArticle::class, ['record' => $article->id])
+            ->mountAction('reglages')->assertActionMounted('reglages')
+            ->assertSchemaStateSet(['titre' => $article->titre], 'mountedActionSchema0')
+            ->setActionData(['titre' => 'Don de sang : merci à tous'])
+            ->callMountedAction()->assertHasNoActionErrors();
+        $this->assertSame('Don de sang : merci à tous', $article->refresh()->titre);
+
+        $produit = Produit::where('publie', true)->first();
+        Livewire::test(EditeurProduit::class, ['record' => $produit->slug])
+            ->mountAction('reglages')->assertActionMounted('reglages')
+            ->assertSchemaStateSet(['nom' => $produit->nom], 'mountedActionSchema0')
+            ->setActionData(['nom' => 'Nom revu'])
+            ->callMountedAction()->assertHasNoActionErrors();
+        $this->assertSame('Nom revu', $produit->refresh()->nom);
     }
 
     public function test_publication_refusee_d_une_fiche_en_ligne_la_laisse_inchangee(): void

@@ -15,6 +15,11 @@ class CreatePageSite extends CreateRecord
         return 'Nouvelle page';
     }
 
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Page créée';
+    }
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['user_id'] = auth()->id();

@@ -48,7 +48,7 @@ class ArticleForm
                     ->helperText('Une date future programme la publication.'),
                 Toggle::make('a_la_une')->label('À la une')->inline(false)
                     ->helperText('En grand en tête de la page Actualités (la plus récente des actualités à la une).'),
-                Toggle::make('publie')->label('Publiée')->inline(false)->visibleOn('edit')
+                Toggle::make('publie')->label('Publiée')->inline(false)->hiddenOn('create')
                     ->helperText('Le bouton « Publier » de l’éditeur met l’actualité en ligne.'),
             ]),
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Filament;
 
+use App\Filament\Concerns\ReglagesDansEditeur;
 use App\Models\Article;
 use App\Models\ImageSite;
 use App\Models\Produit;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\Vite;
  */
 abstract class EditeurContenu extends Page
 {
-    use InteractsWithRecord;
+    use InteractsWithRecord, ReglagesDansEditeur;
 
     protected string $view = 'filament.pages-site.editeur';
 
@@ -103,6 +104,7 @@ abstract class EditeurContenu extends Page
             'langues' => [],
             'apercu' => route($apercu, [$element->id, $this->langue]),
             'reglages' => static::getResource()::getUrl('edit', ['record' => $element]),
+            'reglages_action' => true,
             'reglages_libelle' => $this->cadre()['reglages'],
             'voir' => $this->enLigne() ? $element->url() : null,
         ];
@@ -112,15 +114,18 @@ abstract class EditeurContenu extends Page
     protected function getHeaderActions(): array
     {
         return [
+            // ⚙ de la barre : réglages (titre, adresse, description…) dans une fenêtre, sans quitter l'éditeur
+            $this->actionReglages(),
             Action::make('versions')->label('Historique')->icon(Heroicon::OutlinedClock)->color('gray')
-                ->modalHeading('Historique : revenir à une version publiée')
+                ->modalHeading('Historique : revenir à une version')
                 ->modalDescription('La version choisie remplace le brouillon. Rien ne change en ligne tant que vous ne cliquez pas sur « Publier ».')
                 ->modalSubmitActionLabel('Reprendre cette version')
                 ->schema([
                     Select::make('version')->label('Version')->required()
                         ->options(fn () => $this->record->versions()->where('langue', $this->langue)->with('auteur')->get()
-                            ->mapWithKeys(fn (VersionContenu $v) => [$v->id => $v->created_at->translatedFormat('j F Y à H:i').' — '.($v->auteur?->name ?? 'auteur inconnu')]))
-                        ->placeholder('Aucune version publiée'),
+                            ->mapWithKeys(fn (VersionContenu $v) => [$v->id => $v->libelle()]))
+                        ->placeholder('Aucune version gardée')
+                        ->helperText('« Publiée » : version mise en ligne. « Brouillon enregistré » : point gardé à chaque clic sur « Enregistrer ».'),
                 ])
                 ->action(function (array $data) {
                     $this->record->restaurer($this->record->versions()->whereKey($data['version'])->firstOrFail());
@@ -166,6 +171,8 @@ abstract class EditeurContenu extends Page
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             'autoEnregistrement' => true,
+            // Liens : liste des pages du site proposée dans le réglage Destination (chemin => nom)
+            'pagesSite' => \App\Models\Menu::pagesProposees(),
             // En-tête de la page (titre, accroche, image…) affiché au-dessus du contenu, champs modifiables sur place (entete.js)
             'enTete' => $this->enTete(),
         ];

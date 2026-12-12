@@ -54,7 +54,7 @@ class ProduitForm
                             ->helperText('Photos de l’écran Médias.'),
                         TextInput::make('image_alt')->label('Description de la photo')->maxLength(160)
                             ->helperText('Lue par les lecteurs d’écran. Vide : description de la photo dans Médias.'),
-                        Toggle::make('publie')->label('Publiée sur le site')->inline(false)->visibleOn('edit')
+                        Toggle::make('publie')->label('Publiée sur le site')->inline(false)->hiddenOn('create')
                             ->helperText('Décochée : la fiche répond « page introuvable » et sort des menus.'),
                     ]),
                 ]),

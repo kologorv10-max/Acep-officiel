@@ -98,10 +98,10 @@ class PageSiteResource extends Resource
             Section::make('Diffusion')->columnSpan(1)->schema([
                 Toggle::make('publie')->label('Page visible sur le site')
                     ->helperText('Le bouton « Publier » de l’éditeur rend la page visible. Désactivé : l’adresse répond « page introuvable ».')
-                    ->visibleOn('edit'),
+                    ->visible(fn (?PageSite $record) => $record !== null),
                 DateTimePicker::make('publie_le')->label('Mise en ligne le')->seconds(false)->native(false)->displayFormat('d/m/Y H:i')
                     ->helperText('Vide : dès la publication. Date à venir : la page apparaît toute seule ce jour-là.')
-                    ->visibleOn('edit'),
+                    ->visible(fn (?PageSite $record) => $record !== null),
                 Text::make(fn (?PageSite $record) => $record ? 'Adresse : '.$record->url() : 'Après la création, l’éditeur visuel s’ouvre pour construire la page.'),
             ]),
         ]);
