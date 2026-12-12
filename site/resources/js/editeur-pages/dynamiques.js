@@ -13,7 +13,7 @@ const ICONES = {
     chiffres: 'trending-up', coordonnees: 'phone', offres: 'briefcase',
     'simulateur-rapide': 'calculator', 'simulateur-credit': 'calculator', 'simulateur-epargne': 'coins',
     'carte-agences': 'map', 'faq-complete': 'search', 'actualites-liste': 'file-search', demande: 'send',
-    'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user', video: 'play', reseaux: 'facebook',
+    'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user', video: 'play', reseaux: 'facebook', partage: 'share-2', 'fil-ariane': 'chevron-right',
 };
 
 const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,6 +29,13 @@ export const STYLES_EDITEUR = `
 [data-acep-bloc] dialog[data-modale-simulateur]{display:block;position:static;width:auto;max-width:none;max-height:none;margin:0;border:0;box-shadow:none}
 [data-acep-bloc] dialog[data-modale-simulateur] [data-fermer-modale]{display:none}
 [data-acc].gjs-selected>.acc-panel,[data-acc]:has(.gjs-selected)>.acc-panel{grid-template-rows:1fr}
+/* Onglets (bloc Onglets) : tous les contenus affichés l'un sous l'autre, chacun avec son numéro ; premier onglet marqué actif */
+[data-tabs]>[role="tablist"]>[role="tab"]{background:#e6f6f4;color:#02564a}
+[data-tabs]>[role="tablist"]>[role="tab"]:first-child{background:#02564a;color:#fff}
+[data-tabs]{counter-reset:panneau}
+[data-tabs]>[role="tabpanel"]{counter-increment:panneau;outline:1px dashed #4fc9c0;outline-offset:2px}
+[data-tabs]>[role="tabpanel"][hidden]{display:block!important}
+[data-tabs]>[role="tabpanel"]::before{content:"Contenu de l’onglet " counter(panneau);display:block;margin-bottom:.5rem;font:600 11px/1 Poppins,sans-serif;color:#02564a;text-transform:uppercase;letter-spacing:.06em}
 /* Textes modifiables d'un bloc de données (EditionBlocs) */
 [data-acep-bloc] [data-acep-index]{cursor:text!important}
 [data-acep-bloc] [data-acep-index]:hover{outline:1px dashed #4fc9c0;outline-offset:2px}

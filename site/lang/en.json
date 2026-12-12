@@ -533,5 +533,11 @@
     "Lire la vidéo": "Play the video",
     "La vidéo est hébergée par :service, qui recevra votre adresse IP au lancement de la lecture.": "The video is hosted by :service, which will receive your IP address when playback starts.",
     "Photo précédente": "Previous photo",
-    "Photo suivante": "Next photo"
+    "Photo suivante": "Next photo",
+    "Partager cette page": "Share this page",
+    "Partager sur :reseau": "Share on :reseau",
+    "Copier le lien": "Copy link",
+    "Cette page": "This page",
+    "Lien copié": "Link copied",
+    "Copiez le lien de la page :": "Copy the page link:"
 }

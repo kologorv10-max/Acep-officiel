@@ -74,6 +74,21 @@ class BlocsDynamiques
                 'aide' => 'Liens Facebook, LinkedIn et WhatsApp des Réglages ; un réseau sans adresse n’est pas affiché.',
                 'options' => ['style' => ['Présentation', ['icones' => 'Icônes rondes', 'noms' => 'Icônes et noms']]],
             ],
+            // Partage de la page (P3) : liens simples vers Facebook, LinkedIn, WhatsApp, e-mail, et « Copier le lien » ; aucun
+            // script ni traceur de ces réseaux (partials/blocs/partage, site.js initPartage)
+            'partage' => [
+                'libelle' => 'Partager la page', 'titre' => '', 'ecran' => 'adresse de la page (automatique)',
+                'element' => true, 'famille' => 'textes',
+                'aide' => 'Boutons de partage de la page sur Facebook, LinkedIn, WhatsApp, par e-mail, et « Copier le lien ». Aucun script des réseaux n’est chargé.',
+                'options' => ['style' => ['Présentation', ['icones' => 'Icônes rondes', 'noms' => 'Icônes et noms']]],
+            ],
+            // Fil d'Ariane (P3) : Accueil › rubrique › page, d'après l'adresse et le titre de la page (partials/blocs/fil-ariane)
+            'fil-ariane' => [
+                'libelle' => 'Fil d’Ariane', 'titre' => '', 'ecran' => 'titre de la page (Réglages ⚙)',
+                'element' => true, 'famille' => 'textes',
+                'aide' => 'Accueil › rubrique › titre de la page, mis à jour tout seul. Sur un fond foncé (bandeau), choisissez « Texte clair ».',
+                'options' => ['couleur' => ['Couleur du texte', ['sombre' => 'Texte foncé (fond clair)', 'clair' => 'Texte clair (fond foncé)']]],
+            ],
             'chiffres' => [
                 'libelle' => 'Chiffres clés', 'titre' => 'ACEP Burkina en chiffres', 'ecran' => 'Réglages › Paramètres du site › Chiffres clés',
                 'aide' => 'Année de création, montants décaissés, entreprises financées, agences, expérience du Groupe.', 'options' => [],

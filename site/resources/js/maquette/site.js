@@ -561,6 +561,42 @@ import { P, svg } from './icones.js';
     maj();
   });
 
+  /* ---------------- Compteurs animés (bloc « Compteur » de l'éditeur) : le chiffre final est écrit dans la page
+     (lu sans JavaScript) ; il défile depuis 0 quand il arrive à l'écran, sauf si le visiteur réduit les animations ---------------- */
+  const initCompteurs = () => {
+    const els = $$('[data-compteur-valeur]').filter((el) => !Number.isNaN(parseFloat(el.dataset.compteurValeur)));
+    if (!els.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ecrire = (el, n) => { el.textContent = Math.round(n).toLocaleString(LOCALE); };
+    const obs = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+      if (!e.isIntersecting) return;
+      obs.unobserve(e.target);
+      const fin = parseFloat(e.target.dataset.compteurValeur);
+      const debut = performance.now();
+      const pas = (t) => { const p = Math.min(1, (t - debut) / 1400); ecrire(e.target, fin * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas);
+    }), { threshold: 0.4 });
+    els.forEach((el) => obs.observe(el));
+  };
+
+  /* ---------------- « Copier le lien » du bloc « Partager la page » ---------------- */
+  const initPartage = () => $$('[data-copier-lien]').forEach((b) => b.addEventListener('click', async () => {
+    const etat = b.closest('[data-partage]')?.querySelector('[data-partage-etat]');
+    // navigator.clipboard n'existe qu'en HTTPS : sinon, copie par une zone de texte temporaire, et en dernier recours la fenêtre du navigateur
+    const ancienne = () => {
+      const zone = Object.assign(document.createElement('textarea'), { value: b.dataset.copierLien, readOnly: true });
+      zone.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(zone);
+      zone.select();
+      const ok = document.execCommand('copy');
+      zone.remove();
+      if (!ok) throw new Error('copie refusée');
+    };
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(b.dataset.copierLien); else ancienne();
+      if (etat) etat.textContent = traduire('Lien copié');
+    } catch { window.prompt(traduire('Copiez le lien de la page :'), b.dataset.copierLien); }
+  }));
+
   /* ---------------- Images : repli si une image manque ---------------- */
   const initImgs = () => $$('img').forEach(i => i.addEventListener('error', () => { i.style.opacity = 0; }, { once: true }));
 
@@ -588,6 +624,6 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initCarrousels(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initCarrousels(); initCompteurs(); initPartage(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

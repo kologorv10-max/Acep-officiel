@@ -6,7 +6,7 @@
  * '../js/**\/*.js' de app.css) et les compile pour le site. Ne jamais construire une classe par concaténation.
  */
 
-import { PHOTO_GALERIE, PHOTO_CARROUSEL } from './blocs';
+import { PHOTO_GALERIE, PHOTO_CARROUSEL, onglet, panneauOnglet } from './blocs';
 import { TRAITS_LIEN } from './bibliotheque';
 
 /** Options d'un réglage à classes : [classes, libellé] ; '' = laisser tel quel. */
@@ -64,6 +64,11 @@ export const STYLES_BOUTON = [
     ['bg-mint text-brand-deep hover:bg-mint-hover', 'Turquoise'],
     ['border-2 border-brand bg-transparent text-brand hover:bg-brand hover:text-white', 'Contour vert'],
     ['bg-white text-brand-deep hover:bg-mint-soft', 'Blanc'],
+];
+export const TYPES_ALERTE = [
+    ['border-brand bg-mint-soft', 'Information (vert)'],
+    ['border-amber-500 bg-amber-50', 'Attention (orange)'],
+    ['border-erreur bg-erreur-douce', 'Important (rouge)'],
 ];
 export const TYPES_TEXTE = [
     ['h1', 'Titre principal (H1, un seul par page)'],
@@ -249,5 +254,83 @@ export function brancherMiseEnPage(editeur) {
         extend: 'default',
         isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-carrousel'),
         model: { defaults: { name: 'Carrousel de photos', droppable: 'img', traits: [boutonPhoto] } },
+    });
+
+    // Onglets : ajouter un onglet (bouton + panneau numérotés à la suite), retirer le dernier (au moins un reste).
+    // Dans l'éditeur, tous les panneaux sont affichés l'un sous l'autre, chacun précédé du nom de son onglet (styles de l'éditeur).
+    const ongletsDe = (zone) => {
+        const liste = zone?.components().find((c) => c.getAttributes().role === 'tablist');
+        return {
+            zone, liste,
+            boutons: liste ? liste.components().filter((c) => c.getAttributes()['data-tab']) : [],
+            panneaux: zone ? zone.components().filter((c) => c.getAttributes()['data-panel']) : [],
+        };
+    };
+    editeur.Commands.add('acep-ajouter-onglet', { run(ed) {
+        const { zone, liste, boutons, panneaux } = ongletsDe(ed.getSelected());
+        if (!liste) return;
+        const numeros = boutons.map((b) => parseInt(String(b.getAttributes()['data-tab']).replace(/\D/g, ''), 10) || 0);
+        const n = Math.max(0, ...numeros) + 1;
+        liste.components().add(onglet(n, `Onglet ${n}`));
+        zone.components().add(panneauOnglet(n), { at: zone.components().indexOf(panneaux.at(-1) ?? liste) + 1 });
+    } });
+    editeur.Commands.add('acep-retirer-onglet', { run(ed) {
+        const { boutons, panneaux } = ongletsDe(ed.getSelected());
+        if (boutons.length < 2) return;
+        const dernier = boutons.at(-1);
+        const id = dernier.getAttributes()['data-tab'];
+        panneaux.filter((p) => p.getAttributes()['data-panel'] === id).forEach((p) => p.remove());
+        dernier.remove();
+    } });
+    types.addType('acep-onglets', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-tabs') && !!el.querySelector?.(':scope > [role="tablist"]'),
+        model: { defaults: { name: 'Onglets', traits: [
+            { type: 'button', name: 'acep-ajouter-onglet', label: 'Onglets', text: '＋ Ajouter un onglet', full: true, command: 'acep-ajouter-onglet' },
+            { type: 'button', name: 'acep-retirer-onglet', label: false, text: '− Retirer le dernier onglet', full: true, command: 'acep-retirer-onglet' },
+        ] } },
+    });
+    types.addType('acep-panneau-onglet', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-panel') && el.getAttribute('role') === 'tabpanel',
+        model: { defaults: { name: 'Contenu d’un onglet', droppable: true, draggable: false, copyable: false, removable: false, traits: [] } },
+    });
+
+    // Compteur animé : la valeur (nombre) se règle dans le panneau, le chiffre affiché suit ; suffixe et intitulé modifiables sur place
+    traits.addType('acep-valeur-compteur', {
+        createInput() {
+            const champ = document.createElement('input');
+            champ.type = 'number';
+            champ.step = 'any';
+            champ.className = 'acep-trait-saisie';
+            return champ;
+        },
+        onEvent({ elInput, component }) {
+            const valeur = parseFloat(elInput.value);
+            const chiffre = component.find('[data-compteur-valeur]')[0];
+            if (Number.isNaN(valeur) || !chiffre) return;
+            chiffre.addAttributes({ 'data-compteur-valeur': String(valeur) });
+            chiffre.components(valeur.toLocaleString('fr-FR').replace(/[  ]/g, ' '));
+        },
+        onUpdate({ elInput, component }) {
+            elInput.value = component.find('[data-compteur-valeur]')[0]?.getAttributes()['data-compteur-valeur'] ?? '';
+        },
+    });
+    types.addType('acep-compteur', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-compteur'),
+        model: { defaults: { name: 'Compteur animé', traits: [{ type: 'acep-valeur-compteur', name: 'acep-valeur', label: 'Valeur (nombre final)', changeProp: true }] } },
+    });
+    types.addType('acep-chiffre-compteur', {
+        extend: 'text',
+        isComponent: (el) => el.tagName === 'SPAN' && el.hasAttribute?.('data-compteur-valeur'),
+        model: { defaults: { name: 'Chiffre (réglé dans le compteur)', editable: false, selectable: false, hoverable: false, traits: [] } },
+    });
+
+    // Encadré d'alerte : information, attention ou important
+    types.addType('acep-alerte', {
+        extend: 'default',
+        isComponent: (el) => el.tagName === 'DIV' && el.hasAttribute?.('data-alerte'),
+        model: { defaults: { name: 'Encadré d’alerte', traits: [traitClasses('acep-type-alerte', 'Type d’encadré', TYPES_ALERTE)] } },
     });
 }

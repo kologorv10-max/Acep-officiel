@@ -85,6 +85,44 @@ class BlocsEditeurTest extends TestCase
         $this->assertStringContainsString('Vimeo', $html);
     }
 
+    public function test_partage_fil_ariane_onglets_compteur_et_encadre(): void
+    {
+        $page = PageSite::create(['slug' => 'campagne-tabaski', 'titre' => ['fr' => 'Campagne Tabaski', 'en' => 'Tabaski campaign']]);
+        $html = '<section><div class="wrap"><div data-acep-bloc="fil-ariane"></div><h1>Campagne</h1>'
+            .'<div data-tabs class="mt-6"><div role="tablist" class="flex"><button type="button" role="tab" data-tab="onglet-1"><span>Conditions</span></button><button type="button" role="tab" data-tab="onglet-2"><span>Pièces</span></button></div>'
+            .'<div data-panel="onglet-1" role="tabpanel"><p>Être client.</p></div><div data-panel="onglet-2" role="tabpanel"><p>CNIB.</p></div></div>'
+            .'<div data-compteur><p><span data-compteur-valeur="17">17</span><span data-compteur-suffixe>agences</span></p></div>'
+            .'<div data-alerte role="note" class="border-amber-500 bg-amber-50"><p>Offre limitée.</p></div>'
+            .'<div data-acep-bloc="partage" data-style="noms"></div></div></section>';
+        $page->enregistrerBrouillon('fr', $html, '', []);
+        $page->publier('fr');
+
+        // Le nettoyage garde ce que lisent les scripts du site (onglets, compteur) et l'accessibilité
+        $enregistre = $page->getTranslation('html', 'fr');
+        foreach (['data-tabs', 'role="tablist"', 'data-tab="onglet-2"', 'role="tabpanel"', 'data-panel="onglet-2"', 'data-compteur-valeur="17"', 'role="note"'] as $attendu) {
+            $this->assertStringContainsString($attendu, $enregistre, $attendu);
+        }
+
+        $reponse = $this->get('/campagne-tabaski')->assertOk();
+        $adresse = url('/campagne-tabaski');
+        // Partage : liens simples, sans script des réseaux ; titre de la page dans WhatsApp et l'e-mail
+        $reponse->assertSee('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($adresse), false)
+            ->assertSee('https://wa.me/?text='.rawurlencode('Campagne Tabaski '.$adresse), false)
+            ->assertSee('data-copier-lien="'.$adresse.'"', false)
+            ->assertSee('Partager cette page')
+            ->assertDontSee('connect.facebook.net', false);
+        // Fil d'Ariane : Accueil › titre de la page
+        $reponse->assertSee('aria-label="Fil d’Ariane"', false)->assertSee('<li aria-current="page" class="font-medium text-ink">Campagne Tabaski</li>', false);
+
+        // En anglais : textes traduits
+        $page->enregistrerBrouillon('en', str_replace('Campagne', 'Campaign', $html), '', []);
+        $page->publier('en');
+        $this->get('/en/campagne-tabaski')->assertOk()->assertSee('Share this page')->assertSee('Copy link')->assertSee('aria-label="Breadcrumb"', false)->assertSee('Tabaski campaign');
+
+        // Présentation « icônes » : nom du réseau en aria-label
+        $this->assertStringContainsString('aria-label="Partager sur LinkedIn"', BlocsDynamiques::rendre('partage'));
+    }
+
     public function test_options_des_blocs(): void
     {
         $credit = BlocsDynamiques::rendre('produits', ['rubrique' => 'credit']);

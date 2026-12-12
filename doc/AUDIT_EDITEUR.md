@@ -79,23 +79,23 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Liste d'icônes | bloc | ✅ | — | **Vérifié** : l'icône de chaque ligne se choisit dans l'onglet Contenu | P2 (fait) |
 | Galerie d'images | bloc + script du site | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : Galerie de photos (2, 3 ou 4 par ligne), « ＋ Ajouter une photo » depuis la médiathèque, photos retirées ou déplacées une à une | P2 (fait) |
 | Carrousel / slider | bloc + script | ✅ | `blocs.js`, `site.js` | **Fait** : Carrousel de photos (défilement au doigt, CSS scroll-snap, flèches ajoutées par site.js, masquées s'il n'y a rien à faire défiler) | P2 (fait) |
-| Onglets | bloc + `site.js` (`data-tabs`) | ❌ | — | Bloc « Onglets » sur le script du site déjà présent | P3 |
+| Onglets | bloc + `site.js` (`data-tabs`) | ✅ | `blocs.js`, `mise-en-page.js` | **Fait** : bloc Onglets (script du site existant, rôles ARIA), « ＋ Ajouter un onglet » / « − Retirer le dernier onglet » ; dans l'éditeur, tous les contenus visibles et numérotés | P3 (fait) |
 | Accordéon / bascule | bloc | ✅ | `blocs.js` | — | — |
-| Compteur | bloc de données « Chiffres clés » | ⚠️ | `BlocsDynamiques` | Compteur libre animé | P3 |
+| Compteur | bloc + `site.js` (`initCompteurs`) | ✅ | `blocs.js`, `mise-en-page.js`, `site.js` | **Fait** : Compteur animé (valeur réglée dans le panneau, chiffre final écrit dans la page, défilement à l'arrivée à l'écran, aucun mouvement si le visiteur réduit les animations) et section « Chiffres animés » ; Chiffres clés des Réglages inchangé | P3 (fait) |
 | Barre de progression | — | ❌ | — | Peu utile pour ce site | P3 |
 | Témoignage | bloc | ✅ | `blocs.js` | **Fait** : bloc Témoignage et section Témoignages | P2 (fait) |
 | Carte | bloc « Carte des agences » | ✅ | `BlocsDynamiques` | Carte Google Maps libre : 🚫, la carte des agences suffit | — |
 | Boîte d'icône | bloc « Trois cartes avec icône » | ✅ | `blocs.js` | **Fait** : Boîte d'icône seule | P2 (fait) |
 | Boîte d'image | — | ✅ | `blocs.js` | **Fait** : Carte avec image (image, titre, texte, lien) | P2 (fait) |
-| Notation par étoiles, alerte, compte à rebours | — | ❌ | — | Peu utiles ici. Alerte = encadré d'information | P3 |
+| Notation par étoiles, alerte, compte à rebours | bloc (alerte) | ⚠️ | `blocs.js`, `mise-en-page.js` | **Fait** : Encadré d'alerte (Information, Attention, Important). Étoiles et compte à rebours écartés (périmètre P3 validé) | P3 (fait) |
 | Icônes des réseaux sociaux | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/reseaux` | **Fait** : bloc de données Réseaux sociaux (Facebook, LinkedIn, WhatsApp des Réglages ; icônes rondes ou icônes et noms) | P2 (fait) |
-| Partage sur les réseaux sociaux | — | ❌ | — | Liens de partage simples, sans script tiers | P3 |
+| Partage sur les réseaux sociaux | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/partage`, `site.js` | **Fait** : Partager la page (Facebook, LinkedIn, WhatsApp, e-mail, « Copier le lien ») par simples liens, aucun script des réseaux | P3 (fait) |
 | HTML ou code personnalisé, embed | — | 🚫 | `NettoyageHtml` | Écarté : faille de sécurité (scripts) et données envoyées à des tiers. Seuls les embeds sûrs sont prévus (vidéo) | — |
 | Formulaire | blocs fixes | ⚠️ | `BlocsDynamiques` | Formulaires prêts à l'emploi : demande, contact, signalement, candidature, rappel (traitement, RGPD, anti-robot). Un **constructeur de formulaires libre** est à décider | Décision |
 | Tableau de prix | — | 🚫 | — | ACEP ne publie aucun tarif ni taux de crédit | — |
 | Appel à l'action | bloc | ✅ | `blocs.js` | — | — |
 | Menu de navigation, logo | Apparence › Menus | 🚫 | — | En-tête et pied de page communs à tout le site, gérés dans Apparence › Menus et Réglages | — |
-| Fil d'Ariane, titre de la page | bandeau des pages | ⚠️ | `partials/bandeau` | Bloc « Bandeau de page » présent ; fil d'Ariane automatique à ajouter | P3 |
+| Fil d'Ariane, titre de la page | bloc de données | ✅ | `BlocsDynamiques`, `partials/blocs/fil-ariane` | **Fait** : Fil d'Ariane automatique (Accueil › rubrique › titre de la page, texte foncé ou clair) | P3 (fait) |
 | Listes de publications ou de produits | blocs de données | ✅ | `dynamiques.js` | Produits, actualités, agences, FAQ, documents, offres, simulateurs… (18 blocs) | — |
 | Widgets globaux (modifiés partout) | type « section partagée » | ❌ | `modeles.js` | **Reporté en P3** : demande un éditeur propre à la section partagée et une règle claire (une modification touche toutes les pages). Les sections modèles restent des copies | P3 |
 

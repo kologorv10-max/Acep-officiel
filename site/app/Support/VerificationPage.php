@@ -22,7 +22,8 @@ class VerificationPage
         'Une phrase qui invite à passer à l\'action.', 'Première question', 'Deuxième question', 'Troisième question',
         'La réponse, en quelques phrases.', 'Titre de la carte', 'Texte du lien',
         'Le témoignage du client, en quelques phrases.', 'Prénom Nom', 'Métier, ville', 'Première étape', 'Deuxième étape',
-        'Troisième étape',
+        'Troisième étape', 'Premier onglet', 'Deuxième onglet', 'Troisième onglet', 'Le contenu de cet onglet.',
+        'Intitulé du chiffre', 'Titre de l’encadré', 'Le message à faire passer, en une ou deux phrases.',
     ];
 
     /** Texte alternatif provisoire des images des blocs. */

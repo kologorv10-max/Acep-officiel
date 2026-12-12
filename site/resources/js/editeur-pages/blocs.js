@@ -31,6 +31,18 @@ const temoignage = (photo) => `<figure class="rounded-3xl bg-white p-6 shadow-ca
 
 const etape = (numero, titre) => `<li class="rounded-3xl bg-white p-6 shadow-card"><span class="grid h-10 w-10 place-items-center rounded-full bg-mint text-[16px] font-semibold text-brand-deep">${numero}</span><h3 class="mt-4 text-[18px] font-semibold leading-snug">${titre}</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p></li>`;
 
+// Onglets (site.js initTabs : classes de l'onglet actif posées par le script), compteur animé (site.js initCompteurs :
+// le chiffre final est écrit dans la page) et encadré d'alerte. Réglages dans mise-en-page.js.
+export const onglet = (n, libelle) => `<button type="button" role="tab" data-tab="onglet-${n}" class="inline-flex min-h-[44px] items-center rounded-full px-5 text-[14px] font-semibold transition"><span>${libelle}</span></button>`;
+export const panneauOnglet = (n) => `<div data-panel="onglet-${n}" role="tabpanel" class="mt-5 rounded-3xl bg-white p-6 shadow-card"><p class="text-[15px] leading-relaxed text-muted">Le contenu de cet onglet.</p></div>`;
+const LIBELLES_ONGLETS = ['Premier onglet', 'Deuxième onglet', 'Troisième onglet'];
+const BOUTONS_ONGLETS = LIBELLES_ONGLETS.map((l, i) => onglet(i + 1, l)).join('');
+const PANNEAUX_ONGLETS = LIBELLES_ONGLETS.map((l, i) => panneauOnglet(i + 1)).join('');
+const onglets = `<div data-tabs class="mt-6"><div role="tablist" class="flex flex-wrap gap-2">${BOUTONS_ONGLETS}</div>${PANNEAUX_ONGLETS}</div>`;
+const VALEUR_EXEMPLE = '1 500';
+const compteur = `<div data-compteur class="mt-8 text-center"><p class="text-[40px] font-semibold leading-none tracking-[-.02em] text-brand md:text-[52px]"><span data-compteur-valeur="1500">${VALEUR_EXEMPLE}</span><span data-compteur-suffixe>+</span></p><p class="mt-2 text-[14px] leading-relaxed text-muted">Intitulé du chiffre</p></div>`;
+const alerte = `<div data-alerte role="note" class="mt-6 flex gap-4 rounded-2xl border-l-4 border-brand bg-mint-soft p-5"><i class="ico mt-0.5 shrink-0 text-[22px] text-brand" data-icon="info"></i><div><p class="text-[15px] font-semibold text-ink">Titre de l’encadré</p><p class="mt-1 text-[14px] leading-relaxed text-muted">Le message à faire passer, en une ou deux phrases.</p></div></div>`;
+
 // Photos des galeries et carrousels : mêmes classes pour les photos ajoutées ensuite (« Ajouter une photo », mise-en-page.js)
 export const PHOTO_GALERIE = 'aspect-square w-full rounded-2xl object-cover';
 export const PHOTO_CARROUSEL = 'aspect-[4/3] w-[85%] shrink-0 snap-center rounded-3xl object-cover md:w-[46%]';
@@ -53,6 +65,9 @@ const DESSINS = {
     espaceur: '<path d="M12 4v16"/><path d="m8 8 4-4 4 4"/><path d="m8 16 4 4 4-4"/>',
     galerie: '<rect width="8" height="8" x="3" y="3" rx="1"/><rect width="8" height="8" x="13" y="3" rx="1"/><rect width="8" height="8" x="3" y="13" rx="1"/><rect width="8" height="8" x="13" y="13" rx="1"/>',
     carrousel: '<rect width="12" height="14" x="6" y="5" rx="2"/><path d="m3 9-1 3 1 3"/><path d="m21 9 1 3-1 3"/>',
+    onglets: '<rect width="18" height="13" x="3" y="8" rx="2"/><path d="M3 8V5a2 2 0 0 1 2-2h4v5"/><path d="M9 3h4v5" opacity=".5"/>',
+    compteur: '<path d="M4 18V8"/><path d="M10 18V5"/><path d="M16 18v-7"/><path d="M3 21h18"/>',
+    alerte: '<rect width="18" height="16" x="3" y="4" rx="2"/><path d="M4 4v16" stroke-width="3"/><path d="M10 10h8"/><path d="M10 14h5" opacity=".5"/>',
     megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
 };
 
@@ -107,6 +122,9 @@ export function blocsAcep(images = []) {
         { id: 'carte-image', label: 'Carte avec image', category: CATEGORIES.textes, media: vignette('image'),
             content: `<div class="overflow-hidden rounded-3xl bg-white shadow-card"><img src="${photo}" alt="Description de l'image" class="aspect-[4/3] w-full object-cover" loading="lazy"><div class="p-6"><h3 class="text-[18px] font-semibold leading-snug">Titre de la carte</h3><p class="mt-2 text-[14px] leading-relaxed text-muted">Une phrase pour expliquer ce point.</p><a href="#" class="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand hover:underline">Texte du lien<i class="ico" data-icon="arrow-right"></i></a></div></div>` },
         { id: 'temoignage', label: 'Témoignage', category: CATEGORIES.textes, media: vignette('quote'), content: temoignage(photo) },
+        { id: 'onglets', label: 'Onglets', category: CATEGORIES.textes, media: vignette('onglets'), content: onglets },
+        { id: 'compteur', label: 'Compteur animé', category: CATEGORIES.textes, media: vignette('compteur'), content: compteur },
+        { id: 'alerte', label: 'Encadré d’alerte', category: CATEGORIES.textes, media: vignette('alerte'), content: alerte },
         // Séparateur et espaceur (réglages dans l'onglet Contenu, mise-en-page.js)
         { id: 'separateur', label: 'Séparateur', category: CATEGORIES.mise, media: vignette('separateur'),
             content: '<hr data-separateur class="my-8 border-0 border-t border-black/10">' },
@@ -137,6 +155,8 @@ export function blocsAcep(images = []) {
             content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-5 md:grid-cols-3">${temoignage(photo)}${temoignage(photo)}${temoignage(photo)}</div></div></section>` },
         { id: 'etapes', label: 'Étapes (1, 2, 3)', category: CATEGORIES.sections, media: vignette('list'),
             content: `<section class="py-10"><div class="wrap">${titreSection}<ol class="mt-8 grid gap-5 md:grid-cols-3">${etape(1, 'Première étape')}${etape(2, 'Deuxième étape')}${etape(3, 'Troisième étape')}</ol></div></section>` },
+        { id: 'compteurs', label: 'Chiffres animés (trois compteurs)', category: CATEGORIES.sections, media: vignette('compteur'),
+            content: `<section class="py-10"><div class="wrap">${titreSection}<div class="mt-8 grid gap-8 sm:grid-cols-3">${compteur}${compteur}${compteur}</div></div></section>` },
         { id: 'accordeon', label: 'Accordéon (questions et réponses)', category: CATEGORIES.sections, media: vignette('list'),
             content: `<section class="py-10"><div class="wrap">${titreSection}<div data-acc-group class="mt-8 space-y-2.5">${question('Première question')}${question('Deuxième question')}${question('Troisième question')}</div></div></section>` },
     ];
