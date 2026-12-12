@@ -67,7 +67,7 @@ class BlocsDynamiques
             ],
             'offres' => [
                 'libelle' => 'Offres d’emploi', 'titre' => 'Offres d’emploi', 'ecran' => 'Recrutement › Offres d’emploi', 'section' => true,
-                'aide' => 'Section complète : offres ouvertes en accordéon, puis les derniers recrutements clôturés. Titre numéroté : comme les pages Crédit et Qui sommes-nous.', 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
+                'aide' => 'Section complète : offres ouvertes en accordéon, puis les derniers recrutements clôturés. Titre numéroté : comme les pages Crédit et Qui sommes-nous (numéro pair : fond vert d’eau, impair : fond blanc).', 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
             ],
             // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
             'simulateur-rapide' => [
