@@ -45,10 +45,10 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 |---|---|---|---|---|---|
 | Retour au tableau de bord | lien de la barre | ✅ | `editeur.blade.php` | — | — |
 | Préférences (thème, largeur du panneau) | Panels + CSS | ❌ | `editeur.blade.php` | Menu « ☰ » : largeur du panneau, panneau sombre | P3 |
-| Liste des raccourcis clavier | Modal | ❌ | — | Fenêtre « Raccourcis » (Ctrl+?) | P2 |
+| Liste des raccourcis clavier | Modal | ✅ | `gestes.js` | **Fait** : fenêtre « Raccourcis clavier » (Ctrl+?, bouton ⌨ de la barre) | P2 (fait) |
 | Bouton « + » vers la bibliothèque | Commands | ⚠️ | `editeur.blade.php` | L'onglet Blocs existe ; ajouter un « + » qui l'ouvre et place le curseur dans la recherche | P3 |
 | Paramètres du site globaux | page Filament à part | ⚠️ | `ParametresDuSite`, `CouleursSite` | Couleurs globales : ✅ (deux couleurs, nuances, lisibilité). Manquent : un accès depuis l'éditeur, les tailles des titres H1–H6 et du texte, le style des boutons, la largeur du contenu. Logo, favicon et police : charte fixe (voir décisions) | P2 |
-| Navigateur / structure | LayerManager | ⚠️ | `index.js` | Sélection, glisser-déposer et renommage par double-clic : natifs. L'œil masque dans l'éditeur seulement. Manquent : **verrouillage**, noms lisibles (« Section : titre »), raccourci Ctrl+I | P2 |
+| Navigateur / structure | LayerManager | ✅ | `gestes.js` | **Fait** : noms lisibles (« Section : titre », « Titre H2 : … », « Bouton : … », « Colonne 1 », « Bloc de données : … »), relus après chaque modification ; verrouillage par le clic droit (🔒, non sélectionnable dans la page, déverrouillage par clic droit dans Calques) ; Ctrl+I | P2 (fait) |
 | Historique : annuler / rétablir | UndoManager | ✅ | `index.js`, vue | — | — |
 | Historique : liste des actions | UndoManager | ❌ | — | Liste des dernières actions dans l'onglet Historique | P3 |
 | Révisions restaurables | `PageSiteVersion` | ⚠️ | `EditeurPage::getHeaderActions` | Seules les versions **publiées** sont gardées (30 par langue). Garder aussi des points de brouillon datés et afficher leur auteur | P2 |
@@ -122,8 +122,8 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Avancé : ancre, classes, attributs | traits | ⚠️ | `index.js` | Ancre (id) des sections : ✅. Classes et attributs : réservés au technique (P3) | P3 |
 | CSS personnalisé de l'élément | — | 🚫 | — | Écarté pour les utilisateurs non techniques. Possible pour le rôle « technique » seulement (décision) | Décision |
 | Valeur différente par appareil, avec l'icône d'appareil | DeviceManager + media | ✅ | `panneau-reglages.js` | **Fait** : choix de l'appareil en tête des onglets Style et Avancé (synchronisé avec la barre), aide « vous réglez la version Téléphone », légende vert = réglé ici / orange = repris d'un écran plus grand, ✕ pour revenir | P1 (fait) |
-| Réinitialiser un réglage | StyleManager (effacer) | ⚠️ | `proprietes.js` | « Par défaut » existe pour les couleurs ; effacement natif à rendre visible et traduit partout | P2 |
-| Masquer le panneau (agrandir la page) | Commands | ❌ | vue | Bouton et raccourci Ctrl+P | P2 |
+| Réinitialiser un réglage | StyleManager (effacer) | ✅ | `gestes.js` | **Fait** : « Réinitialiser le style » du clic droit (toutes les règles de l'élément, tous appareils) ; ✕ natif par réglage (légende de l'onglet) | P2 (fait) |
+| Masquer le panneau (agrandir la page) | Commands | ✅ | vue, `gestes.js` | **Fait** : bouton ◧ de la barre et Ctrl+P | P2 (fait) |
 
 ## 4. Canevas
 
@@ -131,8 +131,8 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 |---|---|---|---|---|---|
 | « + » entre les sections, choix d'une structure | outil de canevas | ❌ | — | Bouton « + » sous la section survolée : choix entre 1, 2, 3 et 4 colonnes ou une section modèle | P2 |
 | Bouton « bibliothèque de modèles » sur la page | Modal | ❌ | — | Avec la bibliothèque (§5) | P3 |
-| Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `modeles.js` | Infobulles à traduire et vérifier | P2 |
-| Menu clic droit | événements + Modal | ❌ | — | Copier, coller, coller le style, réinitialiser le style, dupliquer, enregistrer comme modèle, voir dans Calques, supprimer | P2 |
+| Contour et barre d'outils au survol (déplacer, dupliquer, supprimer, parent) | toolbar natif | ✅ | `gestes.js` | **Fait** : info-bulles françaises (élément parent, déplacer, dupliquer, supprimer) | P2 (fait) |
+| Menu clic droit | événements + Modal | ✅ | `gestes.js` | **Fait** : copier, coller après, dupliquer, copier / coller / réinitialiser le style, enregistrer comme section modèle, verrouiller, voir dans Calques, supprimer (aussi sur une ligne de Calques) | P2 (fait) |
 | Édition directe du texte | RichTextEditor | ⚠️ | `index.js` | Gras, italique et lien : ✅. Ajouter les listes ; couleur et alignement restent dans le panneau | P2 |
 | Repères pendant le glisser-déposer | natif | ✅ | — | — | — |
 | Redimensionnement à la souris | `resizable` | ❌ | — | Seulement les images et la largeur des colonnes, si le résultat reste propre | P3 |
@@ -167,15 +167,15 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Fonction Elementor | Équivalent GrapesJS | Statut | Ce qu'il faut faire | Priorité |
 |---|---|---|---|---|
 | Ctrl+Z / Ctrl+Maj+Z | Keymaps natifs | ✅ | — | — |
-| Ctrl+Y | Keymaps | ❌ | Ajouter | P2 |
+| Ctrl+Y | Keymaps | ✅ | **Fait** (`gestes.js`) | P2 (fait) |
 | Ctrl+C / Ctrl+V | Keymaps natifs | ✅ | — | — |
-| Ctrl+Maj+V (coller le style) | Keymaps + commande | ❌ | Ajouter | P2 |
-| Ctrl+D (dupliquer) | Keymaps | ❌ | Ajouter | P2 |
+| Ctrl+Maj+V (coller le style) | Keymaps + commande | ✅ | **Fait** : Ctrl+C copie aussi le style, Ctrl+Maj+V le colle | P2 (fait) |
+| Ctrl+D (dupliquer) | Keymaps | ✅ | **Fait** | P2 (fait) |
 | Suppr / Retour arrière | Keymaps natifs | ✅ | — | — |
 | Ctrl+S | Keymaps | ✅ | — | — |
-| Ctrl+I, Ctrl+P, Ctrl+Maj+M | Keymaps | ❌ | Calques, panneau, appareil | P2 |
-| Ctrl+E, Ctrl+? | Keymaps | ❌ | Recherche rapide, fenêtre des raccourcis | P3 / P2 |
-| Échap (élément parent, puis désélection) | Keymaps | ❌ | Ajouter | P2 |
+| Ctrl+I, Ctrl+P, Ctrl+Maj+M | Keymaps | ✅ | **Fait** : Calques, panneau, appareil suivant | P2 (fait) |
+| Ctrl+E, Ctrl+? | Keymaps | ⚠️ | Ctrl+? : **fait** (fenêtre des raccourcis) ; Ctrl+E (recherche rapide) reste à faire | P3 |
+| Échap (élément parent, puis désélection) | Keymaps | ✅ | **Fait** : parent, puis désélection au premier niveau | P2 (fait) |
 
 Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la structure) restent actives. Elles sont à garder ou à retirer selon les essais : une frappe hors d'un texte change d'élément choisi.
 
@@ -203,7 +203,7 @@ Les lettres seules de GrapesJS (`a`, `d`, `s`, `w` : se déplacer dans la struct
 7. **Bloc Vidéo** YouTube ou Vimeo, sans iframe libre.
 8. **Pastille « Modifications non enregistrées »**.
 
-**P2, important :**
+**P2, important** — découpé en quatre lots : **a. gestes et raccourcis (fait le 12/12/2026)**, b. styles (fonds, ombres, survol, animations), c. nouveaux blocs, d. page et modèles :
 - réglages de la page dans l'éditeur et titre pour les moteurs ;
 - révisions de brouillon ;
 - verrouillage et noms dans Calques ;

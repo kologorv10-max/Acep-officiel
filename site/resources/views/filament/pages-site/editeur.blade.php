@@ -69,6 +69,26 @@
         .ed-jetons dt { font-family: ui-monospace, monospace; color: #02564a; }
         .ed-jetons dd { margin: 0; overflow-wrap: anywhere; }
         .ed-vide { padding: 1.2rem .9rem; font-size: 12.5px; color: #4b5b57; }
+        /* Panneau masqué (Ctrl+P, gestes.js) : la page prend toute la largeur */
+        .ed-sans-panneau .ed-panneau { display: none; }
+        .ed-bascule { background: #fff; cursor: pointer; font: inherit; font-size: 17px; }
+        .ed-sans-panneau .ed-bascule { background: #02564a; color: #fff; border-color: #02564a; }
+        /* Menu du clic droit (gestes.js) */
+        .ed-menu { position: fixed; z-index: 60; min-width: 250px; padding: .35rem; background: #fff; border: 1px solid #dadada; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); font-size: 12.5px; }
+        .ed-menu[hidden] { display: none; }
+        .ed-menu-titre { margin: .2rem .5rem .35rem; font-size: 11px; font-weight: 600; color: #4b5b57; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ed-menu button { display: flex; width: 100%; justify-content: space-between; gap: 1rem; padding: .4rem .55rem; border: 0; border-radius: 7px; background: none; color: #1e2b28; font: inherit; text-align: left; cursor: pointer; }
+        .ed-menu button:hover:not([disabled]), .ed-menu button:focus-visible { background: #e3f5f3; color: #02564a; outline: none; }
+        .ed-menu button[disabled] { color: #98a2b3; cursor: default; }
+        .ed-menu kbd { font: 11px Poppins, sans-serif; color: #667085; }
+        .ed-menu hr { margin: .3rem .2rem; border: 0; border-top: 1px solid #eaecf0; }
+        /* Fenêtre des raccourcis */
+        .ed-raccourcis { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .ed-raccourcis th { text-align: left; padding: .35rem .8rem .35rem 0; white-space: nowrap; font-weight: 400; }
+        .ed-raccourcis td { padding: .35rem 0; color: #344054; }
+        .ed-raccourcis tr + tr { border-top: 1px solid #eaecf0; }
+        .ed-raccourcis kbd { display: inline-block; padding: .1rem .45rem; border: 1px solid #d0d5dd; border-bottom-width: 2px; border-radius: 6px; background: #f9fafb; font: 600 12px Poppins, sans-serif; }
+        .ed-acep .gjs-mdl-dialog, .ed-acep .gjs-mdl-title { max-width: 620px; font-family: Poppins, sans-serif; }
         .ed-etat-modifie { color: #8a4200; font-weight: 600; }
         /* Onglets Contenu / Style / Avancé de l'élément sélectionné (panneau-reglages.js) */
         .ed-sous-onglets { display: flex; gap: .25rem; margin: .6rem .8rem 0; padding: .2rem; background: #f4f4f2; border-radius: 9px; }
@@ -113,6 +133,7 @@
     @php($barre = $this->barreEditeur())
     <div class="ed-acep">
         <header class="ed-barre">
+            <button type="button" class="ed-retour ed-bascule" data-commande="acep-panneau" title="Masquer le panneau (Ctrl+P)" aria-label="Masquer ou afficher le panneau" aria-pressed="false" wire:ignore>◧</button>
             <a class="ed-retour" href="{{ $barre['retour'] }}" title="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}" aria-label="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}">←</a>
             <span class="ed-nom" title="{{ $barre['titre'] }}">{{ $barre['titre'] }}</span>
             <span class="ed-badge ed-badge-{{ $barre['couleur'] }}">{{ $barre['etat'] }}</span>
@@ -130,6 +151,7 @@
             </div>
             <div class="ed-droite">
                 <span class="ed-etat" id="etat-editeur" role="status" aria-live="polite" wire:ignore></span>
+                <button type="button" class="ed-btn" data-commande="acep-raccourcis" title="Raccourcis clavier (Ctrl+?)" aria-label="Raccourcis clavier">⌨</button>
                 <button type="button" class="ed-btn" data-commande="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
                 <button type="button" class="ed-btn" data-commande="retablir" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
                 <button type="button" class="ed-btn" wire:click="mountAction('versions')">Historique</button>

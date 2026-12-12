@@ -15,6 +15,7 @@ import { brancherProprietes } from './proprietes';
 import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
 import { brancherPanneauReglages, STYLES_VISIBILITE } from './panneau-reglages';
+import { brancherGestes } from './gestes';
 
 // Zones de dépôt vides (conteneur, colonne, contenu d'une section) : visibles dans l'éditeur seulement
 const STYLES_ZONES_VIDES = `
@@ -168,7 +169,7 @@ export function demarrer(config) {
         selectorManager: { componentFirst: true },
         plugins: [brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
-            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages],
+            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, (ed) => brancherGestes(ed, config, informer)],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,
             headers: { 'X-CSRF-TOKEN': config.jeton, Accept: 'application/json' }, embedAsBase64: false,

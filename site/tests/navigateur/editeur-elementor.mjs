@@ -174,6 +174,95 @@ try {
   await p.waitForFunction(() => window.EditeurPagesAcep.instance.Canvas.getDocument().querySelector('[data-acep-bloc="video"] [data-video] button'), { timeout: 20000 });
   verifier(true, 'Vidéo : aperçu affiché (cadre « Lire la vidéo »)');
 
+  // ---- Groupe P2-a : gestes (gestes.js) ----
+  const cadreEl = await (await p.$('.gjs-frame')).contentFrame();
+  const touche = async (...touches) => { for (const t of touches) await p.keyboard.down(t); for (const t of [...touches].reverse()) await p.keyboard.up(t); await att(400); };
+  const nbH4 = () => p.evaluate(() => window.EditeurPagesAcep.instance.getWrapper().find('[data-colonne] h4').length);
+
+  // Noms lisibles dans Calques
+  await p.evaluate(() => document.querySelector('.ed-onglets [data-onglet="calques"]').click());
+  await att(400);
+  const noms = await p.$$eval('#ed-calques .gjs-layer-name', (l) => l.map((x) => x.textContent.trim()));
+  verifier(['Colonne 1', 'Colonnes (2)'].every((n) => noms.includes(n)) && noms.some((n) => n.startsWith('Titre H4 : ')) && noms.some((n) => n === 'Bouton : Nous écrire') && noms.some((n) => n.startsWith('Bloc de données : Vidéo')),
+    `Calques : noms lisibles (${noms.slice(0, 9).join(' | ')})`);
+
+  // Ctrl+D, Ctrl+Z, Ctrl+Y
+  await choisir('[data-colonne] h4');
+  await touche('Control', 'd');
+  const apresD = await nbH4();
+  await touche('Control', 'z');
+  const apresZ = await nbH4();
+  await touche('Control', 'y');
+  const apresY = await nbH4();
+  await touche('Control', 'z');
+  verifier(apresD === 2 && apresZ === 1 && apresY === 2 && (await nbH4()) === 1, `Ctrl+D duplique, Ctrl+Z annule, Ctrl+Y rétablit (${apresD}, ${apresZ}, ${apresY})`);
+
+  // Échap : élément parent
+  await choisir('[data-colonne] h4');
+  await touche('Escape');
+  const parent = await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected()?.get('type'));
+  verifier(parent === 'acep-colonne', `Échap : élément parent choisi (${parent})`);
+
+  // Clic droit : copier le style du titre, le coller sur le bouton, puis le réinitialiser
+  const clicDroit = async (s) => { const el = await cadreEl.$(s); await el.click({ button: 'right' }); await att(300); };
+  const menuItem = (libelle) => p.evaluate((l) => { const b = [...document.querySelectorAll('.ed-menu:not([hidden]) button')].find((x) => x.textContent.startsWith(l)); if (b && !b.disabled) b.click(); return b ? !b.disabled : null; }, libelle);
+  await clicDroit('[data-colonne] h4');
+  const entrees = await p.$$eval('.ed-menu:not([hidden]) button', (b) => b.map((x) => x.querySelector('span').textContent));
+  verifier(['Copier', 'Dupliquer', 'Copier le style', 'Coller le style', 'Réinitialiser le style', 'Verrouiller', 'Voir dans Calques', 'Supprimer'].every((e) => entrees.includes(e)), `Clic droit : menu de l’élément (${entrees.length} entrées)`);
+  await menuItem('Copier le style');
+  await clicDroit('[data-colonne] a');
+  await menuItem('Coller le style');
+  await att(300);
+  const couleurBouton = () => p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getWrapper().find('[data-colonne] a')[0].getEl()).color);
+  const colle = await couleurBouton();
+  await clicDroit('[data-colonne] a');
+  await menuItem('Réinitialiser le style');
+  await att(600);
+  const efface = await couleurBouton();
+  verifier(colle === 'rgb(200, 30, 30)' && efface !== colle, `Copier / coller / réinitialiser le style (${colle} → ${efface})`);
+
+  // Verrouiller (clic droit), cadenas dans Calques, plus sélectionnable dans la page ; déverrouiller par Calques
+  await clicDroit('[data-colonne] h4');
+  await menuItem('Verrouiller');
+  await att(300);
+  // (élément verrouillé : pointer-events coupés, clic aux coordonnées comme la souris)
+  const boite = await p.evaluate(() => { const ed = window.EditeurPagesAcep.instance; const r = ed.getWrapper().find('[data-colonne] h4')[0].getEl().getBoundingClientRect(); const c = ed.Canvas.getFrameEl().getBoundingClientRect(); return { x: c.left + r.left + 10, y: c.top + r.top + r.height / 2 }; });
+  await p.mouse.click(boite.x, boite.y);
+  await att(300);
+  const apresVerrou = await p.evaluate(() => { const ed = window.EditeurPagesAcep.instance; return { verrou: ed.getWrapper().find('[data-colonne] h4')[0].get('locked'), choisi: ed.getSelected()?.get('tagName') }; });
+  await p.evaluate(() => document.querySelector('.ed-onglets [data-onglet="calques"]').click());
+  await att(400);
+  const ligneVerrou = await p.evaluateHandle(() => [...document.querySelectorAll('#ed-calques [data-toggle-select]')].find((l) => l.textContent.includes('🔒')));
+  verifier(apresVerrou.verrou && apresVerrou.choisi !== 'h4' && ligneVerrou.asElement(), `Verrouillé : cadenas dans Calques, non sélectionnable dans la page (${apresVerrou.choisi})`);
+  await ligneVerrou.evaluate((l) => { l.scrollIntoView(); const r = l.getBoundingClientRect(); l.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 5 })); });
+  await att(300);
+  await menuItem('Déverrouiller');
+  await att(300);
+  verifier(await p.evaluate(() => !window.EditeurPagesAcep.instance.getWrapper().find('[data-colonne] h4')[0].get('locked')), 'Déverrouillé depuis Calques (clic droit)');
+
+  // Ctrl+P (panneau), Ctrl+Maj+M (appareil), Ctrl+I (Calques), Ctrl+? (aide)
+  await p.evaluate(() => document.querySelector('.ed-onglets [data-onglet="blocs"]').click());
+  const largeur = () => p.evaluate(() => Math.round(window.EditeurPagesAcep.instance.Canvas.getFrameEl().getBoundingClientRect().width));
+  const l0 = await largeur();
+  await touche('Control', 'p');
+  const sansPanneau = { panneau: await visible('.ed-panneau'), l: await largeur() };
+  await touche('Control', 'p');
+  verifier(!sansPanneau.panneau && sansPanneau.l > l0 + 200 && (await visible('.ed-panneau')), `Ctrl+P : panneau masqué puis rétabli (page ${l0} → ${sansPanneau.l} px)`);
+  await touche('Control', 'Shift', 'M');
+  const app1 = await p.evaluate(() => window.EditeurPagesAcep.instance.getDevice());
+  await touche('Control', 'Shift', 'M');
+  await touche('Control', 'Shift', 'M');
+  const app3 = await p.evaluate(() => window.EditeurPagesAcep.instance.getDevice());
+  verifier(app1 === 'tablette' && app3 === 'ordinateur', `Ctrl+Maj+M : appareil suivant (${app1}, puis ${app3})`);
+  await touche('Control', 'i');
+  verifier(await p.evaluate(() => !document.querySelector('[data-panneau="calques"]').hidden), 'Ctrl+I : Calques ouverts');
+  await p.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', ctrlKey: true, shiftKey: true, bubbles: true })));
+  await att(300);
+  const aide = await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.isOpen() && document.querySelectorAll('.ed-raccourcis tr').length);
+  verifier(aide >= 10, `Ctrl+? : fenêtre des raccourcis (${aide} lignes)`);
+  await capture('raccourcis');
+  await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.close());
+
   // Indicateur, enregistrement, rechargement
   const etat = await p.$eval('#etat-editeur', (e) => e.textContent);
   verifier(/Modifications non enregistrées/.test(etat), `Indicateur : « ${etat} »`);
