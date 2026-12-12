@@ -11,6 +11,7 @@ use App\Http\Requests\Formulaires\ContactRequest;
 use App\Http\Requests\Formulaires\CreditRequest;
 use App\Http\Requests\Formulaires\FormulairePublicRequest;
 use App\Http\Requests\Formulaires\RappelRequest;
+use App\Http\Requests\Formulaires\RappelSimulationRequest;
 use App\Http\Requests\Formulaires\SignalementRequest;
 use App\Http\Requests\Formulaires\SuiviRequest;
 use App\Models\Agence;
@@ -20,6 +21,7 @@ use App\Models\OffreEmploi;
 use App\Notifications\AccuseReception;
 use App\Notifications\NouvelleSoumission;
 use App\Settings\ParametresSite;
+use App\Support\SimulationRappel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +43,20 @@ class FormulaireController extends Controller
         return $this->deposer($requete, TypeDemande::Rappel, [
             'nom' => $requete->nom,
             'donnees' => ['activite' => $requete->activite],
+        ]);
+    }
+
+    /** « Être rappelé » depuis l'encadré d'un simulateur : la simulation (recalculée par le serveur) accompagne la demande. */
+    public function rappelSimulation(RappelSimulationRequest $requete): JsonResponse|RedirectResponse
+    {
+        $simulation = SimulationRappel::calculer($requete->all());
+
+        return $this->deposer($requete, TypeDemande::Rappel, [
+            'nom' => $requete->nom,
+            'produit' => $simulation['produit'],
+            'montant' => $simulation['montant'] ?? null,
+            'duree_mois' => $simulation['duree_mois'],
+            'donnees' => array_filter(['moment' => $requete->moment, 'simulation' => $simulation]),
         ]);
     }
 
@@ -168,6 +184,7 @@ class FormulaireController extends Controller
                 'Un dossier a été déposé sur le site : '.$demande->numero.' ('.$demande->type->getLabel().').',
                 $demande->agence ? 'Agence choisie : '.$demande->agence->nom.'.' : null,
                 $demande->produit ? 'Produit : '.$demande->produit.'.' : null,
+                isset($demande->donnees['simulation']) ? 'Après une simulation : '.collect(SimulationRappel::lignes($demande->donnees['simulation']))->except('Simulation')->map(fn ($v, $l) => "$l : $v")->implode(" ; ").'.' : null,
             ])), DemandeResource::getUrl('view', ['record' => $demande], panel: 'admin')),
         );
 

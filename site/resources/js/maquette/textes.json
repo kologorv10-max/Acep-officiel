@@ -1,5 +1,7 @@
 [
   ":n agences",
+  ":produit · :initial FCFA au départ, puis :versement FCFA par mois pendant :duree mois · capital estimé :capital FCFA",
+  ":produit · :initial FCFA placés pendant :duree mois · capital estimé :capital FCFA",
   ":taux %",
   "1 agence",
   "À environ :km km de vous",
@@ -19,6 +21,7 @@
   "Conditions du crédit",
   "Connexion impossible : vérifiez votre accès à Internet puis réessayez.",
   "Connexion impossible : vérifiez votre accès à Internet puis réessayez. Vos informations ont été conservées.",
+  "Crédit de :montant FCFA sur :duree mois · mensualité estimée :mensualite FCFA",
   "Dossier",
   "Étape :n sur :total",
   "Fichier trop lourd (:taille Mo). Taille maximale : :max Mo.",

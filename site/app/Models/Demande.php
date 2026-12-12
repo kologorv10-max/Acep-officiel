@@ -45,6 +45,7 @@ class Demande extends Model implements HasMedia
         'raison' => 'Raison sociale',
         'ville' => 'Ville de résidence',
         'objet' => 'Le problème concerne',
+        'moment' => 'Moment préféré pour l’appel',
     ];
 
     /** Valeurs codées des listes des formulaires, en clair. */
@@ -56,6 +57,7 @@ class Demande extends Model implements HasMedia
         'physique' => 'Personne physique', 'morale' => 'Personne morale',
         'credit' => 'Son crédit', 'epargne' => 'Son épargne / compte', 'frais' => 'Des frais', 'accueil' => 'L’accueil en agence',
         'digital' => 'SMS Banking / Mobile Money', 'oui' => 'Oui',
+        'matin' => 'Le matin', 'apres-midi' => 'L’après-midi', 'indifferent' => 'Indifférent',
         'courant' => 'Compte courant', 'epargne-libre' => 'Épargne libre', 'mbeog' => 'Épargne Éducation M’Beog Neere',
         'mroogo' => 'Épargne Logement M’Roogo', 'djigui' => 'Épargne Projet Djigui', 'dat' => 'Dépôt à terme',
     ];
@@ -128,6 +130,18 @@ class Demande extends Model implements HasMedia
     public function emailService(): ?string
     {
         return app(ParametresSite::class)->{$this->type->parametreEmail()} ?: null;
+    }
+
+    /** Simulation jointe à un rappel demandé depuis un simulateur (SimulationRappel), sinon null. */
+    public function simulation(): ?array
+    {
+        return is_array($this->donnees['simulation'] ?? null) ? $this->donnees['simulation'] : null;
+    }
+
+    /** Rappels demandés depuis un simulateur. */
+    public function scopeApresSimulation(Builder $requete): Builder
+    {
+        return $requete->whereNotNull('donnees->simulation');
     }
 
     /** @return array<string, string> réponses propres au formulaire, en clair (fiche du back office, export) */

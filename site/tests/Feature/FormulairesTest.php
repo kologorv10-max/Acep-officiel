@@ -289,4 +289,17 @@ class FormulairesTest extends TestCase
         $this->assertSame(['rappel', 'contact', 'signalement'], Demande::orderBy('id')->pluck('type')->map->value->all());
         $this->assertSame(['C'], Candidature::pluck('prenom')->all());
     }
+
+    /** Filtre « Poste visé » des candidatures (requête de la liste passée par le paramètre nommé $query). */
+    public function test_le_filtre_poste_vise_des_candidatures_s_applique(): void
+    {
+        $offre = OffreEmploi::first();
+        $spontanee = Candidature::create(['prenom' => 'A', 'nom' => 'B', 'email' => 'a@b.bf', 'telephone' => '70123456']);
+        $surOffre = Candidature::create(['prenom' => 'C', 'nom' => 'D', 'email' => 'c@d.bf', 'telephone' => '70123456', 'offre_emploi_id' => $offre->id]);
+
+        $this->actingAs($this->avecRole('super_admin'));
+        Livewire::test(ListCandidatures::class)
+            ->filterTable('offre', 'spontanee')->assertCountTableRecords(1)->assertCanSeeTableRecords([$spontanee])
+            ->filterTable('offre', $offre->id)->assertCountTableRecords(1)->assertCanSeeTableRecords([$surOffre]);
+    }
 }

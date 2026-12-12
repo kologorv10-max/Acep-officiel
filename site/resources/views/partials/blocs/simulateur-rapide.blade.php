@@ -43,6 +43,8 @@
       </div>
     </div>
   </div>
+
+@include('partials.simulateurs.rappel', ['typeSimulation' => 'credit', 'montantDefaut' => $montantDepart, 'activiteDefaut' => $activiteDefaut])
 </section>
 @if ($fenetre)
 </dialog>

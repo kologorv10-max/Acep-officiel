@@ -11,11 +11,13 @@ use App\Models\Agence;
 use App\Models\Demande;
 use App\Models\DemandeEvenement;
 use App\Support\FichiersPrives;
+use App\Support\SimulationRappel;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -80,31 +82,40 @@ class DemandeResource extends Resource
         $credit = fn (Demande $d) => $d->type === TypeDemande::Credit;
 
         return $schema->columns(3)->components([
-            Section::make('Dossier')->columnSpan(2)->columns(2)->schema([
-                TextEntry::make('type')->label('Nature')->badge(),
-                TextEntry::make('statut')->label('État')->badge()
-                    ->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
-                TextEntry::make('produit')->label('Produit')->placeholder('Non précisé')
-                    ->visible(fn (Demande $d) => in_array($d->type, [TypeDemande::Credit, TypeDemande::Compte], true)),
-                TextEntry::make('montant')->label('Montant souhaité')->formatStateUsing($fcfa)->visible($credit),
-                TextEntry::make('duree_mois')->label('Durée souhaitée')->suffix(' mois')->visible($credit),
-                TextEntry::make('message')
-                    ->label(fn (Demande $d) => match ($d->type) {
-                        TypeDemande::Credit => 'Objet du financement',
-                        TypeDemande::Signalement => 'Description du problème',
-                        default => 'Message',
-                    })
-                    ->columnSpanFull()->placeholder('—')
-                    ->visible(fn (Demande $d) => $d->type !== TypeDemande::Rappel),
-                TextEntry::make('reponses')->label('Réponses au formulaire')->columnSpanFull()
-                    ->state(fn (Demande $d) => $d->reponses()
-                        ? new HtmlString(collect($d->reponses())->map(fn ($v, $l) => '<strong>'.e($l).'</strong> : '.e($v))->implode('<br>'))
-                        : null)
-                    ->placeholder('—'),
-                TextEntry::make('pieces')->label('Pièces jointes')->columnSpanFull()
-                    ->state(fn (Demande $d) => FichiersPrives::liens($d->getMedia('pieces')))
-                    ->placeholder('Aucune'),
-            ]),
+            // Colonne de gauche : le dossier, puis la simulation éventuelle (rappel demandé depuis un simulateur)
+            Group::make([
+                Section::make('Dossier')->columns(2)->schema([
+                    TextEntry::make('type')->label('Nature')->badge(),
+                    TextEntry::make('statut')->label('État')->badge()
+                        ->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
+                    TextEntry::make('produit')->label('Produit')->placeholder('Non précisé')
+                        ->visible(fn (Demande $d) => in_array($d->type, [TypeDemande::Credit, TypeDemande::Compte], true)),
+                    TextEntry::make('montant')->label('Montant souhaité')->formatStateUsing($fcfa)->visible($credit),
+                    TextEntry::make('duree_mois')->label('Durée souhaitée')->suffix(' mois')->visible($credit),
+                    TextEntry::make('message')
+                        ->label(fn (Demande $d) => match ($d->type) {
+                            TypeDemande::Credit => 'Objet du financement',
+                            TypeDemande::Signalement => 'Description du problème',
+                            default => 'Message',
+                        })
+                        ->columnSpanFull()->placeholder('—')
+                        ->visible(fn (Demande $d) => $d->type !== TypeDemande::Rappel),
+                    TextEntry::make('reponses')->label('Réponses au formulaire')->columnSpanFull()
+                        ->state(fn (Demande $d) => $d->reponses()
+                            ? new HtmlString(collect($d->reponses())->map(fn ($v, $l) => '<strong>'.e($l).'</strong> : '.e($v))->implode('<br>'))
+                            : null)
+                        ->placeholder('—'),
+                    TextEntry::make('pieces')->label('Pièces jointes')->columnSpanFull()
+                        ->state(fn (Demande $d) => FichiersPrives::liens($d->getMedia('pieces')))
+                        ->placeholder('Aucune'),
+                ]),
+                Section::make('Simulation faite par le client')->columns(2)
+                    ->description('Recalculée par le site avec la grille en vigueur au moment de l’envoi. Estimation non contractuelle.')
+                    ->visible(fn (Demande $d) => $d->simulation() !== null)
+                    ->schema(fn (Demande $d) => collect(SimulationRappel::lignes($d->simulation()))
+                        ->map(fn (string $valeur, string $libelle) => TextEntry::make('simulation_'.md5($libelle))->label($libelle)->state($valeur))
+                        ->values()->all()),
+            ])->columnSpan(2),
             Section::make('Déposant et suivi')->columnSpan(1)->schema([
                 TextEntry::make('numero')->label('Numéro')->copyable()->weight('bold'),
                 TextEntry::make('created_at')->label('Déposé le')->dateTime('d/m/Y à H:i'),
@@ -143,7 +154,8 @@ class DemandeResource extends Resource
             ->columns([
                 TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold'),
                 TextColumn::make('created_at')->label('Déposé le')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('type')->label('Nature')->badge(),
+                TextColumn::make('type')->label('Nature')->badge()
+                    ->description(fn (Demande $d) => $d->simulation() ? 'Après simulation : '.SimulationRappel::resume($d->simulation()) : null),
                 TextColumn::make('nom')->label('Déposant')->searchable(['nom', 'prenom', 'telephone', 'email'])
                     ->state(fn (Demande $d) => $d->nomComplet())->description(fn (Demande $d) => $d->telephone),
                 TextColumn::make('agence.nom')->label('Agence')->placeholder('—')->toggleable(),
@@ -154,11 +166,15 @@ class DemandeResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('statut')->label('État')->options(StatutDemande::class)->multiple(),
+                SelectFilter::make('type')->label('Nature')->options(TypeDemande::class),
+                Filter::make('apres_simulation')->label('Rappels demandés après une simulation')->toggle()
+                    ->query(fn (Builder $query) => $query->whereNotNull('donnees->simulation')),
                 SelectFilter::make('agence_id')->label('Agence')->options(fn () => Agence::orderBy('ordre')->get()->pluck('nom', 'id')->all()),
                 SelectFilter::make('responsable_id')->label('Responsable')->relationship('responsable', 'name'),
                 Filter::make('periode')->label('Période')
                     ->schema([DatePicker::make('du')->label('Du'), DatePicker::make('au')->label('Au')])
-                    ->query(fn (Builder $q, array $data) => $q
+                    // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
+                    ->query(fn (Builder $query, array $data) => $query
                         ->when($data['du'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
                         ->when($data['au'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
             ])

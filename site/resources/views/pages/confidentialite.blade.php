@@ -8,7 +8,7 @@
 
 @php
   $durees = [
-      ['Demandes de rappel, de crédit et d’ouverture de compte', '24 mois après le dernier contact'],
+      ['Demandes de rappel (y compris après une simulation), de crédit et d’ouverture de compte', '24 mois après le dernier contact'],
       ['Messages de contact', '12 mois après le dernier échange'],
       ['Candidatures', '24 mois après le dépôt'],
       ['Réclamations', 'Durée fixée par la réglementation applicable'],
@@ -20,7 +20,7 @@
 @include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Confidentialité', 'surtitre' => 'Informations légales', 'titre' => 'Politique de confidentialité'])
 
 <section class="py-9"><div class="wrap max-w-[860px] space-y-8 text-[15px] leading-relaxed text-muted">
-  <div><h2 class="text-[22px] font-semibold text-ink">Les données que nous recevons</h2><p class="mt-3">Uniquement celles que vous nous transmettez par les formulaires du site : demande de rappel, demande de crédit ou d’ouverture de compte, contact, signalement d’un problème, candidature.</p></div>
+  <div><h2 class="text-[22px] font-semibold text-ink">Les données que nous recevons</h2><p class="mt-3">Uniquement celles que vous nous transmettez par les formulaires du site : demande de rappel, demande de crédit ou d’ouverture de compte, contact, signalement d’un problème, candidature. Si vous demandez à être rappelé depuis un simulateur, la simulation affichée (produit, montants, durée et résultat estimé) est jointe à votre demande, avec votre accord, pour que le conseiller la connaisse avant de vous appeler.</p></div>
   <div><h2 class="text-[22px] font-semibold text-ink">À quoi elles servent</h2><p class="mt-3">À traiter votre demande et à vous recontacter. Elles ne sont jamais vendues ni cédées. Elles sont traitées conformément à la réglementation nationale, au cadre de l’UEMOA et aux bonnes pratiques du RGPD.</p></div>
   <div><h2 class="text-[22px] font-semibold text-ink">Durées de conservation proposées</h2>
     <div class="mt-4 overflow-x-auto rounded-2xl border border-black/[.07]"><table class="w-full text-left text-[14px]"><thead class="bg-mint-soft text-ink"><tr><th class="px-4 py-3 font-semibold">Données</th><th class="px-4 py-3 font-semibold">Durée</th></tr></thead><tbody class="divide-y divide-black/5 bg-white">@foreach ($durees as [$donnees, $duree])<tr><td class="px-4 py-3">{{ $donnees }}</td><td class="px-4 py-3">{{ $duree }}</td></tr>@endforeach</tbody></table></div>

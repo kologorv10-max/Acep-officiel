@@ -110,10 +110,11 @@ class CandidatureResource extends Resource
                 SelectFilter::make('statut')->label('État')->options(StatutCandidature::class)->multiple(),
                 SelectFilter::make('offre')->label('Poste visé')
                     ->options(fn () => ['spontanee' => 'Candidatures spontanées'] + OffreEmploi::orderByDesc('publie_le')->get()->pluck('titre', 'id')->all())
-                    ->query(fn (Builder $q, array $data) => match ($data['value'] ?? null) {
-                        null, '' => $q,
-                        'spontanee' => $q->whereNull('offre_emploi_id'),
-                        default => $q->where('offre_emploi_id', $data['value']),
+                    // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        'spontanee' => $query->whereNull('offre_emploi_id'),
+                        default => $query->where('offre_emploi_id', $data['value']),
                     }),
             ])
             ->recordActions([ViewAction::make()->label('Étudier')]);

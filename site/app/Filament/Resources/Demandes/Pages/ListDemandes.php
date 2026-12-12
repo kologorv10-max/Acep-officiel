@@ -7,6 +7,7 @@ use App\Enums\TypeDemande;
 use App\Filament\Resources\Demandes\DemandeResource;
 use App\Models\Demande;
 use App\Support\ExportCsv;
+use App\Support\SimulationRappel;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -58,6 +59,7 @@ class ListDemandes extends ListRecords
                     'Durée (mois)' => fn (Demande $d) => $d->duree_mois,
                     'Message' => fn (Demande $d) => $d->message,
                     'Réponses' => fn (Demande $d) => collect($d->reponses())->map(fn ($v, $l) => "$l : $v")->implode(' ; '),
+                    'Simulation' => fn (Demande $d) => collect(SimulationRappel::lignes($d->simulation()))->map(fn ($v, $l) => "$l : $v")->implode(' ; '),
                     'Responsable' => fn (Demande $d) => $d->responsable?->name,
                 ])),
         ];

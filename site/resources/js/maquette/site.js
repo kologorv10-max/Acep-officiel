@@ -144,7 +144,8 @@ import { P, svg } from './icones.js';
   };
   const validate = scope => {
     let first = null;
-    $$('input, select, textarea', scope).forEach(f => { if (f.type === 'radio' && f !== $$(`input[name="${f.name}"]`, scope)[0]) return; const m = check(f); setErr(f, m); if (m && !first) first = f; });
+    // Champs cachés ignorés (jeton, identifiant du formulaire, simulation) : « effacer leur erreur » retirait le premier message du formulaire
+    $$('input:not([type="hidden"]), select, textarea', scope).forEach(f => { if (f.type === 'radio' && f !== $$(`input[name="${f.name}"]`, scope)[0]) return; const m = check(f); setErr(f, m); if (m && !first) first = f; });
     if (first) { first.focus(); const live = $('[data-form-alert]', scope.closest('form') || scope); if (live) { live.hidden = false; live.textContent = traduire('Certains champs sont à corriger. Vos informations ont été conservées.'); } }
     return !first;
   };
@@ -220,6 +221,39 @@ import { P, svg } from './icones.js';
     $$('[data-reset-form]').forEach(b => b.addEventListener('click', () => { const f = $(b.dataset.resetForm); if (!f) return; f.reset(); f.hidden = false; b.closest('[data-success]').hidden = true; const s = f.querySelector('[data-steps]') || (f.matches('[data-steps]') ? f : null); if (s && s._show) s._show(0); }));
   });
 
+  /* ---------------- Rappel après une simulation ----------------
+     Encadré « Ce résultat vous intéresse ? » sous le résultat (partials/simulateurs/rappel) : la simulation affichée est
+     recopiée dans ses champs cachés (sim_*) et résumée ; le serveur refait le calcul à l'envoi. Simulateur rapide :
+     deux présentations (ordinateur, téléphone), seule celle qui est visible compte. */
+  const visible = el => el.getClientRects().length > 0;
+  const majRappel = box => {
+    const zone = box.closest('section, dialog') || document, enc = $('[data-rappel-simulation]', zone), s = box._simulation;
+    if (!enc || !s || (enc._rempli && !visible(box) && $$('[data-sim]', zone).some(b => b !== box && visible(b)))) return;
+    enc._rempli = true;
+    const form = $('form[data-rappel-form]', enc); if (!form) return;
+    const champ = (n, v) => { if (form.elements[n]) form.elements[n].value = v; };
+    let resume;
+    if (s.type === 'credit') {
+      champ('sim_montant', s.montant); champ('sim_duree', s.duree); champ('sim_activite', s.activite || '');
+      resume = traduire('Crédit de :montant FCFA sur :duree mois · mensualité estimée :mensualite FCFA', { montant: fmt(s.montant), duree: s.duree, mensualite: fmt(s.mensualite) });
+    } else {
+      champ('sim_produit', s.produit); champ('sim_initial', s.initial); champ('sim_versement', s.versement); champ('sim_duree', s.duree);
+      resume = (s.versement ? traduire(':produit · :initial FCFA au départ, puis :versement FCFA par mois pendant :duree mois · capital estimé :capital FCFA', { versement: fmt(s.versement) })
+        : traduire(':produit · :initial FCFA placés pendant :duree mois · capital estimé :capital FCFA')).split(':produit').join(s.produitNom).split(':initial').join(fmt(s.initial)).split(':duree').join(s.duree).split(':capital').join(fmt(s.capital));
+    }
+    // Espaces des nombres insécables : « 141 840 » ne se coupe pas en fin de ligne
+    const r = $('[data-rs-resume]', enc); if (r) r.textContent = resume.replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
+  };
+  // Bouton « Être rappelé » d'un simulateur qui a son encadré : amène à l'encadré (simulation déjà jointe) au lieu du tiroir
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-sim] [data-callback]'); if (!b) return;
+    const zone = b.closest('section, dialog'), enc = zone && $('[data-rappel-simulation]', zone); if (!enc) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const champ = $('input[name="nom"]', enc) || $('[data-success]:not([hidden])', enc);
+    enc.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    if (champ) setTimeout(() => champ.focus({ preventScroll: true }), 350);
+  }, true);
+
   /* ---------------- Simulateur de crédit (EX 4.5.1) ---------------- */
   const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
   const initCredit = () => $$('[data-sim="credit"]').forEach(box => {
@@ -237,6 +271,7 @@ import { P, svg } from './icones.js';
       if (t) { let cap = a, rows = ''; for (let k = 1; k <= m; k++) { const it = cap * rate, pr = mens - it; cap = Math.max(0, cap - pr); rows += `<tr class="border-t border-black/5"><td class="py-2 pr-3">${k}</td><td class="py-2 pr-3 text-right">${fmt(mens)}</td><td class="py-2 pr-3 text-right">${fmt(pr)}</td><td class="py-2 pr-3 text-right">${fmt(it)}</td><td class="py-2 text-right">${fmt(cap)}</td></tr>`; } t.innerHTML = rows; }
       // Activité choisie dans le simulateur : reprise par le formulaire « Être rappelé »
       const act = $('[data-activite]', box); if (act) $$('[data-callback-activite]', box).forEach(x => { x.dataset.callback = act.value; });
+      box._simulation = { type: 'credit', montant: a, duree: m, mensualite: mens, activite: act ? act.value : '' }; majRappel(box);
       const link = $$('[data-sim-link]', box); link.forEach(l => { const u = new URL(l.getAttribute('href'), location.href); u.searchParams.set('montant', a); u.searchParams.set('duree', m); l.href = u.pathname + u.search + u.hash; });
     };
     // Deux listes « Activité » (ordinateur, téléphone) : la valeur choisie dans l'une passe à l'autre
@@ -259,6 +294,7 @@ import { P, svg } from './icones.js';
       const out = { capital: fmt(cap), depots: fmt(dep), interets: fmt(cap - dep), taux: traduire(':taux %', { taux: (taux * 100).toLocaleString(LOCALE) }), duree: n, produit: o.textContent, initial: fmt(init), versement: fmt(ver) };
       $$('[data-out]', box).forEach(x => { if (x.dataset.out in out) x.textContent = out[x.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
+      box._simulation = { type: 'epargne', produit: sel.value, produitNom: o.textContent.split(' · ')[0], initial: init, versement: ver, duree: n, capital: cap }; majRappel(box);
       const bar = $('[data-bar-dep]', box), bi = $('[data-bar-int]', box); if (bar && bi && cap > 0) { bar.style.width = (dep / cap * 100) + '%'; bi.style.width = ((cap - dep) / cap * 100) + '%'; }
     };
     box.addEventListener('input', render); box.addEventListener('change', render); render();

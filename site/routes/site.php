@@ -39,6 +39,7 @@ Route::middleware(App\Http\Middleware\ServirPageEditeur::class)->group(function 
 Route::middleware('throttle:formulaires')->prefix('formulaires')->name('formulaires.')
     ->controller(App\Http\Controllers\FormulaireController::class)->group(function () {
         Route::post('/rappel', 'rappel')->name('rappel');
+        Route::post('/rappel-simulation', 'rappelSimulation')->name('rappel-simulation');
         Route::post('/credit', 'credit')->name('credit');
         Route::post('/compte', 'compte')->name('compte');
         Route::post('/contact', 'contact')->name('contact');

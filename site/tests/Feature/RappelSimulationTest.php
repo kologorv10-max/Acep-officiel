@@ -1,0 +1,144 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\TypeDemande;
+use App\Filament\Resources\Demandes\Pages\ListDemandes;
+use App\Filament\Resources\Demandes\Pages\ViewDemande;
+use App\Models\Agence;
+use App\Models\Demande;
+use App\Models\User;
+use App\Notifications\NouvelleSoumission;
+use App\Support\SimulationRappel;
+use Database\Seeders\ContenusSeeder;
+use Database\Seeders\ProduitSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * « Être rappelé » après une simulation : encadré sous le résultat des simulateurs, simulation recalculée par le serveur
+ * et jointe à la demande, consentement obligatoire, affichage au back office (Relation client › Demandes).
+ */
+class RappelSimulationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        Notification::fake();
+        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class]);
+    }
+
+    private function envoyer(array $donnees)
+    {
+        return $this->withHeader('Referer', url('/credit'))->postJson(route('formulaires.rappel-simulation'), $donnees + [
+            'nom' => 'Awa Ouédraogo', 'telephone' => '+226 70 12 34 56', 'consentement' => '1', '_formulaire' => 'srs-a',
+        ]);
+    }
+
+    public function test_l_encadre_est_sous_chaque_simulateur(): void
+    {
+        foreach (['/credit', '/epargne', '/'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('<form id="srs-a" method="post" action="'.route('formulaires.rappel-simulation').'"', false)
+                ->assertSee('data-rappel-simulation', false)
+                ->assertSee('Ce résultat vous intéresse ?')
+                ->assertSee('name="consentement" required', false);
+        }
+        $this->get('/en/credit')->assertOk()->assertSee('Interested in this result?');
+    }
+
+    public function test_un_rappel_de_credit_garde_la_simulation_recalculee_par_le_serveur(): void
+    {
+        $agence = Agence::where('publie', true)->first();
+        // Mensualité trafiquée dans la page : ignorée, le serveur refait le calcul
+        $this->envoyer(['sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12, 'sim_activite' => 'artisanat',
+            'mensualite' => 1, 'agence' => $agence->slug, 'moment' => 'matin'])
+            ->assertCreated()->assertJsonStructure(['numero']);
+
+        $demande = Demande::sole();
+        $this->assertSame(TypeDemande::Rappel, $demande->type);
+        $this->assertSame(1500000, $demande->montant);
+        $this->assertSame(12, $demande->duree_mois);
+        $this->assertNotNull($demande->consentement_le);
+        $this->assertSame($agence->id, $demande->agence_id);
+        $this->assertSame('matin', $demande->donnees['moment']);
+        $simulation = $demande->simulation();
+        $this->assertSame(141840, $simulation['mensualite']); // 1 500 000 F sur 12 mois à 2 % par mois (même calcul que site.js)
+        $this->assertSame('Artisanat / atelier', $simulation['activite']);
+        $this->assertFalse($simulation['officielle']);
+        $this->assertStringContainsString('exemple, non contractuel', SimulationRappel::lignes($simulation)['Taux appliqué']);
+        $this->assertSame(['Moment préféré pour l’appel' => 'Le matin'], $demande->reponses());
+
+        // Alerte au service : la simulation, jamais le nom ni le téléphone
+        Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class, function (NouvelleSoumission $n) {
+            $texte = implode(' ', $n->toMail(new AnonymousNotifiable)->introLines);
+
+            return str_contains($texte, 'Mensualité estimée : 141 840 FCFA') && ! str_contains($texte, 'Awa') && ! str_contains($texte, '70 12');
+        });
+    }
+
+    public function test_un_rappel_d_epargne_applique_la_formule_de_la_grille(): void
+    {
+        $this->envoyer(['sim_type' => 'epargne', 'sim_produit' => 'djigui', 'sim_initial' => 50000, 'sim_versement' => 25000, 'sim_duree' => 24])
+            ->assertCreated();
+        $simulation = Demande::sole()->simulation();
+        $this->assertSame('epargne', $simulation['type']);
+        $this->assertSame(200000, $simulation['depots']); // Djigui : durée fixe de 6 mois, quelle que soit la durée envoyée
+        $this->assertSame(6, $simulation['duree_mois']);
+        $this->assertGreaterThan(200000, $simulation['capital_estime']);
+    }
+
+    public function test_consentement_et_simulation_sont_obligatoires(): void
+    {
+        $this->withHeader('Referer', url('/credit'))->postJson(route('formulaires.rappel-simulation'), [
+            'nom' => 'Awa', 'telephone' => '+226 70 12 34 56', 'sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12,
+        ])->assertUnprocessable()->assertJsonValidationErrors('consentement');
+        $this->envoyer(['sim_type' => 'credit', 'sim_montant' => 50, 'sim_duree' => 12])->assertUnprocessable()->assertJsonValidationErrors('sim_type');
+        $this->envoyer(['sim_type' => 'epargne', 'sim_produit' => 'inconnue', 'sim_initial' => 1000])->assertUnprocessable()->assertJsonValidationErrors('sim_type');
+        $this->envoyer([])->assertUnprocessable()->assertJsonValidationErrors('sim_type');
+        $this->assertSame(0, Demande::count());
+    }
+
+    public function test_le_back_office_affiche_et_filtre_les_rappels_apres_simulation(): void
+    {
+        $this->envoyer(['sim_type' => 'credit', 'sim_montant' => 3000000, 'sim_duree' => 24])->assertCreated();
+        $simple = Demande::create(['type' => TypeDemande::Rappel, 'nom' => 'Sans simulation', 'telephone' => '70000000']);
+        $avecSimulation = Demande::where('id', '!=', $simple->id)->sole();
+
+        $this->actingAs(tap(User::factory()->create())->assignRole('super_admin'));
+        Livewire::test(ListDemandes::class)
+            ->assertCanSeeTableRecords([$avecSimulation, $simple])
+            ->assertSee('Après simulation : Crédit 3 000 000 FCFA · 24 mois')
+            ->filterTable('apres_simulation')
+            ->assertCountTableRecords(1)
+            ->assertCanSeeTableRecords([$avecSimulation]);
+        Livewire::test(ViewDemande::class, ['record' => $avecSimulation->getRouteKey()])
+            ->assertSee('Simulation faite par le client')
+            ->assertSee('Mensualité estimée')
+            ->assertSee('Coût total estimé');
+        Livewire::test(ViewDemande::class, ['record' => $simple->getRouteKey()])
+            ->assertDontSee('Simulation faite par le client');
+    }
+
+    /** Filament passe la requête de la liste au filtre par le nom du paramètre ($query) : un autre nom n'a aucun effet. */
+    public function test_le_filtre_periode_des_demandes_s_applique(): void
+    {
+        $ancienne = Demande::create(['type' => TypeDemande::Rappel, 'nom' => 'Ancienne', 'telephone' => '70000000']);
+        $ancienne->forceFill(['created_at' => now()->subMonths(3)])->saveQuietly();
+        $recente = Demande::create(['type' => TypeDemande::Rappel, 'nom' => 'Récente', 'telephone' => '70000001']);
+
+        $this->actingAs(tap(User::factory()->create())->assignRole('super_admin'));
+        Livewire::test(ListDemandes::class)
+            ->filterTable('periode', ['du' => now()->subWeek()->toDateString(), 'au' => null])
+            ->assertCountTableRecords(1)
+            ->assertCanSeeTableRecords([$recente]);
+    }
+}
