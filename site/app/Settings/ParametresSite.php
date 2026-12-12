@@ -6,7 +6,7 @@ use Spatie\LaravelSettings\Settings;
 
 /**
  * Paramètres du site (Réglages › Paramètres du site) : coordonnées, horaires, réseaux sociaux, application mobile,
- * chiffres clés et taux d'exemple des simulateurs. Lus par toutes les vues (variable $parametres) et par les scripts
+ * chiffres clés, nombre d'agences annoncé. Lus par toutes les vues (variable $parametres) et par les scripts
  * (window.ACEP_DATA.contact). Vide = élément non affiché (réseaux, liens de l'application).
  */
 class ParametresSite extends Settings
@@ -25,6 +25,13 @@ class ParametresSite extends Settings
     public string $jours_ouverture;
     public string $heure_ouverture;
     public string $heure_fermeture;
+
+    // Samedi (HH:MM) : vides = fermé le samedi
+    public ?string $samedi_ouverture;
+    public ?string $samedi_fermeture;
+
+    // Nombre d'agences annoncé (vide = nombre d'agences publiées dans l'écran Agences)
+    public ?int $nombre_agences;
 
     // Réseaux sociaux et application ACEPBF Mobile
     public ?string $facebook;
@@ -79,24 +86,75 @@ class ParametresSite extends Settings
         return collect(explode('-', strtok($schema, ' ')))->map(fn ($c) => $courts ? substr($noms[$c], 0, 3) : $noms[$c])->implode(' – ');
     }
 
-    /** « Lun – ven · 7h30 – 16h00 » (forme courte ; « Mon – Fri · 7:30 – 16:00 » en anglais) */
+    /** Ouvert le samedi (heures du samedi remplies, samedi absent des jours de la semaine) */
+    public function ouvertLeSamedi(): bool
+    {
+        return filled($this->samedi_ouverture) && filled($this->samedi_fermeture)
+            && ! str_contains(mb_strtolower($this->jours_ouverture), 'samedi');
+    }
+
+    /** « Lun – ven · 7h30 – 16h00 · sam · 8h00 – 12h00 » (forme courte ; « Mon – Fri · 7:30 – 16:00 · Sat · 8:00 – 12:00 » en anglais) */
     public function horairesCourts(): string
     {
+        $samedi = $this->ouvertLeSamedi()
+            ? ' · '.(\App\Support\Langues::estAnglais() ? 'Sat' : 'sam').' · '.self::heure($this->samedi_ouverture).' – '.self::heure($this->samedi_fermeture)
+            : '';
         if (\App\Support\Langues::estAnglais() && ($jours = $this->joursEnAnglais(true))) {
-            return $jours.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+            return $jours.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture).$samedi;
         }
         $jours = mb_strtolower($this->jours_ouverture);
         $court = str_replace(['lundi', 'vendredi', 'samedi'], ['Lun', 'ven', 'sam'], $jours);
 
-        return $court.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+        return $court.' · '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture).$samedi;
     }
 
-    /** « Lundi – vendredi, 7h30 – 16h00 » (forme longue) */
+    /** « Lundi – vendredi, 7h30 – 16h00 ; samedi, 8h00 – 12h00 » (forme longue) */
     public function horairesLongs(): string
     {
-        $jours = \App\Support\Langues::estAnglais() ? ($this->joursEnAnglais(false) ?? $this->jours_ouverture) : $this->jours_ouverture;
+        $anglais = \App\Support\Langues::estAnglais();
+        $jours = $anglais ? ($this->joursEnAnglais(false) ?? $this->jours_ouverture) : $this->jours_ouverture;
+        $samedi = $this->ouvertLeSamedi()
+            ? ($anglais ? '; Saturday, ' : ' ; samedi, ').self::heure($this->samedi_ouverture).' – '.self::heure($this->samedi_fermeture)
+            : '';
 
-        return $jours.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture);
+        return $jours.', '.self::heure($this->heure_ouverture).' – '.self::heure($this->heure_fermeture).$samedi;
+    }
+
+    /**
+     * Horaires dans une phrase (jeton {horaires_phrase}) : « du lundi au vendredi de 7h30 à 16h00 et le samedi de 8h00
+     * à 12h00 » ; en anglais « Monday to Friday from 7:30 to 16:00 and Saturday from 8:00 to 12:00 ».
+     */
+    public function horairesPhrase(): string
+    {
+        $anglais = \App\Support\Langues::estAnglais();
+        $noms = $anglais
+            ? ['Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thursday', 'Fr' => 'Friday', 'Sa' => 'Saturday', 'Su' => 'Sunday']
+            : ['Mo' => 'lundi', 'Tu' => 'mardi', 'We' => 'mercredi', 'Th' => 'jeudi', 'Fr' => 'vendredi', 'Sa' => 'samedi', 'Su' => 'dimanche'];
+        $plage = fn (string $de, string $a) => ($anglais ? 'from ' : 'de ').self::heure($de).($anglais ? ' to ' : ' à ').self::heure($a);
+        $schema = $this->horairesSchema();
+        if ($schema) {
+            $codes = explode('-', strtok($schema, ' '));
+            $jours = count($codes) === 2
+                ? ($anglais ? $noms[$codes[0]].' to '.$noms[$codes[1]] : 'du '.$noms[$codes[0]].' au '.$noms[$codes[1]])
+                : ($anglais ? $noms[$codes[0]] : 'le '.$noms[$codes[0]]);
+        } else {
+            $jours = mb_strtolower($this->jours_ouverture).',';
+        }
+        $phrase = $jours.' '.$plage($this->heure_ouverture, $this->heure_fermeture);
+        if ($this->ouvertLeSamedi()) {
+            $phrase .= ($anglais ? ' and Saturday ' : ' et le samedi ').$plage($this->samedi_ouverture, $this->samedi_fermeture);
+        }
+
+        return $phrase;
+    }
+
+    /** Horaires schema.org de toutes les plages : [« Mo-Fr 07:30-16:00 », « Sa 08:00-12:00 »] */
+    public function horairesSchemaListe(): array
+    {
+        return array_values(array_filter([
+            $this->horairesSchema(),
+            $this->ouvertLeSamedi() ? 'Sa '.$this->samedi_ouverture.'-'.$this->samedi_fermeture : null,
+        ]));
     }
 
     /**

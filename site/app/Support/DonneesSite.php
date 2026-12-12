@@ -38,9 +38,10 @@ class DonneesSite
         return $this->agences()->countBy('ville')->all();
     }
 
+    /** Nombre annoncé dans Réglages › Paramètres du site (tant que toutes les agences ne sont pas saisies), sinon agences publiées. */
     public function nombreAgences(): int
     {
-        return $this->agences()->count();
+        return $this->parametres->nombre_agences ?: $this->agences()->count();
     }
 
     /**
@@ -72,7 +73,7 @@ class DonneesSite
             'agences' => $this->agences()->map->pourScript()->values()->all(),
             'villes' => array_keys($this->villes()),
             'faq' => QuestionFaq::query()->publiees()->get()
-                ->map(fn (QuestionFaq $q) => [$q->theme, $q->question, $q->reponse])->all(),
+                ->map(fn (QuestionFaq $q) => [$q->theme, $q->question, Jetons::texte((string) $q->reponse)])->all(),
             'creditRate' => GrillesEnVigueur::courantes()->tauxCredit(),
             // Liens dans la langue courante (assistant)
             'liens' => ['faq' => url('/faq'), 'contact' => url('/contact').'#contact', 'signaler' => url('/contact').'#signaler'],

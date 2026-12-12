@@ -27,20 +27,43 @@ class StatutAgence
         return array_values(array_unique($numeros));
     }
 
-    /** [ouvert, texte] ; texte vide si les jours ne sont pas reconnus. */
+    /** Plage du jour ISO (1 = lundi) : [ouverture, fermeture] en HH:MM, ou null si fermé ce jour-là. */
+    public static function plage(ParametresSite $parametres, int $jour): ?array
+    {
+        if (in_array($jour, self::jours($parametres), true)) {
+            return [$parametres->heure_ouverture, $parametres->heure_fermeture];
+        }
+
+        return $jour === 6 && $parametres->ouvertLeSamedi() ? [$parametres->samedi_ouverture, $parametres->samedi_fermeture] : null;
+    }
+
+    /**
+     * [ouvert, texte] ; texte vide si les jours ne sont pas reconnus. Fermé : heure de la prochaine ouverture
+     * (« ouvre à 8h00 » le vendredi soir si le samedi est ouvert ; jour nommé si ce n'est ni aujourd'hui ni demain).
+     */
     public static function maintenant(ParametresSite $parametres, ?CarbonInterface $instant = null): array
     {
-        $jours = self::jours($parametres);
-        if (! $jours) {
+        if (! self::jours($parametres)) {
             return [false, ''];
         }
         $instant = ($instant ?? Carbon::now())->copy()->setTimezone('Africa/Ouagadougou');
         $heure = $instant->format('H:i');
-        $ouvert = in_array($instant->isoWeekday(), $jours, true)
-            && $heure >= $parametres->heure_ouverture && $heure < $parametres->heure_fermeture;
+        $aujourdhui = self::plage($parametres, $instant->isoWeekday());
+        if ($aujourdhui && $heure >= $aujourdhui[0] && $heure < $aujourdhui[1]) {
+            return [true, __('Ouvert · ferme à :h', ['h' => ParametresSite::heure($aujourdhui[1])])];
+        }
+        if ($aujourdhui && $heure < $aujourdhui[0]) {
+            return [false, __('Fermé · ouvre à :h', ['h' => ParametresSite::heure($aujourdhui[0])])];
+        }
+        for ($n = 1; $n <= 7; $n++) {
+            $jour = $instant->copy()->addDays($n);
+            if ($plage = self::plage($parametres, $jour->isoWeekday())) {
+                return [false, $n === 1
+                    ? __('Fermé · ouvre à :h', ['h' => ParametresSite::heure($plage[0])])
+                    : __('Fermé · ouvre :jour à :h', ['jour' => $jour->locale(app()->getLocale())->dayName, 'h' => ParametresSite::heure($plage[0])])];
+            }
+        }
 
-        return $ouvert
-            ? [true, __('Ouvert · ferme à :h', ['h' => ParametresSite::heure($parametres->heure_fermeture)])]
-            : [false, __('Fermé · ouvre à :h', ['h' => ParametresSite::heure($parametres->heure_ouverture)])];
+        return [false, ''];
     }
 }

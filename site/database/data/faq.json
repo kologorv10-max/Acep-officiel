@@ -107,7 +107,7 @@
         "theme": "agences",
         "icone": "clock",
         "question": "Quels sont vos horaires ?",
-        "reponse": "Nos 11 agences sont ouvertes du lundi au vendredi, de 7h30 à 16h00.",
+        "reponse": "Nos {agences} agences sont ouvertes {horaires_phrase}.",
         "accueil": false,
         "ordre": 14
     },

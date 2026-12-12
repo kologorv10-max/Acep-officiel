@@ -48,7 +48,7 @@ class Agence extends Model
                 '@type' => 'PostalAddress', 'streetAddress' => $this->quartier ?: null, 'addressLocality' => $this->ville, 'addressCountry' => 'BF',
             ]),
             'geo' => $this->gps_verifie ? ['@type' => 'GeoCoordinates', 'latitude' => $this->lat, 'longitude' => $this->lng] : null,
-            'openingHours' => $parametres->horairesSchema(),
+            'openingHours' => $parametres->horairesSchemaListe() ?: null,
             'parentOrganization' => ['@type' => 'Organization', 'name' => 'ACEP Burkina', 'url' => url('/')],
         ]);
     }

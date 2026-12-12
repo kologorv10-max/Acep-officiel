@@ -3,11 +3,11 @@
 @extends('layouts.site')
 
 @section('titre', 'Contact — ACEP Burkina')
-@section('description', 'Téléphone, WhatsApp, e-mail, siège et agences d’ACEP Burkina. Écrivez-nous ou signalez un problème : nous vous répondons du lundi au vendredi.')
+@section('description', 'Téléphone, WhatsApp, e-mail, siège et agences d’ACEP Burkina. Écrivez-nous ou signalez un problème : nous vous répondons du lundi au samedi.')
 @section('rubrique', '')
 
 @section('contenu')
-@include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Contact', 'surtitre' => 'Contact', 'titre' => 'Parlons de', 'titreMint' => 'votre projet', 'intro' => 'Par téléphone, WhatsApp, e-mail ou en agence : nos conseillers vous répondent du lundi au vendredi, de 7h30 à 16h00.', 'boutons' => [['Écrivez-nous', '#contact', 'mail', 'mint'], ['Signaler un problème', '#signaler', 'alert-circle', 'contour']]])
+@include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Contact', 'surtitre' => 'Contact', 'titre' => 'Parlons de', 'titreMint' => 'votre projet', 'intro' => 'Par téléphone, WhatsApp, e-mail ou en agence : nos conseillers vous répondent '.\App\Support\Jetons::brut('horaires_phrase').'.', 'boutons' => [['Écrivez-nous', '#contact', 'mail', 'mint'], ['Signaler un problème', '#signaler', 'alert-circle', 'contour']]])
 
 <section class="py-9"><div class="wrap"><ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
   <li><a href="@jeton('telephone_lien')" class="flex h-full items-center gap-4 rounded-[24px] bg-white p-4 shadow-card hover:shadow-pop"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand text-[22px] text-white"><i class="ico " data-icon="phone"></i></span><span><span class="block text-[12px] text-muted">Téléphone</span><strong class="text-[15px]">@jeton('telephone')</strong></span></a></li>

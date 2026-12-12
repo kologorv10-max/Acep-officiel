@@ -527,5 +527,6 @@
     "J’accepte qu’ACEP Burkina utilise ces informations pour me recontacter au sujet de cette simulation.": "I agree that ACEP Burkina may use this information to contact me about this simulation.",
     "Être rappelé(e)": "Have an adviser call me",
     "Un conseiller vous rappelle avec votre simulation sous les yeux. Notez votre numéro : il sert à suivre votre demande.": "An advisor will call you back with your simulation at hand. Note your number: it lets you track your request.",
-    "La simulation n’a pas pu être lue : refaites le calcul puis renvoyez le formulaire.": "The simulation could not be read: run the calculation again, then resend the form."
+    "La simulation n’a pas pu être lue : refaites le calcul puis renvoyez le formulaire.": "The simulation could not be read: run the calculation again, then resend the form.",
+    "Fermé · ouvre :jour à :h": "Closed · opens :jour at :h"
 }

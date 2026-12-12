@@ -635,7 +635,7 @@
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
         "ordre": 5
@@ -744,7 +744,7 @@
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
             },
             {
                 "icone": "smartphone",
@@ -863,7 +863,7 @@
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
         "ordre": 7
@@ -972,7 +972,7 @@
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos 11 agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
             },
             {
                 "icone": "smartphone",
@@ -1269,7 +1269,7 @@
             {
                 "icone": "file-text",
                 "question": "Comment obtenir une attestation ?",
-                "reponse": "Demandez-la dans votre agence ACEP, du lundi au vendredi, de 7h30 à 16h00."
+                "reponse": "Demandez-la dans votre agence ACEP, {horaires_phrase}."
             },
             {
                 "icone": "landmark",

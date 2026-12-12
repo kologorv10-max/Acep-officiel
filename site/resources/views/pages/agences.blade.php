@@ -50,7 +50,7 @@
         </li>
       @endforeach
     </ul>
-    <p class="mt-5 text-[13px] text-muted">@jeton('agences') agences, du lundi au vendredi de 7h30 à 16h00. Quatre positions sur la carte sont approximatives : appelez l’agence avant de vous déplacer.</p>
+    <p class="mt-5 text-[13px] text-muted">@jeton('agences') agences, ouvertes @jeton('horaires_phrase'). Quatre positions sur la carte sont approximatives : appelez l’agence avant de vous déplacer.</p>
   </div>
 </section>
 

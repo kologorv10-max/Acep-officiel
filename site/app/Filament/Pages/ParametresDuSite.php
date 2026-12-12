@@ -49,9 +49,10 @@ class ParametresDuSite extends SettingsPage
 
     public function form(Schema $schema): Schema
     {
-        $heure = fn (string $nom, string $libelle) => TextInput::make($nom)->label($libelle)->required()
+        $heureFacultative = fn (string $nom, string $libelle) => TextInput::make($nom)->label($libelle)->nullable()
             ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->placeholder('07:30')
-            ->validationMessages(['regex' => 'Format attendu : HH:MM, par exemple 07:30.']);
+            ->validationMessages(['regex' => 'Format attendu : HH:MM, par exemple 07:30.', 'required_with' => 'Indiquez l’ouverture et la fermeture du samedi, ou laissez les deux vides.']);
+        $heure = fn (string $nom, string $libelle) => $heureFacultative($nom, $libelle)->required();
 
         return $schema->components([
             Tabs::make('Paramètres')->persistTabInQueryString('onglet')->columnSpanFull()->tabs([
@@ -76,6 +77,12 @@ class ParametresDuSite extends SettingsPage
                         $heure('heure_ouverture', 'Ouverture'),
                         $heure('heure_fermeture', 'Fermeture'),
                     ]),
+                    Section::make('Samedi')->columns(3)
+                        ->description('Laisser les deux heures vides si les agences sont fermées le samedi.')
+                        ->schema([
+                            $heureFacultative('samedi_ouverture', 'Ouverture le samedi')->requiredWith('samedi_fermeture'),
+                            $heureFacultative('samedi_fermeture', 'Fermeture le samedi')->requiredWith('samedi_ouverture'),
+                        ]),
                 ]),
                 Tab::make('Réseaux et application')->schema([
                     Section::make()->columns(2)->description('Laisser vide pour masquer le lien sur le site.')->schema([
@@ -87,8 +94,10 @@ class ParametresDuSite extends SettingsPage
                 ]),
                 Tab::make('Chiffres clés')->schema([
                     Section::make()->columns(2)
-                        ->description('Le nombre d’agences et de villes est calculé à partir de l’écran Agences.')
+                        ->description('Le nombre de villes est calculé à partir de l’écran Agences ; le nombre d’agences aussi, sauf s’il est saisi ci-dessous.')
                         ->schema([
+                            TextInput::make('nombre_agences')->label('Nombre d’agences annoncé')->integer()->nullable()->minValue(1)->maxValue(500)
+                                ->helperText('Affiché sur le site (« nos 17 agences ») tant que toutes les agences ne sont pas saisies dans l’écran Agences. Vide = nombre d’agences publiées ('.\App\Models\Agence::query()->publiees()->count().' aujourd’hui).'),
                             TextInput::make('annee_creation')->label('Année de création')->integer()->required()->minValue(1990)->maxValue(2100),
                             TextInput::make('milliards_decaisses')->label('Milliards de FCFA décaissés')->integer()->required()->minValue(0),
                             TextInput::make('entreprises_financees')->label('Entreprises financées')->integer()->required()->minValue(0),

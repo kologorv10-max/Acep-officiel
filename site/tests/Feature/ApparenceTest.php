@@ -94,7 +94,7 @@ class ApparenceTest extends TestCase
 
         $html = $this->page('/agences');
         $entete = $this->entete($html);
-        $this->assertStringContainsString('Nos 11 agences', $entete);
+        $this->assertStringContainsString('Nos 17 agences', $entete);
         $this->assertStringNotContainsString('data-i18n="nav.agencies"', $entete);   // libellé changé : plus de clé de langue
         $this->assertMatchesRegularExpression('#href="https://exemple.bf"[^>]*target="_blank" rel="noopener"#', $entete);
         $this->assertStringNotContainsString('Piège', $entete);
