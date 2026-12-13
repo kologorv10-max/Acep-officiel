@@ -41,7 +41,7 @@ class Agence extends Model
         return array_filter([
             '@type' => 'FinancialService',
             '@id' => url('/agences').'#'.$this->slug,
-            'name' => 'ACEP Burkina — Agence '.$this->nom.($this->est_siege ? ' (siège)' : ''),
+            'name' => 'ACEP Burkina — Agence '.$this->nomCourt().($this->est_siege ? ' (siège)' : ''),
             'url' => url('/agences'),
             'telephone' => $this->telephone ?: $parametres->telephone,
             'address' => array_filter([
@@ -67,11 +67,20 @@ class Agence extends Model
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
     }
 
+    /**
+     * Nom sans la mention « (siège) » que porte le nom officiel du siège (« Zaca (siège) ») : la mention est ajoutée à
+     * part par l'affichage (pastille « Siège », « (siège) »), sinon elle serait répétée.
+     */
+    public function nomCourt(): string
+    {
+        return trim(preg_replace('/\s*\((siège|siege|head office)\)\s*$/iu', '', (string) $this->nom)) ?: (string) $this->nom;
+    }
+
     /** Données lues par le script de la carte et de la liste (window.ACEP_DATA.agences). */
     public function pourScript(): array
     {
         return [
-            'id' => $this->slug, 'nom' => $this->nom, 'ville' => $this->ville, 'siege' => $this->est_siege,
+            'id' => $this->slug, 'nom' => $this->nomCourt(), 'ville' => $this->ville, 'siege' => $this->est_siege,
             'adresse' => $this->quartier, 'lat' => $this->lat, 'lng' => $this->lng,
             'telephone' => $this->telephone, 'gps_verifie' => $this->gps_verifie,
         ];

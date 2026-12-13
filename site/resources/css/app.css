@@ -164,9 +164,10 @@
         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 454'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
     }
     .motif-logos {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='100' viewBox='0 0 120 100'%3E%3Cg transform='translate(30 24) scale(.12)' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='100' viewBox='0 0 120 100'%3E%3Cg transform='translate(30 24) scale(.12)' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3C/svg%3E");
+        /* Une tuile de deux mains en quinconce, répétée en « space » : seulement des tuiles entières, aucune main coupée au bord */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(30 24) scale(.12)'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3Cg transform='translate(150 124) scale(.12)'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         background-size: 240px 200px;
-        background-position: 0 0, 120px 100px;
+        background-repeat: space;
     }
     /* Simulateur en fenêtre (accueil) : entrée douce */
     .fenetre-simulateur[open] { animation: fenetre-entree .28s ease-out; }

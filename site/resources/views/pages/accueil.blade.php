@@ -27,7 +27,7 @@
 
 <!-- 2. Une offre pour chaque métier -->
 <section id="offres" class="relative overflow-hidden bg-mint-soft py-10 md:py-[72px]">
-  <span aria-hidden="true" class="motif-main pointer-events-none absolute -right-[119px] -top-[91px] hidden h-[409px] w-[468px] md:block"></span>
+  <span aria-hidden="true" class="motif-main pointer-events-none absolute right-6 top-8 hidden h-[327px] w-[374px] md:block"></span>
   <div class="wrap relative">
     <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="eyebrow flex items-center gap-2.5 text-brand-deep"><img src="{{ asset('images/pictos/partenariat.webp') }}" alt="" class="h-7 w-7">Pour qui ?</p><h2 class="mt-3 text-[28px] font-semibold leading-[1.12] tracking-[-.02em] text-ink md:text-[40px]">Une offre pour chaque métier</h2></div><a href="{{ url('/credit') }}" class="hidden min-h-[50px] items-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand shadow-card transition hover:-translate-y-0.5 md:inline-flex"><i class="ico" data-icon="arrow-right"></i>Voir tous les crédits</a></div>
     <div class="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
@@ -57,7 +57,7 @@
 @bloc('simulateur-rapide', ['presentation' => 'fenetre'])
 
 <!-- 5. Une institution solide -->
-<section class="relative overflow-hidden bg-white py-10 md:bg-brand md:py-[72px] md:text-white"><span aria-hidden="true" class="motif-main-clair pointer-events-none absolute -right-[3px] -top-[63px] hidden h-[297px] w-[340px] md:block"></span><div class="wrap relative grid items-center gap-8 lg:grid-cols-[480px_1fr] lg:gap-14">
+<section class="relative overflow-hidden bg-white py-10 md:bg-brand md:py-[72px] md:text-white"><span aria-hidden="true" class="motif-main-clair pointer-events-none absolute right-6 top-8 hidden h-[297px] w-[340px] md:block"></span><div class="wrap relative grid items-center gap-8 lg:grid-cols-[480px_1fr] lg:gap-14">
   <figure class="group relative hidden aspect-[480/560] w-full overflow-hidden rounded-[30px] bg-mint-soft md:block lg:max-w-[480px]"><img src="{{ asset('images/maquette/visage-elhadj.webp') }}" alt="" class="h-full w-full object-cover object-top" loading="lazy"><figcaption class="absolute bottom-5 left-5 z-10 rounded-2xl bg-white px-4 py-3 text-ink shadow-card"><p class="text-[14px] font-semibold">El Hadj Ouédraogo</p><p class="text-[12px] text-muted">Client depuis 2016 · exemple</p></figcaption></figure>
   <div>
     <p class="eyebrow flex items-center gap-2.5 text-brand-deep md:text-mint"><span class="grid h-8 w-8 place-items-center rounded-full bg-mint-soft md:hidden"><img src="{{ asset('images/pictos/securite.webp') }}" alt="" class="h-6 w-6"></span>Pourquoi ACEP</p>

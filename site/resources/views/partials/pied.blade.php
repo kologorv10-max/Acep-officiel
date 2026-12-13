@@ -2,7 +2,7 @@
      quatre colonnes de liens (Apparence › Menus, accordéons sur téléphone), badges de l’application, ligne du bas
      (siège, pages légales, réseaux, langues) ; main du logo ACEP en filigrane en bas à droite. --}}
 <footer class="relative isolate overflow-hidden bg-[#1B4B40] text-white">
-  @include('partials.main-acep', ['tourner' => true, 'classe' => 'pointer-events-none absolute -bottom-[146px] -right-[41px] -z-10 hidden w-[468px] text-white/[.05] lg:block'])
+  @include('partials.main-acep', ['tourner' => true, 'classe' => 'pointer-events-none absolute bottom-8 right-6 -z-10 hidden w-[340px] text-white/[.05] lg:block'])
   <div class="wrap pb-24 pt-9 md:pb-8 md:pt-16">
     <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
       <div>

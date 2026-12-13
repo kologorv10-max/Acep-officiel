@@ -1,6 +1,6 @@
 /**
  * Contrôle de la carte des agences dans un vrai navigateur (étape 6b) :
- *   1. fond OpenStreetMap par défaut, tuiles chargées, 11 épingles ;
+ *   1. fond OpenStreetMap par défaut, tuiles chargées, une épingle par agence publiée ;
  *   2. choix du fond (OpenStreetMap, Plan, Topographique, Satellite) : le Satellite charge les tuiles d'Esri ;
  *   3. OpenStreetMap injoignable (requêtes bloquées) : bascule d'elle-même sur le Plan d'Esri ;
  *   4. données structurées des agences lisibles (JSON-LD) ; aucune erreur JavaScript.
@@ -44,9 +44,11 @@ const tuiles = (p) => p.$$eval('[data-ag-map] img.leaflet-tile-loaded', (imgs) =
 
 // 1. Fond par défaut
 let p = await ouvrir();
+// Nombre d'agences publiées, lu dans les données de la page (17 depuis le 12/12/2026) : pas de nombre écrit en dur
+const AGENCES = await p.evaluate(() => window.ACEP_DATA?.agences?.length || 0);
 let t = await tuiles(p);
 verifier(t.length > 0 && t.every((u) => u.startsWith('tile.openstreetmap.org')), `Fond OpenStreetMap par défaut (${t.length} tuiles chargées)`);
-verifier((await p.$$('[data-ag-map] .leaflet-marker-icon')).length === 11, '11 épingles d’agences');
+verifier((await p.$$('[data-ag-map] .leaflet-marker-icon')).length === AGENCES, `${AGENCES} épingles d’agences`);
 
 // 2. Choix du fond
 const choix = await p.evaluate(() => {
@@ -69,7 +71,7 @@ if (process.env.CAPTURE) await (await p.$('[data-ag-map]').then((e) => e.evaluat
 
 // 4. Données structurées
 const ld = await p.$eval('script[type="application/ld+json"]', (s) => JSON.parse(s.textContent));
-verifier(ld['@graph']?.length === 11 && ld['@graph'].every((a) => a['@type'] === 'FinancialService' && a.address?.addressCountry === 'BF'), 'Données structurées : 11 agences FinancialService');
+verifier(ld['@graph']?.length === AGENCES && ld['@graph'].every((a) => a['@type'] === 'FinancialService' && a.address?.addressCountry === 'BF'), `Données structurées : ${AGENCES} agences FinancialService`);
 await p.close();
 
 // 3. OpenStreetMap injoignable : bascule sur le Plan
