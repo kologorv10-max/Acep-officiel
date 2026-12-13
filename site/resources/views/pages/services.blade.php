@@ -10,14 +10,14 @@
   $servicesListe = [
     ['ACEPBF Mobile', '', 'images/maquette/mobile-cliente.webp', 'object-[50%_25%]', 'sms', 'Application gratuite', 'Solde, échéances, suivi de demande', '#mobile', 'Découvrir l’application'],
     ['SMS Banking', 'sms', 'images/studio-800.webp', 'object-[50%_20%]', 'courrier', 'Un SMS à chaque opération', 'Votre solde, même sans internet', '/produits/sms-banking', 'Voir le service'],
-    ['Mobile Money', 'mobile-money', 'images/images-7.webp', 'object-[50%_50%]', 'argent', 'Via Moov Money', 'Rembourser et épargner à distance', '/produits/mobile-money', 'Voir le service'],
+    ['Mobile Money', 'mobile-money', 'images/images-7.webp', 'object-[50%_50%]', 'argent', 'Via Moov et Orange Money', 'Rembourser, épargner et retirer à distance', '/produits/mobile-money', 'Voir le service'],
     ['Accompagnement', 'accompagnement', 'images/non-financier-800.webp', 'object-[50%_40%]', 'partenariat', 'Formations et conseils', 'Pour développer votre activité', '#contact', 'Nous contacter'],
     ['Attestations et documents', '', 'images/img_9386-700x430.webp', 'object-[50%_30%]', 'contrat', 'En agence', 'Attestations, relevés, RIB', '#attestations', 'Voir la liste'],
   ];
   $atoutsMobile = [
     ['suivi', 'Suivre ma demande', 'ACEPBF Mobile'],
     ['sms', 'Alerte à chaque opération', 'SMS Banking'],
-    ['argent', 'Rembourser et épargner', 'Moov Money'],
+    ['argent', 'Rembourser et épargner', 'Moov et Orange Money'],
     ['whatsapp', 'Parler au conseiller', 'WhatsApp'],
   ];
   $attestations = [

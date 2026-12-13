@@ -66,10 +66,23 @@ class GrilleSimulateurResource extends Resource
                 TextInput::make('note')->label('Note interne')->maxLength(250)->columnSpanFull()
                     ->placeholder('Ex. : barème communiqué par la direction le …'),
             ]),
-            Section::make('Simulateur de crédit')->visible($estCredit)->schema([
-                TextInput::make('parametres.taux_mensuel')->label('Taux mensuel')->suffix('% par mois')->numeric()
-                    ->required($estCredit)->minValue(0.01)->maxValue(10)->step(0.01)
-                    ->helperText('Mensualité calculée à échéances constantes. Accueil, page Crédit et fiches de crédit.'),
+            Section::make('Simulateur de crédit')->visible($estCredit)->columns(2)->schema([
+                TextInput::make('parametres.taux_mensuel')->label('Taux mensuel (Crédit TPE et TPE Plus)')->suffix('% par mois')->numeric()
+                    ->required($estCredit)->minValue(0.01)->maxValue(10)->step(0.0001)
+                    ->helperText('Hors taxes, dégressif : mensualité calculée à échéances constantes. Accueil, page Crédit et fiches de crédit.'),
+                TextInput::make('parametres.taux_mensuel_pme')->label('Taux mensuel (Crédit PME)')->suffix('% par mois')->numeric()
+                    ->minValue(0.01)->maxValue(10)->step(0.0001)
+                    ->helperText('Appliqué quand l’activité « Entreprise (PME) » est choisie et sur la fiche du Crédit PME. Vide : taux TPE.'),
+                Repeater::make('parametres.frais_gestion')->label('Frais de gestion TPE et TPE Plus (selon la durée)')->addActionLabel('Ajouter un palier')
+                    ->columns(2)->defaultItems(0)->reorderable(false)
+                    ->itemLabel(fn (array $state) => is_numeric($state['taux'] ?? null) ? (filled($state['jusqua_mois'] ?? null) ? 'Jusqu’à '.$state['jusqua_mois'].' mois' : 'Au-delà').' : '.GrillesEnVigueur::pourcentage((float) $state['taux']).' %' : null)
+                    ->schema([
+                        TextInput::make('jusqua_mois')->label('Jusqu’à')->suffix('mois')->integer()->minValue(1)->maxValue(240)
+                            ->helperText('Vide : toutes les durées au-delà des autres paliers.'),
+                        TextInput::make('taux')->label('Frais')->suffix('% du montant')->numeric()->required()->minValue(0)->maxValue(20)->step(0.01),
+                    ]),
+                TextInput::make('parametres.frais_gestion_pme')->label('Frais de gestion (Crédit PME)')->suffix('% du montant')->numeric()
+                    ->minValue(0)->maxValue(20)->step(0.01)->helperText('Hors taxes. Vide : paliers TPE.'),
             ]),
             Section::make('Simulateur d’épargne')->hidden($estCredit)->schema([
                 Repeater::make('parametres.formules')->label('Formules proposées')->addActionLabel('Ajouter une formule')
@@ -104,7 +117,8 @@ class GrilleSimulateurResource extends Resource
                     ->formatStateUsing(fn (bool $state) => $state ? 'Officielle' : 'Exemple (indicatif)')
                     ->color(fn (bool $state) => $state ? 'success' : 'warning'),
                 TextColumn::make('resume')->label('Taux')->state(fn (GrilleSimulateur $g) => $g->type === TypeGrille::Credit
-                    ? GrillesEnVigueur::pourcentage((float) ($g->parametres['taux_mensuel'] ?? 0)).' % par mois'
+                    ? array_filter(['TPE : '.GrillesEnVigueur::pourcentage((float) ($g->parametres['taux_mensuel'] ?? 0), 4).' % par mois',
+                        filled($g->parametres['taux_mensuel_pme'] ?? null) ? 'PME : '.GrillesEnVigueur::pourcentage((float) $g->parametres['taux_mensuel_pme'], 4).' % par mois' : null])
                     : collect($g->parametres['formules'] ?? [])->map(fn ($f) => GrillesEnVigueur::libelleFormule($f))->all())
                     ->listWithLineBreaks()->width('34%'),
                 TextColumn::make('note')->label('Note')->placeholder('—')->toggleable(isToggledHiddenByDefault: true)->wrap(),

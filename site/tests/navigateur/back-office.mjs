@@ -326,7 +326,7 @@ await aller('/admin');
 // garde le taux en vigueur ; puis la version à venir est supprimée (état d'origine)
 await aller('/admin/grilles-simulateurs');
 t = await texte();
-verifier(t.includes('En vigueur') && t.includes('Exemple (indicatif)') && t.includes('jusqu’à 8,0 %') && t.includes('2 % par mois'), 'Grilles des simulateurs : grilles en vigueur listées');
+verifier(t.includes('En vigueur') && t.includes('Officielle') && t.includes('jusqu’à 8,0 %') && t.includes('1,7867 % par mois'), 'Grilles des simulateurs : grilles en vigueur listées');
 await p.evaluate(() => [...document.querySelectorAll('tr')].find((tr) => tr.innerText.includes('Simulateur de crédit'))
   .querySelector('button, a') && [...[...document.querySelectorAll('tr')].find((tr) => tr.innerText.includes('Simulateur de crédit')).querySelectorAll('button')].find((b) => b.innerText.includes('Nouvelle version')).click());
 await p.waitForSelector('.fi-modal-window', { visible: true });
@@ -345,7 +345,7 @@ t = await texte();
 verifier(t.includes('À venir') && t.includes('1,5 % par mois'), 'Version à venir à 1,5 % par mois listée');
 await capture('grilles-simulateurs');
 await aller('/credit');
-verifier((await texte()).includes('taux indicatif de 2 % par mois'), 'Site : le taux en vigueur reste appliqué avant la date d’effet');
+verifier((await texte()).includes('taux de 1,7867 % par mois hors taxes'), 'Site : le taux en vigueur reste appliqué avant la date d’effet');
 await aller(new URL(urlVersion).pathname);
 await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Supprimer').click());
 await p.waitForSelector('.fi-modal-window', { visible: true });

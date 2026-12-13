@@ -11,7 +11,7 @@ import path from 'node:path';
 const DOSSIER = path.join(os.tmpdir(), 'acep-officiel-saisie'); fs.mkdirSync(DOSSIER, { recursive: true });
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const SITE = process.env.SITE || 'http://acep-officiel.test';
-const mens = (a, m = 12, r = 0.02) => Math.ceil(a * r / (1 - Math.pow(1 + r, -m)) / 10) * 10;
+const mens = (a, m = 12, r = 0.017867) => Math.ceil(a * r / (1 - Math.pow(1 + r, -m)) / 10) * 10;
 const n = (t) => +String(t).replace(/[^\d]/g, '');
 let ko = 0;
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (!c) ko++; };

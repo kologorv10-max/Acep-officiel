@@ -27,9 +27,49 @@ class GrillesEnVigueur
             : GrilleSimulateur::depart($type);
     }
 
-    public function tauxCredit(): float
+    /** Taux mensuel (%) : Crédit TPE et TPE Plus, ou Crédit PME ($pme) s'il a son propre taux. */
+    public function tauxCredit(bool $pme = false): float
     {
-        return (float) $this->grille(TypeGrille::Credit)['parametres']['taux_mensuel'];
+        $p = $this->grille(TypeGrille::Credit)['parametres'];
+
+        return (float) ($pme && filled($p['taux_mensuel_pme'] ?? null) ? $p['taux_mensuel_pme'] : $p['taux_mensuel']);
+    }
+
+    /** Frais de gestion (% du montant, hors taxes) pour une durée en mois ; null si la grille n'en prévoit pas. */
+    public function fraisGestion(int $mois, bool $pme = false): ?float
+    {
+        $p = $this->grille(TypeGrille::Credit)['parametres'];
+        if ($pme && filled($p['frais_gestion_pme'] ?? null)) {
+            return (float) $p['frais_gestion_pme'];
+        }
+        foreach (self::paliersFrais($p) as $palier) {
+            if ($palier['jusqua_mois'] === null || $mois <= $palier['jusqua_mois']) {
+                return (float) $palier['taux'];
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<array{jusqua_mois: ?int, taux: float}> paliers triés, « au-delà » (null) en dernier */
+    private static function paliersFrais(array $p): array
+    {
+        return collect($p['frais_gestion'] ?? [])->filter(fn ($x) => is_numeric($x['taux'] ?? null))
+            ->map(fn ($x) => ['jusqua_mois' => filled($x['jusqua_mois'] ?? null) ? (int) $x['jusqua_mois'] : null, 'taux' => (float) $x['taux']])
+            ->sortBy(fn ($x) => $x['jusqua_mois'] ?? PHP_INT_MAX)->values()->all();
+    }
+
+    /** Données du simulateur de crédit pour site.js (D.credit). */
+    public function pourScript(): array
+    {
+        $p = $this->grille(TypeGrille::Credit)['parametres'];
+
+        return [
+            'taux' => $this->tauxCredit(),
+            'tauxPme' => $this->tauxCredit(true),
+            'frais' => self::paliersFrais($p),
+            'fraisPme' => filled($p['frais_gestion_pme'] ?? null) ? (float) $p['frais_gestion_pme'] : null,
+        ];
     }
 
     public function creditOfficiel(): bool
@@ -47,7 +87,9 @@ class GrillesEnVigueur
     public function mentionCredit(): string
     {
         return $this->creditOfficiel()
-            ? __('taux de :taux % par mois', ['taux' => self::pourcentage($this->tauxCredit())])
+            ? ($this->tauxCredit(true) !== $this->tauxCredit()
+                ? __('taux de :taux % par mois hors taxes (Crédit TPE et TPE Plus ; :pme % pour le Crédit PME)', ['taux' => self::pourcentage($this->tauxCredit(), 4), 'pme' => self::pourcentage($this->tauxCredit(true), 4)])
+                : __('taux de :taux % par mois hors taxes', ['taux' => self::pourcentage($this->tauxCredit(), 4)]))
             : __('taux indicatif de :taux % par mois', ['taux' => self::pourcentage($this->tauxCredit())]);
     }
 

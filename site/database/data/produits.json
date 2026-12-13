@@ -122,6 +122,11 @@
                 "reponse": "À partir de 100 000 FCFA. Au-delà de 15 000 000 FCFA, c’est le Crédit TPE Plus. Le montant final dépend de l’étude de votre activité."
             },
             {
+                "icone": "coins",
+                "question": "Quels sont le taux et les frais ?",
+                "reponse": "Taux de 1,7867 % par mois hors taxes, dégressif (calculé sur le capital restant dû). Frais de gestion hors taxes selon la durée : 0,25 % (3 mois), 0,5 % (6 mois), 1 % (12 mois), 1,5 % (18 mois). Les conditions définitives dépendent de l’étude de votre dossier."
+            },
+            {
                 "icone": "wallet",
                 "question": "Faut-il épargner avant ?",
                 "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable."
@@ -129,7 +134,7 @@
             {
                 "icone": "smartphone",
                 "question": "Puis-je rembourser par Mobile Money ?",
-                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money ou Orange Money, sans vous déplacer."
             },
             {
                 "icone": "hourglass",
@@ -262,6 +267,11 @@
                 "reponse": "À partir de 15 000 000 FCFA. En dessous, c’est le Crédit TPE, dès 100 000 FCFA. Le montant final dépend de l’étude de votre activité."
             },
             {
+                "icone": "coins",
+                "question": "Quels sont le taux et les frais ?",
+                "reponse": "Taux de 1,7867 % par mois hors taxes, dégressif (calculé sur le capital restant dû). Frais de gestion hors taxes selon la durée : 0,25 % (3 mois), 0,5 % (6 mois), 1 % (12 mois), 1,5 % (18 mois). Les conditions définitives dépendent de l’étude de votre dossier."
+            },
+            {
                 "icone": "wallet",
                 "question": "Faut-il épargner avant ?",
                 "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable."
@@ -269,7 +279,7 @@
             {
                 "icone": "smartphone",
                 "question": "Puis-je rembourser par Mobile Money ?",
-                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money ou Orange Money, sans vous déplacer."
             }
         ],
         "ordre": 2
@@ -404,7 +414,12 @@
             {
                 "icone": "smartphone",
                 "question": "Puis-je rembourser par Mobile Money ?",
-                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money, sans vous déplacer."
+                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money ou Orange Money, sans vous déplacer."
+            },
+            {
+                "icone": "coins",
+                "question": "Quels sont le taux et les frais ?",
+                "reponse": "Taux de 1,483 % par mois hors taxes, dégressif (calculé sur le capital restant dû). Frais de gestion : 1,06 % hors taxes. Les conditions définitives dépendent de l’étude de votre dossier."
             }
         ],
         "ordre": 3
@@ -417,7 +432,7 @@
         "nom_menu": "Cautions et garanties",
         "accroche_menu": "Marchés publics et privés",
         "titre_seo": null,
-        "description": "Engagements par signature d’ACEP Burkina : caution de soumission, de bonne fin d’exécution et de retenue de garantie pour vos marchés.",
+        "description": "Engagements par signature d’ACEP Burkina : cautions de soumission, de bonne exécution, d’avance de démarrage et de retenue de garantie pour vos marchés.",
         "sous_titre": "Marchés publics et privés",
         "montant_prefixe": null,
         "montant": null,
@@ -465,7 +480,11 @@
                 },
                 {
                     "icone": "check-circle",
-                    "libelle": "Bonne fin d’exécution"
+                    "libelle": "Bonne exécution"
+                },
+                {
+                    "icone": "trending-up",
+                    "libelle": "Avance de démarrage"
                 },
                 {
                     "icone": "hourglass",
@@ -477,27 +496,27 @@
             {
                 "etiquette": "Soumission",
                 "icone": "file-text",
-                "valeur": "Appels d’offres",
+                "valeur": "10 000 F",
                 "unite": null,
-                "note": "Pour répondre aux marchés publics ou privés",
-                "style": "fonce",
-                "texte": true
-            },
-            {
-                "etiquette": "Bonne fin d’exécution",
-                "icone": "check-circle",
-                "valeur": "≈ 5 %",
-                "unite": null,
-                "note": "du montant du marché",
+                "note": "de frais fixes, puis 10 000 F par lot (jusqu’à 1 M) ou 15 000 F (jusqu’à 10 M)",
                 "style": "fonce",
                 "texte": false
             },
             {
-                "etiquette": "Retenue de garantie",
-                "icone": "hourglass",
-                "valeur": "Fonds libérés",
+                "etiquette": "Bonne exécution",
+                "icone": "check-circle",
+                "valeur": "De 3 à 1,5 %",
                 "unite": null,
-                "note": "jusqu’à la fin de la période de garantie",
+                "note": "du montant selon la tranche, plus 10 000 F de frais fixes",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Avance de démarrage",
+                "icone": "trending-up",
+                "valeur": "Jusqu’à 50 M F",
+                "unite": null,
+                "note": "plafond · dépôt de 2 % du capital",
                 "style": "mint",
                 "texte": true
             }
@@ -511,17 +530,22 @@
             {
                 "icone": "file-text",
                 "question": "Qu’est-ce qu’une caution de soumission ?",
-                "reponse": "Un engagement par signature accordé par ACEP aux entrepreneurs qui répondent à des appels d’offres de marchés publics ou privés."
+                "reponse": "Un engagement par signature accordé par ACEP aux entrepreneurs qui répondent à des appels d’offres de marchés publics ou privés. Frais hors taxes : 10 000 F fixes, plus 10 000 F par lot pour un montant jusqu’à 1 million de F CFA, 15 000 F par lot au-delà. Plafond : 10 millions de F CFA."
             },
             {
                 "icone": "check-circle",
-                "question": "À quoi sert la caution de bonne fin d’exécution ?",
-                "reponse": "Elle garantit la bonne exécution des travaux. Elle représente environ 5 % du montant du marché."
+                "question": "À quoi sert la caution de bonne exécution ?",
+                "reponse": "Elle garantit la bonne exécution des travaux. Frais hors taxes : 10 000 F fixes, plus 3 % du montant jusqu’à 500 000 F, 2,75 % jusqu’à 1 million, 2,25 % jusqu’à 2 millions, 1,75 % jusqu’à 5 millions et 1,5 % au-delà. Plafond : 10 millions de F CFA."
+            },
+            {
+                "icone": "trending-up",
+                "question": "Qu’est-ce que la caution d’avance de démarrage ?",
+                "reponse": "Elle vous permet de recevoir l’avance prévue par le marché pour démarrer les travaux. Frais hors taxes : 10 000 F fixes, plus 3 % du montant jusqu’à 500 000 F, 2,75 % jusqu’à 1 million, 2,25 % jusqu’à 2 millions, 1,75 % jusqu’à 5 millions et 1,5 % au-delà, et un dépôt de 2 % du capital. Plafond : 50 millions de F CFA."
             },
             {
                 "icone": "hourglass",
                 "question": "Qu’est-ce que la caution de retenue de garantie ?",
-                "reponse": "La retenue de garantie bloque une partie des sommes dues à l’entreprise jusqu’à la fin de la période de garantie : la caution permet d’en disposer."
+                "reponse": "La retenue de garantie bloque une partie des sommes dues à l’entreprise jusqu’à la fin de la période de garantie : la caution permet d’en disposer. Frais hors taxes : 10 000 F fixes, plus 3 % du montant jusqu’à 500 000 F, 2,75 % jusqu’à 1 million, 2,25 % jusqu’à 2 millions, 1,75 % jusqu’à 5 millions et 1,5 % au-delà. Plafond : 10 millions de F CFA."
             },
             {
                 "icone": "building",
@@ -834,7 +858,7 @@
                 "icone": "home",
                 "valeur": "Financement à 80 %",
                 "unite": null,
-                "note": "après 12 mois d’épargne (sous conditions)",
+                "note": "après 12 mois d’épargne · crédit à 9 % l’an hors taxes",
                 "style": "mint",
                 "texte": true
             }
@@ -858,7 +882,7 @@
             {
                 "icone": "map-pin",
                 "question": "Puis-je acquérir une parcelle ?",
-                "reponse": "Oui : après au moins 12 mois d’épargne régulière, si votre épargne représente 20 % de la valeur de la parcelle ou du logement, ACEP peut financer les 80 % restants, remboursables sur 3 ans au plus."
+                "reponse": "Oui : après au moins 12 mois d’épargne régulière, si votre épargne représente 20 % de la valeur de la parcelle ou du logement, ACEP peut financer les 80 % restants, remboursables sur 3 ans au plus. Le crédit logement est au taux de 9 % l’an hors taxes, avec 1 % de frais de gestion."
             },
             {
                 "icone": "id-card",
@@ -1305,6 +1329,11 @@
                 "icone": "map-pin",
                 "question": "Comment activer le SMS Banking ?",
                 "reponse": "Demandez-le dans votre agence ou demandez à être rappelé : un conseiller l’active avec vous."
+            },
+            {
+                "icone": "coins",
+                "question": "Combien coûte SMS Banking ?",
+                "reponse": "Il est compris dans les frais mensuels de tenue de compte : 1 000 F par mois pour une TPE, 3 000 F par mois pour une PME (hors taxes)."
             }
         ],
         "ordre": 11
@@ -1317,14 +1346,14 @@
         "nom_menu": "Mobile Money",
         "accroche_menu": "Rembourser et épargner",
         "titre_seo": null,
-        "description": "Remboursez vos échéances et épargnez à ACEP Burkina via Moov Money, sans vous déplacer en agence.",
+        "description": "Remboursez vos échéances, épargnez et retirez à ACEP Burkina via Moov Money ou Orange Money, sans vous déplacer en agence.",
         "sous_titre": "Rembourser · Épargner · Sans se déplacer",
         "montant_prefixe": null,
         "montant": null,
         "activite": null,
         "image": "images-7.webp",
         "image_alt": null,
-        "badge": "Avec Moov Money",
+        "badge": "Moov Money et Orange Money",
         "pour_qui": {
             "titre": "Pour qui ?",
             "icone": "users",
@@ -1367,29 +1396,29 @@
         },
         "chiffres": [
             {
-                "etiquette": "Opérateur",
+                "etiquette": "Opérateurs",
                 "icone": "smartphone",
-                "valeur": "Moov Money",
+                "valeur": "Moov et Orange",
                 "unite": null,
-                "note": null,
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Remboursement",
-                "icone": "coins",
-                "valeur": "Échéances",
-                "unite": null,
-                "note": "de vos crédits",
+                "note": "Moov Money et Orange Money",
                 "style": "fonce",
                 "texte": true
             },
             {
-                "etiquette": "Épargne",
-                "icone": "wallet",
-                "valeur": "Versements",
+                "etiquette": "Frais de dépôt",
+                "icone": "coins",
+                "valeur": "1 %",
                 "unite": null,
-                "note": "sur votre compte",
+                "note": "du montant (Moov Money : 200 F jusqu’à 20 000 F)",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Retrait",
+                "icone": "wallet",
+                "valeur": "Sur mobile",
+                "unite": null,
+                "note": "après mise à jour de votre CNIB en agence",
                 "style": "mint",
                 "texte": true
             }
@@ -1403,7 +1432,17 @@
             {
                 "icone": "coins",
                 "question": "Que puis-je payer par Mobile Money ?",
-                "reponse": "Le remboursement de vos échéances de crédit et les versements sur votre épargne, via Moov Money."
+                "reponse": "Le remboursement de vos échéances de crédit, les versements sur votre épargne et les retraits, via Moov Money ou Orange Money."
+            },
+            {
+                "icone": "coins",
+                "question": "Combien coûte un dépôt ?",
+                "reponse": "Moov Money : 1 % du montant du dépôt, 200 F pour un dépôt jusqu’à 20 000 F. Orange Money : 1 % du montant à partir de 20 001 F. Frais toutes taxes comprises."
+            },
+            {
+                "icone": "wallet",
+                "question": "Comment retirer de l’argent ?",
+                "reponse": "Si vous êtes déjà enrôlé au retrait mobile, composez *144*6*1*2# pour Orange Money ou *555*3*1*2# pour Moov Money. Sinon, passez d’abord en agence pour mettre à jour votre CNIB (enrôlement sécurisé)."
             },
             {
                 "icone": "smartphone",
@@ -1477,7 +1516,35 @@
                 }
             ]
         },
-        "chiffres": [],
+        "chiffres": [
+            {
+                "etiquette": "Capacité financière",
+                "icone": "file-text",
+                "valeur": "25 000 F",
+                "unite": null,
+                "note": "hors taxes",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Garantie financière",
+                "icone": "shield-check",
+                "valeur": "0,75 %",
+                "unite": null,
+                "note": "du montant de la garantie (hors taxes), jusqu’à 50 M F",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt de capital",
+                "icone": "landmark",
+                "valeur": "5 000 F",
+                "unite": null,
+                "note": "forfait hors taxes, plus le dépôt du capital (non rémunéré)",
+                "style": "mint",
+                "texte": false
+            }
+        ],
         "conditions": [],
         "pieces": false,
         "simulateur": null,
@@ -1490,9 +1557,14 @@
                 "reponse": "Demandez-la dans votre agence ACEP, {horaires_phrase}."
             },
             {
+                "icone": "coins",
+                "question": "Combien coûtent les attestations ?",
+                "reponse": "Attestation de capacité financière : 25 000 F. Attestation de garantie financière : 0,75 % du montant de la garantie, plafond de 50 millions de F CFA. Attestation de dépôt de capital : forfait de 5 000 F, plus le dépôt (non rémunéré) du capital en numéraire. Tarifs hors taxes."
+            },
+            {
                 "icone": "landmark",
                 "question": "Quels autres services sont proposés ?",
-                "reponse": "Relevé d’identité bancaire (RIB), relevés de compte, ordres de paiement, carnets et dépôt de chèques."
+                "reponse": "Relevé d’identité bancaire (RIB) : 2 119 F. Relevé de compte à la demande : 4 237 F. Ordres de paiement (procuration) : 1 271 F le carnet de 25 feuillets, 2 119 F le carnet de 50. Tarifs hors taxes."
             }
         ],
         "ordre": 13

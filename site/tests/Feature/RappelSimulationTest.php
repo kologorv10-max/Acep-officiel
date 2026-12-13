@@ -71,17 +71,19 @@ class RappelSimulationTest extends TestCase
         $this->assertSame($agence->id, $demande->agence_id);
         $this->assertSame('matin', $demande->donnees['moment']);
         $simulation = $demande->simulation();
-        $this->assertSame(141840, $simulation['mensualite']); // 1 500 000 F sur 12 mois à 2 % par mois (même calcul que site.js)
+        $this->assertSame(139990, $simulation['mensualite']); // 1 500 000 F sur 12 mois à 1,7867 % par mois, grille officielle TPE (même calcul que site.js)
         $this->assertSame('Artisanat / atelier', $simulation['activite']);
-        $this->assertFalse($simulation['officielle']);
-        $this->assertStringContainsString('exemple, non contractuel', SimulationRappel::lignes($simulation)['Taux appliqué']);
+        $this->assertTrue($simulation['officielle']);
+        $this->assertStringNotContainsString('exemple, non contractuel', SimulationRappel::lignes($simulation)['Taux appliqué']);
+        // Activité « Entreprise (PME) » : taux du Crédit PME (1,483 % par mois)
+        $this->assertSame(137380, SimulationRappel::calculer(['sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12, 'sim_activite' => 'entreprise'])['mensualite']);
         $this->assertSame(['Moment préféré pour l’appel' => 'Le matin'], $demande->reponses());
 
         // Alerte au service : la simulation, jamais le nom ni le téléphone
         Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class, function (NouvelleSoumission $n) {
             $texte = implode(' ', $n->toMail(new AnonymousNotifiable)->introLines);
 
-            return str_contains($texte, 'Mensualité estimée : 141 840 FCFA') && ! str_contains($texte, 'Awa') && ! str_contains($texte, '70 12');
+            return str_contains($texte, 'Mensualité estimée : 139 990 FCFA') && ! str_contains($texte, 'Awa') && ! str_contains($texte, '70 12');
         });
     }
 

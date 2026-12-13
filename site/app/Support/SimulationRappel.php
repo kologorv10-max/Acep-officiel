@@ -44,7 +44,9 @@ class SimulationRappel
             return null;
         }
         $grilles = GrillesEnVigueur::courantes();
-        $taux = $grilles->tauxCredit() / 100;
+        // Activité « Entreprise (PME) » : taux du Crédit PME
+        $pme = trim((string) ($v['sim_activite'] ?? '')) === 'entreprise';
+        $taux = $grilles->tauxCredit($pme) / 100;
         // Même arrondi que site.js (mensualité à la dizaine supérieure)
         $mensualite = (int) (ceil($montant * $taux / (1 - pow(1 + $taux, -$duree)) / 10) * 10);
         $activite = trim((string) ($v['sim_activite'] ?? ''));

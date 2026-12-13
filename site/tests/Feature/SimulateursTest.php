@@ -43,7 +43,7 @@ class SimulateursTest extends TestCase
     public function test_sans_grille_en_base_les_valeurs_de_depart_et_le_seeder_les_reprend(): void
     {
         $avant = $this->relire('/credit')->getContent();
-        $this->assertStringContainsString('taux indicatif de 2 % par mois', $avant);
+        $this->assertStringContainsString('taux de 1,7867 % par mois hors taxes (Crédit TPE et TPE Plus ; 1,483 % pour le Crédit PME)', $avant);
         $epargne = $this->relire('/epargne')->getContent();
         $this->assertStringContainsString('Dépôt à terme (DAT) · jusqu’à 8,0 %', $epargne);
         $this->assertStringContainsString('<option value="djigui" data-rate="3.5" data-mode="periodique" data-duree="6" >', $epargne);
@@ -90,14 +90,14 @@ class SimulateursTest extends TestCase
     {
         $this->seed(GrilleSimulateurSeeder::class);
         $technique = tap(User::factory()->create())->assignRole('technique');
-        $this->actingAs($technique)->get('/admin/grilles-simulateurs')->assertOk()->assertSee('Exemple (indicatif)')->assertSee('jusqu’à 8,0 %');
+        $this->actingAs($technique)->get('/admin/grilles-simulateurs')->assertOk()->assertSee('Officielle')->assertSee('TPE : 1,7867 % par mois')->assertSee('jusqu’à 8,0 %');
         $this->get('/admin/parametres')->assertDontSee('Taux d’exemple');
 
         $credit = GrilleSimulateur::duType(TypeGrille::Credit)->first();
         Livewire::test(ListGrillesSimulateur::class)
             ->callTableAction('nouvelleVersion', $credit, ['date_effet' => today()->addWeek()->toDateString()]);
         $nouvelle = GrilleSimulateur::latest('id')->first();
-        $this->assertSame([2.0, 'À venir'], [(float) $nouvelle->parametres['taux_mensuel'], $nouvelle->etat()]);
+        $this->assertSame([1.7867, 'À venir'], [(float) $nouvelle->parametres['taux_mensuel'], $nouvelle->etat()]);
 
         Livewire::test(EditGrilleSimulateur::class, ['record' => $nouvelle->id])
             ->fillForm(['parametres.taux_mensuel' => 1.8, 'officielle' => true])->call('save')->assertHasNoFormErrors();

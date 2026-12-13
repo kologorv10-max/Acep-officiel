@@ -1,19 +1,83 @@
 {
-    "_note": "Grilles de départ des simulateurs (étape 6a). Crédit : taux d'EXEMPLE, aucun taux de crédit n'est publié par ACEP (non officielle). Épargne : Conditions tarifaires ACEP du 06/01/2025 (DAT de 4 à 8 % négociable, simulé au plus haut ; Pèlerinage et Sounoogo ajoutées le 12/12/2026).",
+    "_note": "Grilles de départ des simulateurs. Conditions tarifaires ACEP du 06/01/2025, confirmées par ACEP le 13/12/2026 : crédit TPE et TPE Plus 1,7867 % par mois hors taxes (dégressif), PME 1,483 % ; frais de gestion TPE selon la durée (0,25 % jusqu’à 3 mois, 0,5 % jusqu’à 6, 1 % jusqu’à 12, 1,5 % au-delà), PME 1,06 %. Épargne : DAT de 4 à 8 % négociable (simulé au plus haut), M’Beog Neere et M’Roogo 4 %, Djigui, Pèlerinage et Sounoogo 3,5 %.",
     "credit": {
-        "officielle": false,
-        "parametres": { "taux_mensuel": 2 }
+        "officielle": true,
+        "parametres": {
+            "taux_mensuel": 1.7867,
+            "taux_mensuel_pme": 1.483,
+            "frais_gestion": [
+                {
+                    "jusqua_mois": 3,
+                    "taux": 0.25
+                },
+                {
+                    "jusqua_mois": 6,
+                    "taux": 0.5
+                },
+                {
+                    "jusqua_mois": 12,
+                    "taux": 1
+                },
+                {
+                    "jusqua_mois": null,
+                    "taux": 1.5
+                }
+            ],
+            "frais_gestion_pme": 1.06
+        }
     },
     "epargne": {
         "officielle": true,
         "parametres": {
             "formules": [
-                { "cle": "dat", "nom": "Dépôt à terme (DAT)", "taux": 8, "jusqua": true, "mode": "unique", "duree_fixe": null },
-                { "cle": "mbeog", "nom": "Épargne Éducation « M'Beog Neere »", "taux": 4, "jusqua": false, "mode": "periodique", "duree_fixe": null },
-                { "cle": "mroogo", "nom": "Épargne Logement « M'Roogo »", "taux": 4, "jusqua": false, "mode": "periodique", "duree_fixe": null },
-                { "cle": "djigui", "nom": "Épargne Projet « Djigui »", "taux": 3.5, "jusqua": false, "mode": "periodique", "duree_fixe": 6 },
-                { "cle": "pelerinage", "nom": "Épargne Pèlerinage", "taux": 3.5, "jusqua": false, "mode": "periodique", "duree_fixe": null },
-                { "cle": "sounoogo", "nom": "Épargne Sounoogo", "taux": 3.5, "jusqua": false, "mode": "periodique", "duree_fixe": null }
+                {
+                    "cle": "dat",
+                    "nom": "Dépôt à terme (DAT)",
+                    "taux": 8,
+                    "jusqua": true,
+                    "mode": "unique",
+                    "duree_fixe": null
+                },
+                {
+                    "cle": "mbeog",
+                    "nom": "Épargne Éducation « M'Beog Neere »",
+                    "taux": 4,
+                    "jusqua": false,
+                    "mode": "periodique",
+                    "duree_fixe": null
+                },
+                {
+                    "cle": "mroogo",
+                    "nom": "Épargne Logement « M'Roogo »",
+                    "taux": 4,
+                    "jusqua": false,
+                    "mode": "periodique",
+                    "duree_fixe": null
+                },
+                {
+                    "cle": "djigui",
+                    "nom": "Épargne Projet « Djigui »",
+                    "taux": 3.5,
+                    "jusqua": false,
+                    "mode": "periodique",
+                    "duree_fixe": 6
+                },
+                {
+                    "cle": "pelerinage",
+                    "nom": "Épargne Pèlerinage",
+                    "taux": 3.5,
+                    "jusqua": false,
+                    "mode": "periodique",
+                    "duree_fixe": null
+                },
+                {
+                    "cle": "sounoogo",
+                    "nom": "Épargne Sounoogo",
+                    "taux": 3.5,
+                    "jusqua": false,
+                    "mode": "periodique",
+                    "duree_fixe": null
+                }
             ]
         }
     }

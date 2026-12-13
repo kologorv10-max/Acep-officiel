@@ -48,10 +48,10 @@ class ActualitesDocumentsOffresTest extends TestCase
 
     public function test_donnees_de_depart_et_seeder_rejouable(): void
     {
-        $this->assertSame([6, 3, 3], [Article::count(), Document::count(), OffreEmploi::count()]);
+        $this->assertSame([6, 4, 3], [Article::count(), Document::count(), OffreEmploi::count()]);
         Article::where('slug', 'don-de-sang')->first()->update(['titre' => 'Titre modifié']);
         $this->seed(ActualitesDocumentsOffresSeeder::class);
-        $this->assertSame([6, 3, 3], [Article::count(), Document::count(), OffreEmploi::count()]);
+        $this->assertSame([6, 4, 3], [Article::count(), Document::count(), OffreEmploi::count()]);
         $this->assertSame('Titre modifié', Article::where('slug', 'don-de-sang')->first()->titre);
         foreach (Document::all() as $document) {
             $this->assertTrue($document->fichierPresent(), $document->slug);
@@ -210,7 +210,7 @@ class ActualitesDocumentsOffresTest extends TestCase
 
         $document = Document::where('slug', 'rapport-annuel')->first();
         $this->assertTrue($document->fichierPresent());
-        $this->assertSame(4, $document->ordre);
+        $this->assertSame(5, $document->ordre);
         $this->assertSame(300 * 1024, $document->taille);
         $this->get('/documents')->assertSee('Rapport annuel')->assertSee('PDF, 300 Ko');
 

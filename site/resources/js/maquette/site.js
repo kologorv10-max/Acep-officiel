@@ -259,15 +259,22 @@ import { P, svg } from './icones.js';
   /* ---------------- Simulateur de crédit (EX 4.5.1) ---------------- */
   const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
   const initCredit = () => $$('[data-sim="credit"]').forEach(box => {
-    const rate = (+box.dataset.rate || D.creditRate || 2) / 100;
+    // Grille en vigueur (D.credit) : taux TPE et TPE Plus, taux PME si l'activité « Entreprise (PME) » est choisie ou sur la
+    // fiche du Crédit PME (data-profil) ; frais de gestion selon la durée (hors taxes)
+    const C = D.credit || {};
+    const estPme = () => box.dataset.profil === 'pme' || !!$('option[data-profil="pme"]:checked', box) || ($('[data-activite]', box) || {}).value === 'entreprise';
+    const fraisPour = (m, pme) => pme && C.fraisPme != null ? C.fraisPme : ((C.frais || []).find(p => p.jusqua_mois == null || m <= p.jusqua_mois) || {}).taux ?? null;
     const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? chiffres(c.value) : 0; };
     // Montant saisi au clavier (champ texte « 1 500 000 ») ou au curseur : les champs « amount » du simulateur se suivent
     const suivreMontant = src => { const v = chiffres(src.value); $$('[name="amount"]', box).forEach(e => { if (e !== src && e.type !== 'radio') e.value = e.type === 'text' ? fmt(v) : v; }); };
     const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 200000000; const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; suivreMontant(f); };
     const render = () => {
-      const a = get('amount'), m = get('months') || 12;
+      const a = get('amount'), m = get('months') || 12, pme = estPme();
+      const rate = (+box.dataset.rate || (pme && C.tauxPme) || C.taux || D.creditRate || 2) / 100, frais = fraisPour(m, pme);
       const mens = Math.ceil(a * rate / (1 - Math.pow(1 + rate, -m)) / 10) * 10, total = mens * m;
-      const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k' };
+      const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k',
+        frais: frais == null ? '–' : fmt(Math.round(a * frais / 100)), frais_taux: frais == null ? '' : traduire(':taux %', { taux: frais.toLocaleString(LOCALE) }),
+        taux: traduire(':taux %', { taux: (rate * 100).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) }) };
       $$('[data-out]', box).forEach(o => { if (o.dataset.out in out) o.textContent = out[o.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
       $$('[name="amount"]', box).forEach(e => { if (e.type !== 'radio' && chiffres(e.value) !== a && document.activeElement !== e) e.value = e.type === 'text' ? fmt(a) : a; });
@@ -276,7 +283,7 @@ import { P, svg } from './icones.js';
       if (t) { let cap = a, rows = ''; for (let k = 1; k <= m; k++) { const it = cap * rate, pr = mens - it; cap = Math.max(0, cap - pr); rows += `<tr class="border-t border-black/5"><td class="py-2 pr-3">${k}</td><td class="py-2 pr-3 text-right">${fmt(mens)}</td><td class="py-2 pr-3 text-right">${fmt(pr)}</td><td class="py-2 pr-3 text-right">${fmt(it)}</td><td class="py-2 text-right">${fmt(cap)}</td></tr>`; } t.innerHTML = rows; }
       // Activité choisie dans le simulateur : reprise par le formulaire « Être rappelé »
       const act = $('[data-activite]', box); if (act) $$('[data-callback-activite]', box).forEach(x => { x.dataset.callback = act.value; });
-      box._simulation = { type: 'credit', montant: a, duree: m, mensualite: mens, activite: act ? act.value : '' }; majRappel(box);
+      box._simulation = { type: 'credit', montant: a, duree: m, mensualite: mens, activite: act ? act.value : (pme ? 'entreprise' : '') }; majRappel(box);
       const link = $$('[data-sim-link]', box); link.forEach(l => { const u = new URL(l.getAttribute('href'), location.href); u.searchParams.set('montant', a); u.searchParams.set('duree', m); l.href = u.pathname + u.search + u.hash; });
     };
     // Deux listes « Activité » (ordinateur, téléphone) : la valeur choisie dans l'une passe à l'autre
