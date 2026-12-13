@@ -10,6 +10,8 @@
  *   l'éditeur) ; dans l'éditeur l'élément reste visible en transparence sur l'appareil où il est masqué.
  */
 
+import { largeurAffichee, versionAffichee } from './largeurs';
+
 /** Secteurs du gestionnaire de styles par onglet. */
 export const SECTEURS = {
     style: ['alignement', 'couleurs', 'typographie', 'arriere-plan', 'bordures', 'effets'],
@@ -66,18 +68,23 @@ export function brancherPanneauReglages(editeur) {
         if (zone) zone.dataset.groupe = nom;
     }
 
+    // Appareil dont on règle la version : à une largeur choisie (largeurs.js), celui qui contient cette largeur
     function appareilCourant() {
-        return editeur.getDevice() || 'ordinateur';
+        return versionAffichee(editeur);
     }
 
     function majAppareil() {
         const id = appareilCourant();
-        document.querySelectorAll('[data-appareil]').forEach((b) => b.classList.toggle('on', b.dataset.appareil === id));
+        const affiche = editeur.getDevice() || 'ordinateur';
+        const largeur = largeurAffichee(editeur);
+        // Barre du haut : appareil affiché ; sélecteur des onglets Style et Avancé : version réglée
+        document.querySelectorAll('[data-appareil]').forEach((b) => b.classList.toggle('on', b.dataset.appareil === (b.closest('.ed-appareil-choix') ? id : affiche)));
         document.querySelectorAll('.ed-appareil-aide').forEach((p) => {
             const a = APPAREILS[id] || APPAREILS.ordinateur;
-            p.textContent = id === 'ordinateur'
+            const prefixe = largeur ? `Aperçu à ${largeur} px. ` : '';
+            p.textContent = prefixe + (id === 'ordinateur'
                 ? 'Réglages de base, valables sur tous les écrans sauf si vous les changez pour la tablette ou le téléphone.'
-                : `Vous réglez la version ${a.nom} (${a.limite}) : les autres appareils gardent leurs réglages.`;
+                : `Vous réglez la version ${a.nom} (${a.limite}) : les autres appareils gardent leurs réglages.`);
             p.classList.toggle('ed-appareil-autre', id !== 'ordinateur');
         });
         const zone = styles();

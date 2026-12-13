@@ -16,6 +16,7 @@ import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
 import { brancherPanneauReglages, STYLES_VISIBILITE } from './panneau-reglages';
 import { brancherGestes } from './gestes';
+import { brancherLargeurs } from './largeurs';
 import { brancherConfort } from './confort';
 import { brancherBibliotheque, brancherReglagesLiens, TRAITS_LIEN, TRAIT_CHANGER_IMAGE } from './bibliotheque';
 
@@ -172,7 +173,7 @@ export function demarrer(config) {
         selectorManager: { componentFirst: true },
         plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
-            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, (ed) => brancherGestes(ed, config, informer),
+            (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, brancherLargeurs, (ed) => brancherGestes(ed, config, informer),
             (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config)),
             (ed) => brancherConfort(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config))],
         assetManager: {

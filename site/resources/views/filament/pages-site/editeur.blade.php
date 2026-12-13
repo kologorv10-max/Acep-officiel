@@ -23,6 +23,16 @@
         .ed-seg { display: inline-flex; border: 1px solid #dadada; border-radius: 9px; overflow: hidden; margin-left: .4rem; }
         .ed-seg a, .ed-seg button { padding: .35rem .7rem; font: 500 12.5px Poppins, sans-serif; color: #4b5b57; background: #fff; border: 0; cursor: pointer; text-decoration: none; }
         .ed-seg .on, .ed-seg [aria-selected="true"] { background: #02564a; color: #fff; }
+        /* Largeur choisie de l'aperçu (largeurs.js) */
+        .ed-largeur { position: fixed; z-index: 60; width: 290px; padding: .8rem .9rem; background: #fff; border: 1px solid #dadada; border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .16); font: 13px Poppins, sans-serif; color: #1f2d2a; }
+        .ed-largeur label { display: block; font-weight: 600; margin-bottom: .4rem; }
+        .ed-largeur-ligne { display: flex; align-items: center; gap: .4rem; }
+        .ed-largeur-ligne input { width: 6.5rem; padding: .35rem .5rem; border: 1px solid #c9d2cf; border-radius: 8px; font: inherit; }
+        .ed-largeur-ligne input:focus-visible { outline: 2px solid #4fc9c0; outline-offset: 1px; }
+        .ed-largeur-raccourcis { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .55rem; }
+        .ed-largeur-raccourcis button { padding: .2rem .5rem; border: 1px solid #c9d2cf; border-radius: 999px; background: #f6faf9; font: 500 12px Poppins, sans-serif; color: #02564a; cursor: pointer; }
+        .ed-largeur-raccourcis button:hover, .ed-largeur-raccourcis button:focus-visible { background: #02564a; color: #fff; outline: none; }
+        .ed-largeur .ed-aide { margin: .55rem 0 0; }
         .ed-droite { margin-left: auto; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
         .ed-etat { color: #4b5b57; font-size: 12px; margin-right: .3rem; }
         .ed-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .42rem .8rem; border-radius: 9px; font: 600 12.5px Poppins, sans-serif; cursor: pointer; border: 1px solid #dadada; background: #fff; color: #1e2b28; text-decoration: none; }
