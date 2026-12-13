@@ -150,7 +150,7 @@ L'apparence de l'élément :
 
 - **Normal / Au survol** en tête de l'onglet : réglez l'aspect au passage de la souris, par exemple un bouton qui change de couleur ;
 - **couleurs** : pastilles des couleurs du site, couleur libre, ou « Par défaut ». Un message signale un texte **difficile à lire** sur son fond ;
-- **typographie** : taille, graisse, interligne, espacement des lettres, souligné ou barré. La police reste Poppins, celle de la charte ;
+- **typographie** : taille, graisse, interligne, espacement des lettres, souligné ou barré. La police reste Poppins, celle de la charte. Pour agrandir ou réduire **tous** les titres ou tout le texte du site d’un coup, passez plutôt par **Réglages › Paramètres du site › Tailles des textes** (en pourcentage des tailles de la charte, appliqué aussi dans l’éditeur) ;
 - **arrière-plan** : aucun, image (avec voile de couleur) ou dégradé ;
 - **bordures, coins arrondis et ombre** ;
 - **effets** : opacité et filtres (noir et blanc, sépia, plus lumineux, plus sombre, contrasté, couleurs vives, flou léger).

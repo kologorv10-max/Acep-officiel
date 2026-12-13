@@ -149,6 +149,7 @@ class EditeurPage extends Page
             'editeurSection' => \App\Filament\Resources\SectionsModeles\SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
             // Couleurs du site : celles des Réglages dans le cadre, palette des réglages Couleur du texte / du fond
             'couleursSite' => \App\Support\CouleursSite::css(),
+            'typographieSite' => \App\Support\TypographieSite::css(null, 'body'),
             'palette' => \App\Support\CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,

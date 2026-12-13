@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Settings\ParametresSite;
 use App\Support\CouleursSite;
 use App\Support\TextesSite;
+use App\Support\TypographieSite;
 use Database\Seeders\ContenusSeeder;
 use Database\Seeders\MenuSeeder;
 use Database\Seeders\ProduitSeeder;
@@ -259,5 +260,60 @@ class ApparenceTest extends TestCase
         $parametres = app(ParametresSite::class)->refresh();
         $this->assertNull($parametres->couleur_principale);   // égale à la charte : vide
         $this->assertSame('#F2B705', $parametres->couleur_secondaire);
+    }
+
+    // ——— Tailles des textes ———
+
+    public function test_tailles_de_la_charte_rien_n_est_ajoute(): void
+    {
+        $this->assertSame('', TypographieSite::css());
+        $this->assertStringNotContainsString('zoom:', $this->page());
+    }
+
+    public function test_tailles_modifiees_appliquees_au_contenu_des_pages_et_a_l_editeur(): void
+    {
+        $parametres = app(ParametresSite::class);
+        $parametres->taille_h1 = 120;
+        $parametres->taille_titres = 90;
+        $parametres->taille_texte = 110;
+        $parametres->save();
+
+        $html = $this->page();
+        $this->assertStringContainsString('main :is(h1){zoom:1.2}', $html);
+        $this->assertStringContainsString('main :is(h3, h4, h5, h6){zoom:0.9}', $html);
+        // Texte : seulement les blocs « feuilles » (jamais deux zooms cumulés)
+        $this->assertStringContainsString('main :is('.TypographieSite::TEXTE.'):not(:has('.TypographieSite::TEXTE.', h1, h2, h3, h4, h5, h6)){zoom:1.1}', $html);
+        // Téléphone : agrandissement limité à 110 % ; H2 non réglé : rien
+        $this->assertStringContainsString('@media (max-width:600px){main :is(h1){zoom:1.1}}', $html);
+        $this->assertStringNotContainsString(':is(h2)', $html);
+        // En-tête et pied de page hors du réglage
+        $this->assertStringNotContainsString('header :is', $html);
+        // Éditeur : même réglage sur tout le cadre
+        $this->assertStringStartsWith('body :is(h1){zoom:1.2}', TypographieSite::css(null, 'body'));
+    }
+
+    public function test_ecran_tailles_des_textes_100_pour_cent_enregistre_vide_et_valeurs_hors_liste_refusees(): void
+    {
+        $this->actingAs($this->avecRole('general'));
+
+        Livewire::test(ParametresDuSite::class)
+            ->assertFormSet(['taille_h1' => 100, 'taille_texte' => 100])
+            ->fillForm(['taille_h1' => 100, 'taille_h2' => 90, 'taille_titres' => 115, 'taille_texte' => 105])
+            ->assertSee('Titre d’une carte')
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $parametres = app(ParametresSite::class)->refresh();
+        $this->assertNull($parametres->taille_h1);
+        $this->assertSame(90, $parametres->taille_h2);
+        $this->assertSame(115, $parametres->taille_titres);
+        $this->assertSame(105, $parametres->taille_texte);
+
+        // Texte sous 90 % : refusé (lisibilité) ; titre à 300 % : refusé
+        Livewire::test(ParametresDuSite::class)
+            ->fillForm(['taille_texte' => 80, 'taille_h1' => 300])
+            ->call('save')
+            ->assertHasFormErrors(['taille_texte', 'taille_h1']);
+        $this->assertSame(105, app(ParametresSite::class)->refresh()->taille_texte);
+        $this->assertNull(TypographieSite::aEnregistrer('taille_texte', '110;}body{display:none'));
     }
 }

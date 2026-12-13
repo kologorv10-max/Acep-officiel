@@ -91,6 +91,7 @@ class EditeurSection extends Page
             'enregistrementModele' => null,
             'editeurSection' => SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
             'couleursSite' => \App\Support\CouleursSite::css(),
+            'typographieSite' => \App\Support\TypographieSite::css(null, 'body'),
             'palette' => \App\Support\CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,

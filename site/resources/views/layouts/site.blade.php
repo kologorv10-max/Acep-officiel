@@ -31,6 +31,10 @@
   @if (filled($couleursSite = \App\Support\CouleursSite::css($parametres)))
   <style>{!! $couleursSite !!}</style>
   @endif
+  {{-- Tailles des textes choisies dans Réglages › Paramètres du site (rien avec la charte ACEP) --}}
+  @if (filled($typographieSite = \App\Support\TypographieSite::css($parametres)))
+  <style>{!! $typographieSite !!}</style>
+  @endif
   @if (\App\Support\Formulaires::turnstileActif())
   {{-- Anti-robot des formulaires (Cloudflare Turnstile invisible) : widget rendu par le script du site à l'envoi --}}
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>

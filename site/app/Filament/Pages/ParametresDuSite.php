@@ -4,9 +4,11 @@ namespace App\Filament\Pages;
 
 use App\Settings\ParametresSite;
 use App\Support\CouleursSite;
+use App\Support\TypographieSite;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
@@ -20,7 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * Réglages › Paramètres du site : coordonnées, horaires, réseaux, application, chiffres clés, taux d'exemple.
+ * Réglages › Paramètres du site : coordonnées, horaires, réseaux, application, chiffres clés, couleurs, tailles des textes.
  * Réservé aux rôles super_admin, general et technique ; chaque enregistrement est inscrit au journal (domaine « parametres »).
  */
 class ParametresDuSite extends SettingsPage
@@ -130,6 +132,26 @@ class ParametresDuSite extends SettingsPage
                                 ]]),
                         ]),
                 ]),
+                Tab::make('Tailles des textes')->schema([
+                    Section::make()->columns(2)
+                        ->description('Agrandir ou réduire les titres et le texte de toutes les pages, en proportion des tailles de la charte : chaque titre garde sa place dans la hiérarchie (un titre de carte reste plus petit qu’un titre de section). S’applique au contenu des pages, des fiches et des actualités, et dans l’éditeur ; l’en-tête et le pied de page ne changent pas. Sur téléphone, un agrandissement est limité à '.TypographieSite::MAX_TELEPHONE.' %.')
+                        ->headerActions([
+                            Action::make('tailles_charte')->label('Rétablir les tailles d’ACEP')->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+                                ->action(function (Set $set) {
+                                    foreach (array_keys(TypographieSite::NIVEAUX) as $reglage) {
+                                        $set($reglage, 100);
+                                    }
+                                }),
+                        ])
+                        ->schema([
+                            ...collect(TypographieSite::NIVEAUX)->map(fn (array $niveau, string $reglage) => Select::make($reglage)->label($niveau[1])
+                                ->options(TypographieSite::options($reglage))->required()->selectablePlaceholder(false)->native()->live()
+                                ->helperText($niveau[2]))->values()->all(),
+                            View::make('filament.parametres.apercu-typographie')->columnSpanFull()
+                                ->viewData(fn (Get $get) => ['tailles' => collect(array_keys(TypographieSite::NIVEAUX))
+                                    ->mapWithKeys(fn (string $r) => [$r => TypographieSite::aEnregistrer($r, $get($r)) ?? 100])->all()]),
+                        ]),
+                ]),
             ]),
         ]);
     }
@@ -139,6 +161,10 @@ class ParametresDuSite extends SettingsPage
         // Couleurs vides = charte : affichées telles quelles dans les sélecteurs
         $data['couleur_principale'] = ($data['couleur_principale'] ?? null) ?: CouleursSite::PRINCIPALE;
         $data['couleur_secondaire'] = ($data['couleur_secondaire'] ?? null) ?: CouleursSite::SECONDAIRE;
+        // Tailles vides = 100 % (charte)
+        foreach (array_keys(TypographieSite::NIVEAUX) as $reglage) {
+            $data[$reglage] = TypographieSite::aEnregistrer($reglage, $data[$reglage] ?? null) ?? 100;
+        }
 
         return $data;
     }
@@ -149,6 +175,10 @@ class ParametresDuSite extends SettingsPage
         // Couleurs égales à la charte : enregistrées vides (le site garde alors exactement la charte)
         $data['couleur_principale'] = CouleursSite::aEnregistrer($data['couleur_principale'] ?? null, CouleursSite::PRINCIPALE);
         $data['couleur_secondaire'] = CouleursSite::aEnregistrer($data['couleur_secondaire'] ?? null, CouleursSite::SECONDAIRE);
+        // Tailles à 100 % : enregistrées vides (le site garde exactement la charte)
+        foreach (array_keys(TypographieSite::NIVEAUX) as $reglage) {
+            $data[$reglage] = TypographieSite::aEnregistrer($reglage, $data[$reglage] ?? null);
+        }
 
         return $data;
     }

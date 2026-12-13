@@ -233,7 +233,7 @@ export function demarrer(config) {
         // Styles propres à l'éditeur (jamais enregistrés) : blocs de données encadrés, accordéons ouverts à la sélection
         const styles = editeur.Canvas.getDocument().createElement('style');
         // Couleurs du site choisies dans les Réglages (App\Support\CouleursSite::css) : l'éditeur montre le site tel qu'il est
-        styles.textContent = STYLES_EDITEUR + STYLES_VISIBILITE + STYLES_ZONES_VIDES + (config.stylesCadre || '') + (config.couleursSite || '');
+        styles.textContent = STYLES_EDITEUR + STYLES_VISIBILITE + STYLES_ZONES_VIDES + (config.stylesCadre || '') + (config.couleursSite || '') + (config.typographieSite || '');
         editeur.Canvas.getDocument().head.appendChild(styles);
         editeur.UndoManager.clear();
         editeur.clearDirtyCount();

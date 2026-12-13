@@ -51,6 +51,15 @@ class ParametresSite extends Settings
     public ?string $couleur_principale;
     public ?string $couleur_secondaire;
 
+    /** Tailles des textes en % de la charte, vide = 100 % (App\Support\TypographieSite). */
+    public ?int $taille_h1;
+
+    public ?int $taille_h2;
+
+    public ?int $taille_titres;
+
+    public ?int $taille_texte;
+
     public static function group(): string
     {
         return 'site';
