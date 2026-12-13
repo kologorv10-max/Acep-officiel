@@ -128,6 +128,13 @@
         .ed-structures button { display: grid; gap: .3rem; justify-items: center; width: 100%; padding: .8rem .4rem; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff; font: 500 12.5px Poppins, sans-serif; color: #1e2b28; cursor: pointer; }
         .ed-structures button:hover, .ed-structures button:focus-visible { border-color: #02564a; background: #e3f5f3; outline: none; }
         .ed-plus { position: absolute; z-index: 20; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: #02564a; color: #fff; font: 600 19px/1 Poppins, sans-serif; box-shadow: 0 2px 8px rgba(2, 42, 36, .3); cursor: pointer; }
+        /* Poignées entre deux colonnes (redimension.js) */
+        .ed-poignees-colonnes { position: absolute; inset: 0; pointer-events: none; z-index: 19; }
+        .ed-poignee-colonne { position: absolute; width: 14px; margin-left: -7px; padding: 0; border: 0; background: transparent; cursor: col-resize; pointer-events: auto; }
+        .ed-poignee-colonne::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: #4fc9c0; box-shadow: 0 0 0 1px #fff; }
+        .ed-poignee-colonne::after { content: ""; position: absolute; left: 1px; top: 50%; width: 12px; height: 28px; margin-top: -14px; border-radius: 6px; background: #02564a; box-shadow: 0 0 0 2px #fff; }
+        .ed-poignee-colonne:hover::before, .ed-poignee-colonne:focus-visible::before { background: #02564a; }
+        body.ed-glisse-colonnes, body.ed-glisse-colonnes * { cursor: col-resize !important; user-select: none; }
         .ed-plus:hover, .ed-plus:focus-visible { background: #01403a; outline: 2px solid #4fc9c0; }
         .ed-plus[hidden] { display: none; }
         .ed-recherche-medias { width: 100%; margin: 0 0 .7rem; padding: .45rem .6rem; border: 1px solid #d0d5dd; border-radius: 8px; font: 13px Poppins, sans-serif; color: #1e2b28; background: #fff; }

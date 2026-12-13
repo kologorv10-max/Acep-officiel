@@ -169,6 +169,13 @@ En tête des onglets Style et Avancé, choisissez l'appareil (ordinateur, tablet
 
 Pour tout remettre comme avant : clic droit sur l'élément, **Réinitialiser le style**.
 
+### Redimensionner à la souris
+
+- **Image** : choisissez-la, puis tirez la poignée à sa gauche ou à sa droite. La largeur est enregistrée en pourcentage de la place disponible (de 10 à 100 %) ; la hauteur suit. Le réglage vaut pour l’appareil affiché : réduire une image en « Ordinateur » la réduit aussi sur tablette et téléphone, sauf si vous la réglez ensuite en « Téléphone ». Les photos d’une galerie ou d’un carrousel n’ont pas de poignée (leur grille les range).
+- **Colonnes** : choisissez les colonnes (ou un élément à l’intérieur). Une poignée apparaît entre deux colonnes : tirez-la pour donner plus de place à l’une (par pas de 5 %, 10 % au moins par colonne). La répartition vaut pour les écrans où les colonnes sont côte à côte ; sur téléphone, elles restent l’une sous l’autre (pas de poignée).
+
+Ctrl+Z annule le geste en une fois.
+
 ---
 
 ## 7. La structure de la page (onglet ≡ Calques)

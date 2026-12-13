@@ -135,7 +135,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Menu clic droit | événements + Modal | ✅ | `gestes.js` | **Fait** : copier, coller après, dupliquer, copier / coller / réinitialiser le style, enregistrer comme section modèle, verrouiller, voir dans Calques, supprimer (aussi sur une ligne de Calques) | P2 (fait) |
 | Édition directe du texte | RichTextEditor | ✅ | `index.js` | Gras, italique et lien : ✅. Listes : non retenu (voir Texte riche) ; couleur et alignement restent dans le panneau | P2 (écarté) |
 | Repères pendant le glisser-déposer | natif | ✅ | — | — | — |
-| Redimensionnement à la souris | `resizable` | ❌ | — | Seulement les images et la largeur des colonnes, si le résultat reste propre | P3 |
+| Redimensionnement à la souris | `resizable` + poignées | ✅ | `redimension.js` | **Fait (13/12/2026)** : images (poignées gauche et droite, largeur en % entière de 10 à 100, version de l’appareil affiché ; pas dans les galeries, carrousels, blocs de données) ; colonnes (poignée entre deux colonnes côte à côte, pas de 5 %, règle `@media (min-width: seuil)` lu dans les classes sm/md/lg, col-span retiré) ; une étape d’annulation par geste | P3 (fait) |
 | Copier-coller entre pages | presse-papiers interne | ✅ | `confort.js` | **Fait** : Ctrl+C garde l’élément (et son style) dans le navigateur ; Ctrl+V ou « Coller après » le pose dans une autre page | P3 (fait) |
 
 ## 5. Bibliothèque de modèles
