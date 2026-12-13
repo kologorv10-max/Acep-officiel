@@ -40,6 +40,11 @@
 @include('partials.fiche.pieces')
 @endif
 
+<!-- Conditions tarifaires de la fiche (écran Conditions tarifaires ; rien si la fiche n'en a aucune) -->
+@if (\App\Models\ConditionTarifaire::tableaux(array_keys(\App\Models\ConditionTarifaire::TABLEAUX), $p['slug']))
+@bloc('conditions-tarifaires', ['produit' => $p['slug'], 'fond' => $p['pieces'] ? 'vert' : 'blanc'])
+@endif
+
 @if ($p['simulateur'])
 <!-- Simulateur (réglé dans l'onglet « Simulateur et rappel » de la fiche) -->
 @bloc('simulateur-fiche', ['produit' => $p['slug']])

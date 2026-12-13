@@ -47,6 +47,9 @@ class ParametresSite extends Settings
     public int $entreprises_financees;
     public int $annees_groupe;
 
+    /** Date d'entrée en vigueur des conditions tarifaires (AAAA-MM-JJ ; écran Conditions tarifaires). */
+    public ?string $tarifs_en_vigueur;
+
     // Couleurs du site (App\Support\CouleursSite) : vides = charte ACEP
     public ?string $couleur_principale;
     public ?string $couleur_secondaire;

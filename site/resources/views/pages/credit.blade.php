@@ -110,9 +110,12 @@
   </div>
 </section>
 
-<!-- 3. Simulateur -->
+<!-- 3. Nos conditions de crédit (écran Conditions tarifaires) -->
+@bloc('conditions-tarifaires', ['rubrique' => 'credit', 'titre' => '3'])
+
+<!-- 4. Simulateur -->
 @bloc('simulateur-rapide')
 
-<!-- 4. Un conseiller vous rappelle -->
+<!-- 5. Un conseiller vous rappelle -->
 @include('partials.bandeau-conseiller', ['activite' => 'commerce', 'suitActivite' => true])
 @endsection

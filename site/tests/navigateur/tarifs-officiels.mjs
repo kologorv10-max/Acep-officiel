@@ -81,7 +81,7 @@ const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (
   ok(lienPied, 'Pied de page : lien « Conditions tarifaires »');
   await aller('/conditions-tarifaires');
   const ct = await p.evaluate(() => document.body.innerText);
-  const attendus = ['1. Gestion du compte', '7. Autres services', '4 237 F CFA', '1 271 F CFA', '1,7867 %', '1,483 %', '0,25 %', 'Crédit Flash', '9 % l’an', '100 000 F CFA', 'M’Beog Neere', 'Sounoogo', '50 000 000 F CFA', '2,75 %', '25 000 F CFA', 'Orange Money (TTC)'];
+  const attendus = ['1. Gestion du compte', '7. Autres services', '4 237 F CFA', '1 271 F CFA', '1,7867 %', '1,483 %', '0,25 %', 'Crédit Flash', '9 % l’an', '100 000 F CFA', 'M’Beog Neere', 'Sounoogo', '50 000 000 F CFA', '2,75 %', '25 000 F CFA', 'Dépôt via Orange Money', 'Tarif (TTC)'];
   const manquants = attendus.filter((x) => !ct.includes(x));
   ok(manquants.length === 0, 'Conditions tarifaires : contenu du PDF' + (manquants.length ? ' — manque ' + manquants.join(', ') : ''));
   ok(await p.evaluate(() => document.querySelectorAll('main table').length === 8 && [...document.querySelectorAll('nav[aria-label] a[href^="#"]')].every((a) => document.getElementById(a.hash.slice(1)))), 'Conditions tarifaires : 8 tableaux, rubriques en ancres');

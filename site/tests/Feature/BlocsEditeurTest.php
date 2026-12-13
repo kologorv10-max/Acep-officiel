@@ -29,7 +29,7 @@ class BlocsEditeurTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class]);
+        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class, \Database\Seeders\ConditionTarifaireSeeder::class]);
     }
 
     private function avecRole(string $role): User

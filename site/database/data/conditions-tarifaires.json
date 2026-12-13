@@ -1,0 +1,56 @@
+{
+    "_note": "Conditions débitrices et créditrices d'ACEP-Burkina SA signées le 06/01/2025 (PDF du dossier partagé, confirmé par ACEP le 13/12/2026 ; aussi dans Documents). Une ligne par condition : tableau, cle (identifiant de départ, jamais affiché), libelle, details (colonnes du milieu), valeur (dernière colonne), produits (fiches où la ligne s'affiche). Taux et frais du crédit TPE / PME : jetons de la grille du simulateur (un seul endroit à modifier). « SMA Banking » du PDF écrit « SMS Banking » ; « 0,75 du montant » compris 0,75 %.",
+    "conditions": [
+        {"tableau": "compte", "cle": "ouverture", "libelle": "Frais d’ouverture de compte", "valeur": "3 000 F CFA", "produits": []},
+        {"tableau": "compte", "cle": "tenue-tpe", "libelle": "Frais de tenue de compte mensuels + SMS Banking — TPE", "valeur": "1 000 F CFA", "produits": ["sms-banking"]},
+        {"tableau": "compte", "cle": "tenue-pme", "libelle": "Frais de tenue de compte mensuels + SMS Banking — PME", "valeur": "3 000 F CFA", "produits": ["sms-banking"]},
+        {"tableau": "compte", "cle": "livret", "libelle": "Coût du livret", "valeur": "500 F CFA", "produits": []},
+        {"tableau": "compte", "cle": "depot-initial", "libelle": "Dépôt initial à l’ouverture (TPE et PME)", "valeur": "3 000 F CFA", "produits": []},
+        {"tableau": "compte", "cle": "releve", "libelle": "Relevé de compte (à la demande)", "valeur": "4 237 F CFA", "produits": ["attestations"]},
+        {"tableau": "compte", "cle": "rib", "libelle": "Relevé d’identité bancaire (RIB)", "valeur": "2 119 F CFA", "produits": ["attestations"]},
+        {"tableau": "compte", "cle": "ordre-25", "libelle": "Ordre de paiement (procuration) — 25 feuillets", "valeur": "1 271 F CFA", "produits": []},
+        {"tableau": "compte", "cle": "ordre-50", "libelle": "Ordre de paiement (procuration) — 50 feuillets", "valeur": "2 119 F CFA", "produits": []},
+
+        {"tableau": "credit", "cle": "taux-tpe", "libelle": "Taux d’intérêt mensuel — Crédit TPE (dégressif)", "valeur": "{taux_credit_tpe}", "produits": ["credit-tpe"]},
+        {"tableau": "credit", "cle": "taux-tpe-plus", "libelle": "Taux d’intérêt mensuel — Crédit TPE Plus (dégressif)", "valeur": "{taux_credit_tpe}", "produits": ["credit-tpe-plus"]},
+        {"tableau": "credit", "cle": "frais-3", "libelle": "Frais de gestion — TPE et TPE Plus, crédit sur 3 mois", "valeur": "{frais_credit_3}", "produits": ["credit-tpe", "credit-tpe-plus"]},
+        {"tableau": "credit", "cle": "frais-6", "libelle": "Frais de gestion — TPE et TPE Plus, crédit sur 6 mois", "valeur": "{frais_credit_6}", "produits": ["credit-tpe", "credit-tpe-plus"]},
+        {"tableau": "credit", "cle": "frais-12", "libelle": "Frais de gestion — TPE et TPE Plus, crédit sur 12 mois", "valeur": "{frais_credit_12}", "produits": ["credit-tpe", "credit-tpe-plus"]},
+        {"tableau": "credit", "cle": "frais-18", "libelle": "Frais de gestion — TPE et TPE Plus, crédit sur 18 mois", "valeur": "{frais_credit_18}", "produits": ["credit-tpe", "credit-tpe-plus"]},
+        {"tableau": "credit", "cle": "taux-pme", "libelle": "Taux d’intérêt mensuel — Crédit PME (dégressif)", "valeur": "{taux_credit_pme}", "produits": ["credit-pme"]},
+        {"tableau": "credit", "cle": "frais-pme", "libelle": "Frais de gestion — Crédit PME", "valeur": "{frais_credit_pme}", "produits": ["credit-pme"]},
+        {"tableau": "credit", "cle": "flash", "libelle": "Commission — Crédit Flash", "valeur": "6 %", "produits": []},
+        {"tableau": "credit", "cle": "taux-ra", "libelle": "Taux d’intérêt mensuel — renouvellement automatique (RA)", "valeur": "1,06 %", "produits": []},
+        {"tableau": "credit", "cle": "frais-ra", "libelle": "Frais de gestion — renouvellement automatique (RA)", "valeur": "1 %", "produits": []},
+        {"tableau": "credit", "cle": "taux-logement", "libelle": "Taux d’intérêt — crédit logement", "valeur": "9 % l’an", "produits": ["epargne-logement"]},
+        {"tableau": "credit", "cle": "frais-logement", "libelle": "Frais de gestion — crédit logement", "valeur": "1 %", "produits": ["epargne-logement"]},
+
+        {"tableau": "epargne_terme", "cle": "dat-duree", "libelle": "Durée minimum", "valeur": "3 mois", "produits": ["depot-a-terme"]},
+        {"tableau": "epargne_terme", "cle": "dat-montant", "libelle": "Montant minimum", "valeur": "100 000 F CFA", "produits": ["depot-a-terme"]},
+        {"tableau": "epargne_terme", "cle": "dat-taux", "libelle": "Taux d’intérêt", "valeur": "Entre 4 % et 8 %, négociable en fonction du montant et de la durée", "produits": ["depot-a-terme"]},
+
+        {"tableau": "epargne_specifique", "cle": "mbeog-neere", "libelle": "M’Beog Neere", "details": ["5 000 F CFA", "—", "9 mois minimum"], "valeur": "4 %", "produits": ["epargne-education"]},
+        {"tableau": "epargne_specifique", "cle": "djigui", "libelle": "Djigui", "details": ["10 000 F CFA", "—", "6 mois minimum"], "valeur": "3,5 %", "produits": ["epargne-projet"]},
+        {"tableau": "epargne_specifique", "cle": "mroogo", "libelle": "M’Roogo", "details": ["25 000 F CFA", "10 000 F CFA", "3 ans minimum"], "valeur": "4 %", "produits": ["epargne-logement"]},
+        {"tableau": "epargne_specifique", "cle": "pelerinage", "libelle": "Pèlerinage", "details": ["25 000 F CFA", "10 000 F CFA", "6 à 24 mois"], "valeur": "3,5 %", "produits": ["epargne-pelerinage"]},
+        {"tableau": "epargne_specifique", "cle": "sounoogo", "libelle": "Sounoogo", "details": ["5 000 F CFA", "—", "6 à 12 mois"], "valeur": "3,5 %", "produits": ["epargne-sounoogo"]},
+
+        {"tableau": "cautions", "cle": "soumission", "libelle": "Caution de soumission", "details": ["Frais fixes de 10 000 F CFA, plus 10 000 F CFA par lot pour un montant jusqu’à 1 000 000 F CFA, ou 15 000 F CFA par lot de 1 000 001 à 10 000 000 F CFA"], "valeur": "10 000 000 F CFA", "produits": ["cautions"]},
+        {"tableau": "cautions", "cle": "bonne-execution", "libelle": "Caution de bonne exécution", "details": ["Frais fixes de 10 000 F CFA + frais proportionnels selon le barème"], "valeur": "10 000 000 F CFA", "produits": ["cautions"]},
+        {"tableau": "cautions", "cle": "avance-demarrage", "libelle": "Caution d’avance de démarrage", "details": ["Frais fixes de 10 000 F CFA + frais proportionnels selon le barème + dépôt de 2 % du capital"], "valeur": "50 000 000 F CFA", "produits": ["cautions"]},
+        {"tableau": "cautions", "cle": "retenue-garantie", "libelle": "Caution de retenue de garantie", "details": ["Frais fixes de 10 000 F CFA + frais proportionnels selon le barème"], "valeur": "10 000 000 F CFA", "produits": ["cautions"]},
+
+        {"tableau": "bareme", "cle": "bareme-500k", "libelle": "Moins de 500 000 F CFA", "valeur": "3 %", "produits": ["cautions"]},
+        {"tableau": "bareme", "cle": "bareme-1m", "libelle": "De 500 000 à 1 000 000 F CFA", "valeur": "2,75 %", "produits": ["cautions"]},
+        {"tableau": "bareme", "cle": "bareme-2m", "libelle": "Plus de 1 000 000 et jusqu’à 2 000 000 F CFA", "valeur": "2,25 %", "produits": ["cautions"]},
+        {"tableau": "bareme", "cle": "bareme-5m", "libelle": "Plus de 2 000 000 et jusqu’à 5 000 000 F CFA", "valeur": "1,75 %", "produits": ["cautions"]},
+        {"tableau": "bareme", "cle": "bareme-plus", "libelle": "Plus de 5 000 000 F CFA", "valeur": "1,5 %", "produits": ["cautions"]},
+
+        {"tableau": "attestations", "cle": "capacite", "libelle": "Attestation de capacité financière", "valeur": "25 000 F CFA", "produits": ["attestations"]},
+        {"tableau": "attestations", "cle": "garantie", "libelle": "Garantie financière", "valeur": "0,75 % du montant de la garantie (plafond de 50 000 000 F CFA)", "produits": ["attestations"]},
+        {"tableau": "attestations", "cle": "depot-capital", "libelle": "Attestation de dépôt de capital", "valeur": "Forfait de 5 000 F CFA + dépôt (non rémunéré) du capital en numéraire", "produits": ["attestations"]},
+
+        {"tableau": "mobile", "cle": "moov", "libelle": "Dépôt via Moov Money", "valeur": "1 % du montant du dépôt ; 200 F CFA si le dépôt est inférieur ou égal à 20 000 F CFA", "produits": ["mobile-money"]},
+        {"tableau": "mobile", "cle": "orange", "libelle": "Dépôt via Orange Money", "valeur": "1 % du montant du dépôt, à partir de 20 001 F CFA", "produits": ["mobile-money"]}
+    ]
+}

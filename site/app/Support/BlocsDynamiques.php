@@ -57,6 +57,19 @@ class BlocsDynamiques
                 'aide' => 'Documents publiés (PDF), avec leur taille ; téléchargements comptés.',
                 'options' => ['titres' => ['Titres des documents', ['h3' => 'Sous le titre de la section', 'h2' => 'Directement sous le bandeau']]],
             ],
+            // Conditions tarifaires (13/12/2026) : tableaux de l'écran Conditions tarifaires, saisis une fois, affichés dans chaque
+            // rubrique, sur les fiches concernées et en entier sur /conditions-tarifaires (partials/blocs/conditions-tarifaires)
+            'conditions-tarifaires' => [
+                'libelle' => 'Conditions tarifaires', 'titre' => '', 'ecran' => 'Contenus › Conditions tarifaires', 'section' => true,
+                'aide' => 'Tableaux des tarifs officiels (taux, frais, minimums) d’une rubrique ou d’une fiche, à jour partout quand on les modifie.',
+                'options' => [
+                    'presentation' => ['Présentation', ['section' => 'Une rubrique ou une fiche', 'complete' => 'Toutes les conditions, avec le sommaire']],
+                    'rubrique' => ['Rubrique', collect(\App\Models\ConditionTarifaire::RUBRIQUES)->map(fn ($r) => $r[0])->all()],
+                    'produit' => ['Seulement les conditions de la fiche', ['' => 'Toute la rubrique'] + self::produits()],
+                    'titre' => ['Titre', ['aucun' => 'Sur-titre « Tarifs » et titre', '1' => 'Numéroté 1', '2' => 'Numéroté 2', '3' => 'Numéroté 3', '4' => 'Numéroté 4', '5' => 'Numéroté 5', '6' => 'Numéroté 6', '7' => 'Numéroté 7', '8' => 'Numéroté 8', '9' => 'Numéroté 9']],
+                    'fond' => ['Fond', ['blanc' => 'Blanc', 'vert' => 'Vert d’eau']],
+                ],
+            ],
             // Vidéo YouTube ou Vimeo : élément (pas une section) posé où l'on veut ; option libre (adresse). Rien n'est
             // chargé depuis YouTube ou Vimeo avant le clic sur « Lire la vidéo » (partials/blocs/video, site.js).
             'video' => [

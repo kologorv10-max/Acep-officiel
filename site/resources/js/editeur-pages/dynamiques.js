@@ -10,7 +10,7 @@ const TYPE = 'acep-dynamique';
 // Vignette de chaque bloc (icône du site)
 const ICONES = {
     produits: 'wallet', agences: 'map-pin', actualites: 'file-text', faq: 'message-circle', documents: 'download',
-    chiffres: 'trending-up', coordonnees: 'phone', offres: 'briefcase',
+    chiffres: 'trending-up', coordonnees: 'phone', offres: 'briefcase', 'conditions-tarifaires': 'coins',
     'simulateur-rapide': 'calculator', 'simulateur-credit': 'calculator', 'simulateur-epargne': 'coins',
     'carte-agences': 'map', 'faq-complete': 'search', 'actualites-liste': 'file-search', demande: 'send',
     'formulaire-contact': 'mail', 'formulaire-signaler': 'alert-circle', 'formulaire-candidature': 'user', video: 'play', reseaux: 'facebook', partage: 'share-2', 'fil-ariane': 'chevron-right',

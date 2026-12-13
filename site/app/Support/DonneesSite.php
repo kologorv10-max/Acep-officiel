@@ -19,11 +19,19 @@ class DonneesSite
 
     private ?Collection $produits = null;
 
+    private ?array $tarifs = null;
+
     public function __construct(public readonly ParametresSite $parametres) {}
 
     public static function courantes(): self
     {
         return app(self::class);
+    }
+
+    /** Conditions tarifaires publiées, rangées par tableau. @return array<string, \Illuminate\Database\Eloquent\Collection> */
+    public function conditionsTarifaires(): array
+    {
+        return $this->tarifs ??= \App\Models\ConditionTarifaire::query()->publiees()->get()->groupBy('tableau')->all();
     }
 
     /** @return Collection<int, Agence> */

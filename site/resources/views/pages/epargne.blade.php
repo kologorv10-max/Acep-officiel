@@ -113,6 +113,9 @@
 <!-- 3. Simulateur -->
 @bloc('simulateur-epargne', ['titre' => 'numero'])
 
-<!-- 4. Un conseiller vous rappelle -->
+<!-- 4. Nos conditions d’épargne (écran Conditions tarifaires) -->
+@bloc('conditions-tarifaires', ['rubrique' => 'epargne', 'titre' => '4', 'fond' => 'vert'])
+
+<!-- 5. Un conseiller vous rappelle -->
 @include('partials.bandeau-conseiller')
 @endsection

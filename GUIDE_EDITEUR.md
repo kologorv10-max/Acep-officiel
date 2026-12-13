@@ -128,6 +128,17 @@ Certains blocs affichent des informations gérées ailleurs dans le back office 
 - **Un clic sur un texte** du bloc indique d'où il vient (fiche, texte du site, Réglages) et propose de l'ouvrir. Quand c'est possible, **un double-clic** permet de le corriger sur place : la correction vaut alors **pour tout le site**.
 - Les simulateurs, la carte et les formulaires sont **figés** dans l'éditeur. Ils fonctionnent normalement sur le site.
 
+### Le bloc « Conditions tarifaires »
+
+Il affiche les tableaux des tarifs officiels (taux, frais, minimums), saisis une seule fois dans **Contenus › Conditions tarifaires**. Ses réglages :
+
+- **Présentation** : « Une rubrique ou une fiche » (encadré), ou « Toutes les conditions, avec le sommaire » (page Conditions tarifaires) ;
+- **Rubrique** : crédit, épargne, frais du compte et des services, cautions, ou un seul tableau ;
+- **Seulement les conditions de la fiche** : choisissez une fiche pour n'afficher que ses lignes (celles où la fiche est cochée dans l'écran) ;
+- **Titre** (sur-titre « Tarifs » ou titre numéroté 1 à 9, comme les pages Crédit et Épargne) et **Fond** (blanc ou vert d'eau).
+
+Pour changer un tarif, modifiez-le dans l'écran Conditions tarifaires : la page Crédit, les fiches et la page complète se mettent à jour ensemble. Les taux et frais du crédit TPE et PME viennent de **Réglages › Grilles des simulateurs**.
+
 ---
 
 ## 6. Régler un élément (onglet ✎ Réglages)
