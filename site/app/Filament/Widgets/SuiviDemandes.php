@@ -23,7 +23,7 @@ class SuiviDemandes extends Widget
 
     /** Couleur de la barre de chaque étape. */
     private const COULEURS = [
-        'recue' => '#F59E0B', 'en_cours' => '#4FC9C0', 'reponse' => '#3E9C8F', 'finalisee' => '#02564A', 'sans_suite' => '#B8C4C0',
+        'recue' => '#F59E0B', 'en_cours' => '#64CAB8', 'reponse' => '#3F9182', 'finalisee' => '#1E5347', 'sans_suite' => '#C9D2CF',
     ];
 
     public static function canView(): bool

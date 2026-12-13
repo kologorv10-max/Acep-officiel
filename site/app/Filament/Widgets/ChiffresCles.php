@@ -49,7 +49,7 @@ class ChiffresCles extends Widget
             $retard = S::demandesEnRetard();
             $cartes[] = [
                 'libelle' => 'Demandes à traiter', 'valeur' => S::demandesATraiter(), 'unite' => null,
-                'icone' => 'heroicon-o-inbox-arrow-down', 'alerte' => $retard > 0,
+                'icone' => 'heroicon-o-inbox-arrow-down', 'picto' => 'appeler', 'alerte' => $retard > 0,
                 'detail' => $retard ? $retard.' en attente depuis plus de '.S::JOURS_RETARD.' jours' : 'Aucune en attente depuis plus de '.S::JOURS_RETARD.' jours',
                 'courbe' => self::courbe(S::demandesParJour(14)), 'tendance' => null,
                 'url' => DemandeResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutDemande::Recue->value]]]]),
@@ -57,7 +57,7 @@ class ChiffresCles extends Widget
             $mois = S::demandesDuMois();
             $cartes[] = [
                 'libelle' => 'Demandes ce mois-ci', 'valeur' => $mois['mois'], 'unite' => null,
-                'icone' => 'heroicon-o-chart-bar', 'alerte' => false,
+                'icone' => 'heroicon-o-chart-bar', 'picto' => 'echeancier', 'alerte' => false,
                 'detail' => 'dont '.$mois['credit'].' crédit'.($mois['credit'] > 1 ? 's' : '').' · '.$mois['compte'].' ouverture'.($mois['compte'] > 1 ? 's' : '').' de compte',
                 'courbe' => null, 'tendance' => self::tendance($mois['mois'], $mois['precedent']),
                 'url' => DemandeResource::getUrl('index'),
@@ -67,7 +67,7 @@ class ChiffresCles extends Widget
             $ouvertes = OffreEmploi::query()->ouvertes()->count();
             $cartes[] = [
                 'libelle' => 'Candidatures à étudier', 'valeur' => S::candidaturesAEtudier(), 'unite' => null,
-                'icone' => 'heroicon-o-identification', 'alerte' => false,
+                'icone' => 'heroicon-o-identification', 'picto' => 'contrat', 'alerte' => false,
                 'detail' => $ouvertes ? $ouvertes.' offre'.($ouvertes > 1 ? 's' : '').' d’emploi ouverte'.($ouvertes > 1 ? 's' : '') : 'Aucune offre d’emploi ouverte',
                 'courbe' => null, 'tendance' => null,
                 'url' => CandidatureResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutCandidature::Recue->value]]]]),
@@ -76,7 +76,7 @@ class ChiffresCles extends Widget
         if ($u->can('viewAny', PageSite::class)) {
             $cartes[] = [
                 'libelle' => 'Contenus en ligne', 'valeur' => PageSite::query()->publiees()->count(), 'unite' => 'pages',
-                'icone' => 'heroicon-o-globe-alt', 'alerte' => false,
+                'icone' => 'heroicon-o-globe-alt', 'picto' => 'boutique', 'alerte' => false,
                 'detail' => Produit::query()->publies()->count().' fiches produits · '.Article::query()->visibles()->count().' actualités',
                 'courbe' => null, 'tendance' => null,
                 'url' => PageSiteResource::getUrl('index'),

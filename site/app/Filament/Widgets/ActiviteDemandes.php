@@ -25,7 +25,7 @@ class ActiviteDemandes extends ChartWidget
 
     /** Couleur de chaque nature (charte ACEP ; le signalement en orange, comme dans les listes). */
     public const COULEURS = [
-        'rappel' => '#4FC9C0', 'credit' => '#12806C', 'compte' => '#8BC5B8', 'contact' => '#B8C4C0', 'signalement' => '#F59E0B',
+        'rappel' => '#64CAB8', 'credit' => '#2F7666', 'compte' => '#A6DFD3', 'contact' => '#C9D2CF', 'signalement' => '#F59E0B',
     ];
 
     public static function canView(): bool

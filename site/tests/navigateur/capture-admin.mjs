@@ -1,5 +1,5 @@
 // Capture d'un écran du back office (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env), pleine page.
-// node tests/navigateur/capture-admin.mjs /admin sortie.png [largeur]   (SOMBRE=1 : mode sombre)
+// node tests/navigateur/capture-admin.mjs /admin sortie.png [largeur]   (SOMBRE=1 : mode sombre ; EVAL="expression" : valeur affichée, ex. couleur calculée)
 import puppeteer from 'puppeteer-core';
 import { readFileSync } from 'node:fs';
 const SITE = process.env.SITE || 'http://acep-officiel.test';
@@ -18,6 +18,7 @@ try {
   if (process.env.SOMBRE) { await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]); await p.evaluate(() => localStorage.setItem('theme', 'dark')); }
   await p.goto(SITE + chemin, { waitUntil: 'networkidle2' });
   await new Promise((r) => setTimeout(r, 1500));
+  if (process.env.EVAL) console.log(await p.evaluate(process.env.EVAL));
   await p.screenshot({ path: sortie, fullPage: true });
   console.log(erreurs.length ? 'ERREURS : ' + erreurs.join(' | ') : 'Aucune erreur');
 } finally { await nav.close(); }

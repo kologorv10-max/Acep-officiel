@@ -38,11 +38,11 @@ class Bienvenue extends Widget
         $heure = (int) now()->format('G');
 
         $raccourcis = array_values(array_filter([
-            $u->can('viewAny', Demande::class) ? ['Demandes à traiter', DemandeResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutDemande::Recue->value]]]]), 'heroicon-o-inbox-arrow-down'] : null,
-            $u->can('viewAny', Candidature::class) ? ['Candidatures', CandidatureResource::getUrl('index'), 'heroicon-o-identification'] : null,
-            $u->can('create', Article::class) ? ['Nouvelle actualité', ArticleResource::getUrl('create'), 'heroicon-o-newspaper'] : null,
-            $u->can('viewAny', PageSite::class) ? ['Pages du site', PageSiteResource::getUrl('index'), 'heroicon-o-rectangle-stack'] : null,
-            $u->can('viewAny', Produit::class) ? ['Produits et services', ProduitResource::getUrl('index'), 'heroicon-o-squares-2x2'] : null,
+            $u->can('viewAny', Demande::class) ? ['Demandes à traiter', DemandeResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutDemande::Recue->value]]]]), 'courrier'] : null,
+            $u->can('viewAny', Candidature::class) ? ['Candidatures', CandidatureResource::getUrl('index'), 'piece-identite'] : null,
+            $u->can('create', Article::class) ? ['Nouvelle actualité', ArticleResource::getUrl('create'), 'sms'] : null,
+            $u->can('viewAny', PageSite::class) ? ['Pages du site', PageSiteResource::getUrl('index'), 'agence'] : null,
+            $u->can('viewAny', Produit::class) ? ['Produits et services', ProduitResource::getUrl('index'), 'epargne'] : null,
         ]));
 
         return [

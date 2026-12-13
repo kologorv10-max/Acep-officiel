@@ -19,6 +19,12 @@ class TableauDeBord extends Dashboard
 {
     protected static ?string $title = 'Tableau de bord';
 
+    /** Pas de titre Filament : le bandeau d'accueil (Widgets\Bienvenue) porte le h1, comme l'en-tête des pages du site. */
+    public function getHeading(): string
+    {
+        return '';
+    }
+
     public function getWidgets(): array
     {
         return [Bienvenue::class, ChiffresCles::class, ActiviteDemandes::class, SuiviDemandes::class, DernieresDemandes::class, ASurveiller::class];

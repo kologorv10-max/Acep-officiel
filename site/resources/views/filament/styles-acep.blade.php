@@ -1,99 +1,136 @@
 {{-- Styles propres au back office (pas de thème Filament compilé dans ce projet) : listes à la façon de WordPress
      (cellule « Titre » : nom, mention, liens d'action au survol). Injecté par AdminPanelProvider (HEAD_END). --}}
 <style>
-    .acep-liste-wp .acep-wp-nom { font-weight: 600; color: #02564a; }
+    .acep-liste-wp .acep-wp-nom { font-weight: 600; color: #1e5347; }
     .acep-liste-wp .acep-wp-nom:hover { text-decoration: underline; }
     .acep-liste-wp .acep-wp-mention { font-weight: 600; color: #334155; margin-left: .25rem; }
     .acep-liste-wp .acep-wp-precision { font-size: .8rem; color: #475569; }
     .dark .acep-liste-wp .acep-wp-precision { color: #cbd5e1; }
     .acep-liste-wp .acep-wp-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .2rem; font-size: .8rem; color: #64748b; visibility: hidden; }
     .acep-liste-wp tr:hover .acep-wp-actions, .acep-liste-wp tr:focus-within .acep-wp-actions { visibility: visible; }
-    .acep-liste-wp .acep-wp-actions a, .acep-liste-wp .acep-wp-actions button { color: #02564a; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+    .acep-liste-wp .acep-wp-actions a, .acep-liste-wp .acep-wp-actions button { color: #1e5347; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
     .acep-liste-wp .acep-wp-actions a:hover, .acep-liste-wp .acep-wp-actions button:hover { text-decoration: underline; }
     .acep-liste-wp .acep-wp-actions .acep-wp-danger { color: #b91c1c; }
-    .dark .acep-liste-wp .acep-wp-nom, .dark .acep-liste-wp .acep-wp-actions a, .dark .acep-liste-wp .acep-wp-actions button { color: #4fc9c0; }
+    .dark .acep-liste-wp .acep-wp-nom, .dark .acep-liste-wp .acep-wp-actions a, .dark .acep-liste-wp .acep-wp-actions button { color: #64cab8; }
     .dark .acep-liste-wp .acep-wp-mention { color: #cbd5e1; }
     .dark .acep-liste-wp .acep-wp-actions .acep-wp-danger { color: #fca5a5; }
 
-    /* ── Tableau de bord (13/12/2026) : bandeau d'accueil, chiffres clés, suivi des demandes, « À surveiller » ── */
-    .acep-tdb { --tdb-vert: #02564a; --tdb-profond: #01403a; --tdb-turquoise: #4fc9c0; --tdb-pale: #e3f4ef; --tdb-encre: #10231e;
-        --tdb-gris: #55665f; --tdb-carte: #fff; --tdb-trait: rgb(16 35 30 / .08); --tdb-alerte: #b45309; --tdb-alerte-pale: #fef3c7; }
+    /* ── Tableau de bord (13/12/2026), dans le style du site public (resources/css/app.css, maquette définitive) :
+          vert #1E5347, vert profond #163F36, menthe #64CAB8, vert d'eau #E3F4EF, encre #10231E, gris #55665F ;
+          cartes blanches très arrondies à ombre douce sans bordure, pastilles rondes, pilules, vague sous le titre. ── */
+    .acep-tdb { --tdb-vert: #1e5347; --tdb-profond: #163f36; --tdb-menthe: #64cab8; --tdb-pale: #e3f4ef; --tdb-pale-fort: #d8ece6;
+        --tdb-encre: #10231e; --tdb-gris: #55665f; --tdb-carte: #fff; --tdb-trait: #e3e8e5; --tdb-alerte: #b45309; --tdb-alerte-pale: #fdf1dc;
+        --tdb-ombre: 0 1px 2px rgba(2, 86, 74, .05), 0 8px 24px rgba(2, 86, 74, .07); --tdb-ombre-forte: 0 14px 36px rgba(2, 64, 58, .16);
+        font-family: Poppins, ui-sans-serif, system-ui, sans-serif; }
     .dark .acep-tdb { --tdb-encre: #f1f5f4; --tdb-gris: #b6c4bf; --tdb-carte: rgb(255 255 255 / .04); --tdb-trait: rgb(255 255 255 / .1);
-        --tdb-pale: rgb(79 201 192 / .14); --tdb-alerte: #fbbf24; --tdb-alerte-pale: rgb(251 191 36 / .14); }
-    .acep-tdb-carte { background: var(--tdb-carte); border-radius: 20px; box-shadow: 0 1px 2px rgb(16 35 30 / .05), 0 8px 24px rgb(16 35 30 / .06);
-        border: 1px solid var(--tdb-trait); color: var(--tdb-encre); }
-    .acep-tdb-titre { font-size: 15px; font-weight: 600; color: var(--tdb-encre); display: flex; align-items: center; gap: 8px; }
-    .acep-tdb-titre svg { width: 20px; height: 20px; color: var(--tdb-vert); }
-    .dark .acep-tdb-titre svg { color: var(--tdb-turquoise); }
-    .acep-tdb-sous-titre { font-size: 13px; color: var(--tdb-gris); margin-top: 2px; }
+        --tdb-pale: rgb(100 202 184 / .1); --tdb-pale-fort: rgb(100 202 184 / .07); --tdb-alerte: #fbbf24; --tdb-alerte-pale: rgb(251 191 36 / .12);
+        --tdb-ombre: 0 0 0 1px rgb(255 255 255 / .08); }
+    .acep-tdb-carte { background: var(--tdb-carte); border-radius: 24px; box-shadow: var(--tdb-ombre); color: var(--tdb-encre); }
+    .acep-tdb-bloc { padding: 24px 26px; }
+    .acep-tdb-entete { display: flex; align-items: center; gap: 14px; }
+    .acep-tdb-surtitre { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--tdb-vert); }
+    .dark .acep-tdb-surtitre { color: var(--tdb-menthe); }
+    .acep-tdb-titre { margin-top: 2px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: var(--tdb-encre); }
+    .acep-tdb-picto { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: var(--tdb-pale); flex-shrink: 0; }
+    .acep-tdb-picto img { width: 40px; height: 40px; object-fit: contain; }
+    .acep-tdb-picto.petit { width: 48px; height: 48px; }
+    .acep-tdb-picto.petit img { width: 34px; height: 34px; }
 
-    /* Bandeau d'accueil */
-    .acep-tdb-bandeau { position: relative; overflow: hidden; border-radius: 24px; color: #fff;
-        background: radial-gradient(120% 140% at 100% 0%, #0b6b5c 0%, transparent 55%), linear-gradient(120deg, #02564a 0%, #01403a 75%); }
-    .acep-tdb-bandeau .acep-tdb-main { position: absolute; right: 30px; top: 22px; width: 150px; color: rgb(255 255 255 / .08); pointer-events: none; display: none; }
-    @media (min-width: 1024px) { .acep-tdb-bandeau .acep-tdb-main { display: block; } .acep-tdb-bandeau .acep-tdb-bandeau-haut { padding-right: 210px; } }
-    .acep-tdb-bandeau-haut { position: relative; padding: 28px 30px 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
-    .acep-tdb-date { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--tdb-turquoise); font-weight: 600; }
-    .acep-tdb-salut { margin-top: 6px; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
-    .acep-tdb-resume { margin-top: 8px; font-size: 14px; color: rgb(255 255 255 / .85); max-width: 620px; }
-    .acep-tdb-resume strong { color: #fff; }
-    .acep-tdb-bouton { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transition: transform .15s, background .15s; }
-    .acep-tdb-bouton:hover { transform: translateY(-1px); }
+    /* Bandeau d'accueil : en-tête vert d'eau des pages du site, grande main d'ACEP en barres pâles (« Pour qui ? ») */
+    .acep-tdb-bandeau { position: relative; overflow: hidden; border-radius: 28px; background: var(--tdb-pale); color: var(--tdb-encre); }
+    .acep-tdb-bandeau .acep-tdb-main { position: absolute; right: 36px; top: 26px; width: 230px; color: var(--tdb-pale-fort); pointer-events: none; display: none; }
+    .dark .acep-tdb-bandeau .acep-tdb-main { color: rgb(255 255 255 / .04); }
+    @media (min-width: 1024px) { .acep-tdb-bandeau .acep-tdb-main { display: block; } .acep-tdb-bandeau .acep-tdb-bandeau-haut { padding-right: 300px; } }
+    .acep-tdb-bandeau-haut { position: relative; padding: 30px 34px 22px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between; }
+    .acep-tdb-fil { font-size: 13px; color: var(--tdb-gris); }
+    .acep-tdb-fil span { margin: 0 4px; }
+    .acep-tdb-fil::first-letter { text-transform: uppercase; }
+    .acep-tdb-salut { margin-top: 14px; font-size: 34px; font-weight: 600; line-height: 1.12; letter-spacing: -.02em; color: var(--tdb-encre); }
+    .acep-tdb-vague { display: block; margin-top: 10px; width: 120px; height: 10px; background: var(--tdb-menthe);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 30 1, 50 1, 75 7 S 120 13, 145 7 S 190 1, 217 7' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 30 1, 50 1, 75 7 S 120 13, 145 7 S 190 1, 217 7' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+    .acep-tdb-resume { margin-top: 14px; font-size: 15px; line-height: 1.6; color: var(--tdb-gris); max-width: 640px; }
+    .acep-tdb-resume strong { color: var(--tdb-encre); font-weight: 600; }
+    .acep-tdb-bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border-radius: 999px; padding: 0 22px; font-size: 15px; font-weight: 600; transition: transform .15s, background .15s; }
+    .acep-tdb-bouton:hover { transform: translateY(-2px); }
     .acep-tdb-bouton svg { width: 18px; height: 18px; }
-    .acep-tdb-bouton-plein { background: var(--tdb-turquoise); color: #01403a; }
-    .acep-tdb-bouton-plein:hover { background: #6fd6ce; }
-    .acep-tdb-raccourcis { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 0 30px 26px; }
-    .acep-tdb-raccourci { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / .08);
-        border: 1px solid rgb(255 255 255 / .1); font-size: 14px; font-weight: 500; color: #fff; transition: background .15s, transform .15s; }
-    .acep-tdb-raccourci:hover { background: rgb(255 255 255 / .16); transform: translateY(-1px); }
-    .acep-tdb-raccourci span.icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgb(79 201 192 / .2); flex-shrink: 0; }
-    .acep-tdb-raccourci svg { width: 18px; height: 18px; color: var(--tdb-turquoise); }
+    .acep-tdb-bouton-plein { background: var(--tdb-vert); color: #fff; box-shadow: 0 8px 20px rgb(30 83 71 / .32); }
+    .acep-tdb-bouton-plein:hover { background: var(--tdb-profond); }
+    .dark .acep-tdb-bouton-plein { background: var(--tdb-menthe); color: var(--tdb-profond); box-shadow: none; }
+    .acep-tdb-raccourcis { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 34px 28px; }
+    .acep-tdb-raccourcis-libelle { font-size: 13px; font-weight: 600; color: var(--tdb-encre); margin-right: 4px; }
+    .acep-tdb-raccourci { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px 0 7px; border-radius: 999px; background: #fff;
+        box-shadow: var(--tdb-ombre); font-size: 14px; font-weight: 600; color: var(--tdb-encre); transition: transform .15s, box-shadow .15s; }
+    .acep-tdb-raccourci:hover { transform: translateY(-2px); box-shadow: var(--tdb-ombre-forte); }
+    .acep-tdb-raccourci img { width: 32px; height: 32px; border-radius: 999px; background: var(--tdb-pale); padding: 2px; object-fit: contain; }
+    .dark .acep-tdb-raccourci { background: rgb(255 255 255 / .06); box-shadow: none; }
 
-    /* Chiffres clés */
-    .acep-tdb-chiffres { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .acep-tdb-chiffre { position: relative; display: block; padding: 20px 20px 16px; overflow: hidden; transition: transform .15s, box-shadow .15s; }
-    a.acep-tdb-chiffre:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(16 35 30 / .06), 0 14px 32px rgb(16 35 30 / .1); }
-    .acep-tdb-chiffre-haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .acep-tdb-chiffre-libelle { font-size: 13px; font-weight: 500; color: var(--tdb-gris); }
-    .acep-tdb-pastille { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tdb-pale); color: var(--tdb-vert); flex-shrink: 0; }
-    .dark .acep-tdb-pastille { color: var(--tdb-turquoise); }
-    .acep-tdb-pastille svg { width: 22px; height: 22px; }
-    .acep-tdb-pastille.alerte { background: var(--tdb-alerte-pale); color: var(--tdb-alerte); }
-    .acep-tdb-valeur { margin-top: 10px; font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--tdb-encre); }
-    .acep-tdb-valeur small { font-size: 15px; font-weight: 500; color: var(--tdb-gris); margin-left: 4px; letter-spacing: 0; }
-    .acep-tdb-detail { margin-top: 6px; font-size: 13px; color: var(--tdb-gris); min-height: 20px; }
-    .acep-tdb-detail.alerte { color: var(--tdb-alerte); font-weight: 500; }
-    .acep-tdb-tendance { display: inline-flex; align-items: center; gap: 3px; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+    /* Chiffres clés : cartes du site ; la première en vert, comme « Vous hésitez ? » (petites mains d'ACEP en fond) */
+    .acep-tdb-chiffres { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .acep-tdb-chiffre { position: relative; display: flex; flex-direction: column; padding: 22px 22px 18px; overflow: hidden; transition: transform .15s, box-shadow .15s; }
+    a.acep-tdb-chiffre:hover { transform: translateY(-3px); box-shadow: var(--tdb-ombre-forte); }
+    .acep-tdb-chiffre-haut { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+    .acep-tdb-chiffre-libelle { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--tdb-gris); }
+    .acep-tdb-valeur { margin-top: 8px; font-size: 44px; font-weight: 600; letter-spacing: -.03em; line-height: 1; color: var(--tdb-vert); }
+    .dark .acep-tdb-valeur { color: var(--tdb-encre); }
+    .acep-tdb-valeur small { font-size: 16px; font-weight: 500; color: var(--tdb-gris); margin-left: 6px; letter-spacing: 0; }
+    .acep-tdb-detail { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--tdb-gris); min-height: 20px; display: flex; align-items: flex-start; gap: 6px; }
+    .acep-tdb-detail svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+    .acep-tdb-detail.alerte { color: var(--tdb-alerte); font-weight: 600; }
+    .acep-tdb-tendance { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 8px; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 600; letter-spacing: 0; }
     .acep-tdb-tendance.hausse { background: var(--tdb-pale); color: var(--tdb-vert); }
     .acep-tdb-tendance.baisse { background: var(--tdb-alerte-pale); color: var(--tdb-alerte); }
     .acep-tdb-tendance.stable { background: rgb(85 102 95 / .1); color: var(--tdb-gris); }
-    .dark .acep-tdb-tendance.hausse { color: var(--tdb-turquoise); }
-    .acep-tdb-courbe { display: block; width: 100%; height: 38px; margin-top: 10px; }
+    .dark .acep-tdb-tendance.hausse { color: var(--tdb-menthe); }
+    .acep-tdb-courbe { display: block; width: 100%; height: 38px; margin-top: 12px; }
+    .acep-tdb-courbe .surface { fill: rgb(100 202 184 / .2); }
+    .acep-tdb-courbe .ligne { stroke: var(--tdb-menthe); }
+    .acep-tdb-voir { margin-top: auto; padding-top: 14px; font-size: 13px; font-weight: 600; color: var(--tdb-vert); }
+    .dark .acep-tdb-voir { color: var(--tdb-menthe); }
+    /* Carte verte */
+    .acep-tdb-chiffre.vert { background: var(--tdb-vert); color: #fff; box-shadow: 0 14px 32px rgb(30 83 71 / .28);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(30 24) scale(.12)'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3Cg transform='translate(150 124) scale(.12)'%3E%3Cpath stroke-width='62' d='M222 31L95 151Q38 201 38 270Q38 421 176 421H480'/%3E%3Cpath stroke-width='60' d='M232 162H480M232 249H480M232 336H480'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        background-size: 240px 200px; background-repeat: space; }
+    .dark .acep-tdb-chiffre.vert { background-color: #1e5347; box-shadow: none; }
+    .acep-tdb-chiffre.vert .acep-tdb-chiffre-libelle { color: rgb(255 255 255 / .75); }
+    .acep-tdb-chiffre.vert .acep-tdb-valeur { color: var(--tdb-menthe); }
+    .acep-tdb-chiffre.vert .acep-tdb-detail { color: rgb(255 255 255 / .82); }
+    .acep-tdb-chiffre.vert .acep-tdb-detail.alerte { color: #fcd34d; }
+    .acep-tdb-chiffre.vert .acep-tdb-picto { background: #fff; }
+    .acep-tdb-chiffre.vert .acep-tdb-courbe .surface { fill: rgb(100 202 184 / .22); }
+    .acep-tdb-chiffre.vert .acep-tdb-voir { color: var(--tdb-menthe); }
 
     /* Suivi des demandes (étapes) */
-    .acep-tdb-etapes { margin-top: 16px; display: grid; gap: 14px; }
-    .acep-tdb-etape-haut { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+    .acep-tdb-etapes { margin-top: 20px; display: grid; gap: 15px; }
+    .acep-tdb-etape-haut { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 500; }
+    .acep-tdb-etape-haut a { display: inline-flex; align-items: center; gap: 8px; }
     .acep-tdb-etape-haut a:hover { text-decoration: underline; }
-    .acep-tdb-etape-haut strong { font-size: 16px; }
-    .acep-tdb-barre { margin-top: 6px; height: 8px; border-radius: 999px; background: var(--tdb-trait); overflow: hidden; }
+    .acep-tdb-etape-haut strong { font-size: 17px; font-weight: 600; }
+    .acep-tdb-point { width: 9px; height: 9px; border-radius: 999px; }
+    .acep-tdb-barre { margin-top: 7px; height: 8px; border-radius: 999px; background: var(--tdb-pale); overflow: hidden; }
     .acep-tdb-barre span { display: block; height: 100%; border-radius: 999px; min-width: 4px; }
-    .acep-tdb-total { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--tdb-trait); display: flex; justify-content: space-between; font-size: 13px; color: var(--tdb-gris); }
+    .acep-tdb-total { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--tdb-trait); display: flex; justify-content: space-between; font-size: 13px; color: var(--tdb-gris); }
 
-    /* À surveiller */
-    .acep-tdb-alertes { margin-top: 14px; display: grid; gap: 8px; }
-    .acep-tdb-alerte { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 14px; background: var(--tdb-pale); color: var(--tdb-encre); font-size: 13.5px; line-height: 1.45; }
+    /* À surveiller : lignes vert d'eau, icône dans un rond blanc ; ambre si en retard */
+    .acep-tdb-alertes { margin-top: 18px; display: grid; gap: 10px; }
+    .acep-tdb-alerte { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; border-radius: 18px; background: var(--tdb-pale); color: var(--tdb-encre); font-size: 13.5px; line-height: 1.45; transition: transform .15s; }
     .acep-tdb-alerte.forte { background: var(--tdb-alerte-pale); }
-    a.acep-tdb-alerte:hover { filter: brightness(.97); }
-    .dark a.acep-tdb-alerte:hover { filter: brightness(1.15); }
-    .acep-tdb-alerte svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; color: var(--tdb-vert); }
-    .dark .acep-tdb-alerte svg { color: var(--tdb-turquoise); }
-    .acep-tdb-alerte.forte svg { color: var(--tdb-alerte); }
+    a.acep-tdb-alerte:hover { transform: translateX(2px); }
+    .acep-tdb-alerte .rond { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: #fff; flex-shrink: 0; color: var(--tdb-vert); }
+    .dark .acep-tdb-alerte .rond { background: rgb(255 255 255 / .08); color: var(--tdb-menthe); }
+    .acep-tdb-alerte.forte .rond { color: var(--tdb-alerte); }
+    .acep-tdb-alerte svg { width: 20px; height: 20px; }
     .acep-tdb-alerte strong { font-weight: 600; }
-    .acep-tdb-ok { margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 22px 10px; color: var(--tdb-gris); font-size: 14px; }
-    .acep-tdb-ok span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: var(--tdb-pale); color: var(--tdb-vert); }
+    .acep-tdb-ok { margin-top: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 24px 10px; color: var(--tdb-gris); font-size: 14px; }
+    .acep-tdb-ok span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: var(--tdb-pale); color: var(--tdb-vert); }
     .acep-tdb-ok svg { width: 26px; height: 26px; }
     .acep-tdb-lien { font-weight: 600; color: var(--tdb-vert); }
     .acep-tdb-lien:hover { text-decoration: underline; }
-    .dark .acep-tdb-lien { color: var(--tdb-turquoise); }
+    .dark .acep-tdb-lien { color: var(--tdb-menthe); }
+
+    /* Graphique et dernières demandes (widgets Filament) : mêmes cartes que le reste du tableau de bord */
+    .fi-wi-chart .fi-section, .fi-wi-table .fi-ta-ctn { border-radius: 24px; box-shadow: 0 1px 2px rgba(2, 86, 74, .05), 0 8px 24px rgba(2, 86, 74, .07); overflow: hidden; }
+    .dark .fi-wi-chart .fi-section, .dark .fi-wi-table .fi-ta-ctn { box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+    .fi-wi-chart .fi-section-header-heading, .fi-wi-table .fi-ta-header-heading { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
     @media (prefers-reduced-motion: reduce) { .acep-tdb * { transition: none !important; } }
 </style>
