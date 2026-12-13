@@ -34,8 +34,8 @@
 </div></article>
 
 @if ($autres->isNotEmpty())
-<section class="bg-cream py-10"><div class="wrap">
-  <h2 class="text-[24px] font-semibold">{{ __('Autres actualités') }}</h2>
+<section class="bg-mint-soft py-8 md:py-16"><div class="wrap">
+  <h2 class="text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:text-[34px]">{{ __('Autres actualités') }}</h2>
   <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">@foreach ($autres as $autre)
 @include('partials.carte-article', ['article' => $autre])
   @endforeach</div>

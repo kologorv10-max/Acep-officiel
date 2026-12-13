@@ -8,7 +8,6 @@
 @section('rubrique', '')
 
 @section('contenu')
-@include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Conditions tarifaires', 'surtitre' => 'Tarifs', 'titre' => 'Nos conditions', 'titreMint' => 'tarifaires', 'intro' => 'Toutes nos conditions débitrices et créditrices : compte, crédit, épargne, cautions, attestations et Mobile Money. Montants hors taxes, sauf mention TTC.', 'boutons' => [['Télécharger le PDF signé', url('/documents/conditions-tarifaires-2025/telecharger'), 'download', 'mint'], ['Simuler mon crédit', url('/credit#simulateur'), 'calculator', 'contour']]])
-
+@include('partials.bandeau', ['image' => 'siege_n-800.webp', 'page' => 'Conditions tarifaires', 'surtitre' => 'Tarifs', 'titre' => 'Nos conditions', 'titreMint' => 'tarifaires', 'intro' => 'Toutes nos conditions débitrices et créditrices : compte, crédit, épargne, cautions, attestations et Mobile Money. Montants hors taxes, sauf mention TTC.', 'boutons' => [['Télécharger le PDF signé', url('/documents/conditions-tarifaires-2025/telecharger'), 'download', 'mint'], ['Simuler mon crédit', url('/credit#simulateur'), 'calculator', 'contour']], 'raccourcis' => [["/credit", "argent", "Crédit"], ["/epargne", "epargne", "Épargne"], ["/services", "sms", "Services"], ["/documents", "contrat", "Documents"]]])
 @bloc('conditions-tarifaires', ['presentation' => 'complete'])
 @endsection

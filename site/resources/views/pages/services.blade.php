@@ -127,6 +127,6 @@
 <!-- 5. Un conseiller vous rappelle -->
 @include('partials.bandeau-conseiller')
 
-@bloc('formulaire-signaler')
-@bloc('formulaire-contact')
+@bloc('formulaire-signaler', ['numero' => '5'])
+@bloc('formulaire-contact', ['numero' => '6'])
 @endsection

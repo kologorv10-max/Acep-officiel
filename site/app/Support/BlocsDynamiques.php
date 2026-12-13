@@ -160,13 +160,13 @@ class BlocsDynamiques
             ],
             'formulaire-contact' => [
                 'libelle' => 'Formulaire de contact', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Coordonnées',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
-                'aide' => 'Coordonnées et formulaire « Écrivez-nous ».',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
+                'aide' => 'Coordonnées et formulaire « Écrivez-nous ». Titre numéroté : comme la page Crédit (numéro pair : fond vert d’eau, impair : fond blanc).',
             ],
             'formulaire-signaler' => [
                 'libelle' => 'Formulaire « Signaler un problème »', 'titre' => '', 'ecran' => 'Réglages › Paramètres du site › Coordonnées',
-                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
-                'aide' => 'Formulaire de réclamation des pages Services et Contact.',
+                'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => ['numero' => ['Titre numéroté', ['aucun' => 'Sur-titre et titre', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9']]],
+                'aide' => 'Formulaire de réclamation des pages Services et Contact. Titre numéroté : comme la page Crédit (numéro pair : fond vert d’eau, impair : fond blanc).',
             ],
             'formulaire-candidature' => [
                 'libelle' => 'Formulaire de candidature', 'titre' => '', 'ecran' => 'Recrutement › Offres d’emploi',

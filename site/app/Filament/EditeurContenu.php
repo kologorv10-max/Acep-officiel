@@ -178,7 +178,7 @@ abstract class EditeurContenu extends Page
             'pagesSite' => \App\Models\Menu::pagesProposees(),
             // Recherche rapide (Ctrl+E) : pages de l'éditeur à ouvrir
             'pagesEditeur' => \App\Models\PageSite::orderBy('slug')->limit(300)->get()
-                ->map(fn (\App\Models\PageSite $p) => [(string) $p->titre, PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
+                ->map(fn (\App\Models\PageSite $p) => [(string) $p->titre, \App\Filament\Resources\PagesSite\PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
             // En-tête de la page (titre, accroche, image…) affiché au-dessus du contenu, champs modifiables sur place (entete.js)
             'enTete' => $this->enTete(),
         ];

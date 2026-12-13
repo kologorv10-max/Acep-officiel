@@ -7,7 +7,6 @@
 @section('rubrique', '')
 
 @section('contenu')
-@include('partials.bandeau', ['image' => 'dedans_acep-1550x700.webp', 'page' => 'Questions fréquentes', 'surtitre' => 'FAQ', 'titre' => 'Vos questions,', 'titreMint' => 'nos réponses', 'intro' => 'Crédit, épargne, services, agences, réclamations : les réponses aux questions qu’on nous pose le plus souvent.'])
-
+@include('partials.bandeau', ['image' => 'dedans_acep-1550x700.webp', 'page' => 'Questions fréquentes', 'surtitre' => 'FAQ', 'titre' => 'Vos questions,', 'titreMint' => 'nos réponses', 'intro' => 'Crédit, épargne, services, agences, réclamations : les réponses aux questions qu’on nous pose le plus souvent.', 'raccourcis' => [["/contact", "courrier", "Nous écrire"], ["/demande#suivi", "suivi", "Suivre ma demande"], ["/agences", "agence", "Trouver une agence"], ["/documents", "contrat", "Documents"]]])
 @bloc('faq-complete')
 @endsection
