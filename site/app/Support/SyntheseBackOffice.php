@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\StatutCandidature;
+use App\Enums\StatutDemande;
+use App\Enums\TypeDemande;
+use App\Models\Article;
+use App\Models\Candidature;
+use App\Models\Demande;
+use App\Models\OffreEmploi;
+use App\Models\PageSite;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * Chiffres du tableau de bord du back office (13/12/2026), calculés une fois par requête (once()) : plusieurs blocs
+ * s'en servent (bandeau d'accueil, chiffres clés, « À surveiller »). Les droits sont vérifiés par les blocs eux-mêmes.
+ */
+class SyntheseBackOffice
+{
+    /** Une demande « reçue » (pas encore prise en charge) depuis plus de ce nombre de jours est signalée en retard. */
+    public const JOURS_RETARD = 2;
+
+    /** Une offre ouverte dont la date limite tombe dans ce nombre de jours est signalée. */
+    public const JOURS_OFFRE = 10;
+
+    /** Au-delà de ce nombre de jours sans nouvelle actualité, le tableau de bord le rappelle. */
+    public const JOURS_ACTUALITE = 60;
+
+    public static function demandesATraiter(): int
+    {
+        return once(fn () => Demande::where('statut', StatutDemande::Recue)->count());
+    }
+
+    public static function demandesEnRetard(): int
+    {
+        return once(fn () => Demande::where('statut', StatutDemande::Recue)
+            ->where('created_at', '<', now()->subDays(self::JOURS_RETARD))->count());
+    }
+
+    /** Nombre de demandes déposées par jour sur les $jours derniers jours (du plus ancien au plus récent). */
+    public static function demandesParJour(int $jours = 14): array
+    {
+        $parJour = once(fn () => Demande::query()->where('created_at', '>=', today()->subDays(29))->get(['created_at', 'type']))
+            ->filter(fn (Demande $d) => $d->created_at->gte(today()->subDays($jours - 1)))
+            ->countBy(fn (Demande $d) => $d->created_at->toDateString());
+
+        return collect(range($jours - 1, 0))->map(fn ($n) => $parJour[today()->subDays($n)->toDateString()] ?? 0)->all();
+    }
+
+    /** Demandes des 30 derniers jours, par jour et par nature : [nature => [nombres…]], et les libellés des jours. */
+    public static function demandesParNature(int $jours = 30): array
+    {
+        $demandes = once(fn () => Demande::query()->where('created_at', '>=', today()->subDays(29))->get(['created_at', 'type']));
+        $dates = collect(range($jours - 1, 0))->map(fn ($n) => today()->subDays($n));
+        $series = [];
+        foreach (TypeDemande::cases() as $type) {
+            $compte = $demandes->where('type', $type)->countBy(fn (Demande $d) => $d->created_at->toDateString());
+            $series[$type->value] = $dates->map(fn (Carbon $j) => $compte[$j->toDateString()] ?? 0)->all();
+        }
+
+        return ['jours' => $dates->map(fn (Carbon $j) => $j->locale('fr')->translatedFormat('j M'))->all(), 'series' => $series];
+    }
+
+    /** Demandes du mois en cours et de la même période du mois précédent (comparaison à jour égal). */
+    public static function demandesDuMois(): array
+    {
+        return once(function () {
+            $debut = now()->startOfMonth();
+            $precedentDebut = $debut->copy()->subMonthNoOverflow();
+            $precedentFin = $precedentDebut->copy()->addDays(now()->day - 1)->endOfDay()->min($debut->copy()->subSecond());
+
+            return [
+                'mois' => Demande::where('created_at', '>=', $debut)->count(),
+                'precedent' => Demande::whereBetween('created_at', [$precedentDebut, $precedentFin])->count(),
+                'credit' => Demande::where('created_at', '>=', $debut)->where('type', TypeDemande::Credit)->count(),
+                'compte' => Demande::where('created_at', '>=', $debut)->where('type', TypeDemande::Compte)->count(),
+            ];
+        });
+    }
+
+    /** Nombre de demandes par état (toutes périodes). */
+    public static function demandesParStatut(): array
+    {
+        return once(fn () => Demande::query()->selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut')->all());
+    }
+
+    public static function candidaturesAEtudier(): int
+    {
+        return once(fn () => Candidature::where('statut', StatutCandidature::Recue)->count());
+    }
+
+    /** Offres ouvertes dont la date limite approche (JOURS_OFFRE). */
+    public static function offresQuiFerment(): Collection
+    {
+        return once(fn () => OffreEmploi::query()->ouvertes()->whereNotNull('date_limite')
+            ->where('date_limite', '<=', today()->addDays(self::JOURS_OFFRE))->orderBy('date_limite')->get());
+    }
+
+    /** Pages de l'éditeur publiées dont le brouillon contient des modifications non publiées (français). */
+    public static function pagesNonPubliees(): Collection
+    {
+        return once(fn () => PageSite::query()->where('publie', true)->get()
+            ->filter(fn (PageSite $p) => $p->brouillonEnAttente('fr'))->values());
+    }
+
+    public static function derniereActualite(): ?Article
+    {
+        return once(fn () => Article::query()->visibles()->first());
+    }
+}

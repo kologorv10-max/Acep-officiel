@@ -83,7 +83,9 @@ await p.goto(ficheUrl, { waitUntil: 'networkidle2' }); await att(400);
 await champ('nom', nomAvant);
 await enregistrer();
 await aller('/agences');
-verifier((await p.content()).includes(`"nom":"${nomAvant}",`), `Nom d’origine remis exactement (« ${nomAvant} »)`);
+// La carte affiche le nom court (« Zaca » et non « Zaca (siège) ») : Agence::nomCourt()
+const nomCarte = nomAvant.replace(/\s*\((siège|siege|head office)\)\s*$/i, '');
+verifier((await p.content()).includes(`"nom":"${nomCarte}",`) && !(await p.content()).includes(nomAvant + ' Essai'), `Nom d’origine remis exactement (« ${nomAvant} »)`);
 
 // Produits et services
 const onglet = async (nom) => {
@@ -201,7 +203,8 @@ for (const [type, adresse] of Object.entries(editeurs)) {
     verifier(etat.classe.includes('texte-riche') && etat.html.length > 500, 'Éditeur d’une actualité : texte chargé dans la colonne .texte-riche');
     verifier(!etat.familles.some((f) => /Données|Simulateurs|Sections ACEP/.test(f)), 'Éditeur d’une actualité : blocs de texte et d’images seulement (' + etat.familles.join(', ') + ')');
   } else {
-    verifier(etat.html.includes('data-acep-bloc="simulateur-fiche"') && etat.html.includes('data-acep-bloc="rappel"'), 'Éditeur d’une fiche : simulateur et « Être rappelé » en blocs reliés aux données');
+    // « Être rappelé » n'est plus un bloc du corps depuis la maquette définitive : bouton du bandeau de la fiche (tiroir)
+    verifier(etat.html.includes('data-acep-bloc="simulateur-fiche"'), 'Éditeur d’une fiche : simulateur en bloc relié aux données');
     verifier(etat.familles.some((f) => /Simulateurs/.test(f)), 'Éditeur d’une fiche : tous les blocs proposés');
   }
   verifier(/Historique/.test(etat.barre) && /Publier/.test(etat.barre), `Éditeur (${type}) : barre avec Historique et Publier`);
@@ -234,7 +237,7 @@ await p.goto(menus[1], { waitUntil: 'networkidle2' });
 await champ('titre', 'Crédit');
 await enregistrer();
 await aller('/faq');
-verifier((await p.content()).includes('aria-label="Crédit"><p class="eyebrow text-mint">Crédit</p>'), 'Titre d’origine remis (« Crédit »)');
+verifier((await p.content()).includes('aria-label="Crédit" data-acc') && !(await p.content()).includes('Crédit Essai'),'Titre d’origine remis (« Crédit »)');
 
 const actionModale = async (ligne, action) => {
   await p.evaluate((ligne, action) => {

@@ -11,13 +11,13 @@ use Filament\Widgets\TableWidget;
 /** Les 6 dernières demandes déposées sur le site (rôles qui traitent les demandes). */
 class DernieresDemandes extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 5;
 
     protected static bool $isDiscovered = false;
 
     protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 8];
 
     public static function canView(): bool
     {
@@ -28,7 +28,7 @@ class DernieresDemandes extends TableWidget
     {
         return $table
             ->heading('Dernières demandes')
-            ->query(Demande::query()->with('agence')->latest()->limit(6))
+            ->query(Demande::query()->latest()->limit(6))
             ->paginated(false)
             ->recordUrl(fn (Demande $d) => DemandeResource::getUrl('view', ['record' => $d]))
             ->emptyStateHeading('Aucune demande pour le moment')
@@ -38,7 +38,6 @@ class DernieresDemandes extends TableWidget
                 TextColumn::make('numero')->label('Numéro')->weight('bold'),
                 TextColumn::make('type')->label('Nature')->badge(),
                 TextColumn::make('nom')->label('Déposant')->state(fn (Demande $d) => $d->nomComplet()),
-                TextColumn::make('agence.nom')->label('Agence')->placeholder('—'),
                 TextColumn::make('statut')->label('État')->badge()->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
                 TextColumn::make('created_at')->label('Reçue')->since(),
             ]);

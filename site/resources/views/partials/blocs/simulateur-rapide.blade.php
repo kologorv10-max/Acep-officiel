@@ -18,7 +18,8 @@
   <div class="sticky top-0 z-20 flex h-0 justify-end"><button type="button" data-fermer-modale aria-label="{{ __('Fermer') }}" class="mr-3 mt-3 grid h-11 w-11 place-items-center rounded-full bg-white text-[20px] text-ink shadow-card transition hover:bg-mint-soft md:mr-5 md:mt-5"><i class="ico" data-icon="x"></i></button></div>
 @endif
 <section id="simulateur" class="relative scroll-mt-20 overflow-hidden bg-mint-soft py-9 md:bg-white md:py-[72px]">
-  <div aria-hidden="true" class="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 space-y-[22px] {{ $fenetre ? '' : 'md:block' }}"><span class="block h-[52px] w-[280px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[330px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[300px] rounded-r-full bg-[#F1F4F3]"></span><span class="block h-[52px] w-[240px] rounded-r-full bg-[#F1F4F3]"></span></div>
+  {{-- Main d'ACEP entière en filigrane (la maquette en montrait trois doigts coupés par le bord gauche) --}}
+  @include('partials.main-acep', ['classe' => 'pointer-events-none absolute left-6 top-10 hidden w-[200px] text-[#EEF3F1]'.($fenetre ? '' : ' md:block')])
   <div class="wrap relative">
     {{-- Ordinateur --}}
     <div data-sim="credit" class="hidden text-center md:block">
