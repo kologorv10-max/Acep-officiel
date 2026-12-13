@@ -9,7 +9,7 @@
   // Même présentation que les pages Crédit, Épargne et Services (maquette définitive).
   // [photo, cadrage (classe complète), pictogramme, titre, légende]
   $agencesImages = [
-    ['images/siege_n-800.webp', 'object-[50%_40%]', 'agence', 'Le siège', 'Koulouba, Ouagadougou'],
+    ['images/siege_n-800.webp', 'object-[50%_40%]', 'agence', 'Le siège', 'Zaca, Ouagadougou'],
     ['images/acepbobo3-1550x700-800.webp', 'object-[30%_50%]', 'boutique', 'Bobo-Dioulasso', 'Une de nos agences'],
     ['images/dedans_acep-1550x700.webp', 'object-[60%_50%]', 'assistant', 'Espace d’accueil', 'Un conseiller vous reçoit'],
   ];

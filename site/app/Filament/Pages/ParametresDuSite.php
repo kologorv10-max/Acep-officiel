@@ -65,10 +65,11 @@ class ParametresDuSite extends SettingsPage
                         TextInput::make('adresse_siege')->label('Adresse du siège')->required()->columnSpanFull(),
                     ]),
                     Section::make('Formulaires du site')->columns(2)
-                        ->description('Adresses alertées (sans donnée personnelle) à chaque dossier déposé sur le site. Messages de contact et signalements : e-mail du service clients ci-dessus. Les dossiers se traitent dans Relation client et Recrutement.')
+                        ->description('Adresses alertées (sans donnée personnelle) à chaque dossier déposé sur le site. Messages de contact : e-mail du service clients ci-dessus. Les dossiers se traitent dans Relation client et Recrutement.')
                         ->schema([
                             TextInput::make('email_demandes')->label('Demandes (être rappelé, crédit, compte)')->email()->required(),
                             TextInput::make('email_recrutement')->label('Candidatures')->email()->required(),
+                            TextInput::make('email_reclamations')->label('Réclamations (« Signaler un problème »)')->email()->required()->helperText('Adresse unique du service des plaintes, citée dans la FAQ (jeton {email_reclamations}).'),
                         ]),
                 ]),
                 Tab::make('Horaires')->schema([

@@ -88,7 +88,7 @@ class ProduitForm
                         Select::make('simulateur')->label('Simulateur')->native(false)->live()->placeholder('Aucun')
                             ->options(['credit' => 'Simulateur de crédit', 'epargne' => 'Simulateur d’épargne']),
                         TextInput::make('montant_simulation')->label('Montant de départ du simulateur')->suffix('F')
-                            ->integer()->minValue(100000)->maxValue(100000000)->placeholder('1500000')
+                            ->integer()->minValue(100000)->maxValue(200000000)->placeholder('1500000')
                             ->visible(fn (Get $get) => $get('simulateur') === 'credit'),
                         Select::make('produit_epargne')->label('Formule présélectionnée')->native(false)
                             ->options(Produit::PRODUITS_EPARGNE)->required(fn (Get $get) => $get('simulateur') === 'epargne')

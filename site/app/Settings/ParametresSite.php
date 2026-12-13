@@ -19,6 +19,8 @@ class ParametresSite extends Settings
     // Services alertés des dossiers déposés sur le site (étape 5) : « Être rappelé », crédit, compte ; candidatures
     public string $email_demandes;
     public string $email_recrutement;
+    // Réclamations (formulaire « Signaler un problème », FAQ) : adresse unique du service des plaintes
+    public string $email_reclamations;
     public string $adresse_siege;
 
     // Horaires du réseau (HH:MM)

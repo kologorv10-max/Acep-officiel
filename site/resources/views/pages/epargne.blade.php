@@ -1,18 +1,20 @@
 @extends('layouts.site')
 
 @section('titre', 'Épargne — ACEP Burkina')
-@section('description', 'Dépôt à terme, épargne éducation, logement et projet : jusqu’à 8 % l’an.')
+@section('description', 'Dépôt à terme, épargne éducation, logement, projet, pèlerinage et cérémonies : jusqu’à 8 % l’an.')
 @section('rubrique', 'epargne')
 
 @php
   // Même présentation que la page Crédit (maquette définitive). Taux officiels d'ACEP (acep-bf.com) :
-  // Éducation 4 %, Logement 4 %, Projet 3,5 %, dépôt à terme « jusqu'à 8 % ».
+  // Éducation 4 %, Logement 4 %, Projet, Pèlerinage et Sounoogo 3,5 %, dépôt à terme de 4 à 8 % (Conditions tarifaires du 06/01/2025).
   // [nom, ancre, photo, cadrage (classe complète, lue par Tailwind), pictogramme, taux, objectif, lien, libellé du lien]
   $formulesEpargne = [
-    ['Dépôt à terme', 'dat', 'images/2020170433_argent.webp', 'object-[50%_60%]', 'echeancier', 'Jusqu’à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
+    ['Dépôt à terme', 'dat', 'images/2020170433_argent.webp', 'object-[50%_60%]', 'echeancier', 'De 4 % à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
     ['Épargne Éducation « M’Beog Neere »', 'mbeog-neere', 'images/beogo.webp', 'object-[50%_6%]', 'contrat', '4 % · dès 5 000 F', 'L’école des enfants', '/produits/epargne-education', 'Voir l’épargne'],
-    ['Épargne Logement « M’Roogo »', 'mroogo', 'images/roogo-800.webp', 'object-[20%_35%]', 'justificatif-domicile', '4 % · dès 10 000 F', 'Ma maison', '/produits/epargne-logement', 'Voir l’épargne'],
-    ['Épargne Projet « Djigui »', 'djigui', 'images/images-3.webp', 'object-[50%_22%]', 'boutique', '3,5 % · en 6 mois', 'Mon projet', '/produits/epargne-projet', 'Voir l’épargne'],
+    ['Épargne Logement « M’Roogo »', 'mroogo', 'images/roogo-800.webp', 'object-[20%_35%]', 'justificatif-domicile', '4 % · dès 25 000 F', 'Ma maison', '/produits/epargne-logement', 'Voir l’épargne'],
+    ['Épargne Projet « Djigui »', 'djigui', 'images/images-3.webp', 'object-[50%_22%]', 'boutique', '3,5 % · dès 10 000 F', 'Mon projet', '/produits/epargne-projet', 'Voir l’épargne'],
+    ['Épargne Pèlerinage', 'pelerinage', 'images/2020170433_argent.webp', 'object-[50%_30%]', 'argent', '3,5 % · 6 à 24 mois', 'Mon pèlerinage', '/produits/epargne-pelerinage', 'Voir l’épargne'],
+    ['Épargne Sounoogo', 'sounoogo', 'images/epargne-800.webp', 'object-[75%_45%]', 'partenariat', '3,5 % · dès 5 000 F', 'Mes fêtes', '/produits/epargne-sounoogo', 'Voir l’épargne'],
     ['Épargne libre', 'libre', 'images/maquette/offre-epargne.webp', 'object-[50%_22%]', 'epargne', 'Dépôts et retraits libres', 'Les imprévus', '#comment', 'Ouvrir un compte'],
   ];
   $etapesEpargne = [
@@ -22,11 +24,11 @@
     ['sms', 'J’épargne via Mobile Money', 'Sans me déplacer'],
   ];
   $piecesEpargne = [
-    ['piece-identite', 'CNIB ou passeport', 'Pièce d’identité', 'photocopie'],
-    ['photo', '3 photos d’identité', '3 photos', 'récentes'],
-    ['justificatif-domicile', 'Justificatif de domicile', 'Domicile', 'eau, électricité ou bail'],
-    ['boutique', 'Registre de commerce + IFU', 'Activité', 'photocopie'],
-    ['contrat', 'Acte de naissance', 'Naissance', 'ou jugement supplétif'],
+    ['piece-identite', 'CNIB ou passeport', 'Pièce d’identité', 'copie simple'],
+    ['photo', 'Photo d’identité', 'Photo', 'récente'],
+    ['justificatif-domicile', 'Justificatif de résidence', 'Résidence', 'eau, électricité ou certificat'],
+    ['boutique', 'RCCM + IFU', 'Entreprise', 'pour les entreprises'],
+    ['contrat', 'Agrément ou autorisation', 'Agrément', 'pour certaines professions'],
   ];
 @endphp
 
@@ -103,7 +105,7 @@
           </li>
         @endforeach
       </ul>
-      <p class="mt-5 text-[13px] leading-relaxed text-muted">Personne morale : statuts, RCCM, IFU et PV de l’assemblée constitutive en plus. Votre conseiller vous aide.</p>
+      <p class="mt-5 text-[13px] leading-relaxed text-muted">Association ou fondation : récépissé, statuts et IFU en plus. Votre conseiller vous aide.</p>
     </div>
   </div>
 </section>

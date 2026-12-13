@@ -89,7 +89,11 @@ enum TypeDemande: string implements HasColor, HasLabel
     /** Paramètre (Réglages › Paramètres du site) de l'adresse du service alerté. */
     public function parametreEmail(): string
     {
-        return in_array($this, [self::Contact, self::Signalement], true) ? 'email_clients' : 'email_demandes';
+        return match ($this) {
+            self::Contact => 'email_clients',
+            self::Signalement => 'email_reclamations',
+            default => 'email_demandes',
+        };
     }
 
     /** Type d'après le préfixe d'un numéro de dossier. */

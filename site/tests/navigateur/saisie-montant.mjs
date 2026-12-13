@@ -1,6 +1,6 @@
 /**
  * Montant saisi au clavier dans les simulateurs de crédit (fenêtre de l'accueil, fiche sur téléphone, page Crédit, anglais) :
- * mensualité recalculée, curseur et champ qui se suivent, montant borné (100 000 à 100 000 000 F) et mis en forme.
+ * mensualité recalculée, curseur et champ qui se suivent, montant borné (100 000 à 200 000 000 F) et mis en forme.
  *
  *   node tests/navigateur/saisie-montant.mjs     (SITE= autre adresse ; captures dans %TEMP%/acep-officiel-saisie)
  */

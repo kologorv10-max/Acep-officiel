@@ -34,9 +34,9 @@ class ContenusBackOfficeTest extends TestCase
 
     public function test_les_donnees_de_depart_sont_chargees(): void
     {
-        $this->assertSame(11, Agence::count());
-        $this->assertSame(18, QuestionFaq::count());
-        $this->assertSame(6, QuestionFaq::where('accueil', true)->count());
+        $this->assertSame(17, Agence::count());
+        $this->assertSame(49, QuestionFaq::count());
+        $this->assertSame(7, QuestionFaq::where('accueil', true)->count());
     }
 
     public function test_droits_par_role(): void
@@ -74,7 +74,7 @@ class ContenusBackOfficeTest extends TestCase
 
     public function test_une_agence_depubliee_disparait_du_site(): void
     {
-        // Nombre annoncé dans les Réglages (17 au 12/12/2026) : il l'emporte sur le nombre d'agences publiées
+        // 17 agences publiées (données officielles du 12/12/2026)
         $this->get('/')->assertSee('17 <span class="hidden md:inline">agences</span>', false);
         $p = app(ParametresSite::class);
         $p->nombre_agences = null;
@@ -83,12 +83,12 @@ class ContenusBackOfficeTest extends TestCase
         Agence::where('slug', 'pissy')->update(['publie' => false]);
         $this->app->forgetScopedInstances();
         $this->get('/agences')->assertDontSee('"id":"pissy"', false);
-        $this->get('/')->assertSee('10 <span class="hidden md:inline">agences</span>', false);
+        $this->get('/')->assertSee('16 <span class="hidden md:inline">agences</span>', false);
     }
 
     public function test_les_jetons_des_reponses_de_la_faq_sont_remplaces(): void
     {
-        $this->get('/faq')->assertOk()->assertSee('Nos 17 agences sont ouvertes du lundi au vendredi de 7h30 à 16h00 et le samedi de 8h00 à 12h00.')->assertDontSee('{agences}');
+        $this->get('/faq')->assertOk()->assertSee('Nos 17 agences sont ouvertes du lundi au vendredi de 7h30 à 16h30 et le samedi de 8h00 à 11h30.')->assertDontSee('{agences}');
         $this->seed(\Database\Seeders\ProduitSeeder::class);
         $this->get('/produits/epargne-education')->assertSee('nos 17 agences')->assertDontSee('{agences}');
     }
@@ -138,8 +138,8 @@ class ContenusBackOfficeTest extends TestCase
         Livewire::test(ParametresDuSite::class)->fillForm(['samedi_ouverture' => null, 'samedi_fermeture' => null, 'nombre_agences' => null])
             ->call('save')->assertHasNoFormErrors();
         $this->app->forgetScopedInstances();
-        $this->get('/contact')->assertSee('du lundi au vendredi de 7h30 à 16h00.')->assertDontSee('samedi de 8h00');
-        $this->get('/')->assertSee('11 <span class="hidden md:inline">agences</span>', false);
+        $this->get('/contact')->assertSee('du lundi au vendredi de 7h30 à 16h30.')->assertDontSee('samedi de 8h00');
+        $this->get('/')->assertSee('17 <span class="hidden md:inline">agences</span>', false);
         // Samedi de 9h à 13h, 20 agences annoncées
         Livewire::test(ParametresDuSite::class)->fillForm(['samedi_ouverture' => '09:00', 'samedi_fermeture' => '13:00', 'nombre_agences' => 20])
             ->call('save')->assertHasNoFormErrors();

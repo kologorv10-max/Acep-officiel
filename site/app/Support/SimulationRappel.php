@@ -12,7 +12,7 @@ class SimulationRappel
 {
     public const MONTANT_MIN = 100000;
 
-    public const MONTANT_MAX = 100000000;
+    public const MONTANT_MAX = 200000000;
 
     public const DUREE_MAX = 120;
 

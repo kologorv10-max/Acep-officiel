@@ -11,7 +11,7 @@ class CreditRequest extends FormulairePublicRequest
     {
         return [
             'produit_souhaite' => ['required', 'in:'.implode(',', self::PRODUITS)],
-            'montant' => ['required', 'integer', 'min:100000', 'max:100000000'],
+            'montant' => ['required', 'integer', 'min:100000', 'max:200000000'],
             'duree_mois' => ['required', 'in:6,12,18,24,36'],
             'objet' => ['required', 'string', 'min:10', 'max:2000'],
             'activite' => ['required', 'string', 'max:150'],
@@ -34,7 +34,7 @@ class CreditRequest extends FormulairePublicRequest
         return [
             'eligibilite.accepted' => __('Cette condition est requise pour un crédit ACEP.'),
             'montant.min' => __('Montant minimum : 100 000 FCFA.'),
-            'montant.max' => __('Montant maximum : 100 000 000 FCFA.'),
+            'montant.max' => __('Montant maximum : 200 000 000 FCFA.'),
             'montant.integer' => __('Indiquez un montant en chiffres.'),
             ...parent::messages(),
         ];

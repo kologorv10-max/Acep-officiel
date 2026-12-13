@@ -14,7 +14,7 @@ import puppeteer from 'puppeteer-core';
 const SITE = process.env.SITE || 'http://acep-officiel.test';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const LARGEURS = (process.env.LARGEURS || '1366,390').split(',').map(Number);
-const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'sms-banking', 'mobile-money', 'attestations'];
+const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'epargne-pelerinage', 'epargne-sounoogo', 'sms-banking', 'mobile-money', 'attestations'];
 const ARTICLES = ['diner-gala-10-ans', 'don-de-sang', 'reboisement-patrimoine-ecologique', 'salubrite-marche-10-yaar', 'paiement-mobile-money', 'nouvelles-couleurs'];
 const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite', ...FICHES.map((s) => '/produits/' + s), ...ARTICLES.map((s) => '/actualites/' + s)];
 // Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime)
@@ -73,12 +73,16 @@ verifier(await p.evaluate(() => document.getElementById('cb').dataset.open !== '
 await p.click('#chatBtn'); await att(300);
 verifier(await p.evaluate(() => !document.getElementById('chatPanel').hidden), 'Assistant ouvert');
 await p.goto(SITE + '/agences', { waitUntil: 'networkidle2' }); await att(1500);
-verifier(await p.evaluate(() => !!window.L && document.querySelectorAll('.leaflet-marker-icon').length >= 11), 'Carte des agences (Leaflet, 11 marqueurs)');
+verifier(await p.evaluate(() => !!window.L && document.querySelectorAll('.leaflet-marker-icon').length >= 17), 'Carte des agences (Leaflet, 17 marqueurs)');
 await p.goto(SITE + '/faq', { waitUntil: 'networkidle2' });
 await p.click('[data-filter="services"]'); await att(200);
-verifier(await p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => !x.hidden).length === 3), 'FAQ : filtre « Services » (3 questions)');
+// Nombre attendu lu dans la page : questions du thème, puis questions dont le texte contient « solde »
+const visibles = () => p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => !x.hidden).length);
+const services = await p.evaluate(() => document.querySelectorAll('[data-tags="services"]').length);
+verifier(services >= 3 && await visibles() === services, `FAQ : filtre « Services » (${services} questions)`);
 await p.click('[data-filter="all"]'); await p.type('[data-search]', 'solde'); await att(200);
-verifier(await p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => !x.hidden).length === 1), 'FAQ : recherche « solde » (1 question)');
+const avecSolde = await p.evaluate(() => [...document.querySelectorAll('[data-tags]')].filter((x) => /solde/i.test(x.textContent)).length);
+verifier(avecSolde >= 1 && await visibles() === avecSolde, `FAQ : recherche « solde » (${avecSolde} questions)`);
 await p.goto(SITE + '/produits/credit-tpe-plus', { waitUntil: 'networkidle2' });
 verifier(await p.evaluate(() => document.querySelector('[data-sim="credit"] input[name="amount"]').value === '15000000' && /\d/.test(document.querySelector('[data-sim="credit"] [data-out="monthly"]').textContent)), 'Fiche TPE Plus : simulateur calculé, à partir de 15 000 000 F');
 await p.goto(SITE + '/produits/epargne-projet', { waitUntil: 'networkidle2' });

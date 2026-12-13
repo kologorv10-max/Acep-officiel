@@ -21,6 +21,7 @@ class QuestionFaq extends Model
 
     /** Thèmes : filtres de la page /faq (clé = valeur data-tags du script). */
     public const THEMES = [
+        'acep' => 'ACEP Burkina',
         'credit' => 'Crédit',
         'epargne' => 'Épargne et compte',
         'services' => 'Services',

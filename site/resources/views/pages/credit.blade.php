@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('titre', 'Crédit — ACEP Burkina')
-@section('description', 'Crédit TPE, TPE Plus, PME, cautions et garanties : de 100 000 F à 100 millions F, sans épargne préalable.')
+@section('description', 'Crédit TPE, TPE Plus, PME, cautions et garanties : de 100 000 F à 200 millions F, sans épargne préalable.')
 @section('rubrique', 'credit')
 
 @php
@@ -15,7 +15,7 @@
   $creditsGamme = [
     ['Crédit TPE', 'credit-tpe', 'marche', 'Dès 100 000 FCFA', 'Stock, boutique, fonds de roulement', '/produits/credit-tpe', 'Voir le crédit'],
     ['Crédit TPE Plus', 'credit-equipement', 'menuiserie', 'Dès 15 M FCFA', 'TPE en croissance, équipements', '/produits/credit-tpe-plus', 'Voir le crédit'],
-    ['Crédit PME', 'credit-pme', 'boutique', 'Jusqu’à 100 M FCFA', 'Investissement, développement', '/produits/credit-pme', 'Voir le crédit'],
+    ['Crédit PME', 'credit-pme', 'boutique', 'Jusqu’à 200 M FCFA', 'Investissement, développement', '/produits/credit-pme', 'Voir le crédit'],
     ['Cautions et garanties', 'credit-cautions', 'securite', 'Marchés publics et privés', 'Soumission, avance, bonne fin', '/produits/cautions', 'Voir les cautions'],
   ];
   $etapesCredit = [
@@ -25,11 +25,11 @@
     ['courrier', 'Je reçois l’argent', 'Sur mon compte ACEP'],
   ];
   $piecesCredit = [
-    ['piece-identite', 'CNIB ou passeport', 'Pièce d’identité', 'photocopie'],
-    ['photo', '3 photos d’identité', '3 photos', 'récentes'],
-    ['justificatif-domicile', 'Justificatif de domicile', 'Domicile', 'eau, électricité ou bail'],
-    ['boutique', 'Registre de commerce + IFU', 'Activité', 'photocopie'],
-    ['contrat', 'Acte de naissance', 'Naissance', 'ou jugement supplétif'],
+    ['piece-identite', 'CNIB ou passeport', 'Pièce d’identité', 'copie simple'],
+    ['photo', 'Photo d’identité', 'Photo', 'récente'],
+    ['justificatif-domicile', 'Justificatif de résidence', 'Résidence', 'eau, électricité ou certificat'],
+    ['boutique', 'RCCM + IFU', 'Entreprise', 'pour les entreprises'],
+    ['contrat', 'Agrément ou autorisation', 'Agrément', 'pour certaines professions'],
   ];
 @endphp
 
@@ -105,7 +105,7 @@
           </li>
         @endforeach
       </ul>
-      <p class="mt-5 text-[13px] leading-relaxed text-muted">Conditions : nationalité burkinabè, résidence au Burkina Faso, activité depuis 1 an dans un local. Crédit direct, sans épargne préalable. Personne morale : statuts, RCCM, IFU et PV de l’assemblée constitutive en plus. Votre conseiller vous aide.</p>
+      <p class="mt-5 text-[13px] leading-relaxed text-muted">Conditions : une activité commerciale exercée depuis au moins 1 an dans un local identifié, et une garantie couvrant le crédit. Crédit direct, sans épargne préalable. Association ou fondation : récépissé, statuts et IFU en plus. Votre conseiller vous aide.</p>
     </div>
   </div>
 </section>

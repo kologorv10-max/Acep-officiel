@@ -263,7 +263,7 @@ import { P, svg } from './icones.js';
     const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? chiffres(c.value) : 0; };
     // Montant saisi au clavier (champ texte « 1 500 000 ») ou au curseur : les champs « amount » du simulateur se suivent
     const suivreMontant = src => { const v = chiffres(src.value); $$('[name="amount"]', box).forEach(e => { if (e !== src && e.type !== 'radio') e.value = e.type === 'text' ? fmt(v) : v; }); };
-    const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 100000000; const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; suivreMontant(f); };
+    const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 200000000; const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; suivreMontant(f); };
     const render = () => {
       const a = get('amount'), m = get('months') || 12;
       const mens = Math.ceil(a * rate / (1 - Math.pow(1 + rate, -m)) / 10) * 10, total = mens * m;
@@ -471,8 +471,9 @@ import { P, svg } from './icones.js';
     const answer = q => {
       const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
       let best = null, score = 0;
-      (D.faq || []).forEach(([, qq, a]) => { const t = norm(qq + ' ' + a); const s = words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0); if (s > score) { score = s; best = [qq, a]; } });
-      if (best && score >= 1) say(`<strong>${esc(best[0])}</strong><br>${esc(best[1])}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="${esc(L_.faq || '/faq')}">${traduire('Voir toute la FAQ')}</a>`);
+      // Un mot trouvé dans la question compte double : les longues réponses (listes d’agences) ne l’emportent pas à tort
+      (D.faq || []).forEach(([, qq, a]) => { const tq = norm(qq), ta = norm(a); const s = words.reduce((n, w) => n + (tq.includes(w) ? 2 : ta.includes(w) ? 1 : 0), 0); if (s > score) { score = s; best = [qq, a]; } });
+      if (best && score >= 1) say(`<strong>${esc(best[0])}</strong><br>${esc(best[1]).replace(/\n/g, '<br>')}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="${esc(L_.faq || '/faq')}">${traduire('Voir toute la FAQ')}</a>`);
       else say(`${traduire('Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :')}<div class="mt-2 flex flex-wrap gap-1.5"><a class="rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-white" href="${(D.contact || {}).wa_href}" target="_blank" rel="noopener">WhatsApp</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.contact || '/contact#contact')}">${traduire('Formulaire de contact')}</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.signaler || '/contact#signaler')}">${traduire('Signaler un problème')}</a></div>`);
     };
     let started = false;

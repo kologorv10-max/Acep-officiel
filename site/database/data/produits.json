@@ -94,16 +94,16 @@
         ],
         "conditions": [
             {
-                "icone": "id-card",
-                "libelle": "Nationalité burkinabè"
-            },
-            {
-                "icone": "map-pin",
-                "libelle": "Résider au Burkina Faso"
-            },
-            {
                 "icone": "calendar",
-                "libelle": "Activité depuis 1 an"
+                "libelle": "Activité depuis 1 an au moins"
+            },
+            {
+                "icone": "store",
+                "libelle": "Dans un local identifié"
+            },
+            {
+                "icone": "shield-check",
+                "libelle": "Garantie couvrant le crédit"
             }
         ],
         "pieces": true,
@@ -114,7 +114,7 @@
             {
                 "icone": "id-card",
                 "question": "Qui peut obtenir un Crédit TPE ?",
-                "reponse": "Toute personne de nationalité burkinabè, résidant au Burkina Faso, qui exerce une activité rentable depuis au moins un an dans un local."
+                "reponse": "Toute personne qui exerce une activité commerciale depuis au moins un an dans un local identifié, avec une garantie couvrant le montant du crédit (carte grise, attestation d’attribution de parcelle ou PUH)."
             },
             {
                 "icone": "coins",
@@ -134,7 +134,7 @@
             {
                 "icone": "hourglass",
                 "question": "En combien de temps ai-je une réponse ?",
-                "reponse": "Le délai dépend du produit et des pièces fournies. Après votre demande, un conseiller vous rappelle pour étudier votre projet."
+                "reponse": "Le dossier est traité en 10 jours habituellement, et en 48 h avec le Service Express (TPE et TPE+). Une fois le crédit validé, les fonds sont débloqués sous 7 jours au plus."
             }
         ],
         "ordre": 1
@@ -234,16 +234,16 @@
         ],
         "conditions": [
             {
-                "icone": "id-card",
-                "libelle": "Nationalité burkinabè"
-            },
-            {
-                "icone": "map-pin",
-                "libelle": "Résider au Burkina Faso"
-            },
-            {
                 "icone": "calendar",
-                "libelle": "Activité depuis 1 an"
+                "libelle": "Activité depuis 1 an au moins"
+            },
+            {
+                "icone": "store",
+                "libelle": "Dans un local identifié"
+            },
+            {
+                "icone": "shield-check",
+                "libelle": "Garantie couvrant le crédit"
             }
         ],
         "pieces": true,
@@ -254,7 +254,7 @@
             {
                 "icone": "id-card",
                 "question": "Qui peut obtenir un Crédit TPE Plus ?",
-                "reponse": "Toute personne de nationalité burkinabè, résidant au Burkina Faso, qui exerce une activité rentable depuis au moins un an dans un local."
+                "reponse": "Toute personne qui exerce une activité commerciale depuis au moins un an dans un local identifié, avec une garantie couvrant le montant du crédit (carte grise, attestation d’attribution de parcelle ou PUH)."
             },
             {
                 "icone": "coins",
@@ -280,12 +280,12 @@
         "icone": "building",
         "nom": "Crédit PME",
         "nom_menu": "Crédit PME",
-        "accroche_menu": "Jusqu’à 100 M F",
+        "accroche_menu": "Jusqu’à 200 M F",
         "titre_seo": null,
-        "description": "Crédit PME jusqu’à 100 millions F pour l’équipement, la trésorerie et l’exécution de marchés, sans épargne préalable.",
+        "description": "Crédit PME jusqu’à 200 millions F pour l’équipement, la trésorerie et l’exécution de marchés, sans épargne préalable.",
         "sous_titre": "Équipement · Trésorerie · Marchés",
         "montant_prefixe": "Jusqu’à",
-        "montant": "100 000 000 F",
+        "montant": "200 000 000 F",
         "activite": "entreprise",
         "image": "studio-800.webp",
         "image_alt": "Un chef d’entreprise",
@@ -342,7 +342,7 @@
             {
                 "etiquette": "Maximum",
                 "icone": "arrow-right|-rotate-90",
-                "valeur": "100 M F",
+                "valeur": "200 M F",
                 "unite": null,
                 "note": null,
                 "style": "fonce",
@@ -369,16 +369,16 @@
         ],
         "conditions": [
             {
-                "icone": "id-card",
-                "libelle": "Nationalité burkinabè"
-            },
-            {
-                "icone": "map-pin",
-                "libelle": "Résider au Burkina Faso"
-            },
-            {
                 "icone": "calendar",
-                "libelle": "Activité depuis 1 an"
+                "libelle": "Activité depuis 1 an au moins"
+            },
+            {
+                "icone": "store",
+                "libelle": "Dans un local identifié"
+            },
+            {
+                "icone": "shield-check",
+                "libelle": "Garantie couvrant le crédit"
             }
         ],
         "pieces": true,
@@ -389,12 +389,12 @@
             {
                 "icone": "id-card",
                 "question": "Qui peut obtenir un Crédit PME ?",
-                "reponse": "Toute entreprise dont le dirigeant est de nationalité burkinabè, résidant au Burkina Faso, avec une activité rentable depuis au moins un an."
+                "reponse": "Toute entreprise qui exerce une activité commerciale depuis au moins un an dans un local identifié, avec une garantie couvrant le montant du crédit."
             },
             {
                 "icone": "coins",
                 "question": "Quel montant puis-je emprunter ?",
-                "reponse": "Jusqu’à 100 millions de FCFA, selon l’étude de votre dossier."
+                "reponse": "Jusqu’à 200 millions de FCFA, selon l’étude de votre dossier."
             },
             {
                 "icone": "pen-line",
@@ -537,9 +537,9 @@
         "icone": "coins",
         "nom": "Dépôt à terme",
         "nom_menu": "Dépôt à terme",
-        "accroche_menu": "Jusqu’à 8 % l’an",
+        "accroche_menu": "De 4 % à 8 % l’an",
         "titre_seo": null,
-        "description": "Dépôt à terme ACEP Burkina : placez une somme sur une durée déterminée, rémunérée jusqu’à 8 % l’an.",
+        "description": "Dépôt à terme ACEP Burkina : placez au moins 100 000 F pour 3 mois ou plus, rémunérés de 4 % à 8 % l’an selon le montant et la durée.",
         "sous_titre": "Placer une somme · Intérêts à l’échéance",
         "montant_prefixe": "Jusqu’à",
         "montant": "8 % l’an",
@@ -591,18 +591,18 @@
             {
                 "etiquette": "Rémunération",
                 "icone": "coins",
-                "valeur": "Jusqu’à 8 %",
+                "valeur": "De 4 à 8 %",
                 "unite": "l’an",
-                "note": null,
+                "note": "à négocier selon le montant et la durée",
                 "style": "fonce",
                 "texte": false
             },
             {
                 "etiquette": "Durée",
                 "icone": "calendar",
-                "valeur": "Au choix",
+                "valeur": "3 mois",
                 "unite": null,
-                "note": "fixée à la souscription",
+                "note": "au minimum, à partir de 100 000 F",
                 "style": "fonce",
                 "texte": true
             },
@@ -625,7 +625,7 @@
             {
                 "icone": "coins",
                 "question": "Quel est le taux du dépôt à terme ?",
-                "reponse": "Jusqu’à 8 % l’an, selon le montant et la durée, d’après le barème en vigueur au moment de la souscription."
+                "reponse": "De 4 % à 8 % l’an, à négocier selon le montant et la durée. Le placement commence à 100 000 F, pour 3 mois au moins."
             },
             {
                 "icone": "calendar",
@@ -635,7 +635,7 @@
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
         "ordre": 5
@@ -648,7 +648,7 @@
         "nom_menu": "Épargne Éducation",
         "accroche_menu": "4 % · dès 5 000 F",
         "titre_seo": null,
-        "description": "Épargne Éducation M’Beog Neere : garantissez une éducation sans stress à vos enfants, au taux de 4 %, dès 5 000 F.",
+        "description": "Épargne Éducation M’Beog Neere : garantissez une éducation sans stress à vos enfants, au taux de 4 % l’an, dès 5 000 F.",
         "sous_titre": "École · Fournitures · Rentrée",
         "montant_prefixe": "Taux",
         "montant": "4 %",
@@ -739,12 +739,12 @@
             {
                 "icone": "coins",
                 "question": "Quel est le taux ?",
-                "reponse": "4 % d’intérêt, avec un dépôt à partir de 5 000 F."
+                "reponse": "4 % l’an, avec un dépôt de départ de 5 000 F. Compte bloqué 9 mois au minimum."
             },
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             },
             {
                 "icone": "smartphone",
@@ -760,16 +760,16 @@
         "icone": "home",
         "nom": "Épargne Logement « M’Roogo »",
         "nom_menu": "Épargne Logement",
-        "accroche_menu": "4 % · dès 10 000 F",
+        "accroche_menu": "4 % · dès 25 000 F",
         "titre_seo": null,
-        "description": "Épargne Logement M’Roogo : devenez plus vite propriétaire de votre maison, au taux de 4 %, dès 10 000 F.",
+        "description": "Épargne Logement M’Roogo : devenez plus vite propriétaire de votre maison, au taux de 4 % l’an, dès 25 000 F puis 10 000 F par mois.",
         "sous_titre": "Maison · Parcelle · Projet immobilier",
         "montant_prefixe": "Taux",
         "montant": "4 %",
         "activite": null,
         "image": "roogo-800.webp",
         "image_alt": null,
-        "badge": "Dès 10 000 F",
+        "badge": "Dès 25 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
             "icone": "users",
@@ -823,18 +823,18 @@
             {
                 "etiquette": "Dépôt",
                 "icone": "wallet",
-                "valeur": "10 000 F",
+                "valeur": "25 000 F",
                 "unite": null,
-                "note": "pour commencer",
+                "note": "au départ, puis 10 000 F par mois",
                 "style": "fonce",
                 "texte": false
             },
             {
                 "etiquette": "Avantage",
                 "icone": "home",
-                "valeur": "Parcelle ou logement",
+                "valeur": "Financement à 80 %",
                 "unite": null,
-                "note": "au profit des souscripteurs (sous conditions)",
+                "note": "après 12 mois d’épargne (sous conditions)",
                 "style": "mint",
                 "texte": true
             }
@@ -853,17 +853,17 @@
             {
                 "icone": "coins",
                 "question": "Quel est le taux ?",
-                "reponse": "4 % d’intérêt, avec un dépôt à partir de 10 000 F."
+                "reponse": "4 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins. Compte bloqué 3 ans au minimum."
             },
             {
                 "icone": "map-pin",
                 "question": "Puis-je acquérir une parcelle ?",
-                "reponse": "Oui : l’offre permet d’acquérir une parcelle ou un logement au profit des souscripteurs, sous conditions. Votre conseiller vous les précise."
+                "reponse": "Oui : après au moins 12 mois d’épargne régulière, si votre épargne représente 20 % de la valeur de la parcelle ou du logement, ACEP peut financer les 80 % restants, remboursables sur 3 ans au plus."
             },
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
         "ordre": 7
@@ -874,16 +874,16 @@
         "icone": "target",
         "nom": "Épargne Projet « Djigui »",
         "nom_menu": "Épargne Projet",
-        "accroche_menu": "3,5 % · 6 mois",
+        "accroche_menu": "3,5 % · dès 10 000 F",
         "titre_seo": null,
-        "description": "Épargne Projet Djigui : concrétisez votre projet en seulement 6 mois, en épargnant à votre rythme, au taux de 3,5 %.",
+        "description": "Épargne Projet Djigui : concrétisez votre projet en épargnant à votre rythme, au taux de 3,5 % l’an, dès 10 000 F, pour 6 mois au moins.",
         "sous_titre": "Un projet · En 6 mois · À votre rythme",
         "montant_prefixe": "Taux",
         "montant": "3,5 %",
         "activite": null,
         "image": "images-3.webp",
         "image_alt": null,
-        "badge": "Objectif en 6 mois",
+        "badge": "Dès 10 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
             "icone": "users",
@@ -937,9 +937,9 @@
             {
                 "etiquette": "Durée",
                 "icone": "hourglass",
-                "valeur": "6",
+                "valeur": "6 mois",
                 "unite": "mois",
-                "note": "pour atteindre votre objectif",
+                "note": "au minimum (compte bloqué)",
                 "style": "fonce",
                 "texte": false
             },
@@ -962,17 +962,17 @@
             {
                 "icone": "target",
                 "question": "À quoi sert l’Épargne Djigui ?",
-                "reponse": "À concrétiser votre projet en seulement 6 mois, en épargnant à votre rythme."
+                "reponse": "À concrétiser votre projet en épargnant à votre rythme, sur 6 mois au moins."
             },
             {
                 "icone": "coins",
                 "question": "Quel est le taux ?",
-                "reponse": "3,5 % d’intérêt."
+                "reponse": "3,5 % l’an, avec un dépôt de départ de 10 000 F."
             },
             {
                 "icone": "id-card",
                 "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (CNIB ou passeport, 3 photos, justificatif de domicile, acte de naissance), ou demandez à être rappelé : un conseiller vous guide."
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             },
             {
                 "icone": "smartphone",
@@ -981,6 +981,224 @@
             }
         ],
         "ordre": 8
+    },
+    {
+        "slug": "epargne-pelerinage",
+        "rubrique": "epargne",
+        "icone": "globe",
+        "nom": "Épargne Pèlerinage",
+        "nom_menu": "Épargne Pèlerinage",
+        "accroche_menu": "3,5 % · 6 à 24 mois",
+        "titre_seo": null,
+        "description": "Épargne Pèlerinage : préparez votre pèlerinage en épargnant chaque mois, au taux de 3,5 % l’an, dès 25 000 F.",
+        "sous_titre": "Pèlerinage · Épargne mensuelle · 6 à 24 mois",
+        "montant_prefixe": "Taux",
+        "montant": "3,5 %",
+        "activite": null,
+        "image": "2020170433_argent.webp",
+        "image_alt": "Des pièces de monnaie et de jeunes pousses",
+        "badge": "Dès 25 000 F",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Familles"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Salariés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "globe",
+                    "libelle": "Préparer un pèlerinage"
+                },
+                {
+                    "icone": "calendar",
+                    "libelle": "Épargner chaque mois"
+                },
+                {
+                    "icone": "trending-up",
+                    "libelle": "Épargne rémunérée"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "3,5 %",
+                "unite": null,
+                "note": "l’an",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt",
+                "icone": "wallet",
+                "valeur": "25 000 F",
+                "unite": null,
+                "note": "au départ, puis 10 000 F par mois",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Durée",
+                "icone": "calendar",
+                "valeur": "6 à 24 mois",
+                "unite": null,
+                "note": "selon votre projet",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "pelerinage",
+        "faq": [
+            {
+                "icone": "globe",
+                "question": "À quoi sert l’Épargne Pèlerinage ?",
+                "reponse": "À constituer, mois après mois, l’épargne nécessaire à votre pèlerinage."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "3,5 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins, sur 6 à 24 mois selon votre projet."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
+            }
+        ],
+        "ordre": 9
+    },
+    {
+        "slug": "epargne-sounoogo",
+        "rubrique": "epargne",
+        "icone": "star",
+        "nom": "Épargne Sounoogo",
+        "nom_menu": "Épargne Sounoogo",
+        "accroche_menu": "3,5 % · dès 5 000 F",
+        "titre_seo": null,
+        "description": "Épargne Sounoogo : constituez un capital pour vos cérémonies et réjouissances, au taux de 3,5 % l’an, dès 5 000 F.",
+        "sous_titre": "Mariages · Baptêmes · Fêtes",
+        "montant_prefixe": "Taux",
+        "montant": "3,5 %",
+        "activite": null,
+        "image": "epargne-800.webp",
+        "image_alt": "Une cliente souriante, billets en main",
+        "badge": "Dès 5 000 F",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Familles"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Salariés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "star",
+                    "libelle": "Mariages"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Baptêmes et anniversaires"
+                },
+                {
+                    "icone": "calendar",
+                    "libelle": "Fêtes de fin d’année"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "3,5 %",
+                "unite": null,
+                "note": "l’an",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt",
+                "icone": "wallet",
+                "valeur": "5 000 F",
+                "unite": null,
+                "note": "pour commencer",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Durée",
+                "icone": "calendar",
+                "valeur": "6 à 12 mois",
+                "unite": null,
+                "note": "selon votre événement",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "sounoogo",
+        "faq": [
+            {
+                "icone": "star",
+                "question": "À quoi sert l’Épargne Sounoogo ?",
+                "reponse": "À constituer un capital pour vos cérémonies de réjouissance : mariages, baptêmes, anniversaires, fêtes de fin d’année…"
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "3,5 % l’an, avec un dépôt de départ de 5 000 F, sur 6 à 12 mois. Une pièce d’identité est demandée à l’ouverture."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
+            }
+        ],
+        "ordre": 10
     },
     {
         "slug": "sms-banking",
@@ -1089,7 +1307,7 @@
                 "reponse": "Demandez-le dans votre agence ou demandez à être rappelé : un conseiller l’active avec vous."
             }
         ],
-        "ordre": 9
+        "ordre": 11
     },
     {
         "slug": "mobile-money",
@@ -1193,7 +1411,7 @@
                 "reponse": "Votre conseiller ou le service clients (+226 25 41 49 31) vous donne la marche à suivre."
             }
         ],
-        "ordre": 10
+        "ordre": 12
     },
     {
         "slug": "attestations",
@@ -1277,6 +1495,6 @@
                 "reponse": "Relevé d’identité bancaire (RIB), relevés de compte, ordres de paiement, carnets et dépôt de chèques."
             }
         ],
-        "ordre": 11
+        "ordre": 13
     }
 ]

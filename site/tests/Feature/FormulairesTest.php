@@ -138,10 +138,10 @@ class FormulairesTest extends TestCase
         $this->assertSame('Commerce', $rappel->reponses()['Activité']);
         $this->assertSame('Épargne Éducation M’Beog Neere', Demande::where('type', 'compte')->value('produit'));
         $this->assertCount(1, Demande::where('type', 'signalement')->first()->getMedia('pieces'));
-        // Sans e-mail : pas d'accusé de réception ; contacts et signalements : service clients
+        // Sans e-mail : pas d'accusé de réception ; signalements : adresse des réclamations
         Notification::assertNotSentTo($rappel, AccuseReception::class);
         Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class,
-            fn ($n, $c, $d) => str_starts_with($n->sujet, 'Signalement') && $d->routes['mail'] === app(\App\Settings\ParametresSite::class)->email_clients);
+            fn ($n, $c, $d) => str_starts_with($n->sujet, 'Signalement') && $d->routes['mail'] === app(\App\Settings\ParametresSite::class)->email_reclamations);
     }
 
     public function test_candidature_spontanee_ou_offre_ouverte_seulement(): void

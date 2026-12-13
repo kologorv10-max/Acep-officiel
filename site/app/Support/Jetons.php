@@ -16,7 +16,8 @@ class Jetons
     public const LIBELLES = [
         'telephone' => 'Téléphone', 'telephone_lien' => 'Lien d’appel du téléphone (tel:…)',
         'whatsapp' => 'Numéro WhatsApp', 'whatsapp_lien' => 'Lien WhatsApp (wa.me…)',
-        'email' => 'E-mail de contact', 'horaires_courts' => 'Horaires (court)', 'horaires_longs' => 'Horaires (long)',
+        'email' => 'E-mail de contact', 'email_reclamations' => 'E-mail des réclamations', 'email_recrutement' => 'E-mail du recrutement',
+        'horaires_courts' => 'Horaires (court)', 'horaires_longs' => 'Horaires (long)',
         'horaires_phrase' => 'Horaires dans une phrase (« du lundi au vendredi de 7h30 à 16h00 et le samedi… »)',
         'lien_android' => 'Lien de l’application sur Google Play', 'lien_ios' => 'Lien de l’application sur l’App Store',
         'agences' => 'Nombre d’agences (Réglages, sinon agences publiées)', 'villes' => 'Nombre de villes des agences',
@@ -31,7 +32,8 @@ class Jetons
         return [
             'telephone' => $p->telephone, 'telephone_lien' => $p->telephoneLien(),
             'whatsapp' => $p->whatsapp, 'whatsapp_lien' => $p->whatsappLien(),
-            'email' => $p->email_contact, 'horaires_courts' => $p->horairesCourts(), 'horaires_longs' => $p->horairesLongs(),
+            'email' => $p->email_contact, 'email_reclamations' => $p->email_reclamations, 'email_recrutement' => $p->email_recrutement,
+            'horaires_courts' => $p->horairesCourts(), 'horaires_longs' => $p->horairesLongs(),
             'horaires_phrase' => $p->horairesPhrase(),
             'lien_android' => (string) $p->application_android, 'lien_ios' => (string) $p->application_ios,
             'agences' => (string) $site->nombreAgences(), 'villes' => (string) count($site->villes()),
