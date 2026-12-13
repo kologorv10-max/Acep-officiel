@@ -30,7 +30,7 @@
     </div>
 
     <div class="mt-8 flex flex-col gap-2 text-[12px] text-white/75 md:mt-12 md:flex-row md:items-center md:justify-between md:text-[13px]">
-      <p class="md:mr-6">{{ __('© 2026 ACEP Burkina SA ·') }} <span class="hidden md:inline">{{ __('Siège : :n', ['n' => $parametres->adresse_siege]) }} ·</span> <a href="{{ url('/mentions-legales') }}" class="hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
+      <p class="md:mr-6">{{ __('© 2026 ACEP Burkina SA ·') }} <span class="hidden md:inline">{{ __('Siège : :n', ['n' => $parametres->adresse_siege]) }} ·</span> <a href="{{ url('/conditions-tarifaires') }}" class="hover:text-white">{{ __('Conditions tarifaires') }}</a> · <a href="{{ url('/mentions-legales') }}" class="hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
       <p class="flex shrink-0 flex-wrap items-center gap-x-1.5">
         <a href="{{ url('/faq') }}" class="hover:text-white">{{ __('FAQ') }}</a> ·
         <a href="{{ url('/contact') }}" class="hover:text-white">{{ __('Contact') }}</a> ·

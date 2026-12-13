@@ -30,6 +30,7 @@ Route::middleware(App\Http\Middleware\ServirPageEditeur::class)->group(function 
     Route::get('/documents/{slug}/telecharger', [App\Http\Controllers\DocumentController::class, 'telecharger'])->where('slug', '[a-z0-9-]+')->name('documents.telecharger');
     Route::view('/recrutements', 'pages.recrutements')->name('recrutements');
     Route::get('/recrutements/{slug}', [App\Http\Controllers\OffreEmploiController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('recrutements.show');
+    Route::view('/conditions-tarifaires', 'pages.conditions-tarifaires')->name('conditions-tarifaires');
     Route::view('/mentions-legales', 'pages.mentions-legales')->name('mentions-legales');
     Route::view('/confidentialite', 'pages.confidentialite')->name('confidentialite');
 });

@@ -75,6 +75,23 @@ const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (
   await aller('/en/credit');
   ok((await p.evaluate(() => document.body.innerText)).includes('Management fee'), 'Anglais : frais de gestion traduits');
 
+  // Page « Conditions tarifaires » : les 7 rubriques du PDF signé, lien du pied de page, PDF, rubriques en ancres
+  await aller('/');
+  const lienPied = await p.evaluate(() => [...document.querySelectorAll('footer a')].some((a) => a.pathname === '/conditions-tarifaires'));
+  ok(lienPied, 'Pied de page : lien « Conditions tarifaires »');
+  await aller('/conditions-tarifaires');
+  const ct = await p.evaluate(() => document.body.innerText);
+  const attendus = ['1. Gestion du compte', '7. Autres services', '4 237 F CFA', '1 271 F CFA', '1,7867 %', '1,483 %', '0,25 %', 'Crédit Flash', '9 % l’an', '100 000 F CFA', 'M’Beog Neere', 'Sounoogo', '50 000 000 F CFA', '2,75 %', '25 000 F CFA', 'Orange Money (TTC)'];
+  const manquants = attendus.filter((x) => !ct.includes(x));
+  ok(manquants.length === 0, 'Conditions tarifaires : contenu du PDF' + (manquants.length ? ' — manque ' + manquants.join(', ') : ''));
+  ok(await p.evaluate(() => document.querySelectorAll('main table').length === 8 && [...document.querySelectorAll('nav[aria-label] a[href^="#"]')].every((a) => document.getElementById(a.hash.slice(1)))), 'Conditions tarifaires : 8 tableaux, rubriques en ancres');
+  const pdf = await p.evaluate(async () => { const a = [...document.querySelectorAll('a')].find((x) => x.href.includes('conditions-tarifaires-2025/telecharger')); if (!a) return null; const r = await fetch(a.href); return r.status + ' ' + r.headers.get('content-type'); });
+  ok(/^200 application\/pdf/.test(pdf || ''), `Conditions tarifaires : bouton du PDF signé (${pdf})`);
+  await p.setViewport({ width: 390, height: 844, isMobile: true });
+  await aller('/conditions-tarifaires');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Conditions tarifaires : pas de débordement sur téléphone');
+  await p.setViewport({ width: 1366, height: 900 });
+
   ok(err.length === 0, 'Aucune erreur JavaScript' + (err.length ? ' : ' + err.join(' | ') : ''));
   await b.close();
   console.log(ko ? `${ko} échec(s)` : 'Tout est bon.');

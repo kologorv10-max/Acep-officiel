@@ -39,6 +39,7 @@ class PagesPubliquesTest extends TestCase
         '/contact' => 'Contact — ACEP Burkina',
         '/documents' => 'Documents — ACEP Burkina',
         '/recrutements' => 'Recrutements — ACEP Burkina',
+        '/conditions-tarifaires' => 'Conditions tarifaires — ACEP Burkina',
         '/mentions-legales' => 'Mentions légales — ACEP Burkina',
         '/confidentialite' => 'Confidentialité — ACEP Burkina',
     ];
@@ -101,7 +102,7 @@ class PagesPubliquesTest extends TestCase
     public function test_les_menus_menent_aux_nouvelles_pages(): void
     {
         $page = $this->get('/')->getContent();
-        foreach (['/produits/credit-pme', '/produits/epargne-education', '/produits/sms-banking', '/faq', '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite'] as $chemin) {
+        foreach (['/produits/credit-pme', '/produits/epargne-education', '/produits/sms-banking', '/faq', '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite'] as $chemin) {
             $this->assertStringContainsString('href="'.url($chemin).'"', $page, "Lien vers $chemin absent de l'accueil");
         }
     }

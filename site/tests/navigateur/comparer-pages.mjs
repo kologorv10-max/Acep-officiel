@@ -21,7 +21,7 @@ const SITE = process.env.SITE || 'http://acep-officiel.test';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 // PAGES=/produits/credit-tpe,/actualites/x : autres pages (fiches, actualités)
 const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq',
-  '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite'];
+  '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite'];
 const SLUGS = PAGES.map((p) => (p === '/' ? 'accueil' : p.slice(1)));
 const LARGEURS = [1366, 390];
 // ZONE=body : page entière, et HTML de l'en-tête, du menu mobile, du pied et de la barre mobile comparé (menus, textes)

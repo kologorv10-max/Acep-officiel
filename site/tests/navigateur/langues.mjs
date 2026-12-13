@@ -12,7 +12,7 @@ import puppeteer from 'puppeteer-core';
 const SITE = process.env.SITE || 'http://acep-officiel.test';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PAGES = ['', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact',
-  '/documents', '/recrutements', '/mentions-legales', '/confidentialite', '/produits/credit-tpe', '/produits/epargne-education', '/actualites/don-de-sang'];
+  '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite', '/produits/credit-tpe', '/produits/epargne-education', '/actualites/don-de-sang'];
 const att = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0;
 const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉCHEC'}  ${l}`); };

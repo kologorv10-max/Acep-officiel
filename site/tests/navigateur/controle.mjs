@@ -16,7 +16,7 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 const LARGEURS = (process.env.LARGEURS || '1366,390').split(',').map(Number);
 const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'epargne-pelerinage', 'epargne-sounoogo', 'sms-banking', 'mobile-money', 'attestations'];
 const ARTICLES = ['diner-gala-10-ans', 'don-de-sang', 'reboisement-patrimoine-ecologique', 'salubrite-marche-10-yaar', 'paiement-mobile-money', 'nouvelles-couleurs'];
-const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite', ...FICHES.map((s) => '/produits/' + s), ...ARTICLES.map((s) => '/actualites/' + s)];
+const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite', ...FICHES.map((s) => '/produits/' + s), ...ARTICLES.map((s) => '/actualites/' + s)];
 // Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime)
 const NOTES = /(?<!Pièces )à fournir|à confirmer|à compléter|à préciser|à valider|emplacement du|captcha|\[(?:Nom|Taux|Année|Date limite|Type de contrat)\]/i;
 const att = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -20,7 +20,7 @@ class BilinguismeTest extends TestCase
 
     /** Pages publiques (adresse française) contrôlées dans les deux langues. */
     private const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq',
-        '/contact', '/documents', '/recrutements', '/mentions-legales', '/confidentialite', '/produits/credit-tpe', '/actualites/don-de-sang'];
+        '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite', '/produits/credit-tpe', '/actualites/don-de-sang'];
 
     protected function setUp(): void
     {

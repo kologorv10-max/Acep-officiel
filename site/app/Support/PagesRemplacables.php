@@ -31,6 +31,7 @@ class PagesRemplacables
         'contact' => ['/contact', 'pages.contact', 'Contact', ''],
         'documents' => ['/documents', 'pages.documents', 'Documents', ''],
         'recrutements' => ['/recrutements', 'pages.recrutements', 'Recrutements', 'apropos'],
+        'conditions-tarifaires' => ['/conditions-tarifaires', 'pages.conditions-tarifaires', 'Conditions tarifaires', ''],
         'mentions-legales' => ['/mentions-legales', 'pages.mentions-legales', 'Mentions légales', ''],
         'confidentialite' => ['/confidentialite', 'pages.confidentialite', 'Confidentialité', ''],
     ];
