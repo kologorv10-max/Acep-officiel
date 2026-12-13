@@ -147,7 +147,7 @@ Légende : ✅ OK · ⚠️ partiel ou à améliorer · ❌ absent · 🚫 écar
 | Pages complètes | — | ✅ | `bibliotheque.js` | **Fait** : présentation, campagne, appel d’offres, événement (composés des blocs ACEP) ; la fenêtre s’ouvre d’elle-même sur une page vide, comme Elementor à la création | P2 (fait) |
 | Mes modèles : enregistrer une section | `SectionModele` | ✅ | `modeles.js` | Icône signet de la section | — |
 | Enregistrer une page comme modèle | — | ✅ | `bibliotheque.js`, `SectionModele` | **Fait** : « Enregistrer cette page comme modèle » (onglet Mes modèles), genre « Page entière » dans l’écran Sections modèles | P2 (fait) |
-| Aperçu avant insertion | Modal | ❌ | — | Vignette (capture) ou aperçu dans la fenêtre | P3 |
+| Aperçu avant insertion | Modal | ✅ | `bibliotheque.js` | **Fait (13/12/2026)** : bouton « Aperçu » de chaque modèle (sections, pages, mes modèles) : rendu réel dans un cadre sans script (feuilles de style du cadre de l’éditeur, couleurs du site), réduit à la fenêtre, Ordinateur 1 280 px ou Téléphone 390 px, Insérer ou Utiliser depuis l’aperçu | P3 (fait) |
 | Renommer, supprimer | écran Sections modèles | ✅ | Filament | « Réglages » (nom, description, partagée), « Modifier le contenu » (éditeur de la section) | — |
 | Importer, exporter (JSON) | écran Sections modèles | ✅ | `SectionModeleResource`, `SectionModele::exporter()` / `importer()` | **Fait** : « Exporter » (un modèle ou une sélection, fichier .json) et « Importer des modèles » : nettoyés comme à l’enregistrement, nom suivi de « (importé) » s’il existe, repères de sections partagées d’un autre site retirés | P3 (fait) |
 

@@ -223,6 +223,8 @@ Le bouton **Modèles** ouvre une fenêtre à trois onglets :
 - **Pages** : pages complètes (présentation, campagne, appel d'offres, événement). La fenêtre s'ouvre d'elle-même sur une page vide ;
 - **Mes modèles** : vos sections et pages enregistrées, et le bouton **Enregistrer cette page comme modèle**.
 
+Chaque modèle a un bouton **Aperçu** : il montre le modèle tel qu’il apparaîtra sur le site, avant de l’ajouter. Les boutons **Ordinateur** et **Téléphone** changent la largeur de l’aperçu. **Insérer** (ou **Utiliser** pour une page) l’ajoute ; **← Retour** revient à la liste. Les blocs reliés aux données (↻) n’apparaissent qu’en cadre pointillé dans l’aperçu : leur contenu s’affiche une fois posés dans la page.
+
 ### Enregistrer une section pour la réutiliser
 
 Sélectionnez une section (le grand bloc qui va d'un bord à l'autre de la page). Sa barre d'outils propose deux icônes :

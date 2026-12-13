@@ -106,13 +106,24 @@
         /* Fenêtre « Modèles », bouton « + » entre les sections, recherche dans la médiathèque (bibliotheque.js) */
         .ed-bibliotheque { font: 13px Poppins, sans-serif; color: #1e2b28; }
         .ed-bibliotheque-contenu { margin-top: .8rem; max-height: 60vh; overflow: auto; }
-        .ed-modeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .6rem; margin: .4rem 0; padding: 0; list-style: none; }
+        .ed-modeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: .6rem; margin: .4rem 0; padding: 0; list-style: none; }
         .ed-modele { display: flex; align-items: center; gap: .6rem; padding: .55rem .65rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; }
         .ed-modele-vignette { flex: none; width: 40px; }
         .ed-modele-vignette span { margin: 0 auto !important; }
         .ed-modele-texte { flex: 1; display: grid; gap: .1rem; min-width: 0; }
         .ed-modele-texte small { color: #667085; font-size: 11.5px; line-height: 1.35; }
         .ed-modeles-aide { margin: .3rem 0 .6rem; color: #475467; font-size: 12.5px; }
+        .ed-modele-actions { flex: none; display: flex; gap: .3rem; }
+        .ed-btn-leger { background: #f4f6f5; border-color: #e4e7ec; color: #344054; font-weight: 500; }
+        .ed-btn-leger:hover { background: #e9eeec; }
+        /* Aperçu d’un modèle (bibliotheque.js) : fenêtre élargie, rendu réduit à sa largeur */
+        .ed-acep .gjs-mdl-dialog:has(.ed-modeles) { max-width: 840px; }
+        .ed-acep .gjs-mdl-dialog:has(.ed-apercu-modele) { max-width: 960px; }
+        .ed-apercu-barre { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+        .ed-apercu-barre strong { flex: 1; min-width: 8rem; }
+        .ed-apercu-barre .ed-seg { margin-left: 0; }
+        .ed-apercu-cadre { position: relative; overflow: hidden; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; }
+        .ed-apercu-cadre iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
         .ed-structures { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: .4rem 0 1rem; padding: 0; list-style: none; }
         .ed-structures button { display: grid; gap: .3rem; justify-items: center; width: 100%; padding: .8rem .4rem; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff; font: 500 12.5px Poppins, sans-serif; color: #1e2b28; cursor: pointer; }
         .ed-structures button:hover, .ed-structures button:focus-visible { border-color: #02564a; background: #e3f5f3; outline: none; }

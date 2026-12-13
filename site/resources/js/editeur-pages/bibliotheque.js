@@ -2,11 +2,15 @@
 // - fenêtre « Modèles » (bouton de la barre) : onglets Sections (sections ACEP prêtes à l'emploi), Pages (modèles de
 //   page entière : présentation, campagne, appel d'offres, événement) et Mes modèles (sections et pages enregistrées) ;
 //   « Enregistrer cette page comme modèle » dans l'onglet Mes modèles ; ouverte d'elle-même sur une page vide ;
+//   « Aperçu » de chaque modèle avant insertion (rendu avec les styles du site, ordinateur ou téléphone) ;
 // - bouton « + » sous la section survolée : choix d'une structure (1 à 4 colonnes) ou d'un modèle ;
 // - liens : destination choisie dans la liste des pages du site (ou saisie), case « nofollow » ;
 // - images : bouton « Changer l'image » ; recherche dans la médiathèque.
 // API natives de GrapesJS seulement (Modal, Blocks, TraitManager, AssetManager), sans dépendance.
 import { vignette } from './blocs';
+
+/** Aperçu d’un modèle : blocs de données (repères vides) signalés ; sans script : les animations d’apparition restent visibles. */
+const STYLES_APERCU = 'body{margin:0}[data-acep-bloc]:empty{display:flex;align-items:center;justify-content:center;min-height:90px;margin:12px;border:2px dashed #9bb7b1;border-radius:10px;color:#4b5b57;font:13px Poppins,sans-serif}[data-acep-bloc]:empty::before{content:"↻ Contenu tiré du site"}';
 
 const echapper = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sansAccents = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -97,7 +101,71 @@ export function brancherBibliotheque(editeur, config, informer, ajouterBloc) {
     // Fenêtre « Modèles »
     const carte = (attrs, icone, nom, description, bouton) => `<li class="ed-modele"><span class="ed-modele-vignette">${icone.startsWith('<') ? icone : vignette(icone)}</span>`
         + `<span class="ed-modele-texte"><strong>${echapper(nom)}</strong>${description ? `<small>${echapper(description)}</small>` : ''}</span>`
-        + `<button type="button" class="ed-btn" ${attrs}>${bouton}</button></li>`;
+        + `<span class="ed-modele-actions"><button type="button" class="ed-btn ed-btn-leger" data-apercu aria-label="Aperçu de « ${echapper(nom)} »">Aperçu</button>`
+        + `<button type="button" class="ed-btn" ${attrs}>${bouton}</button></span></li>`;
+
+    /** HTML montré par « Aperçu » : celui qui sera inséré (section partagée : son contenu, pas le repère). */
+    const htmlApercu = (bouton) => {
+        if (bouton.dataset.page) {
+            const modele = MODELES_PAGES.find((m) => m.id === bouton.dataset.page);
+            return modele ? htmlModelePage(editeur, modele) : '';
+        }
+        const miens = (config.sectionsModeles || []).find((m) => m.id === (bouton.dataset.maPage || bouton.dataset.section));
+        if (miens) return miens.copie || miens.contenu || '';
+        const contenu = contenuBloc(editeur, bouton.dataset.section);
+        return contenu || '';
+    };
+
+    /** Document de l'aperçu : feuilles de style du cadre de l'éditeur (site, couleurs choisies) + enveloppe de la page. */
+    const documentApercu = (html) => {
+        const tete = [...editeur.Canvas.getDocument().head.querySelectorAll('link[rel="stylesheet"], style')].map((e) => e.outerHTML).join('');
+        const enveloppe = editeur.getWrapper().getAttributes();
+        return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${tete}<style>${STYLES_APERCU}</style></head>`
+            + `<body><div class="${echapper(enveloppe.class || '')}" id="${echapper(enveloppe.id || '')}">${html}</div></body></html>`;
+    };
+
+    /** Vue « Aperçu » dans la fenêtre : rendu réduit à la largeur de la fenêtre, bouton Insérer ou Utiliser, retour. */
+    const afficherApercu = (racine, carteLi, ongletCourant) => {
+        const action = carteLi.querySelector('button:not([data-apercu])');
+        const nom = carteLi.querySelector('strong')?.textContent || '';
+        const html = htmlApercu(action);
+        const zone = racine.querySelector('.ed-bibliotheque-contenu');
+        zone.innerHTML = `<div class="ed-apercu-modele"><div class="ed-apercu-barre"><button type="button" class="ed-btn ed-btn-leger" data-retour-modeles="${ongletCourant}">← Retour</button>`
+            + `<strong>${echapper(nom)}</strong><span class="ed-seg" role="group" aria-label="Largeur de l’aperçu"><button type="button" class="on" data-apercu-largeur="1280">Ordinateur</button><button type="button" data-apercu-largeur="390">Téléphone</button></span>`
+            + `${action.outerHTML}</div><div class="ed-apercu-cadre"><iframe title="Aperçu de « ${echapper(nom)} »" sandbox="allow-same-origin" tabindex="-1"></iframe></div>`
+            + '<p class="ed-modeles-aide">Aperçu : les blocs reliés aux données (↻) s’affichent une fois posés dans la page.</p></div>';
+        const cadre = zone.querySelector('.ed-apercu-cadre');
+        const iframe = zone.querySelector('iframe');
+        let largeur = 1280;
+        const ajuster = () => {
+            const doc = iframe.contentDocument;
+            if (!doc?.body) return;
+            const echelle = Math.min(1, cadre.clientWidth / largeur);
+            iframe.style.width = largeur + 'px';
+            const hauteur = Math.max(200, doc.documentElement.scrollHeight);
+            iframe.style.height = hauteur + 'px';
+            iframe.style.transform = `scale(${echelle})`;
+            cadre.style.height = Math.ceil(hauteur * echelle) + 'px';
+        };
+        iframe.addEventListener('load', () => {
+            ajuster();
+            // Images et polices chargées après : nouvelle mesure
+            iframe.contentWindow?.addEventListener('load', ajuster);
+            setTimeout(ajuster, 400);
+        });
+        iframe.srcdoc = documentApercu(html);
+        zone.querySelector('.ed-apercu-barre .ed-seg').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-apercu-largeur]');
+            if (!b) return;
+            e.stopPropagation();
+            largeur = Number(b.dataset.apercuLargeur);
+            b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+            iframe.style.width = largeur + 'px';
+            setTimeout(ajuster, 50);
+        });
+        zone.scrollTop = 0;
+        zone.querySelector('[data-retour-modeles]').focus();
+    };
 
     const contenuOnglet = (onglet) => {
         if (onglet === 'sections') {
@@ -131,10 +199,14 @@ export function brancherBibliotheque(editeur, config, informer, ajouterBloc) {
             racine.querySelectorAll('[data-onglet-modeles]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ongletModeles === id)));
             racine.querySelector('.ed-bibliotheque-contenu').innerHTML = contenuOnglet(id);
         };
+        let ongletCourant = onglet;
         racine.addEventListener('click', async (e) => {
             const cible = e.target.closest('button');
             if (!cible) return;
-            if (cible.dataset.ongletModeles) return afficher(cible.dataset.ongletModeles);
+            if (cible.dataset.ongletModeles) { ongletCourant = cible.dataset.ongletModeles; return afficher(ongletCourant); }
+            if (cible.dataset.retourModeles) return afficher(cible.dataset.retourModeles);
+            if (cible.hasAttribute('data-apercu')) return afficherApercu(racine, cible.closest('.ed-modele'), ongletCourant);
+            if (cible.dataset.apercuLargeur) return;
             if (cible.dataset.section) {
                 const bloc = editeur.Blocks.get(cible.dataset.section);
                 editeur.Modal.close();

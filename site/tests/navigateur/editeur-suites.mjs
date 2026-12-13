@@ -2,6 +2,7 @@
  * Contrôle des suites du groupe P3 (doc/AUDIT_EDITEUR.md) dans un vrai navigateur, avec le compte de .env :
  *   1. largeurs d'appareil personnalisées (bouton « Largeur… », raccourcis, réglage écrit pour la version qui contient
  *      la largeur, retour aux trois appareils) ;
+ *   2. aperçu des modèles avant insertion (fenêtre « Modèles » : rendu réduit, ordinateur et téléphone, insertion depuis l’aperçu, retour) ;
  * Une page d'essai, supprimée à la fin.
  *
  *   node tests/navigateur/editeur-suites.mjs        (SITE= autre adresse)
@@ -121,6 +122,43 @@ try {
   // Échap ferme la fenêtre
   await bouton.click(); await att(200); await p.keyboard.press('Escape'); await att(150);
   verifier(await p.evaluate(() => document.querySelector('.ed-largeur').hidden && document.activeElement?.dataset.largeur !== undefined), 'Échap ferme la fenêtre, focus rendu au bouton');
+
+  // 2. Aperçu des modèles avant insertion
+  const avant = await p.evaluate(() => window.EditeurPagesAcep.instance.getWrapper().components().length);
+  await p.evaluate(() => window.EditeurPagesAcep.instance.runCommand('acep-modeles', { onglet: 'sections' }));
+  await att(300);
+  verifier(await p.evaluate(() => document.querySelectorAll('.ed-modele [data-apercu]').length > 0
+    && [...document.querySelectorAll('.ed-modele')].every((li) => li.querySelector('[data-apercu]'))), 'Bouton « Aperçu » sur chaque modèle');
+  await capture('modeles-liste');
+  const nomSection = await p.evaluate(() => { const li = document.querySelector('.ed-modele'); li.querySelector('[data-apercu]').click(); return li.querySelector('strong').textContent; });
+  await att(1200);
+  const apercu = await p.evaluate(() => {
+    const f = document.querySelector('.ed-apercu-cadre iframe');
+    const d = f?.contentDocument;
+    return { ok: !!d?.querySelector('section'), feuilles: d?.querySelectorAll('link[rel="stylesheet"]').length || 0, police: d ? getComputedStyle(d.body).fontFamily : '',
+      largeur: f?.style.width, cadre: document.querySelector('.ed-apercu-cadre').getBoundingClientRect().height, dialogue: Math.round(document.querySelector('.gjs-mdl-dialog').getBoundingClientRect().width),
+      action: document.querySelector('.ed-apercu-barre [data-section]')?.textContent };
+  });
+  verifier(apercu.ok && apercu.feuilles > 0 && /Poppins/i.test(apercu.police), `Aperçu de « ${nomSection} » : section rendue avec les styles du site (${apercu.feuilles} feuille(s), police ${apercu.police.slice(0, 30)})`);
+  verifier(apercu.largeur === '1280px' && apercu.cadre > 60 && apercu.dialogue > 700, `Rendu ordinateur réduit (cadre ${Math.round(apercu.cadre)} px de haut, fenêtre ${apercu.dialogue} px)`);
+  await capture('apercu-modele-ordinateur');
+  await p.click('[data-apercu-largeur="390"]'); await att(400);
+  verifier(await p.evaluate(() => document.querySelector('.ed-apercu-cadre iframe').style.width === '390px'
+    && document.querySelector('[data-apercu-largeur="390"]').classList.contains('on')), 'Aperçu téléphone : 390 px');
+  await capture('apercu-modele-telephone');
+  await p.click('[data-retour-modeles]'); await att(200);
+  verifier(await p.evaluate(() => !document.querySelector('.ed-apercu-modele') && document.querySelectorAll('.ed-modele').length > 0), '« ← Retour » ramène à la liste des modèles');
+  await p.evaluate(() => document.querySelector('.ed-modele [data-apercu]').click()); await att(500);
+  await p.click('.ed-apercu-barre [data-section]'); await att(700);
+  verifier(await p.evaluate((n) => !document.querySelector('.gjs-mdl-container')?.offsetParent && window.EditeurPagesAcep.instance.getWrapper().components().length === n + 1, avant),
+    '« Insérer » depuis l’aperçu : fenêtre fermée, section ajoutée');
+  // Modèle de page : aperçu de plusieurs sections
+  await p.evaluate(() => window.EditeurPagesAcep.instance.runCommand('acep-modeles', { onglet: 'pages' })); await att(300);
+  await p.evaluate(() => document.querySelector('.ed-modele [data-apercu]').click()); await att(1200);
+  verifier(await p.evaluate(() => (document.querySelector('.ed-apercu-cadre iframe')?.contentDocument?.querySelectorAll('section').length || 0) >= 3
+    && !!document.querySelector('.ed-apercu-barre [data-page]')), 'Aperçu d’un modèle de page : plusieurs sections, bouton « Utiliser »');
+  await capture('apercu-modele-page');
+  await p.evaluate(() => window.EditeurPagesAcep.instance.Modal.close()); await att(200);
 
   verifier(err.length === 0, 'Aucune erreur JavaScript ni erreur serveur' + (err.length ? ' : ' + err.join(' | ') : ''));
 } finally {

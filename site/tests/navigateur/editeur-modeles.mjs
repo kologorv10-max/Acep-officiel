@@ -43,7 +43,7 @@ const capture = (nom) => p.screenshot({ path: join(CAPTURES, nom + '.png') });
 const attendreEditeur = async () => { await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper?.(), { timeout: 30000 }); await att(900); };
 const modalOuverte = () => p.evaluate(() => window.EditeurPagesAcep.instance.Modal.isOpen());
 const cliquerDansModal = (texte, rang = 0) => p.evaluate((t, i) => {
-  const boutons = [...document.querySelectorAll('.gjs-mdl-container button')].filter((b) => b.closest('li, p, .ed-seg')?.textContent.includes(t) || b.textContent.trim() === t);
+  const boutons = [...document.querySelectorAll('.gjs-mdl-container button:not([data-apercu])')].filter((b) => b.closest('li, p, .ed-seg')?.textContent.includes(t) || b.textContent.trim() === t);
   boutons[i]?.click();
   return Boolean(boutons[i]);
 }, texte, rang).then(async (ok) => { await att(500); return ok; });
