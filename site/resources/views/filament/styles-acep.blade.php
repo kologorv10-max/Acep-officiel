@@ -133,4 +133,11 @@
     .dark .fi-wi-chart .fi-section, .dark .fi-wi-table .fi-ta-ctn { box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
     .fi-wi-chart .fi-section-header-heading, .fi-wi-table .fi-ta-header-heading { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
     @media (prefers-reduced-motion: reduce) { .acep-tdb * { transition: none !important; } }
+    /* Réglages › Sauvegardes */
+    .acep-sauvegarde-test { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .acep-sauvegardes { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .acep-sauvegardes th { text-align: left; font-weight: 500; color: rgb(75 85 99); padding: .5rem 1rem .5rem 0; }
+    .acep-sauvegardes td { padding: .5rem 1rem .5rem 0; border-top: 1px solid rgb(229 231 235); }
+    .dark .acep-sauvegardes th { color: rgb(156 163 175); }
+    .dark .acep-sauvegardes td { border-top-color: rgb(255 255 255 / .1); }
 </style>

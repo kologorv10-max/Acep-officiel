@@ -72,6 +72,7 @@ class ParametresDuSite extends SettingsPage
                             TextInput::make('email_demandes')->label('Demandes (être rappelé, crédit, compte)')->email()->required(),
                             TextInput::make('email_recrutement')->label('Candidatures')->email()->required(),
                             TextInput::make('email_reclamations')->label('Réclamations (« Signaler un problème »)')->email()->required()->helperText('Adresse unique du service des plaintes, citée dans la FAQ (jeton {email_reclamations}).'),
+                            TextInput::make('email_technique')->label('Équipe technique (alertes de sauvegarde)')->email()->required()->helperText('Prévenue si une sauvegarde de nuit ou un test de restauration échoue.'),
                         ]),
                 ]),
                 Tab::make('Horaires')->schema([

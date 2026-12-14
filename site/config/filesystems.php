@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // Sauvegardes (spatie/laravel-backup). En production, viser un emplacement HORS du serveur (second disque monté,
+        // partage réseau) via BACKUP_CHEMIN, ou ajouter un disque distant à BACKUP_DISQUES.
+        'sauvegardes' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_CHEMIN', storage_path('app/sauvegardes')),
+            'throw' => true,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

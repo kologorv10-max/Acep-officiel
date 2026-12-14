@@ -21,6 +21,8 @@ class ParametresSite extends Settings
     public string $email_recrutement;
     // Réclamations (formulaire « Signaler un problème », FAQ) : adresse unique du service des plaintes
     public string $email_reclamations;
+    // Équipe technique : alertes des sauvegardes
+    public string $email_technique;
     public string $adresse_siege;
 
     // Horaires du réseau (HH:MM)

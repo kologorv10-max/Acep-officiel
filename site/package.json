@@ -10,7 +10,8 @@
         "controle:utilisateurs": "node tests/navigateur/utilisateurs.mjs",
         "controle:editeur": "node tests/navigateur/editeur.mjs",
         "controle:pages": "node tests/navigateur/comparer-pages.mjs",
-        "controle": "node tests/navigateur/controle.mjs"
+        "controle": "node tests/navigateur/controle.mjs",
+        "controle:sauvegardes": "node tests/navigateur/sauvegardes.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
