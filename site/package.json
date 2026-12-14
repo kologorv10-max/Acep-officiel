@@ -13,6 +13,7 @@
         "controle": "node tests/navigateur/controle.mjs",
         "controle:sauvegardes": "node tests/navigateur/sauvegardes.mjs",
         "controle:journal": "node tests/navigateur/journal.mjs",
+        "controle:donnees-personnelles": "node tests/navigateur/donnees-personnelles.mjs",
         "controle:securite": "node tests/navigateur/securite.mjs",
         "controle:double-auth": "node tests/navigateur/double-auth.mjs"
     },

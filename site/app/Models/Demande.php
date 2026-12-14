@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StatutDemande;
 use App\Enums\TypeDemande;
 use App\Settings\ParametresSite;
+use App\Models\Concerns\EffaceSonJournal;
 use App\Support\Numerotation;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +31,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 ])]
 class Demande extends Model implements HasMedia
 {
-    use InteractsWithMedia, LogsActivity, Notifiable, Prunable;
+    // EffaceSonJournal après LogsActivity : son écouteur « deleted » doit passer après l'écriture de l'entrée « deleted »
+    use InteractsWithMedia, LogsActivity, EffaceSonJournal, Notifiable, Prunable;
 
     public const EXTENSIONS_PIECES = ['pdf', 'jpg', 'jpeg', 'png'];
 

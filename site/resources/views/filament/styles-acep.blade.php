@@ -154,4 +154,9 @@
     .dark .acep-journal-detail tbody tr + tr { border-top-color: rgb(255 255 255 / .1); }
     .dark .acep-journal-detail tbody th, .dark .acep-journal-detail td { color: #fff; }
     .dark .acep-journal-detail .acep-journal-avant { color: rgb(209 213 219); }
+    /* Réglages › Données personnelles */
+    .acep-dp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
+    .acep-dp-libelle { display: block; font-weight: 500; font-size: .875rem; margin-bottom: .3rem; }
+    .acep-dp-erreur { display: block; color: rgb(185 28 28); font-size: .85rem; margin-top: .25rem; }
+    .dark .acep-dp-erreur { color: rgb(252 165 165); }
 </style>
