@@ -30,7 +30,7 @@ class RoleSeeder extends Seeder
         'communication' => ['PageSite', 'ImageSite', 'SectionModele', 'Agence', 'Produit', 'ConditionTarifaire', 'QuestionFaq', 'Article', 'Document', 'Menu'],
         'reclamations' => ['Demande'],
         'rh' => ['OffreEmploi', 'Candidature'],
-        'technique' => ['GrilleSimulateur'],
+        'technique' => ['GrilleSimulateur', 'User'],
     ];
 
     public function run(): void

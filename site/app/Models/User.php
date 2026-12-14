@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -21,11 +23,17 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, LogsActivity, Notifiable;
 
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->actif && $this->roles()->exists();
+    }
+
+    /** Journal « comptes » : nom, e-mail, activation (jamais le mot de passe ; rôles : Comptes::journaliserRoles()). */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->useLogName('comptes')->logOnly(['name', 'email', 'actif'])->logOnlyDirty()->dontSubmitEmptyLogs();
     }
 
     /**

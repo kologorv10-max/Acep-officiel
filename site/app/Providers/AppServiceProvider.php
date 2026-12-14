@@ -30,6 +30,13 @@ class AppServiceProvider extends ServiceProvider
         // Écran « Rôles » de Shield : policy hors découverte automatique (sinon ouvert à tout compte du back office).
         Gate::policy(Role::class, RolePolicy::class);
 
+        // Réglages › Utilisateurs : date de dernière connexion (sans journal ni changement de updated_at)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $evenement) {
+            if ($evenement->user instanceof \App\Models\User) {
+                $evenement->user->forceFill(['derniere_connexion_le' => now()])->saveQuietly(['timestamps' => false]);
+            }
+        });
+
         // Site bilingue (étape 6c) : en anglais, url('/x') et route('x') donnent /en/x (App\Support\Langues)
         \Illuminate\Support\Facades\URL::formatPathUsing(fn (string $chemin) => \App\Support\Langues::formaterChemin($chemin));
 
