@@ -12,7 +12,8 @@
         "controle:pages": "node tests/navigateur/comparer-pages.mjs",
         "controle": "node tests/navigateur/controle.mjs",
         "controle:sauvegardes": "node tests/navigateur/sauvegardes.mjs",
-        "controle:journal": "node tests/navigateur/journal.mjs"
+        "controle:journal": "node tests/navigateur/journal.mjs",
+        "controle:securite": "node tests/navigateur/securite.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

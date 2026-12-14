@@ -42,7 +42,7 @@ class ApparenceTest extends TestCase
     {
         $this->app->forgetScopedInstances();
 
-        return $this->get($chemin)->assertOk()->getContent();
+        return $this->sansNonce($this->get($chemin)->assertOk()->getContent());
     }
 
     private function entete(string $html): string

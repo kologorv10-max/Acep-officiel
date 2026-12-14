@@ -42,17 +42,17 @@ class SimulateursTest extends TestCase
 
     public function test_sans_grille_en_base_les_valeurs_de_depart_et_le_seeder_les_reprend(): void
     {
-        $avant = $this->relire('/credit')->getContent();
+        $avant = $this->sansNonce($this->relire('/credit')->getContent());
         $this->assertStringContainsString('taux de 1,7867 % par mois hors taxes (Crédit TPE et TPE Plus ; 1,483 % pour le Crédit PME)', $avant);
-        $epargne = $this->relire('/epargne')->getContent();
+        $epargne = $this->sansNonce($this->relire('/epargne')->getContent());
         $this->assertStringContainsString('Dépôt à terme (DAT) · jusqu’à 8,0 %', $epargne);
         $this->assertStringContainsString('<option value="djigui" data-rate="3.5" data-mode="periodique" data-duree="6" >', $epargne);
 
         $this->seed(GrilleSimulateurSeeder::class);
         $this->seed(GrilleSimulateurSeeder::class);
         $this->assertSame(2, GrilleSimulateur::count());
-        $this->assertSame($avant, $this->relire('/credit')->getContent());
-        $this->assertSame($epargne, $this->relire('/epargne')->getContent());
+        $this->assertSame($avant, $this->sansNonce($this->relire('/credit')->getContent()));
+        $this->assertSame($epargne, $this->sansNonce($this->relire('/epargne')->getContent()));
     }
 
     public function test_la_grille_en_vigueur_est_la_plus_recente_dont_la_date_est_passee(): void

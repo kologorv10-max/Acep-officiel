@@ -519,6 +519,13 @@ import { P, svg } from './icones.js';
     if ((okTiroir && !okTiroir.hidden) || (alerteTiroir && !alerteTiroir.hidden)) open();
   };
 
+  /* ---------------- Demande : personne physique ou morale (pièces à fournir de l'une ou de l'autre) ---------------- */
+  const initTypePersonne = () => $$('input[name="type_personne"]').forEach(r => r.addEventListener('change', () => {
+    const morale = r.value === 'morale';
+    $('[data-pm]', r.form)?.toggleAttribute('hidden', !morale);
+    $('[data-pp]', r.form)?.toggleAttribute('hidden', morale);
+  }));
+
   /* ---------------- Vidéo (bloc de l'éditeur) : lecteur YouTube ou Vimeo chargé au clic seulement ---------------- */
   const initVideos = () => $$('[data-video]').forEach(v => $('button', v)?.addEventListener('click', () => {
     const f = document.createElement('iframe');
@@ -632,6 +639,6 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initAnimations(); initCarrousels(); initCompteurs(); initPartage(); initImgs(); renderIcons(); };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initTypePersonne(); initAnimations(); initCarrousels(); initCompteurs(); initPartage(); initImgs(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

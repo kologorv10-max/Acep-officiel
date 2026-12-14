@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['langue' => App\Http\Middleware\DefinirLangue::class]);
         // Anciennes adresses (acep-bf.com, pages renommées) : 301 vers la nouvelle page, avant le routage (Réglages › Redirections)
         $middleware->prepend(App\Http\Middleware\AppliquerRedirections::class);
+        // En-têtes de sécurité et CSP à nonce du site public (pas sur /admin : Filament a besoin d'unsafe-eval)
+        $middleware->append(App\Http\Middleware\EnTetesSecurite::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Adresse inconnue sous /en (aucune route, donc pas de middleware « langue ») : page d'erreur en anglais
