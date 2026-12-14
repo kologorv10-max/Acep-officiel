@@ -139,6 +139,15 @@ class ParametresDuSite extends SettingsPage
                             TextInput::make('annees_groupe')->label('Années d’expérience du Groupe ACEP')->integer()->required()->minValue(0),
                         ]),
                 ]),
+                Tab::make('Suivi des demandes')->schema([
+                    Section::make()
+                        ->description('Le tableau de bord du back office signale les demandes restées à l’état « Reçue » (personne ne les a prises en charge) au-delà de ce délai.')
+                        ->schema([
+                            TextInput::make('delai_retard_jours')->label('Délai avant qu’une demande soit signalée en retard')
+                                ->integer()->required()->minValue(1)->maxValue(30)->suffix('jours')
+                                ->helperText('De 1 à 30 jours. Par défaut : 2 jours.'),
+                        ]),
+                ]),
                 Tab::make('Couleurs')->schema([
                     Section::make()->columns(2)
                         ->description('Les deux couleurs du site (boutons, liens, bandeaux, pied de page) et leurs nuances. Le logo et les photos gardent leurs couleurs. Toute couleur est permise ; l’aperçu signale une association peu lisible.')

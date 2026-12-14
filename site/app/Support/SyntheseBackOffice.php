@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Settings\ParametresSite;
 use App\Enums\StatutCandidature;
 use App\Enums\StatutDemande;
 use App\Enums\TypeDemande;
@@ -19,8 +20,22 @@ use Illuminate\Support\Collection;
  */
 class SyntheseBackOffice
 {
-    /** Une demande « reçue » (pas encore prise en charge) depuis plus de ce nombre de jours est signalée en retard. */
+    /** Délai par défaut : une demande « reçue » (pas encore prise en charge) depuis plus de ce nombre de jours est signalée en retard. */
     public const JOURS_RETARD = 2;
+
+    /** Délai appliqué : Réglages › Paramètres du site › Suivi des demandes (1 à 30 jours), sinon le délai par défaut. */
+    public static function joursRetard(): int
+    {
+        return once(function () {
+            try {
+                $jours = (int) app(ParametresSite::class)->delai_retard_jours;
+            } catch (\Throwable) {
+                $jours = 0;
+            }
+
+            return $jours >= 1 ? min($jours, 30) : self::JOURS_RETARD;
+        });
+    }
 
     /** Une offre ouverte dont la date limite tombe dans ce nombre de jours est signalée. */
     public const JOURS_OFFRE = 10;
@@ -36,7 +51,7 @@ class SyntheseBackOffice
     public static function demandesEnRetard(): int
     {
         return once(fn () => Demande::where('statut', StatutDemande::Recue)
-            ->where('created_at', '<', now()->subDays(self::JOURS_RETARD))->count());
+            ->where('created_at', '<', now()->subDays(self::joursRetard()))->count());
     }
 
     /** Nombre de demandes déposées par jour sur les $jours derniers jours (du plus ancien au plus récent). */

@@ -50,7 +50,7 @@ class ChiffresCles extends Widget
             $cartes[] = [
                 'libelle' => 'Demandes à traiter', 'valeur' => S::demandesATraiter(), 'unite' => null,
                 'icone' => 'heroicon-o-inbox-arrow-down', 'picto' => 'appeler', 'alerte' => $retard > 0,
-                'detail' => $retard ? $retard.' en attente depuis plus de '.S::JOURS_RETARD.' jours' : 'Aucune en attente depuis plus de '.S::JOURS_RETARD.' jours',
+                'detail' => $retard ? $retard.' en attente depuis plus de '.S::joursRetard().' jours' : 'Aucune en attente depuis plus de '.S::joursRetard().' jours',
                 'courbe' => self::courbe(S::demandesParJour(14)), 'tendance' => null,
                 'url' => DemandeResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutDemande::Recue->value]]]]),
             ];

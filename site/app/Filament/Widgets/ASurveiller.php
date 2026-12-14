@@ -50,7 +50,7 @@ class ASurveiller extends Widget
 
         if ($u->can('viewAny', Demande::class) && ($n = S::demandesEnRetard())) {
             $alertes[] = ['forte' => true, 'icone' => 'heroicon-o-clock',
-                'texte' => '<strong>'.e($s($n, 'demande')).'</strong> en attente depuis plus de '.S::JOURS_RETARD.' jours',
+                'texte' => '<strong>'.e($s($n, 'demande')).'</strong> en attente depuis plus de '.S::joursRetard().' jours',
                 'url' => DemandeResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutDemande::Recue->value]]]])];
         }
         if ($u->can('viewAny', Candidature::class) && ($n = S::candidaturesAEtudier())) {

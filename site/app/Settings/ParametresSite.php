@@ -23,6 +23,8 @@ class ParametresSite extends Settings
     public string $email_reclamations;
     // Équipe technique : alertes des sauvegardes
     public string $email_technique;
+    // Tableau de bord : une demande « reçue » depuis plus de ce nombre de jours est signalée en retard
+    public int $delai_retard_jours;
     public string $adresse_siege;
 
     // Horaires du réseau (HH:MM)

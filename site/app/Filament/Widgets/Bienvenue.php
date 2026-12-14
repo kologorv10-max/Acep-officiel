@@ -62,7 +62,7 @@ class Bienvenue extends Widget
             $n = S::demandesATraiter();
             $retard = S::demandesEnRetard();
             $morceaux[] = $n
-                ? '<strong>'.$n.' demande'.($n > 1 ? 's' : '').'</strong> à traiter'.($retard ? ', dont '.$retard.' en attente depuis plus de '.S::JOURS_RETARD.' jours' : '')
+                ? '<strong>'.$n.' demande'.($n > 1 ? 's' : '').'</strong> à traiter'.($retard ? ', dont '.$retard.' en attente depuis plus de '.S::joursRetard().' jours' : '')
                 : 'aucune demande en attente';
         }
         if ($u->can('viewAny', Candidature::class) && ($c = S::candidaturesAEtudier())) {

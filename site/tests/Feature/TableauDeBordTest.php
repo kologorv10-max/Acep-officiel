@@ -63,11 +63,31 @@ class TableauDeBordTest extends TestCase
     {
         Demande::create(['type' => TypeDemande::Rappel, 'nom' => 'Récente', 'telephone' => '70000001']);
         $ancienne = Demande::create(['type' => TypeDemande::Credit, 'nom' => 'Ancienne', 'telephone' => '70000002']);
-        $ancienne->forceFill(['created_at' => now()->subDays(SyntheseBackOffice::JOURS_RETARD + 1)])->saveQuietly();
+        $ancienne->forceFill(['created_at' => now()->subDays(SyntheseBackOffice::joursRetard() + 1)])->saveQuietly();
         Demande::create(['type' => TypeDemande::Contact, 'nom' => 'Traitée', 'telephone' => '70000003', 'statut' => StatutDemande::Finalisee]);
 
         $this->assertSame(2, SyntheseBackOffice::demandesATraiter());
         $this->assertSame(1, SyntheseBackOffice::demandesEnRetard());
         $this->assertSame(3, array_sum(SyntheseBackOffice::demandesParStatut()));
+    }
+
+    public function test_le_delai_de_retard_se_regle_dans_les_parametres(): void
+    {
+        $this->assertSame(2, SyntheseBackOffice::joursRetard());
+        $demande = Demande::create(['type' => TypeDemande::Rappel, 'nom' => 'Cinq jours', 'telephone' => '70000004']);
+        $demande->forceFill(['created_at' => now()->subDays(5)])->saveQuietly();
+
+        $parametres = app(\App\Settings\ParametresSite::class);
+        $parametres->delai_retard_jours = 7;
+        $parametres->save();
+        \Illuminate\Support\Once::flush(); // once() : une lecture par requête
+        $this->assertSame(7, SyntheseBackOffice::joursRetard());
+        $this->assertSame(0, SyntheseBackOffice::demandesEnRetard());
+
+        // Valeur hors bornes enregistrée par erreur : 30 jours au plus
+        $parametres->delai_retard_jours = 400;
+        $parametres->save();
+        \Illuminate\Support\Once::flush(); // once() : une lecture par requête
+        $this->assertSame(30, SyntheseBackOffice::joursRetard());
     }
 }

@@ -159,6 +159,17 @@ verifier(refus, 'Heure « 16h » refusée avec le message du format HH:MM');
 await aller('/contact');
 verifier((await texte()).includes(fermetureAvant), `Horaires du site inchangés après le refus (${fermetureAvant})`);
 
+// Délai de retard des demandes (Paramètres › Suivi des demandes) : 5 jours, visible au tableau de bord, 40 refusé, puis 2
+const delai = async (n) => { await aller('/admin/parametres'); await onglet('Suivi des demandes'); await champ('delai_retard_jours', String(n)); await enregistrer(); };
+await delai(5);
+await aller('/admin');
+verifier((await texte()).includes('plus de 5 jours'), 'Délai de retard réglé à 5 jours : repris par le tableau de bord');
+await delai(40);
+verifier((await texte()).includes('30'), 'Délai de 40 jours refusé (30 au plus)');
+await delai(2);
+await aller('/admin');
+verifier((await texte()).includes('plus de 2 jours'), 'Délai remis à 2 jours');
+
 // Actualités, documents, offres d'emploi (étape 3c)
 await aller('/admin/actualites');
 t = await texte();
