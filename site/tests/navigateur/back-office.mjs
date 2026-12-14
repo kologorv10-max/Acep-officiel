@@ -127,7 +127,8 @@ await capture('produit-creation');
 // FAQ
 await aller('/admin/faq');
 t = await texte();
-verifier(t.includes('Thème') && /\b18\b/.test(t) || t.includes('questions'), 'Liste de la FAQ');
+// Nombre de questions non figé (18 au départ, 52 après l'ajout des questions officielles) : la liste a des lignes
+verifier(t.includes('Thème') && /sur \d+ résultats|\d+ résultats?/.test(t), 'Liste de la FAQ');
 await capture('faq');
 await aller('/admin/faq/create');
 verifier((await texte()).includes('Icône'), 'Formulaire de création d’une question');
@@ -148,13 +149,15 @@ verifier((await texte()).includes(telAvant), `Téléphone d’origine remis (${t
 await aller('/admin/parametres');
 await p.evaluate(() => [...document.querySelectorAll('[role="tab"], button')].find((b) => b.innerText.trim() === 'Horaires').click());
 await att(500);
+// Heure de fermeture réelle (16:30 depuis les horaires officiels), lue avant l'essai : « 16:30 » s'affiche « 16h30 » sur le site
+const fermetureAvant = (await p.$eval('[id="form.heure_fermeture"]', (el) => el.value)).replace(':', 'h');
 await champ('heure_fermeture', '16h');
 await enregistrer();
 const refus = (await texte()).includes('HH:MM') && (await p.$eval('[id="form.heure_fermeture"]', (el) => el.value)) === '16h';
 await capture('parametres-heure-refusee');
 verifier(refus, 'Heure « 16h » refusée avec le message du format HH:MM');
 await aller('/contact');
-verifier((await texte()).includes('16h00'), 'Horaires du site inchangés après le refus');
+verifier((await texte()).includes(fermetureAvant), `Horaires du site inchangés après le refus (${fermetureAvant})`);
 
 // Actualités, documents, offres d'emploi (étape 3c)
 await aller('/admin/actualites');
