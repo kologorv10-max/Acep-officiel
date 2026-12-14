@@ -29,6 +29,17 @@ class ViewDemande extends ViewRecord
         $peutTraiter = fn () => auth()->user()->can('update', $this->record);
 
         return [
+            // Joindre le déposant : appel (téléphone ou poste équipé) ou WhatsApp, message prérempli avec le numéro du dossier
+            Action::make('appeler')
+                ->label('Appeler')
+                ->icon(Heroicon::OutlinedPhone)
+                ->color('gray')
+                ->url(fn (Demande $record) => 'tel:'.$record->telephoneInternational()),
+            Action::make('whatsapp')
+                ->label('WhatsApp')
+                ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                ->color('gray')
+                ->url(fn (Demande $record) => $record->lienWhatsapp(), shouldOpenInNewTab: true),
             Action::make('avancer')
                 ->label('Faire avancer')
                 ->icon(Heroicon::OutlinedArrowRightCircle)

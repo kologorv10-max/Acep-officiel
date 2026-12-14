@@ -116,6 +116,27 @@ class Demande extends Model implements HasMedia
         return $this->email;
     }
 
+    /** Numéro au format international sans espace (+22670123456) ; un numéro burkinabè à 8 chiffres reçoit +226. */
+    public function telephoneInternational(): string
+    {
+        $chiffres = preg_replace('/\D/', '', (string) $this->telephone);
+        if (str_starts_with($chiffres, '00')) {
+            $chiffres = substr($chiffres, 2);
+        } elseif (strlen($chiffres) === 8) {
+            $chiffres = '226'.$chiffres;
+        }
+
+        return '+'.$chiffres;
+    }
+
+    /** Conversation WhatsApp avec le déposant, message de départ prérempli (numéro de dossier, sans autre donnée). */
+    public function lienWhatsapp(): string
+    {
+        $message = 'Bonjour, ici ACEP Burkina, au sujet de votre demande '.$this->numero.'.';
+
+        return 'https://wa.me/'.ltrim($this->telephoneInternational(), '+').'?text='.rawurlencode($message);
+    }
+
     public function nomComplet(): string
     {
         return trim(($this->prenom ? $this->prenom.' ' : '').$this->nom);

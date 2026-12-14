@@ -107,6 +107,13 @@ class CandidatureResource extends Resource
                 TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->toggleable(),
             ])
             ->filters([
+                SelectFilter::make('dossiers')->label('Dossiers')
+                    ->options(['miens' => 'Mes dossiers', 'libres' => 'Non attribués'])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'miens' => $query->where('responsable_id', auth()->id()),
+                        'libres' => $query->whereNull('responsable_id'),
+                        default => $query,
+                    }),
                 SelectFilter::make('statut')->label('État')->options(StatutCandidature::class)->multiple(),
                 SelectFilter::make('offre')->label('Poste visé')
                     ->options(fn () => ['spontanee' => 'Candidatures spontanées'] + OffreEmploi::orderByDesc('publie_le')->get()->pluck('titre', 'id')->all())

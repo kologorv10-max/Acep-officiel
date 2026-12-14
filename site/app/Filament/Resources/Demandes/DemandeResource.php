@@ -121,7 +121,7 @@ class DemandeResource extends Resource
                 TextEntry::make('created_at')->label('Déposé le')->dateTime('d/m/Y à H:i'),
                 TextEntry::make('nom_complet')->label('Nom')->state(fn (Demande $d) => $d->nomComplet()),
                 TextEntry::make('telephone')->label('Téléphone')->copyable()
-                    ->url(fn (Demande $d) => 'tel:'.preg_replace('/[^+\d]/', '', $d->telephone)),
+                    ->url(fn (Demande $d) => 'tel:'.$d->telephoneInternational()),
                 TextEntry::make('email')->label('E-mail')->placeholder('Non communiqué')->copyable(),
                 TextEntry::make('agence.nom')->label('Agence choisie')->placeholder('—'),
                 TextEntry::make('responsable.name')->label('Responsable')->placeholder('Non attribué'),
@@ -159,12 +159,19 @@ class DemandeResource extends Resource
                 TextColumn::make('nom')->label('Déposant')->searchable(['nom', 'prenom', 'telephone', 'email'])
                     ->state(fn (Demande $d) => $d->nomComplet())->description(fn (Demande $d) => $d->telephone),
                 TextColumn::make('agence.nom')->label('Agence')->placeholder('—')->toggleable(),
-                TextColumn::make('montant')->label('Montant')->numeric(locale: 'fr')->suffix(' FCFA')->placeholder('—')->toggleable(),
+                TextColumn::make('montant')->label('Montant')->numeric(locale: 'fr')->suffix(' FCFA')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('statut')->label('État')->badge()->sortable()
                     ->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
                 TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->toggleable(),
             ])
             ->filters([
+                SelectFilter::make('dossiers')->label('Dossiers')
+                    ->options(['miens' => 'Mes dossiers', 'libres' => 'Non attribués'])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'miens' => $query->where('responsable_id', auth()->id()),
+                        'libres' => $query->whereNull('responsable_id'),
+                        default => $query,
+                    }),
                 SelectFilter::make('statut')->label('État')->options(StatutDemande::class)->multiple(),
                 SelectFilter::make('type')->label('Nature')->options(TypeDemande::class),
                 Filter::make('apres_simulation')->label('Rappels demandés après une simulation')->toggle()
