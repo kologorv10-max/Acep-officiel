@@ -97,7 +97,7 @@ class PageSiteController extends Controller
         return response(\App\Support\EditionBlocs::apercuAvecSources($type, $options))->header('X-Robots-Tag', 'noindex');
     }
 
-    /** Texte fixe d'un bloc modifié sur place dans l'éditeur (EditionBlocs ; comme Réglages › Textes du site). */
+    /** Texte fixe d'un bloc modifié sur place dans l'éditeur (EditionBlocs ; comme Apparence › Textes du site). */
     public function modifierTexteBloc(Request $requete): JsonResponse
     {
         $donnees = $requete->validate(['cle' => ['required', 'string', 'max:600'], 'langue' => ['required', Rule::in(['fr', 'en'])], 'valeur' => ['required', 'string', 'max:500']]);

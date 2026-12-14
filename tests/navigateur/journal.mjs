@@ -1,4 +1,4 @@
-// Réglages › Journal des opérations dans un vrai navigateur (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env) :
+// Administration › Journal des opérations dans un vrai navigateur (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env) :
 // liste, fenêtre « Détail » (avant / après), export Excel, aucune action de modification. N'écrit rien.
 // node tests/navigateur/journal.mjs   (npm run controle:journal)
 import puppeteer from 'puppeteer-core';

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Règles de gestion des comptes du back office (écran Réglages › Utilisateurs, repris du projet Acep-Burkina).
+ * Règles de gestion des comptes du back office (écran Administration › Utilisateurs, repris du projet Acep-Burkina).
  * Garde-fous contre l'élévation de droits : seul un super administrateur attribue le rôle super_admin
  * ou modifie un compte super administrateur ; personne ne modifie ses propres rôles ni ne se désactive.
  * Suppression réservée aux comptes qui n'ont jamais servi (raisonsDeConserver()) : les autres se désactivent

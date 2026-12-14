@@ -1,4 +1,4 @@
-{{-- Réglages › Données personnelles (App\Filament\Pages\DonneesPersonnellesPage) --}}
+{{-- Administration › Données personnelles (App\Filament\Pages\DonneesPersonnellesPage) --}}
 @php
     $resultats = $this->resultats();
     $nombre = $resultats === null ? null : \App\Support\DonneesPersonnelles::nombre($resultats);

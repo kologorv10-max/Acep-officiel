@@ -9,7 +9,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Texte fixe du site modifié au back office (Réglages › Textes du site) : clé = texte français d'origine du code,
+ * Texte fixe du site modifié au back office (Apparence › Textes du site) : clé = texte français d'origine du code,
  * fr / en = textes affichés à la place (vide : texte d'origine). Voir App\Support\TextesSite.
  */
 #[Fillable(['cle', 'fr', 'en'])]

@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Étape 6a : grilles des simulateurs versionnées (Réglages › Grilles des simulateurs) et leur application sur le site. */
+/** Étape 6a : grilles des simulateurs versionnées (Produits et services › Grilles des simulateurs) et leur application sur le site. */
 class SimulateursTest extends TestCase
 {
     use RefreshDatabase;

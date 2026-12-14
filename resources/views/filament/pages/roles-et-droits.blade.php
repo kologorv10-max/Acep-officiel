@@ -1,4 +1,4 @@
-{{-- Réglages › Rôles et droits (App\Filament\Pages\RolesEtDroits) : lecture seule --}}
+{{-- Administration › Rôles et droits (App\Filament\Pages\RolesEtDroits) : lecture seule --}}
 <x-filament-panels::page>
     <x-filament::section>
         <x-slot name="heading">Les rôles</x-slot>

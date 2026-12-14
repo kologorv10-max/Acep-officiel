@@ -34,7 +34,7 @@ class EditionBlocsTest extends TestCase
         $cles = array_column($this->sources($html), 'cle');
         $this->assertContains('Écrivez-nous', $cles);
         $this->assertContains('Envoyer', $cles);
-        // Textes à paramètres exclus (ils se modifient dans Réglages › Textes du site)
+        // Textes à paramètres exclus (ils se modifient dans Apparence › Textes du site)
         $this->assertEmpty(array_filter($cles, fn ($c) => TextesSite::parametres($c) !== []));
         // La langue de l'interface n'est pas touchée après l'aperçu
         $this->assertSame('Envoyer', __('Envoyer'));

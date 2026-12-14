@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 
 /**
- * Matrice des droits du back office (Réglages › Rôles et droits), lue dans les permissions réelles de la base
+ * Matrice des droits du back office (Administration › Rôles et droits), lue dans les permissions réelles de la base
  * (écrans des ressources : ViewAny / Update) et dans les constantes ROLES des pages. Lecture seule : les droits se
  * changent dans RoleSeeder::ECRANS (code), pas à l'écran.
  */

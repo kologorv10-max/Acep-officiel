@@ -21,7 +21,7 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Écran Réglages › Utilisateurs : création avec invitation, rôles, désactivation, garde-fous contre l'élévation
+ * Écran Administration › Utilisateurs : création avec invitation, rôles, désactivation, garde-fous contre l'élévation
  * de droits, suppression des seuls comptes jamais utilisés (repris du projet Acep-Burkina).
  */
 class UtilisateursTest extends TestCase

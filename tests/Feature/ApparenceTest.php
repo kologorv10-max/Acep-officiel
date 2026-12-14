@@ -21,7 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Étape 4e : Apparence › Menus, Réglages › Textes du site, couleurs du site. */
+/** Étape 4e : Apparence › Menus, Apparence › Textes du site, couleurs du site. */
 class ApparenceTest extends TestCase
 {
     use RefreshDatabase;

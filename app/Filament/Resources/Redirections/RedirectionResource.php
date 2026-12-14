@@ -37,7 +37,7 @@ class RedirectionResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
-    protected static ?int $navigationSort = 25;
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $navigationLabel = 'Redirections';
 

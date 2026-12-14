@@ -133,14 +133,14 @@
     .dark .fi-wi-chart .fi-section, .dark .fi-wi-table .fi-ta-ctn { box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
     .fi-wi-chart .fi-section-header-heading, .fi-wi-table .fi-ta-header-heading { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
     @media (prefers-reduced-motion: reduce) { .acep-tdb * { transition: none !important; } }
-    /* Réglages › Sauvegardes */
+    /* Administration › Sauvegardes */
     .acep-sauvegarde-test { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .acep-sauvegardes { width: 100%; border-collapse: collapse; font-size: .875rem; }
     .acep-sauvegardes th { text-align: left; font-weight: 500; color: rgb(75 85 99); padding: .5rem 1rem .5rem 0; }
     .acep-sauvegardes td { padding: .5rem 1rem .5rem 0; border-top: 1px solid rgb(229 231 235); }
     .dark .acep-sauvegardes th { color: rgb(156 163 175); }
     .dark .acep-sauvegardes td { border-top-color: rgb(255 255 255 / .1); }
-    /* Réglages › Journal des opérations : détail d'une entrée */
+    /* Administration › Journal des opérations : détail d'une entrée */
     .acep-journal-detail { overflow-x: auto; border-radius: .75rem; box-shadow: 0 0 0 1px rgb(229 231 235); }
     .acep-journal-detail table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
     .acep-journal-detail thead { background: rgb(249 250 251); color: rgb(55 65 81); }
@@ -154,12 +154,12 @@
     .dark .acep-journal-detail tbody tr + tr { border-top-color: rgb(255 255 255 / .1); }
     .dark .acep-journal-detail tbody th, .dark .acep-journal-detail td { color: #fff; }
     .dark .acep-journal-detail .acep-journal-avant { color: rgb(209 213 219); }
-    /* Réglages › Données personnelles */
+    /* Administration › Données personnelles */
     .acep-dp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; align-items: end; }
     .acep-dp-libelle { display: block; font-weight: 500; font-size: .875rem; margin-bottom: .3rem; }
     .acep-dp-erreur { display: block; color: rgb(185 28 28); font-size: .85rem; margin-top: .25rem; }
     .dark .acep-dp-erreur { color: rgb(252 165 165); }
-    /* Réglages › Rôles et droits */
+    /* Administration › Rôles et droits */
     .acep-roles td:last-child { text-align: center; }
     .acep-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .acep-matrice { overflow-x: auto; }

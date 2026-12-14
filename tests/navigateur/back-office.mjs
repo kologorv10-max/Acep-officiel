@@ -233,7 +233,7 @@ verifier(t.includes('Chargé(e) de recouvrement') && t.includes('Clôturée'), '
 verifier(t.includes('Recrutement'), 'Groupe « Recrutement » dans le menu');
 await capture('offres');
 
-// Étape 4e : Apparence › Menus, Réglages › Textes du site, couleurs du site (modifiés puis remis)
+// Étape 4e : Apparence › Menus, Apparence › Textes du site, couleurs du site (modifiés puis remis)
 await aller('/admin/menus');
 t = await texte();
 verifier(['Menu principal', 'Pied de page : colonne 1', 'Apparence', 'Textes du site'].every((x) => t.includes(x)), 'Apparence › Menus : 4 menus ; entrées Apparence et Textes du site dans le menu');
@@ -339,7 +339,7 @@ await capture('editeur-couleurs');
 p.on('dialog', (d) => d.accept());
 await aller('/admin');
 
-// Réglages › Grilles des simulateurs (étape 6a) : nouvelle version datée de demain (à venir), taux modifié, le site
+// Produits et services › Grilles des simulateurs (étape 6a) : nouvelle version datée de demain (à venir), taux modifié, le site
 // garde le taux en vigueur ; puis la version à venir est supprimée (état d'origine)
 await aller('/admin/grilles-simulateurs');
 t = await texte();

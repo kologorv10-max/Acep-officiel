@@ -116,18 +116,18 @@ class BlocsDynamiques
             ],
             // Simulateurs, carte et formulaires : sections complètes, interactives sur le site (scripts de la maquette)
             'simulateur-rapide' => [
-                'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
+                'libelle' => 'Simulateur rapide (crédit)', 'titre' => '', 'ecran' => 'Produits et services › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true,
                 'options' => ['presentation' => ['Présentation', ['section' => 'Section dans la page', 'fenetre' => 'Fenêtre ouverte par les boutons « Simuler mon crédit »']]],
                 'aide' => 'Simulateur « J’emprunte … sur … » : mensualité estimée au taux de la grille en vigueur, non contractuelle. En fenêtre (accueil), il s’ouvre par les liens vers #simulateur de la page.',
             ],
             'simulateur-credit' => [
-                'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
+                'libelle' => 'Simulateur de crédit', 'titre' => '', 'ecran' => 'Produits et services › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true, 'options' => [],
                 'aide' => 'Simulateur de la page Crédit : montant, durée, activité, mensualité et tableau d’amortissement.',
             ],
             'simulateur-epargne' => [
-                'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
+                'libelle' => 'Simulateur d’épargne', 'titre' => '', 'ecran' => 'Produits et services › Grilles des simulateurs',
                 'section' => true, 'famille' => 'outils', 'interactif' => true,
                 'options' => ['titre' => ['Titre', ['surtitre' => 'Sur-titre « Simulateur » et titre', 'numero' => 'Titre numéroté (3), comme la page Crédit']]],
                 'aide' => 'Simulateur de la page Épargne : dépôt, versements, durée, intérêts aux taux de la grille d’épargne en vigueur.',
@@ -187,7 +187,7 @@ class BlocsDynamiques
             ],
             // Posés seulement par la reprise d'une page du code (absents du panneau des blocs)
             'simulateur-express' => [
-                'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Réglages › Grilles des simulateurs',
+                'libelle' => 'Simulateur express', 'titre' => '', 'ecran' => 'Produits et services › Grilles des simulateurs',
                 'masque' => true, 'interactif' => true, 'section' => true, 'options' => [], 'aide' => 'Carte du simulateur dans le bandeau de l’accueil.',
             ],
             'faq-accueil' => [

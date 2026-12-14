@@ -12,7 +12,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Réglages › Sauvegardes : réservé aux rôles des Paramètres, archives et dernier test affichés, archive chiffrée exigée
+ * Administration › Sauvegardes : réservé aux rôles des Paramètres, archives et dernier test affichés, archive chiffrée exigée
  * par la configuration, planification de nuit. Le test de restauration réel (mysqldump, MySQL) se lance à la main :
  * php artisan sauvegarde:tester.
  */

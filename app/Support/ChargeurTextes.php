@@ -6,7 +6,7 @@ use Illuminate\Contracts\Translation\Loader;
 
 /**
  * Chargeur de traductions du site : celui de Laravel (lang/*.json…), complété des textes modifiés au back office
- * (Réglages › Textes du site, App\Support\TextesSite), qui l'emportent sur les fichiers.
+ * (Apparence › Textes du site, App\Support\TextesSite), qui l'emportent sur les fichiers.
  */
 class ChargeurTextes implements Loader
 {

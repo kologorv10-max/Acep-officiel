@@ -46,7 +46,7 @@ class ConditionTarifaireForm
                 TextInput::make('valeur')->required()->maxLength(300)->columnSpanFull()
                     ->label(fn (Get $get) => $colonne($get, -1, 'Tarif'))
                     ->helperText('Montant, taux ou règle, tel qu’il s’affiche (« 3 000 F CFA », « 1,5 % »). Taux du crédit : '.$jetons
-                        .' reprennent la grille du simulateur (Réglages › Grilles des simulateurs).'),
+                        .' reprennent la grille du simulateur (Produits et services › Grilles des simulateurs).'),
             ]),
             Section::make('Où l’afficher')->columnSpanFull()->columns(2)->schema([
                 Select::make('produits')->label('Fiches concernées')->multiple()->native(false)

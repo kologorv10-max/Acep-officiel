@@ -13,7 +13,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-/** Réglages › Journal des opérations : lecture seule, réservé au super administrateur et à la direction. */
+/** Administration › Journal des opérations : lecture seule, réservé au super administrateur et à la direction. */
 class JournalTest extends TestCase
 {
     use RefreshDatabase;

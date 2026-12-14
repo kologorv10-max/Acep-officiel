@@ -21,7 +21,7 @@ class Jetons
         'horaires_phrase' => 'Horaires dans une phrase (« du lundi au vendredi de 7h30 à 16h00 et le samedi… »)',
         'lien_android' => 'Lien de l’application sur Google Play', 'lien_ios' => 'Lien de l’application sur l’App Store',
         'agences' => 'Nombre d’agences (Réglages, sinon agences publiées)', 'villes' => 'Nombre de villes des agences',
-        // Taux et frais du crédit de la grille du simulateur en vigueur (Réglages › Grilles des simulateurs), « 1,7867 % »
+        // Taux et frais du crédit de la grille du simulateur en vigueur (Produits et services › Grilles des simulateurs), « 1,7867 % »
         'taux_credit_tpe' => 'Taux mensuel du Crédit TPE et TPE Plus (grille du simulateur)', 'taux_credit_pme' => 'Taux mensuel du Crédit PME (grille du simulateur)',
         'frais_credit_3' => 'Frais de gestion TPE, crédit sur 3 mois', 'frais_credit_6' => 'Frais de gestion TPE, crédit sur 6 mois',
         'frais_credit_12' => 'Frais de gestion TPE, crédit sur 12 mois', 'frais_credit_18' => 'Frais de gestion TPE, crédit sur 18 mois',

@@ -33,7 +33,7 @@ use Spatie\Permission\Models\Role;
 use UnitEnum;
 
 /**
- * Comptes du back office (Réglages › Utilisateurs, repris du projet Acep-Burkina le 14/12/2026) : création avec
+ * Comptes du back office (Administration › Utilisateurs, repris du projet Acep-Burkina le 14/12/2026) : création avec
  * invitation par e-mail (la personne choisit son mot de passe), rôles, désactivation, renvoi du lien de mot de passe.
  * Règles contre l'élévation de droits et conditions de suppression : App\Support\Comptes.
  */
@@ -45,9 +45,9 @@ class UtilisateurResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+    protected static string|UnitEnum|null $navigationGroup = 'Administration';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $navigationLabel = 'Utilisateurs';
 

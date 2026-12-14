@@ -10,7 +10,7 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * Réglages › Rôles et droits : ce que chaque rôle ouvre, en lecture seule (remplace l'écran « Rôles » de Shield, qui
+ * Administration › Rôles et droits : ce que chaque rôle ouvre, en lecture seule (remplace l'écran « Rôles » de Shield, qui
  * permettait de modifier les permissions à la main ; ces modifications étaient effacées au prochain db:seed).
  */
 class RolesEtDroits extends Page
@@ -19,9 +19,9 @@ class RolesEtDroits extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+    protected static string|UnitEnum|null $navigationGroup = 'Administration';
 
-    protected static ?int $navigationSort = 35;
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $navigationLabel = 'Rôles et droits';
 
@@ -38,7 +38,7 @@ class RolesEtDroits extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Ce que chaque rôle permet d’ouvrir. Les rôles se donnent à chaque personne dans Réglages › Utilisateurs ; les droits eux-mêmes sont fixés par l’équipe technique.';
+        return 'Ce que chaque rôle permet d’ouvrir. Les rôles se donnent à chaque personne dans Administration › Utilisateurs ; les droits eux-mêmes sont fixés par l’équipe technique.';
     }
 
     protected function getViewData(): array

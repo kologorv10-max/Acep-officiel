@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(DonneesSite::class);
         // Grilles des simulateurs en vigueur (étape 6a) : lues une fois par requête
         $this->app->scoped(\App\Support\GrillesEnVigueur::class);
-        // Réglages › Textes du site : textes modifiés au back office, appliqués par-dessus le code (et lang/*.json)
+        // Apparence › Textes du site : textes modifiés au back office, appliqués par-dessus le code (et lang/*.json)
         $this->app->extend('translation.loader', fn ($chargeur) => new \App\Support\ChargeurTextes($chargeur));
     }
 
@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // Journal des opérations : modèle de spatie/activitylog, policy enregistrée à la main
         Gate::policy(\Spatie\Activitylog\Models\Activity::class, \App\Policies\ActivityPolicy::class);
 
-        // Réglages › Utilisateurs : date de dernière connexion (sans journal ni changement de updated_at)
+        // Administration › Utilisateurs : date de dernière connexion (sans journal ni changement de updated_at)
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $evenement) {
             if ($evenement->user instanceof \App\Models\User) {
                 $evenement->user->forceFill(['derniere_connexion_le' => now()])->saveQuietly(['timestamps' => false]);

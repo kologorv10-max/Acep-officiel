@@ -7,6 +7,7 @@ use App\Filament\Concerns\LibellesFrancais;
 use App\Filament\Resources\GrillesSimulateur\Pages\CreateGrilleSimulateur;
 use App\Filament\Resources\GrillesSimulateur\Pages\EditGrilleSimulateur;
 use App\Filament\Resources\GrillesSimulateur\Pages\ListGrillesSimulateur;
+use App\Filament\Resources\Produits\ProduitResource;
 use App\Models\GrilleSimulateur;
 use App\Support\GrillesEnVigueur;
 use BackedEnum;
@@ -29,7 +30,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Réglages › Grilles des simulateurs (étape 6a) : taux du simulateur de crédit et formules du simulateur d'épargne,
+ * Produits et services › Grilles des simulateurs (étape 6a) : taux du simulateur de crédit et formules du simulateur d'épargne,
  * par versions datées. Préparer un changement de taux : « Nouvelle version » avec une date d'effet future ; le site
  * l'applique de lui-même ce jour-là. Les versions remplacées restent en lecture seule (historique).
  */
@@ -41,9 +42,19 @@ class GrilleSimulateurResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+    protected static string|UnitEnum|null $navigationGroup = 'Contenus';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 16;
+
+    /**
+     * Sous-entrée de « Produits et services » (affichée quand la rubrique est ouverte), seulement pour un compte qui voit
+     * cette entrée : Filament fait disparaître une sous-entrée dont le parent est absent (rôle Technique). Sinon, entrée
+     * simple du groupe Contenus. Renommer « Produits et services » oblige à changer ce libellé.
+     */
+    public static function getNavigationParentItem(): ?string
+    {
+        return ProduitResource::canViewAny() ? 'Produits et services' : null;
+    }
 
     protected static ?string $modelLabel = 'grille de simulateur';
 

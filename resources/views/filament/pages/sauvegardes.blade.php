@@ -1,4 +1,4 @@
-{{-- Réglages › Sauvegardes (App\Filament\Pages\SauvegardesSite) --}}
+{{-- Administration › Sauvegardes (App\Filament\Pages\SauvegardesSite) --}}
 @php
     $archives = $this->archives();
     $test = $this->dernierTest();

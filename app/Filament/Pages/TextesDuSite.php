@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
- * Réglages › Textes du site : les textes fixes du site (boutons, libellés des formulaires, messages, en-tête et pied
+ * Apparence › Textes du site : les textes fixes du site (boutons, libellés des formulaires, messages, en-tête et pied
  * de page), modifiables sans développeur (App\Support\TextesSite). Les textes des pages se modifient dans l'éditeur
  * visuel, les menus dans Apparence › Menus.
  */
@@ -30,7 +30,7 @@ class TextesDuSite extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+    protected static string|UnitEnum|null $navigationGroup = 'Apparence';
 
     protected static ?int $navigationSort = 20;
 

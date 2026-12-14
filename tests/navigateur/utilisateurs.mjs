@@ -1,4 +1,4 @@
-// Parcours complet d'un nouveau membre d'ACEP (Réglages › Utilisateurs), dans un vrai navigateur :
+// Parcours complet d'un nouveau membre d'ACEP (Administration › Utilisateurs), dans un vrai navigateur :
 // l'administrateur crée le compte (rôle Communication) → l'invitation part (MAIL_MAILER=log : lue dans storage/logs/laravel.log)
 // → la personne ouvre le lien, choisit son mot de passe, se connecte et ne voit que les écrans de son rôle
 // → l'administrateur désactive le compte → la personne n'entre plus. Le compte d'essai est supprimé à la fin.
@@ -42,7 +42,7 @@ try {
   const admin = await nav.newPage(); surveiller(admin); await admin.setViewport({ width: 1366, height: 900 });
   await connexion(admin, env.ADMIN_EMAIL, env.ADMIN_PASSWORD);
   await admin.goto(SITE + '/admin/utilisateurs', { waitUntil: 'networkidle2' });
-  verifier((await admin.evaluate(() => document.body.innerText)).includes('Nouvel utilisateur'), 'Réglages › Utilisateurs : liste et bouton « Nouvel utilisateur »');
+  verifier((await admin.evaluate(() => document.body.innerText)).includes('Nouvel utilisateur'), 'Administration › Utilisateurs : liste et bouton « Nouvel utilisateur »');
   verifier(await admin.evaluate(() => [...document.querySelectorAll('nav a, aside a')].some((a) => a.innerText.trim() === 'Utilisateurs')), 'Entrée « Utilisateurs » dans le menu');
   await admin.screenshot({ path: join(CAPTURES, '1-liste.png'), fullPage: true });
   await admin.goto(SITE + '/admin/utilisateurs/create', { waitUntil: 'networkidle2' });

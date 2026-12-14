@@ -41,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             // Cloche des notifications (App\Support\Alertes) : nouveaux dossiers, attributions, incidents de sauvegarde
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
-            ->navigationGroups(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages'])
+            ->navigationGroups(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages', 'Administration'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles-acep'))
             ->brandName('ACEP Burkina')
             ->brandLogo(asset('marque/logo-acep.png'))
@@ -53,7 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 // Pas de FilamentShieldPlugin : son écran « Rôles » (droits modifiables à la main, écrasés par RoleSeeder)
-                // est remplacé par Réglages › Rôles et droits, en lecture seule. Les commandes shield:* restent utilisables.
+                // est remplacé par Administration › Rôles et droits, en lecture seule. Les commandes shield:* restent utilisables.
                 SpatieTranslatablePlugin::make()->defaultLocales(['fr', 'en']),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

@@ -37,6 +37,9 @@ class ParametresDuSite extends SettingsPage
 
     protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
+
+    protected static ?int $navigationSort = 10;
+
     protected static ?string $navigationLabel = 'Paramètres du site';
 
     protected static ?string $title = 'Paramètres du site';

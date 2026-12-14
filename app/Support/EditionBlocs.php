@@ -9,7 +9,7 @@ use Illuminate\Translation\Translator;
 /**
  * Éléments des blocs de données modifiables dans l'éditeur visuel (10/12/2026, à la façon d'Elementor) : l'aperçu d'un
  * bloc est rendu en relevant les textes fixes qu'il affiche (chaînes __() des gabarits) ; l'éditeur les rend
- * modifiables sur place, enregistrés comme dans Réglages › Textes du site (pour tout le site). Les données (produits,
+ * modifiables sur place, enregistrés comme dans Apparence › Textes du site (pour tout le site). Les données (produits,
  * agences, FAQ…) se modifient dans leur écran.
  */
 class EditionBlocs

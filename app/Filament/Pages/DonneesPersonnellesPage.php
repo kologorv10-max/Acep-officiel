@@ -20,9 +20,9 @@ class DonneesPersonnellesPage extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+    protected static string|UnitEnum|null $navigationGroup = 'Administration';
 
-    protected static ?int $navigationSort = 55;
+    protected static ?int $navigationSort = 50;
 
     protected static ?string $navigationLabel = 'Données personnelles';
 

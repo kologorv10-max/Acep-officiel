@@ -9,7 +9,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Réglages › Rôles et droits : matrice en lecture seule, à la place de l'écran « Rôles » de Shield. */
+/** Administration › Rôles et droits : matrice en lecture seule, à la place de l'écran « Rôles » de Shield. */
 class RolesEtDroitsTest extends TestCase
 {
     use RefreshDatabase;

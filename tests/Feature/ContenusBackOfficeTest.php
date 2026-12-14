@@ -53,7 +53,7 @@ class ContenusBackOfficeTest extends TestCase
             $this->actingAs($u)->get('/admin/agences')->assertStatus($agences);
             $this->actingAs($u)->get('/admin/faq')->assertStatus($faq);
             $this->actingAs($u)->get('/admin/parametres')->assertStatus($parametres);
-            // Écran « Rôles » de Shield retiré (droits en lecture seule dans Réglages › Rôles et droits)
+            // Écran « Rôles » de Shield retiré (droits en lecture seule dans Administration › Rôles et droits)
             $this->actingAs($u)->get('/admin/shield/roles')->assertNotFound();
             $this->actingAs($u)->get('/admin/roles-et-droits')->assertStatus(in_array($role, ['general', 'technique'], true) ? 200 : 403);
         }

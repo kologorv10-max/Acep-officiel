@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
 /**
- * Lecture du journal des opérations (écran Réglages › Journal des opérations) :
+ * Lecture du journal des opérations (écran Administration › Journal des opérations) :
  * libellés lisibles des actions, des éléments et des champs, détail des changements.
  * Le journal est écrit par spatie/laravel-activitylog (LogsActivity sur les modèles, activity() ailleurs).
  */

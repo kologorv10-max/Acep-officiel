@@ -137,7 +137,7 @@ Il affiche les tableaux des tarifs officiels (taux, frais, minimums), saisis une
 - **Seulement les conditions de la fiche** : choisissez une fiche pour n'afficher que ses lignes (celles où la fiche est cochée dans l'écran) ;
 - **Titre** (sur-titre « Tarifs » ou titre numéroté 1 à 9, comme les pages Crédit et Épargne) et **Fond** (blanc ou vert d'eau).
 
-Pour changer un tarif, modifiez-le dans l'écran Conditions tarifaires : la page Crédit, les fiches et la page complète se mettent à jour ensemble. Les taux et frais du crédit TPE et PME viennent de **Réglages › Grilles des simulateurs**.
+Pour changer un tarif, modifiez-le dans l'écran Conditions tarifaires : la page Crédit, les fiches et la page complète se mettent à jour ensemble. Les taux et frais du crédit TPE et PME viennent de **Produits et services › Grilles des simulateurs**.
 
 ---
 

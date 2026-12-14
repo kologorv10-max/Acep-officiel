@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.4 — 14/12/2026.*
+*Version 1.5 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -15,14 +15,15 @@ Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise e
 2. Les rôles : qui voit quoi
 3. L'écran d'accueil et les gestes communs
 4. Site web : pages, actualités, médias, sections modèles
-5. Contenus : produits, conditions tarifaires, agences, FAQ, documents
-6. Apparence : les menus
+5. Contenus : produits, conditions tarifaires, grilles des simulateurs, agences, FAQ, documents
+6. Apparence : menus et textes du site
 7. Relation client : les demandes
 8. Recrutement : offres d'emploi et candidatures
-9. Réglages
-10. Le site en anglais
-11. Bonnes pratiques
-12. En cas de problème
+9. Réglages : paramètres du site, redirections
+10. Administration : comptes, droits, sauvegardes, journal, données personnelles
+11. Le site en anglais
+12. Bonnes pratiques
+13. En cas de problème
 
 ---
 
@@ -45,7 +46,7 @@ Elle protège votre compte même si votre mot de passe est volé : à chaque con
 5. Cliquez sur **« Activer l'application d'authentification »**.
 
 Pour certains rôles, elle est **obligatoire** : à la première connexion, le back office vous demande de la configurer avant tout.
-**Téléphone perdu, plus de codes de secours ?** Demandez à un super administrateur ou à l'équipe technique : dans Réglages › Utilisateurs, l'action **« Réinitialiser la double authentification »** vous permet de la configurer à nouveau.
+**Téléphone perdu, plus de codes de secours ?** Demandez à un super administrateur ou à l'équipe technique : dans Administration › Utilisateurs, l'action **« Réinitialiser la double authentification »** vous permet de la configurer à nouveau.
 
 ---
 
@@ -63,7 +64,7 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 | **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, textes du site |
 
 Les paramètres du site et les sauvegardes sont ouverts au super administrateur, à la direction générale et à l'équipe technique.
-Le détail écran par écran se consulte dans **Réglages › Rôles et droits** (lecture seule : pour changer ce qu'un rôle ouvre, demander à l'équipe technique).
+Le détail écran par écran se consulte dans **Administration › Rôles et droits** (lecture seule : pour changer ce qu'un rôle ouvre, demander à l'équipe technique).
 
 ---
 
@@ -163,6 +164,13 @@ Une section **partagée** se modifie une fois et change partout où elle est pla
 - **Fiches concernées** et **Où l'afficher** : choisissent les pages où apparaît chaque ligne.
 - Ne saisissez que des tarifs **signés par ACEP**.
 
+### Grilles des simulateurs
+
+**Contenus › Produits et services › Grilles des simulateurs** (l'entrée apparaît sous « Produits et services » quand on ouvre les fiches ; pour l'équipe technique, qui ne voit pas les fiches, directement dans **Contenus**) : les taux utilisés par les simulateurs de crédit et d'épargne.
+
+- Pour changer un taux, **Nouvelle version** avec une **date d'effet** : l'ancienne grille reste appliquée jusqu'à cette date.
+- **Grille officielle (validée par ACEP)** : tant qu'elle n'est pas cochée, le site présente le résultat comme indicatif.
+
 ### Agences
 
 **Contenus › Agences** : nom, adresse ou quartier, ville, téléphone (vide = numéro général), position sur la carte.
@@ -182,7 +190,9 @@ Chaque document a un titre, une description, un fichier PDF ; la colonne **Tél�
 
 ---
 
-## 6. Apparence : les menus
+## 6. Apparence : menus et textes du site
+
+### Menus
 
 **Apparence › Menus** : le menu de l'en-tête (ordinateur et téléphone) et les trois colonnes du pied de page.
 
@@ -190,6 +200,11 @@ Chaque document a un titre, une description, un fichier PDF ; la colonne **Tél�
 - Un élément du menu principal peut avoir un **sous-menu** (liens avec une ligne de description et une icône).
 - Glisser-déposer pour changer l'ordre, puis **Enregistrer le menu**.
 - Version anglaise : sélecteur de langue en haut de la fiche ; vide = menu français traduit automatiquement.
+
+### Textes du site
+
+**Apparence › Textes du site** : les petits textes fixes (boutons, en-tête, pied de page, formulaires, messages). Recherchez le texte, modifiez la version française et/ou anglaise. **Rétablir l'origine** annule la modification.
+Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels quels : le site les remplace par une valeur.
 
 ---
 
@@ -259,25 +274,19 @@ Onglets :
 
 **Envoyer un e-mail d'essai** (en haut) : vérifie que le site sait envoyer des e-mails.
 
-### Textes du site
-
-**Réglages › Textes du site** : les petits textes fixes (boutons, en-tête, pied de page, formulaires, messages). Recherchez le texte, modifiez la version française et/ou anglaise. **Rétablir l'origine** annule la modification.
-Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels quels : le site les remplace par une valeur.
-
-### Grilles des simulateurs
-
-**Réglages › Grilles des simulateurs** : les taux utilisés par les simulateurs de crédit et d'épargne.
-
-- Pour changer un taux, **Nouvelle version** avec une **date d'effet** : l'ancienne grille reste appliquée jusqu'à cette date.
-- **Grille officielle (validée par ACEP)** : tant qu'elle n'est pas cochée, le site présente le résultat comme indicatif.
-
 ### Redirections
 
 **Réglages › Redirections** : quand une adresse change (ou pour les adresses de l'ancien site acep-bf.com), une redirection envoie le visiteur vers la nouvelle page au lieu d'une page d'erreur. **Ancienne adresse → Nouvelle adresse**, type (définitive en général). La colonne **Visites** montre si elle sert encore.
 
+---
+
+## 10. Administration
+
+Comptes, droits, sauvegardes, journal et données personnelles : les écrans de l'administration du back office, séparés des réglages du site.
+
 ### Utilisateurs
 
-**Réglages › Utilisateurs** (super administrateur, équipe technique).
+**Administration › Utilisateurs** (super administrateur, équipe technique).
 
 - **Nouvel utilisateur** : nom, e-mail, rôles. La personne reçoit l'e-mail d'invitation ; personne ne connaît son mot de passe.
 - **Envoyer le lien de mot de passe** : renvoie un lien si l'invitation a expiré.
@@ -286,19 +295,19 @@ Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels
 
 ### Rôles et droits
 
-**Réglages › Rôles et droits** (super administrateur, direction, équipe technique) : chaque rôle, ce qu'il ouvre et le nombre de comptes actifs, puis un tableau écran par écran (« Modifier », « Consulter », — pas d'accès). Rien ne s'y modifie : on donne des rôles aux personnes dans **Utilisateurs**.
+**Administration › Rôles et droits** (super administrateur, direction, équipe technique) : chaque rôle, ce qu'il ouvre et le nombre de comptes actifs, puis un tableau écran par écran (« Modifier », « Consulter », — pas d'accès). Rien ne s'y modifie : on donne des rôles aux personnes dans **Utilisateurs**.
 
 ### Sauvegardes
 
-**Réglages › Sauvegardes** : chaque nuit, une copie chiffrée de la base et des fichiers est faite ; chaque dimanche, le site vérifie qu'elle se restaure. L'écran montre les archives et le résultat du dernier test ; **Sauvegarder maintenant** et **Tester la restauration** à la demande. En cas d'échec, l'équipe technique est prévenue.
+**Administration › Sauvegardes** : chaque nuit, une copie chiffrée de la base et des fichiers est faite ; chaque dimanche, le site vérifie qu'elle se restaure. L'écran montre les archives et le résultat du dernier test ; **Sauvegarder maintenant** et **Tester la restauration** à la demande. En cas d'échec, l'équipe technique est prévenue.
 
 ### Journal des opérations
 
-**Réglages › Journal des opérations** (super administrateur, direction) : qui a modifié quoi et quand (contenus, dossiers, paramètres, comptes). **Détail** montre l'avant et l'après de chaque champ. Lecture seule ; exportable.
+**Administration › Journal des opérations** (super administrateur, direction) : qui a modifié quoi et quand (contenus, dossiers, paramètres, comptes). **Détail** montre l'avant et l'après de chaque champ. Lecture seule ; exportable.
 
 ### Données personnelles
 
-**Réglages › Données personnelles** (super administrateur, direction) : répondre à une personne qui demande ce que le site sait d'elle, ou demande l'effacement de ses données.
+**Administration › Données personnelles** (super administrateur, direction) : répondre à une personne qui demande ce que le site sait d'elle, ou demande l'effacement de ses données.
 
 1. **Vérifiez d'abord son identité** (pièce d'identité, rappel au numéro connu).
 2. Saisissez son e-mail et/ou son téléphone, **Rechercher** : tous ses dossiers (demandes, candidatures, signalements) s'affichent.
@@ -310,7 +319,7 @@ Chaque export ou effacement est noté dans le journal des opérations (sans le n
 
 ---
 
-## 10. Le site en anglais
+## 11. Le site en anglais
 
 Le site existe en français et en anglais (adresses commençant par `/en`).
 
@@ -320,7 +329,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 ---
 
-## 11. Bonnes pratiques
+## 12. Bonnes pratiques
 
 - **Relire avant de publier**, de préférence à deux pour les tarifs, les taux et les textes réglementaires.
 - **Jamais de note de travail visible** sur le site (« à compléter », « [à confirmer] »…) : gardez-les pour vous.
@@ -331,7 +340,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 ---
 
-## 12. En cas de problème
+## 13. En cas de problème
 
 | Situation | Que faire |
 |---|---|
@@ -351,6 +360,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.5 | 14/12/2026 | Menu rangé : « Réglages » (paramètres du site, redirections) séparé du nouveau groupe « Administration » (utilisateurs, rôles et droits, sauvegardes, journal, données personnelles) ; « Textes du site » sous Apparence ; « Grilles des simulateurs » sous Produits et services. |
 | 1.4 | 14/12/2026 | Réglages › Rôles et droits (lecture seule) remplace l'écran « Rôles ». |
 | 1.3 | 14/12/2026 | Paramètres du site : onglet « Suivi des demandes » (délai avant qu'une demande soit signalée en retard). |
 | 1.2 | 14/12/2026 | Menu : « Sections modèles » rangé sous « Pages », « Conditions tarifaires » sous « Produits et services ». |

@@ -1,4 +1,4 @@
-// Réglages › Sauvegardes dans un vrai navigateur : « Sauvegarder maintenant » puis « Tester la restauration »
+// Administration › Sauvegardes dans un vrai navigateur : « Sauvegarder maintenant » puis « Tester la restauration »
 // (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env). Crée une archive de plus (la rétention fera le ménage).
 // node tests/navigateur/sauvegardes.mjs   (npm run controle:sauvegardes)
 import puppeteer from 'puppeteer-core';

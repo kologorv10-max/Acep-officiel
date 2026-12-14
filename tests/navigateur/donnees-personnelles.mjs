@@ -1,4 +1,4 @@
-// Réglages › Données personnelles dans un vrai navigateur (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env) :
+// Administration › Données personnelles dans un vrai navigateur (compte ADMIN_EMAIL / ADMIN_PASSWORD du .env) :
 // crée 3 dossiers d'essai (adresse controle-dp@exemple.invalid), les recherche, exporte le JSON, efface,
 // vérifie que le signalement est conservé, puis le supprime. Ne touche à aucun autre dossier.
 // node tests/navigateur/donnees-personnelles.mjs   (npm run controle:donnees-personnelles)

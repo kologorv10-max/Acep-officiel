@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Throwable;
 
 /**
- * Réglages › Textes du site : les textes fixes du site (boutons, libellés des formulaires, messages, en-tête et pied de
+ * Apparence › Textes du site : les textes fixes du site (boutons, libellés des formulaires, messages, en-tête et pied de
  * page…) écrits {{ __('…') }} dans le code, et leurs modifications faites au back office (table textes_site),
  * appliquées par-dessus le code par App\Support\ChargeurTextes. Clé = texte français d'origine.
  *

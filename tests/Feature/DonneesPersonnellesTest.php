@@ -16,7 +16,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-/** Réglages › Données personnelles : recherche, export (droit d'accès) et effacement, signalements conservés. */
+/** Administration › Données personnelles : recherche, export (droit d'accès) et effacement, signalements conservés. */
 class DonneesPersonnellesTest extends TestCase
 {
     use RefreshDatabase;
