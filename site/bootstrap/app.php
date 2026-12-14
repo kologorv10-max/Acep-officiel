@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
         // Langue du site public (routes/web.php : « langue:fr », « langue:en »)
         $middleware->alias(['langue' => App\Http\Middleware\DefinirLangue::class]);
+        // Anciennes adresses (acep-bf.com, pages renommées) : 301 vers la nouvelle page, avant le routage (Réglages › Redirections)
+        $middleware->prepend(App\Http\Middleware\AppliquerRedirections::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Adresse inconnue sous /en (aucune route, donc pas de middleware « langue ») : page d'erreur en anglais
