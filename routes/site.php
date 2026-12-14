@@ -49,6 +49,13 @@ Route::middleware('throttle:formulaires')->prefix('formulaires')->name('formulai
     });
 Route::post('/formulaires/suivi', [App\Http\Controllers\FormulaireController::class, 'suivi'])->middleware('throttle:suivi')->name('formulaires.suivi');
 
+// Assistant du site (14/12/2026) : réponses tirées de la FAQ, questions enregistrées sans donnée personnelle
+Route::middleware('throttle:assistant')->prefix('assistant')->name('assistant.')
+    ->controller(App\Http\Controllers\AssistantController::class)->group(function () {
+        Route::post('/question', 'question')->name('question');
+        Route::post('/avis', 'avis')->name('avis');
+    });
+
 // Pages construites avec l'éditeur visuel : /{slug}, déclarée en dernier (les pages du code passent avant)
 Route::get('/{pageSite:slug}', [App\Http\Controllers\PageSiteController::class, 'show'])
     ->where('pageSite', App\Models\PageSite::MOTIF_SLUG)->name('pages-site.show');

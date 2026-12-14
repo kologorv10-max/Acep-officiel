@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         // Formulaires du site (étape 5) : 5 dépôts par minute, par adresse IP et par formulaire ; 10 recherches de suivi
         RateLimiter::for('formulaires', fn (Request $requete) => Limit::perMinute(5)->by($requete->ip().'|'.$requete->path())
             ->response(fn () => $this->tropDEnvois($requete)));
+        RateLimiter::for('assistant', fn (Request $requete) => Limit::perMinute(20)->by($requete->ip())
+            ->response(fn () => $this->tropDEnvois($requete)));
         RateLimiter::for('suivi', fn (Request $requete) => Limit::perMinute(10)->by($requete->ip())
             ->response(fn () => $this->tropDEnvois($requete)));
 

@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.7 — 14/12/2026.*
+*Version 1.8 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -17,7 +17,7 @@ Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise e
 4. Site web : pages, actualités, médias, sections modèles
 5. Contenus : produits, conditions tarifaires, grilles des simulateurs, agences, FAQ, documents, partenaires
 6. Apparence : menus et textes du site
-7. Relation client : les demandes
+7. Relation client : les demandes et les questions de l'assistant
 8. Recrutement : offres d'emploi et candidatures
 9. Réglages : paramètres du site, redirections
 10. Administration : comptes, droits, sauvegardes, surveillance, journal, données personnelles
@@ -58,8 +58,8 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 |---|---|
 | **Super administrateur** | tout, y compris les comptes des super administrateurs |
 | **Direction générale** | tous les contenus, les demandes, le recrutement, les redirections, le journal des opérations, les données personnelles |
-| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, partenaires, textes du site |
-| **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements |
+| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, partenaires, textes du site, questions posées à l'assistant |
+| **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements ; questions posées à l'assistant |
 | **Ressources humaines** | offres d'emploi et candidatures |
 | **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, surveillance du site, textes du site |
 
@@ -219,7 +219,7 @@ Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels
 
 ---
 
-## 7. Relation client : les demandes
+## 7. Relation client : les demandes et les questions de l'assistant
 
 **Relation client › Demandes** reçoit tout ce que les visiteurs envoient depuis le site. Chaque dossier a un numéro :
 
@@ -248,6 +248,16 @@ On ne modifie jamais les informations saisies par le client, et on ne supprime p
 ### Les rappels après une simulation
 
 Quand un visiteur demande à être rappelé depuis un simulateur, le dossier garde le montant et la durée simulés : vous savez de quoi il parle avant d'appeler.
+
+### Les questions de l'assistant
+
+Sur le site, la bulle en bas à droite de chaque page est l'**assistant**. Le visiteur tape sa question ; l'assistant cherche la question la plus proche dans **Contenus › FAQ** (questions publiées seulement) et affiche sa réponse, avec des questions proches et « Cette réponse vous aide ? Oui / Non ». S'il ne trouve rien, il propose **Être rappelé**, WhatsApp et le formulaire de contact. Il ne répond jamais autre chose que la FAQ : pas d'intelligence artificielle, aucun service extérieur.
+
+**Relation client › Questions de l'assistant** montre les questions posées, **sans le nom du visiteur** : les numéros de téléphone et adresses e-mail tapés sont retirés automatiquement. Elles sont gardées 12 mois.
+- Onglet **À voir** (la pastille du menu les compte) : questions **sans réponse** ou dont la réponse a été jugée **pas utile**, pas encore traitées. Elles apparaissent aussi dans « À surveiller » au tableau de bord.
+- **Ajouter à la FAQ** (rôles qui gèrent la FAQ) : la question du visiteur est reprise ; reformulez-la, écrivez la réponse, choisissez le thème. Publiée, elle est aussitôt proposée par l'assistant et affichée sur la page FAQ.
+- **Traitée** : la question quitte l'onglet À voir (par exemple une question hors sujet). Plusieurs à la fois : cases à cocher, puis **Marquer comme traitées**.
+- Une question souvent posée mais mal comprise : ajoutez ses mots à la question de la FAQ concernée (Contenus › FAQ) ; l'assistant compare les mots de la question et de la réponse.
 
 ---
 
@@ -380,6 +390,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.8 | 14/12/2026 | Assistant du site branché sur la FAQ : Relation client › Questions de l'assistant (questions sans réponse, avis des visiteurs, « Ajouter à la FAQ »). |
 | 1.7 | 14/12/2026 | Contenus › Partenaires : logos de l'accueil et de Qui sommes-nous gérés au back office (ajout, logo, lien, ordre, affichage sur l'accueil). |
 | 1.6 | 14/12/2026 | Administration › Surveillance : contrôles automatiques du site toutes les 5 minutes, alertes par e-mail, dans la cloche et au tableau de bord. |
 | 1.5 | 14/12/2026 | Menu rangé : « Réglages » (paramètres du site, redirections) séparé du nouveau groupe « Administration » (utilisateurs, rôles et droits, sauvegardes, journal, données personnelles) ; « Textes du site » sous Apparence ; « Grilles des simulateurs » sous Produits et services. |

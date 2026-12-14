@@ -75,7 +75,7 @@ class BilinguismeTest extends TestCase
         // Liste des textes des scripts = celle que relève outils/textes-scripts.cjs
         $js = file_get_contents(resource_path('js/maquette/site.js'));
         preg_match_all("/traduire\\('((?:[^'\\\\]|\\\\.)*)'/", $js, $appels);
-        preg_match('/const SUG = (\[\[.*?\]\])/s', $js, $sug);
+        preg_match('/const SUG = (\[.*?\])\.map/s', $js, $sug);
         preg_match_all("/'((?:[^'\\\\]|\\\\.)*)'/", $sug[1], $sujets);
         $attendu = array_unique([...array_map(fn ($c) => str_replace("\\'", "'", $c), $appels[1]), ...$sujets[1]]);
         $scripts = ClesTraduction::scripts();

@@ -465,29 +465,56 @@ import { P, svg } from './icones.js';
     out.hidden = false; renderIcons(out);
   }));
 
-  /* ---------------- Chatbot (EX 4.10.2) : réponses issues de la FAQ, puis orientation ---------------- */
+  /* ---------------- Assistant (EX 4.10.2) : réponses de la FAQ données par le serveur (questions enregistrées sans
+     donnée personnelle, avis du visiteur), puis orientation ; recherche locale dans la FAQ si le serveur ne répond pas ---------------- */
   const initChat = () => {
     const btn = $('#chatBtn'), panel = $('#chatPanel'); if (!btn || !panel) return;
-    const log = $('#chatLog', panel), form = $('#chatForm', panel), input = $('input', form);
-    const say = (html, who = 'bot') => { const d = document.createElement('div'); d.className = who === 'bot' ? 'max-w-[85%] rounded-2xl rounded-tl-sm bg-mint-soft px-3.5 py-2.5 text-[13px] text-ink' : 'ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-brand px-3.5 py-2.5 text-[13px] text-white'; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; };
-    // Sujets proposés : libellé et mots cherchés dans la FAQ (traduits avec elle)
-    const SUG = [['Conditions du crédit', 'conditions credit'], ['Ouvrir un compte', 'pieces compte'], ['Taux d’épargne', 'taux epargne'], ['Horaires', 'horaires'], ['Réclamation', 'reclamation']]
-      .map(([l, q]) => [traduire(l), traduire(q)]);
+    const log = $('#chatLog', panel), form = $('#chatForm', panel), input = $('#chatIn', form);
+    const say = (html, who = 'bot') => { const d = document.createElement('div'); d.className = who === 'bot' ? 'max-w-[85%] rounded-2xl rounded-tl-sm bg-mint-soft px-3.5 py-2.5 text-[13px] text-ink' : 'ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-brand px-3.5 py-2.5 text-[13px] text-white'; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+    // Sujets proposés : le libellé est envoyé comme une question
+    const SUG = ['Conditions du crédit', 'Ouvrir un compte', 'Taux d’épargne', 'Horaires', 'Réclamation'].map(l => traduire(l));
     const L_ = D.liens || {};
-    const chips = () => `<div class="mt-2 flex flex-wrap gap-1.5">${SUG.map(([l, q]) => `<button type="button" data-q="${q}" class="rounded-full border border-brand/30 bg-white px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand hover:text-white">${l}</button>`).join('')}</div>`;
-    const answer = q => {
+    const puce = 'rounded-full border border-brand/30 bg-white px-2.5 py-1 text-left text-[11px] font-medium text-brand hover:bg-brand hover:text-white';
+    const chips = liste => `<div class="mt-2 flex flex-wrap gap-1.5">${liste.map(l => `<button type="button" data-q="${esc(l)}" class="${puce}">${esc(l)}</button>`).join('')}</div>`;
+    const conseiller = () => `<div class="mt-2 flex flex-wrap gap-1.5"><button type="button" data-callback="" class="rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-white">${traduire('Être rappelé')}</button><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc((D.contact || {}).wa_href || '#')}" target="_blank" rel="noopener">WhatsApp</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.contact || '/contact#contact')}">${traduire('Formulaire de contact')}</a></div>`;
+    const sansReponse = () => say(traduire('Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :') + conseiller());
+    const afficher = r => {
+      if (!r.trouve) { sansReponse(); return; }
+      let html = `<strong>${esc(r.question)}</strong><br>${esc(r.reponse).replace(/\n/g, '<br>')}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="${esc(L_.faq || '/faq')}">${traduire('Voir toute la FAQ')}</a>`;
+      if (r.proches && r.proches.length) html += `<p class="mt-2 text-[12px] text-muted">${traduire('Questions proches :')}</p>` + chips(r.proches);
+      if (r.jeton) html += `<div class="mt-2 flex items-center gap-1.5 text-[12px] text-muted" data-avis="${esc(r.jeton)}">${traduire('Cette réponse vous aide ?')}<button type="button" data-utile="1" class="${puce}">${traduire('Oui')}</button><button type="button" data-utile="0" class="${puce}">${traduire('Non')}</button></div>`;
+      say(html);
+    };
+    // Secours sans serveur : même comparaison qu’avant (mots trouvés dans la question ×2, dans la réponse ×1)
+    const local = q => {
       const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
       let best = null, score = 0;
-      // Un mot trouvé dans la question compte double : les longues réponses (listes d’agences) ne l’emportent pas à tort
       (D.faq || []).forEach(([, qq, a]) => { const tq = norm(qq), ta = norm(a); const s = words.reduce((n, w) => n + (tq.includes(w) ? 2 : ta.includes(w) ? 1 : 0), 0); if (s > score) { score = s; best = [qq, a]; } });
-      if (best && score >= 1) say(`<strong>${esc(best[0])}</strong><br>${esc(best[1]).replace(/\n/g, '<br>')}<br><a class="mt-1 inline-block font-semibold text-brand underline" href="${esc(L_.faq || '/faq')}">${traduire('Voir toute la FAQ')}</a>`);
-      else say(`${traduire('Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :')}<div class="mt-2 flex flex-wrap gap-1.5"><a class="rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-white" href="${(D.contact || {}).wa_href}" target="_blank" rel="noopener">WhatsApp</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.contact || '/contact#contact')}">${traduire('Formulaire de contact')}</a><a class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand" href="${esc(L_.signaler || '/contact#signaler')}">${traduire('Signaler un problème')}</a></div>`);
+      return best && score >= 2 ? { trouve: true, question: best[0], reponse: best[1] } : { trouve: false };
+    };
+    const jetonCsrf = () => ($('input[name="_token"]', form) || {}).value || '';
+    const envoyerJson = (adresse, donnees) => fetch(adresse, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': jetonCsrf(), 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(donnees) })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const answer = q => {
+      const attente = say('<span class="text-muted">…</span>');
+      const fin = r => { attente.remove(); afficher(r); };
+      if (!L_.assistant) { fin(local(q)); return; }
+      envoyerJson(L_.assistant, { question: q, page: location.pathname }).then(fin).catch(() => fin(local(q)));
     };
     let started = false;
-    const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o); if (o && !started) { started = true; say(traduire('Bonjour 👋 Je suis l’assistant ACEP. Posez votre question ou choisissez un sujet :') + chips()); } if (o) input.focus(); };
+    const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o); if (o && !started) { started = true; say(traduire('Bonjour 👋 Je suis l’assistant ACEP. Posez votre question ou choisissez un sujet :') + chips(SUG)); } if (o) input.focus(); };
     btn.addEventListener('click', () => open(panel.hidden)); $('#chatClose', panel).addEventListener('click', () => open(false));
-    panel.addEventListener('click', e => { const c = e.target.closest('[data-q]'); if (c) { say(esc(c.textContent), 'me'); answer(c.dataset.q); } });
-    form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; say(esc(v), 'me'); input.value = ''; setTimeout(() => answer(v), 250); });
+    panel.addEventListener('click', e => {
+      const c = e.target.closest('[data-q]'); if (c) { say(esc(c.dataset.q), 'me'); answer(c.dataset.q); return; }
+      const u = e.target.closest('[data-utile]');
+      if (u) {
+        const boite = u.closest('[data-avis]'), utile = u.dataset.utile === '1';
+        if (L_.assistantAvis) envoyerJson(L_.assistantAvis, { jeton: boite.dataset.avis, utile }).catch(() => {});
+        boite.innerHTML = utile ? esc(traduire('Merci pour votre avis.')) : esc(traduire('Merci. Un conseiller peut vous aider :')) + conseiller();
+        log.scrollTop = log.scrollHeight;
+      }
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; say(esc(v), 'me'); input.value = ''; answer(v); });
   };
 
 

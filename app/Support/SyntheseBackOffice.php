@@ -101,6 +101,12 @@ class SyntheseBackOffice
         return once(fn () => Demande::query()->selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut')->all());
     }
 
+    /** Questions de l'assistant à regarder (sans réponse ou jugées pas utiles, non traitées). */
+    public static function questionsAssistantAVoir(): int
+    {
+        return once(fn () => \App\Models\QuestionAssistant::aTraiter()->count());
+    }
+
     public static function candidaturesAEtudier(): int
     {
         return once(fn () => Candidature::where('statut', StatutCandidature::Recue)->count());

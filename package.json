@@ -16,7 +16,8 @@
         "controle:donnees-personnelles": "node tests/navigateur/donnees-personnelles.mjs",
         "controle:recherche": "node tests/navigateur/recherche.mjs",
         "controle:securite": "node tests/navigateur/securite.mjs",
-        "controle:double-auth": "node tests/navigateur/double-auth.mjs"
+        "controle:double-auth": "node tests/navigateur/double-auth.mjs",
+        "controle:assistant": "node tests/navigateur/assistant.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

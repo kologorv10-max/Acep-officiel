@@ -85,7 +85,8 @@ class DonneesSite
             'creditRate' => GrillesEnVigueur::courantes()->tauxCredit(),
             'credit' => GrillesEnVigueur::courantes()->pourScript(),
             // Liens dans la langue courante (assistant)
-            'liens' => ['faq' => url('/faq'), 'contact' => url('/contact').'#contact', 'signaler' => url('/contact').'#signaler'],
+            'liens' => ['faq' => url('/faq'), 'contact' => url('/contact').'#contact', 'signaler' => url('/contact').'#signaler',
+                'assistant' => url('/assistant/question'), 'assistantAvis' => url('/assistant/avis')],
             // Textes écrits par les scripts (étape 6c) : seulement hors français
             'traductions' => Langues::estAnglais() ? self::traductionsScripts() : (object) [],
         ];

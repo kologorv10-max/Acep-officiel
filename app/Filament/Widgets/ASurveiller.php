@@ -8,11 +8,13 @@ use App\Filament\Pages\Supervision;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Candidatures\CandidatureResource;
 use App\Filament\Resources\Demandes\DemandeResource;
+use App\Filament\Resources\QuestionsAssistant\QuestionAssistantResource;
 use App\Filament\Resources\OffresEmploi\OffreEmploiResource;
 use App\Filament\Resources\PagesSite\PageSiteResource;
 use App\Models\Article;
 use App\Models\Candidature;
 use App\Models\Demande;
+use App\Models\QuestionAssistant;
 use App\Models\OffreEmploi;
 use App\Models\PageSite;
 use App\Support\SyntheseBackOffice as S;
@@ -39,7 +41,7 @@ class ASurveiller extends Widget
     {
         $u = auth()->user();
 
-        return $u && (Supervision::canAccess() || collect([Demande::class, Candidature::class, OffreEmploi::class, PageSite::class, Article::class])
+        return $u && (Supervision::canAccess() || collect([Demande::class, QuestionAssistant::class, Candidature::class, OffreEmploi::class, PageSite::class, Article::class])
             ->contains(fn ($modele) => $u->can('viewAny', $modele)));
     }
 
@@ -65,6 +67,11 @@ class ASurveiller extends Widget
             $alertes[] = ['forte' => false, 'icone' => 'heroicon-o-identification',
                 'texte' => '<strong>'.e($s($n, 'candidature')).'</strong> à étudier',
                 'url' => CandidatureResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutCandidature::Recue->value]]]])];
+        }
+        if ($u->can('viewAny', QuestionAssistant::class) && ($n = S::questionsAssistantAVoir())) {
+            $alertes[] = ['forte' => false, 'icone' => 'heroicon-o-chat-bubble-left-right',
+                'texte' => '<strong>'.e($s($n, 'question')).'</strong> posée'.($n > 1 ? 's' : '').' à l’assistant sans réponse satisfaisante',
+                'url' => QuestionAssistantResource::getUrl('index')];
         }
         if ($u->can('viewAny', OffreEmploi::class)) {
             foreach (S::offresQuiFerment()->take(2) as $offre) {
