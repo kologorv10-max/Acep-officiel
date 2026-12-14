@@ -22,7 +22,7 @@ use Tests\TestCase;
 
 /**
  * « Être rappelé » après une simulation : encadré sous le résultat des simulateurs, simulation recalculée par le serveur
- * et jointe à la demande, consentement obligatoire, affichage au back office (Relation client › Demandes).
+ * et jointe à la demande, nom, prénom et téléphone seulement, affichage au back office (Relation client › Demandes).
  */
 class RappelSimulationTest extends TestCase
 {
@@ -39,7 +39,7 @@ class RappelSimulationTest extends TestCase
     private function envoyer(array $donnees)
     {
         return $this->withHeader('Referer', url('/credit'))->postJson(route('formulaires.rappel-simulation'), $donnees + [
-            'nom' => 'Awa Ouédraogo', 'telephone' => '+226 70 12 34 56', 'consentement' => '1', '_formulaire' => 'srs-a',
+            'nom' => 'Ouédraogo', 'prenom' => 'Awa', 'telephone' => '+226 70 12 34 56', '_formulaire' => 'srs-a',
         ]);
     }
 
@@ -49,27 +49,28 @@ class RappelSimulationTest extends TestCase
             $this->get($page)->assertOk()
                 ->assertSee('<form id="srs-a" method="post" action="'.route('formulaires.rappel-simulation').'"', false)
                 ->assertSee('data-rappel-simulation', false)
-                ->assertSee('Ce résultat vous intéresse ?')
-                ->assertSee('name="consentement" required', false);
+                ->assertSee('Ce résultat vous intéresse ?');
+            // Nom, prénom et téléphone seulement (14/12/2026)
+            preg_match('#<form id="srs-a".*?</form>#s', $this->get($page)->getContent(), $form);
+            preg_match_all('#<(?:input|select|textarea)(?![^>]*type="hidden")[^>]*name="([a-z_-]+)"#', $form[0], $champs);
+            $this->assertSame(['nom', 'prenom', 'telephone'], array_values(array_diff($champs[1], ['site_web'])), $page);
         }
         $this->get('/en/credit')->assertOk()->assertSee('Interested in this result?');
     }
 
     public function test_un_rappel_de_credit_garde_la_simulation_recalculee_par_le_serveur(): void
     {
-        $agence = Agence::where('publie', true)->first();
         // Mensualité trafiquée dans la page : ignorée, le serveur refait le calcul
         $this->envoyer(['sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12, 'sim_activite' => 'artisanat',
-            'mensualite' => 1, 'agence' => $agence->slug, 'moment' => 'matin'])
+            'mensualite' => 1])
             ->assertCreated()->assertJsonStructure(['numero']);
 
         $demande = Demande::sole();
         $this->assertSame(TypeDemande::Rappel, $demande->type);
         $this->assertSame(1500000, $demande->montant);
         $this->assertSame(12, $demande->duree_mois);
-        $this->assertNotNull($demande->consentement_le);
-        $this->assertSame($agence->id, $demande->agence_id);
-        $this->assertSame('matin', $demande->donnees['moment']);
+        $this->assertSame(['Awa', 'Ouédraogo'], [$demande->prenom, $demande->nom]);
+        $this->assertNull($demande->agence_id);
         $simulation = $demande->simulation();
         $this->assertSame(139990, $simulation['mensualite']); // 1 500 000 F sur 12 mois à 1,7867 % par mois, grille officielle TPE (même calcul que site.js)
         $this->assertSame('Artisanat / atelier', $simulation['activite']);
@@ -77,7 +78,7 @@ class RappelSimulationTest extends TestCase
         $this->assertStringNotContainsString('exemple, non contractuel', SimulationRappel::lignes($simulation)['Taux appliqué']);
         // Activité « Entreprise (PME) » : taux du Crédit PME (1,483 % par mois)
         $this->assertSame(137380, SimulationRappel::calculer(['sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12, 'sim_activite' => 'entreprise'])['mensualite']);
-        $this->assertSame(['Moment préféré pour l’appel' => 'Le matin'], $demande->reponses());
+        $this->assertSame([], $demande->reponses());
 
         // Alerte au service : la simulation, jamais le nom ni le téléphone
         Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class, function (NouvelleSoumission $n) {
@@ -98,11 +99,11 @@ class RappelSimulationTest extends TestCase
         $this->assertGreaterThan(200000, $simulation['capital_estime']);
     }
 
-    public function test_consentement_et_simulation_sont_obligatoires(): void
+    public function test_prenom_et_simulation_sont_obligatoires(): void
     {
         $this->withHeader('Referer', url('/credit'))->postJson(route('formulaires.rappel-simulation'), [
-            'nom' => 'Awa', 'telephone' => '+226 70 12 34 56', 'sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12,
-        ])->assertUnprocessable()->assertJsonValidationErrors('consentement');
+            'nom' => 'Ouédraogo', 'telephone' => '+226 70 12 34 56', 'sim_type' => 'credit', 'sim_montant' => 1500000, 'sim_duree' => 12,
+        ])->assertUnprocessable()->assertJsonValidationErrors('prenom');
         $this->envoyer(['sim_type' => 'credit', 'sim_montant' => 50, 'sim_duree' => 12])->assertUnprocessable()->assertJsonValidationErrors('sim_type');
         $this->envoyer(['sim_type' => 'epargne', 'sim_produit' => 'inconnue', 'sim_initial' => 1000])->assertUnprocessable()->assertJsonValidationErrors('sim_type');
         $this->envoyer([])->assertUnprocessable()->assertJsonValidationErrors('sim_type');

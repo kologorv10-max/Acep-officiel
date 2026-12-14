@@ -1,6 +1,7 @@
 {{--
   Encadré « Ce résultat vous intéresse ? Un conseiller peut vous rappeler », sous le résultat d'un simulateur
-  ($typeSimulation : credit | epargne). Facultatif : rien n'est envoyé sans clic et case de consentement cochée.
+  ($typeSimulation : credit | epargne). Nom, prénom et téléphone seulement (14/12/2026, demande de l'utilisateur ;
+  plus d'agence, de moment, d'e-mail ni de case d'accord : comme « Être rappelé », la demande vient de la personne).
   La simulation affichée part avec la demande (champs cachés sim_*, tenus à jour par site.js, section « Rappel après une
   simulation ») ; le serveur refait le calcul (App\Support\SimulationRappel). Demande enregistrée comme « Être rappelé »
   (Relation client › Demandes, filtre « Rappels demandés après une simulation »).
@@ -31,13 +32,11 @@
         <input type="hidden" name="sim_montant" value="{{ (int) ($montantDefaut ?? 1500000) }}"><input type="hidden" name="sim_duree" value="12"><input type="hidden" name="sim_activite" value="{{ $activiteDefaut ?? '' }}">
         @endif
         <div class="grid gap-4 md:grid-cols-2">
-          <div data-field><label class="lbl" for="{{ $idRs }}-nom">{{ __('Nom et prénom') }} <span class="req" aria-hidden="true">*</span></label><input class="fld" id="{{ $idRs }}-nom" name="nom" autocomplete="name" required maxlength="120" placeholder="{{ __('Ex. : Awa Ouédraogo') }}"></div>
-          <div data-field><label class="lbl" for="{{ $idRs }}-tel">{{ __('Téléphone') }} <span class="req" aria-hidden="true">*</span></label><input class="fld" id="{{ $idRs }}-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+226 70 00 00 00"></div>
-          <div data-field><label class="lbl" for="{{ $idRs }}-ag">{{ __('Agence la plus proche') }} <span class="font-normal text-muted">{{ __('(facultatif)') }}</span></label><select class="fld" id="{{ $idRs }}-ag" name="agence"><option value="">{{ __('Choisir une agence…') }}</option>@include('partials.options-agences')</select></div>
-          <div data-field><label class="lbl" for="{{ $idRs }}-moment">{{ __('Moment préféré pour l’appel') }} <span class="font-normal text-muted">{{ __('(facultatif)') }}</span></label><select class="fld" id="{{ $idRs }}-moment" name="moment"><option value="">{{ __('Indifférent') }}</option><option value="matin">{{ __('Le matin') }}</option><option value="apres-midi">{{ __('L’après-midi') }}</option></select></div>
-          <div data-field class="md:col-span-2"><label class="lbl" for="{{ $idRs }}-mail">{{ __('E-mail') }} <span class="font-normal text-muted">{{ __('(facultatif, pour recevoir votre numéro de suivi)') }}</span></label><input class="fld" id="{{ $idRs }}-mail" name="email" type="email" autocomplete="email" placeholder="{{ __('vous@exemple.com') }}"></div>
+          <div data-field><label class="lbl" for="{{ $idRs }}-nom">{{ __('Nom') }} <span class="req" aria-hidden="true">*</span></label><input class="fld" id="{{ $idRs }}-nom" name="nom" autocomplete="family-name" required maxlength="120" placeholder="{{ __('Ex. : Ouédraogo') }}"></div>
+          <div data-field><label class="lbl" for="{{ $idRs }}-prenom">{{ __('Prénom') }} <span class="req" aria-hidden="true">*</span></label><input class="fld" id="{{ $idRs }}-prenom" name="prenom" autocomplete="given-name" required maxlength="120" placeholder="{{ __('Ex. : Awa') }}"></div>
+          <div data-field class="md:col-span-2"><label class="lbl" for="{{ $idRs }}-tel">{{ __('Téléphone') }} <span class="req" aria-hidden="true">*</span></label><input class="fld" id="{{ $idRs }}-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+226 70 00 00 00"></div>
         </div>
-        <div data-field><label class="flex items-start gap-3 text-[13px] leading-relaxed text-ink"><input type="checkbox" name="consentement" required class="mt-0.5 h-5 w-5 shrink-0 accent-brand" data-msg="{{ __('Votre accord est nécessaire pour être recontacté.') }}"><span>{{ __('J’accepte qu’ACEP Burkina utilise ces informations pour me recontacter au sujet de cette simulation.') }} <a href="{{ url('/confidentialite') }}" class="font-semibold text-brand underline">{{ __('Confidentialité') }}</a></span></label></div>
+        <p class="text-[12px] leading-relaxed text-muted">{{ __('Vos informations servent uniquement à vous rappeler au sujet de cette simulation.') }} <a href="{{ url('/confidentialite') }}" class="font-semibold text-brand underline">{{ __('Confidentialité') }}</a></p>
         @include('partials.formulaires.protection', ['id' => $idRs])
         @include('partials.formulaires.alerte', ['id' => $idRs])
         <button type="submit" class="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-brand px-7 text-[16px] font-semibold text-white shadow-[0_8px_20px_rgb(30_83_71/.32)] transition hover:-translate-y-0.5 hover:bg-brand-deep sm:w-auto"><i class="ico" data-icon="phone-incoming"></i>{{ __('Être rappelé(e)') }}</button>

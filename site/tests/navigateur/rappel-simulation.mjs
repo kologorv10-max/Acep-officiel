@@ -36,13 +36,15 @@ await p.evaluate(() => {
 });
 const resume = await p.$eval('[data-rs-resume]', (r) => r.textContent.replace(/\u00a0/g, ' '));
 verifier(/sur 18 mois · mensualité estimée/.test(resume), `Résumé tenu à jour (${resume})`);
+const visibles = await p.$$eval('form[data-rappel-form] input, form[data-rappel-form] select, form[data-rappel-form] textarea', (l) => l.filter((x) => x.type !== 'hidden' && x.offsetParent !== null && x.name !== 'site_web').map((x) => x.name));
+verifier(visibles.join(',') === 'nom,prenom,telephone', 'Formulaire du simulateur : nom, prénom et téléphone seulement (' + visibles.join(', ') + ')');
 await p.$eval('form[data-rappel-form] button[type="submit"]', (b) => b.click()); await att(400);
 const erreurs = await p.$$eval('form[data-rappel-form] .err-msg', (e) => e.length);
-verifier(erreurs === 3, `Envoi vide : nom, téléphone et consentement signalés (${erreurs})`);
+verifier(erreurs === 3, `Envoi vide : nom, prénom et téléphone signalés (${erreurs})`);
 const f = await p.$('form[data-rappel-form]');
 await (await f.$('input[name="nom"]')).type('Essai rappel simulation');
+await (await f.$('input[name="prenom"]')).type('Essai');
 await (await f.$('input[name="telephone"]')).type('70 99 88 77');
-await (await f.$('input[name="consentement"]')).click();
 const rep = p.waitForResponse((r) => r.url().includes('/formulaires/rappel-simulation'));
 await (await f.$('button[type="submit"]')).click();
 const statut = (await rep).status(); await att(800);

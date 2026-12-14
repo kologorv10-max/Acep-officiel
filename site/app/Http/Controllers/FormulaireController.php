@@ -52,6 +52,7 @@ class FormulaireController extends Controller
         $simulation = SimulationRappel::calculer($requete->all());
 
         return $this->deposer($requete, TypeDemande::Rappel, [
+            'prenom' => $requete->prenom,
             'nom' => $requete->nom,
             'produit' => $simulation['produit'],
             'montant' => $simulation['montant'] ?? null,
