@@ -18,6 +18,7 @@ class Journal
         'updated' => 'Modification',
         'deleted' => 'Suppression',
         'roles' => 'Rôles modifiés',
+        'double_authentification' => 'Double authentification réinitialisée',
         'parametres' => 'Paramètres modifiés',
         'export' => 'Export de données personnelles',
         'effacement' => 'Effacement de données personnelles',
@@ -48,7 +49,7 @@ class Journal
     ];
 
     /** Champs à ne jamais afficher, même s'ils figuraient dans une entrée ancienne. */
-    private const MASQUES = ['password', 'remember_token', 'turnstile_secret_key'];
+    private const MASQUES = ['password', 'remember_token', 'turnstile_secret_key', 'app_authentication_secret', 'app_authentication_recovery_codes'];
 
     public static function action(Activity $a): string
     {

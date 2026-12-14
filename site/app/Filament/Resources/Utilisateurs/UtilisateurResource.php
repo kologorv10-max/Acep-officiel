@@ -125,6 +125,9 @@ class UtilisateurResource extends Resource
                 TextColumn::make('actif')->label('État')->badge()
                     ->formatStateUsing(fn (bool $state) => $state ? 'Actif' : 'Désactivé')
                     ->color(fn (bool $state) => $state ? 'success' : 'gray'),
+                TextColumn::make('double_auth')->label('Double authentification')->badge()
+                    ->state(fn (User $record) => $record->aLaDoubleAuthentification() ? 'Activée' : ($record->doitAvoirLaDoubleAuthentification() ? 'À activer' : 'Non'))
+                    ->color(fn (string $state) => match ($state) { 'Activée' => 'success', 'À activer' => 'warning', default => 'gray' }),
                 TextColumn::make('derniere_connexion_le')->label('Dernière connexion')->sortable()
                     ->state(fn (User $record) => $record->derniere_connexion_le?->diffForHumans() ?? 'Jamais'),
             ])
@@ -138,6 +141,7 @@ class UtilisateurResource extends Resource
                 EditAction::make(),
                 // Icône seule dans la liste (le libellé complet ferait déborder le tableau)
                 static::actionInviter()->iconButton()->tooltip('Envoyer le lien de mot de passe'),
+                static::actionReinitialiserDoubleAuth()->iconButton()->tooltip('Réinitialiser la double authentification'),
                 static::actionSupprimer()->iconButton()->tooltip('Supprimer (compte jamais utilisé)'),
             ]);
     }
@@ -157,6 +161,30 @@ class UtilisateurResource extends Resource
             ->action(function (User $record) {
                 Comptes::inviter($record);
                 Notification::make()->success()->title('Lien envoyé à '.$record->email)->send();
+            });
+    }
+
+    /**
+     * Double authentification perdue (téléphone changé ou perdu, codes de secours égarés) : on la retire pour que la
+     * personne la réactive à sa prochaine connexion. Jamais sur son propre compte (« Mon profil » le permet).
+     */
+    public static function actionReinitialiserDoubleAuth(): Action
+    {
+        return Action::make('reinitialiser_double_auth')
+            ->label('Réinitialiser la double authentification')
+            ->icon(Heroicon::OutlinedShieldExclamation)
+            ->color('warning')
+            ->visible(fn (User $record) => $record->aLaDoubleAuthentification() && ! Comptes::estSoiMeme(auth()->user(), $record) && Comptes::peutGerer(auth()->user(), $record))
+            ->requiresConfirmation()
+            ->modalHeading(fn (User $record) => 'Réinitialiser la double authentification de '.$record->name.' ?')
+            ->modalDescription('À faire seulement si la personne a perdu l’accès à son application d’authentification et à ses codes de secours, après avoir vérifié son identité. Elle devra la configurer de nouveau.')
+            ->modalSubmitActionLabel('Réinitialiser')
+            ->action(function (User $record) {
+                $record->saveAppAuthenticationSecret(null);
+                $record->saveAppAuthenticationRecoveryCodes(null);
+                activity('comptes')->causedBy(auth()->user())->performedOn($record)->event('double_authentification')
+                    ->log('Double authentification réinitialisée');
+                Notification::make()->success()->title('Double authentification réinitialisée')->send();
             });
     }
 

@@ -3,6 +3,10 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,13 +21,28 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * Compte du back office. L'accès au panneau exige un compte actif et au moins un rôle (RoleSeeder) :
  * un compte désactivé garde son historique (auteur des contenus et du journal) sans pouvoir se connecter.
+ * Double authentification (application d'authentification + codes de secours) : secret et codes chiffrés par APP_KEY,
+ * jamais au journal ; obligatoire pour les rôles de DOUBLE_AUTH_ROLES (config/site.php).
  */
 #[Fillable(['name', 'email', 'password', 'actif'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, LogsActivity, Notifiable;
+    use HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, LogsActivity, Notifiable;
+
+    public function aLaDoubleAuthentification(): bool
+    {
+        return filled($this->app_authentication_secret);
+    }
+
+    /** Double authentification exigée pour ce compte (rôles de DOUBLE_AUTH_ROLES). */
+    public function doitAvoirLaDoubleAuthentification(): bool
+    {
+        $roles = config('site.double_auth_roles');
+
+        return $roles !== [] && $this->hasAnyRole($roles);
+    }
 
     public function canAccessPanel(Panel $panel): bool
     {

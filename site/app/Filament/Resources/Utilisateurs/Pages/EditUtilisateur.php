@@ -17,6 +17,7 @@ class EditUtilisateur extends EditRecord
     {
         return [
             UtilisateurResource::actionInviter(),
+            UtilisateurResource::actionReinitialiserDoubleAuth(),
             UtilisateurResource::actionSupprimer(),
         ];
     }

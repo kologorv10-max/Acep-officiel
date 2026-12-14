@@ -31,6 +31,14 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
+            // Double authentification : application d'authentification (Google Authenticator, Microsoft Authenticator…) avec
+            // codes de secours, activée par chacun dans « Mon profil » ; obligatoire pour les rôles de DOUBLE_AUTH_ROLES
+            ->multiFactorAuthentication(
+                [\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()],
+                isRequired: true,
+            )
+            // « Obligatoire » ci-dessus : seulement pour les rôles de DOUBLE_AUTH_ROLES (vérifié à chaque requête)
+            ->multiFactorAuthenticationRequiredMiddlewareName(\App\Http\Middleware\ExigerDoubleAuthentification::class)
             // Cloche des notifications (App\Support\Alertes) : nouveaux dossiers, attributions, incidents de sauvegarde
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')

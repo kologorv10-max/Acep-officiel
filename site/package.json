@@ -13,7 +13,8 @@
         "controle": "node tests/navigateur/controle.mjs",
         "controle:sauvegardes": "node tests/navigateur/sauvegardes.mjs",
         "controle:journal": "node tests/navigateur/journal.mjs",
-        "controle:securite": "node tests/navigateur/securite.mjs"
+        "controle:securite": "node tests/navigateur/securite.mjs",
+        "controle:double-auth": "node tests/navigateur/double-auth.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
