@@ -1,0 +1,347 @@
+# Manuel d'utilisation du back office — site ACEP Burkina
+
+*Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
+*Version 1.0 — 14/12/2026.*
+
+Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
+L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
+Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise en ligne) sont dans **`doc/exploitation.md`**.
+
+---
+
+## Sommaire
+
+1. Se connecter
+2. Les rôles : qui voit quoi
+3. L'écran d'accueil et les gestes communs
+4. Site web : pages, actualités, médias, sections modèles
+5. Contenus : produits, conditions tarifaires, agences, FAQ, documents
+6. Apparence : les menus
+7. Relation client : les demandes
+8. Recrutement : offres d'emploi et candidatures
+9. Réglages
+10. Le site en anglais
+11. Bonnes pratiques
+12. En cas de problème
+
+---
+
+## 1. Se connecter
+
+- Adresse : **https://acep.bf/admin** (en préparation : l'adresse communiquée par l'équipe technique).
+- **Premier accès** : vous recevez un e-mail « invitation » avec un lien pour choisir votre mot de passe. Le lien est valable **60 minutes**. S'il a expiré, cliquez sur **« Mot de passe oublié ? »** sur la page de connexion.
+- **Mot de passe** : au moins 8 caractères ; mélangez majuscules, minuscules, chiffres, et n'utilisez pas le même que pour d'autres services. Ne le communiquez à personne, pas même à l'équipe technique (elle n'en a jamais besoin).
+- **Mon profil** (en haut à droite, votre initiale) : changer son nom, son mot de passe, activer la double authentification.
+- Après 5 essais manqués, la connexion est bloquée une minute.
+
+### La double authentification
+
+Elle protège votre compte même si votre mot de passe est volé : à chaque connexion, on vous demande en plus un code à 6 chiffres affiché par une application de votre téléphone (Google Authenticator, Microsoft Authenticator…).
+
+1. Installez l'application sur votre téléphone.
+2. Dans **Mon profil**, section « Authentification à deux facteurs (2FA) », cliquez sur **« Configurer »** (votre mot de passe actuel est demandé).
+3. Scannez le code QR avec l'application, tapez le code affiché, cliquez sur **« Suivant »**.
+4. **Notez les 8 codes de secours** sur papier et rangez-les en lieu sûr : ils servent si vous perdez votre téléphone (chaque code ne sert qu'une fois).
+5. Cliquez sur **« Activer l'application d'authentification »**.
+
+Pour certains rôles, elle est **obligatoire** : à la première connexion, le back office vous demande de la configurer avant tout.
+**Téléphone perdu, plus de codes de secours ?** Demandez à un super administrateur ou à l'équipe technique : dans Réglages › Utilisateurs, l'action **« Réinitialiser la double authentification »** vous permet de la configurer à nouveau.
+
+---
+
+## 2. Les rôles : qui voit quoi
+
+Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans permis.
+
+| Rôle | Ce qu'il ouvre |
+|---|---|
+| **Super administrateur** | tout, y compris les comptes des super administrateurs |
+| **Direction générale** | tous les contenus, les demandes, le recrutement, les redirections, le journal des opérations, les données personnelles |
+| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, textes du site |
+| **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements |
+| **Ressources humaines** | offres d'emploi et candidatures |
+| **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, textes du site |
+
+Les paramètres du site et les sauvegardes sont ouverts au super administrateur, à la direction générale et à l'équipe technique.
+
+---
+
+## 3. L'écran d'accueil et les gestes communs
+
+### Le tableau de bord
+
+À l'ouverture, le tableau de bord résume ce qui vous concerne : dossiers à traiter (avec ceux en retard), offres qui ferment bientôt, contenus récents, raccourcis. Chacun ne voit que ce que son rôle permet.
+
+### La cloche (notifications)
+
+En haut à droite, la cloche signale ce qui vous attend, sans donnée personnelle (seulement le numéro et la nature du dossier) :
+
+- nouvelle demande → équipe Relation client ;
+- nouvelle candidature → Ressources humaines ;
+- dossier qui vous est attribué → vous ;
+- échec d'une sauvegarde → équipe technique et super administrateurs.
+
+Le bouton **« Ouvrir le dossier »** mène directement à la fiche. La liste se met à jour toute seule chaque minute.
+
+### Gestes communs à toutes les listes
+
+- **Rechercher** : champ en haut à droite de la liste.
+- **Filtrer** : icône entonnoir (état, agence, période…).
+- **Trier** : cliquer sur le titre d'une colonne.
+- **Colonnes** : icône à côté des filtres, pour afficher ou masquer une colonne.
+- **Onglets** au-dessus des listes : Toutes / Publiées / Brouillons / Corbeille…
+- **Ordre d'affichage** (produits, agences, FAQ, menus) : bouton de réorganisation, puis glisser-déposer.
+- **Corbeille** : un élément mis à la corbeille disparaît du site mais peut être **restauré** pendant 30 jours, puis il est supprimé définitivement.
+- **Exporter (Excel)** : sur les demandes, candidatures et redirections, télécharge la liste affichée (filtres compris) dans un fichier qui s'ouvre avec Excel.
+
+### Publier, brouillon, programmer
+
+- **Publiée / Publié** coché : visible sur le site. Décoché : brouillon, visible seulement au back office.
+- Une **date de publication dans le futur** programme la mise en ligne : l'élément apparaîtra seul à cette date.
+
+---
+
+## 4. Site web
+
+### Pages
+
+**Site web › Pages** liste toutes les pages du site (accueil, Crédit, Épargne, Qui sommes-nous…).
+
+- Au survol d'une ligne : **Modifier avec l'éditeur**, **Réglages** (titre, adresse, description pour les moteurs de recherche, date de mise en ligne), **Voir**, **Mettre à la corbeille**.
+- **Ajouter** : nouvelle page, vide ou à partir d'un modèle.
+- Mention « Modifications non publiées » : le brouillon contient des changements que le public ne voit pas encore.
+- **Historique** : revenir à une version précédente (puis republier).
+
+Toute la mise en forme se fait dans l'**éditeur visuel** : voir `GUIDE_EDITEUR.md`. À retenir :
+
+- **Enregistrer** garde un brouillon ; **Publier** met en ligne.
+- La publication est **refusée** tant qu'il reste une image sans description, un texte d'exemple ou un lien vide : les éléments à corriger sont entourés en rouge.
+- Les blocs marqués **↻** (produits, agences, actualités, FAQ, formulaires, simulateurs, conditions tarifaires…) affichent des données gérées ailleurs : on les modifie dans leur écran, ou d'un double-clic sur le texte dans l'éditeur.
+
+### Actualités
+
+**Site web › Actualités**, comme les articles d'un blog.
+
+1. **Ajouter** ouvre l'éditeur sur une actualité vide.
+2. Écrire le titre, le chapô (introduction), le texte ; ajouter photos, galerie, vidéo.
+3. Dans **Réglages** : catégorie, date de publication, **image mise en avant** (photo des cartes), résumé de la carte, **À la une**.
+4. **Publier** (ou choisir une date future pour programmer).
+
+### Médias
+
+**Site web › Médias** : toutes les images du site.
+
+- **Ajouter une image** : JPEG, PNG ou WebP ; le site crée lui-même des versions légères.
+- **Texte alternatif** : décrivez ce que montre l'image en une phrase (« Une commerçante dans sa boutique de tissus à Ouagadougou »). Il est lu aux personnes aveugles et par Google. Obligatoire avant de publier une page qui l'utilise.
+- Onglets **Utilisées / Non utilisées** : avant de supprimer une image, vérifiez qu'elle n'est utilisée nulle part (la fiche indique les pages qui l'utilisent).
+
+### Sections modèles
+
+**Site web › Sections modèles** : des morceaux de page enregistrés pour être réutilisés (un bandeau d'appel, un encadré « Ouvrir un compte »…).
+Une section **partagée** se modifie une fois et change partout où elle est placée ; une **copie libre** devient indépendante une fois posée. Voir `GUIDE_EDITEUR.md`, chapitre 10.
+
+---
+
+## 5. Contenus
+
+### Produits et services
+
+**Contenus › Produits et services** : les fiches crédit, épargne et services.
+
+- Onglets de la fiche : **En-tête** (nom, sous-titre, photo), **Pour qui, pour quoi**, **Chiffres et conditions**, **Simulateur et rappel**, **Questions**, **Menus et référencement**.
+- Le texte de présentation se modifie avec **« Modifier la fiche avec l'éditeur »**.
+- L'ordre des fiches (glisser-déposer) est celui des menus Crédit, Épargne, Services.
+- Une fiche dépubliée disparaît du site, des menus et des listes.
+
+### Conditions tarifaires
+
+**Contenus › Conditions tarifaires** : les tarifs officiels (frais de dossier, frais de tenue de compte…) affichés dans les tableaux des fiches.
+
+- **Date d'entrée en vigueur** : préparez un nouveau tarif à l'avance, il s'appliquera seul à cette date.
+- **Fiches concernées** et **Où l'afficher** : choisissent les pages où apparaît chaque ligne.
+- Ne saisissez que des tarifs **signés par ACEP**.
+
+### Agences
+
+**Contenus › Agences** : nom, adresse ou quartier, ville, téléphone (vide = numéro général), position sur la carte.
+
+- **Position vérifiée sur place** : à cocher seulement si les coordonnées GPS ont été relevées devant l'agence ; sinon le site indique que la position est approximative.
+- Les chiffres « nombre d'agences » du site se calculent d'après les agences publiées.
+
+### FAQ
+
+**Contenus › FAQ** : question, réponse, thème (filtres de la page FAQ), icône.
+**Affichée sur l'accueil** : la question apparaît aussi sur la page d'accueil. Ces questions servent aussi à l'assistant du site.
+
+### Documents
+
+**Contenus › Documents** : les PDF téléchargeables (conditions, dépliants, rapports).
+Chaque document a un titre, une description, un fichier PDF ; la colonne **Téléchargements** compte les téléchargements. Ne changez pas l'adresse d'un document déjà diffusé (les liens envoyés ne marcheraient plus).
+
+---
+
+## 6. Apparence : les menus
+
+**Apparence › Menus** : le menu de l'en-tête (ordinateur et téléphone) et les trois colonnes du pied de page.
+
+- Chaque élément : une **page du site** (choisie dans la liste), un **lien** (adresse, e-mail `mailto:`, téléphone `tel:`) ou une **liste automatique des fiches** d'une rubrique (crédit, épargne, services : elle se met à jour seule).
+- Un élément du menu principal peut avoir un **sous-menu** (liens avec une ligne de description et une icône).
+- Glisser-déposer pour changer l'ordre, puis **Enregistrer le menu**.
+- Version anglaise : sélecteur de langue en haut de la fiche ; vide = menu français traduit automatiquement.
+
+---
+
+## 7. Relation client : les demandes
+
+**Relation client › Demandes** reçoit tout ce que les visiteurs envoient depuis le site. Chaque dossier a un numéro :
+
+| Type | Numéro | Étapes |
+|---|---|---|
+| Être rappelé | ACEP-… | Reçue → Appel du conseiller → Rendez-vous fixé → Clôturée |
+| Demande de crédit | CRE-… | Reçue → En étude → Accord → Signature |
+| Ouverture de compte | CPT-… | Reçue → En étude → Dossier validé → Compte ouvert |
+| Message de contact | CT-… | Reçu → En traitement → Réponse envoyée → Clôturé |
+| Signalement d'un problème | REC-… | Reçu → En traitement → Réponse apportée → Clôturé |
+
+Un dossier peut aussi être **classé sans suite**.
+
+### Traiter un dossier
+
+1. Ouvrez la liste : les onglets séparent les types ; la pastille compte les dossiers **reçus**, pas encore pris en charge.
+2. Filtre **Dossiers › Mes dossiers** pour ne voir que les vôtres, **Non attribués** pour ceux que personne n'a pris.
+3. Ouvrez le dossier : réponses du formulaire en clair, pièces jointes, historique.
+4. **Appeler** (sur téléphone ou avec un logiciel d'appel) ou **WhatsApp** (le message contient seulement le numéro du dossier).
+5. **Attribuer** : désigne le conseiller responsable (il est prévenu par la cloche).
+6. **Faire avancer** : choisir l'étape suivante, ajouter un commentaire. Si **Visible du client** est coché, le client voit l'étape et le commentaire en suivant sa demande sur le site (« Suivre ma demande », avec son numéro et son téléphone), et reçoit un e-mail s'il en a donné un. Ne cochez pas pour une remarque interne.
+7. **Note interne** : remarque réservée au personnel, jamais montrée au client.
+
+On ne modifie jamais les informations saisies par le client, et on ne supprime pas un dossier : il est supprimé automatiquement à la fin de sa durée de conservation (contacts : 12 mois ; rappels, crédits, comptes : 24 mois après le dernier échange). Les signalements sont conservés.
+
+### Les rappels après une simulation
+
+Quand un visiteur demande à être rappelé depuis un simulateur, le dossier garde le montant et la durée simulés : vous savez de quoi il parle avant d'appeler.
+
+---
+
+## 8. Recrutement
+
+### Offres d'emploi
+
+**Recrutement › Offres d'emploi** : intitulé du poste, lieu, type de contrat, nombre de postes, date limite, description détaillée et profil recherché.
+
+- L'offre **se ferme seule** le lendemain de la date limite ; on peut aussi la marquer **Clôturée** à la main.
+- Une offre sans description détaillée apparaît dans la liste de la page Recrutement mais n'a pas de page à elle.
+
+### Candidatures
+
+**Recrutement › Candidatures** : les candidatures reçues (CV obligatoire, lettre facultative), sur une offre ou spontanées.
+
+- Filtres par poste, par état, **Mes dossiers / Non attribués**.
+- **Mettre à jour** : état (Reçue, Présélectionnée, Entretien, Retenue, Non retenue), responsable, note interne.
+- Les candidatures sont supprimées automatiquement 24 mois après le dépôt.
+
+---
+
+## 9. Réglages
+
+### Paramètres du site
+
+Onglets :
+
+- **Coordonnées** : téléphone, WhatsApp, adresse du siège, et les **adresses e-mail des services** qui reçoivent les alertes (contact, service clients, demandes, réclamations, recrutement, équipe technique).
+- **Horaires** : jours et heures d'ouverture (format 07:30), samedi.
+- **Réseaux et application** : pages Facebook et LinkedIn (vide = icône masquée), liens de l'application ACEPBF Mobile.
+- **Chiffres clés** : année de création, milliards décaissés, entreprises financées…
+- **Couleurs** et **Tailles des textes** : apparence générale du site ; une couleur trop peu lisible est refusée. Boutons « Rétablir les couleurs d'ACEP » / « Rétablir les tailles d'ACEP ».
+
+**Envoyer un e-mail d'essai** (en haut) : vérifie que le site sait envoyer des e-mails.
+
+### Textes du site
+
+**Réglages › Textes du site** : les petits textes fixes (boutons, en-tête, pied de page, formulaires, messages). Recherchez le texte, modifiez la version française et/ou anglaise. **Rétablir l'origine** annule la modification.
+Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels quels : le site les remplace par une valeur.
+
+### Grilles des simulateurs
+
+**Réglages › Grilles des simulateurs** : les taux utilisés par les simulateurs de crédit et d'épargne.
+
+- Pour changer un taux, **Nouvelle version** avec une **date d'effet** : l'ancienne grille reste appliquée jusqu'à cette date.
+- **Grille officielle (validée par ACEP)** : tant qu'elle n'est pas cochée, le site présente le résultat comme indicatif.
+
+### Redirections
+
+**Réglages › Redirections** : quand une adresse change (ou pour les adresses de l'ancien site acep-bf.com), une redirection envoie le visiteur vers la nouvelle page au lieu d'une page d'erreur. **Ancienne adresse → Nouvelle adresse**, type (définitive en général). La colonne **Visites** montre si elle sert encore.
+
+### Utilisateurs
+
+**Réglages › Utilisateurs** (super administrateur, équipe technique).
+
+- **Nouvel utilisateur** : nom, e-mail, rôles. La personne reçoit l'e-mail d'invitation ; personne ne connaît son mot de passe.
+- **Envoyer le lien de mot de passe** : renvoie un lien si l'invitation a expiré.
+- Quelqu'un quitte ACEP : **décochez « Compte actif »**. On ne supprime pas un compte qui a déjà servi (il reste l'auteur de ses actions dans l'historique).
+- Seul un super administrateur peut donner le rôle de super administrateur.
+
+### Sauvegardes
+
+**Réglages › Sauvegardes** : chaque nuit, une copie chiffrée de la base et des fichiers est faite ; chaque dimanche, le site vérifie qu'elle se restaure. L'écran montre les archives et le résultat du dernier test ; **Sauvegarder maintenant** et **Tester la restauration** à la demande. En cas d'échec, l'équipe technique est prévenue.
+
+### Journal des opérations
+
+**Réglages › Journal des opérations** (super administrateur, direction) : qui a modifié quoi et quand (contenus, dossiers, paramètres, comptes). **Détail** montre l'avant et l'après de chaque champ. Lecture seule ; exportable.
+
+### Données personnelles
+
+**Réglages › Données personnelles** (super administrateur, direction) : répondre à une personne qui demande ce que le site sait d'elle, ou demande l'effacement de ses données.
+
+1. **Vérifiez d'abord son identité** (pièce d'identité, rappel au numéro connu).
+2. Saisissez son e-mail et/ou son téléphone, **Rechercher** : tous ses dossiers (demandes, candidatures, signalements) s'affichent.
+3. **Exporter les données (JSON)** : un fichier à lui remettre (droit d'accès).
+4. **Effacer les données** : supprime définitivement ses demandes, contacts et candidatures, avec les pièces jointes. **Les signalements sont conservés** (durée fixée par la réglementation).
+5. Répondez dans le mois qui suit la demande.
+
+Chaque export ou effacement est noté dans le journal des opérations (sans le nom de la personne).
+
+---
+
+## 10. Le site en anglais
+
+Le site existe en français et en anglais (adresses commençant par `/en`).
+
+- Dans les fiches et l'éditeur, un **sélecteur de langue** permet de saisir la version anglaise.
+- Un contenu sans version anglaise s'affiche en français sur le site anglais.
+- Quand vous modifiez un texte français, pensez à mettre à jour sa traduction.
+
+---
+
+## 11. Bonnes pratiques
+
+- **Relire avant de publier**, de préférence à deux pour les tarifs, les taux et les textes réglementaires.
+- **Jamais de note de travail visible** sur le site (« à compléter », « [à confirmer] »…) : gardez-les pour vous.
+- **Images** : photos réelles d'ACEP, texte alternatif descriptif, pas de capture d'écran floue.
+- **Données personnelles** : ne copiez pas les dossiers des clients dans des e-mails ou des fichiers personnels ; utilisez l'export du back office seulement si nécessaire et supprimez le fichier ensuite.
+- **Comptes** : un compte par personne, jamais de compte partagé ; désactiver le compte le jour du départ d'un agent.
+- **Déconnectez-vous** sur un ordinateur partagé (menu de votre initiale › Se déconnecter).
+
+---
+
+## 12. En cas de problème
+
+| Situation | Que faire |
+|---|---|
+| Mot de passe oublié | « Mot de passe oublié ? » sur la page de connexion |
+| Lien d'invitation expiré | Demander « Envoyer le lien de mot de passe » à un administrateur |
+| Téléphone de double authentification perdu | Utiliser un code de secours, sinon demander « Réinitialiser la double authentification » |
+| Un écran n'apparaît pas dans le menu | Votre rôle ne l'ouvre pas : demander à un administrateur |
+| « Publier » refusé dans l'éditeur | Corriger les éléments entourés en rouge (image sans description, texte d'exemple, lien vide) |
+| Une modification n'apparaît pas sur le site | Vérifier qu'elle est publiée (pas seulement enregistrée) et que la date de publication est passée ; recharger la page |
+| Élément supprimé par erreur | Onglet **Corbeille** de la liste, **Restaurer** (30 jours) |
+| Page modifiée par erreur | **Historique** dans l'éditeur, revenir à une version précédente, republier |
+| Les clients ne reçoivent pas d'e-mail | Réglages › Paramètres du site › « Envoyer un e-mail d'essai », puis prévenir l'équipe technique |
+
+---
+
+## Historique des versions
+
+| Version | Date | Modifications |
+|---|---|---|
+| 1.0 | 14/12/2026 | Première version : connexion et double authentification, rôles, gestes communs, tous les écrans du back office. |
