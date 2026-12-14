@@ -1,0 +1,11 @@
+[
+  {"nom": "IFC", "logo": "images/partenaires/ifc.webp", "accueil": true},
+  {"nom": "Proparco", "logo": "images/partenaires/proparco.webp", "accueil": true},
+  {"nom": "FMO", "logo": "images/partenaires/fmo.webp", "accueil": true},
+  {"nom": "BEI", "logo": "images/partenaires/bei.webp", "accueil": true},
+  {"nom": "Triple Jump", "logo": "images/partenaires/triple-jump.webp", "accueil": true},
+  {"nom": "Grameen Crédit Agricole", "logo": "images/partenaires/grameen-credit-agricole.webp", "accueil": true},
+  {"nom": "Incofin", "logo": "images/partenaires/incofin.webp", "accueil": true},
+  {"nom": "Symbiotics", "logo": "images/partenaires/symbiotics.webp", "accueil": false},
+  {"nom": "SGBF", "logo": "images/partenaires/sgbf.webp", "accueil": false}
+]

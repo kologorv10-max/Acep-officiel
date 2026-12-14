@@ -120,13 +120,17 @@ Les **zones en pointillés** « Déposez un bloc ici » sont des colonnes ou des
 
 ## 5. Les blocs de données (↻)
 
-Certains blocs affichent des informations gérées ailleurs dans le back office : produits, actualités, agences, FAQ, documents, offres d'emploi, chiffres clés, coordonnées, simulateurs, carte des agences, formulaires…
+Certains blocs affichent des informations gérées ailleurs dans le back office : produits, actualités, agences, FAQ, documents, offres d'emploi, logos des partenaires, chiffres clés, coordonnées, simulateurs, carte des agences, formulaires…
 
 - Ils sont **toujours à jour** : une agence ajoutée apparaît d'elle-même sur toutes les pages qui affichent la liste des agences.
 - Dans l'éditeur, ils sont entourés de **tirets turquoise**, avec une étiquette qui indique leur nom.
 - Leurs **options** (catégorie, nombre d'éléments, présentation…) sont dans l'onglet Réglages.
 - **Un clic sur un texte** du bloc indique d'où il vient (fiche, texte du site, Réglages) et propose de l'ouvrir. Quand c'est possible, **un double-clic** permet de le corriger sur place : la correction vaut alors **pour tout le site**.
 - Les simulateurs, la carte et les formulaires sont **figés** dans l'éditeur. Ils fonctionnent normalement sur le site.
+
+### Le bloc « Logos des partenaires »
+
+Il affiche les logos de **Contenus › Partenaires** (famille Images). Réglages : **Présentation** « Ligne de logos » (bas de l'accueil) ou « Cartes blanches » (Qui sommes-nous) ; **Partenaires** « Tous les partenaires publiés » ou « Seulement ceux « Affiché sur l'accueil » ». Pour ajouter, retirer ou réordonner un logo : l'écran Partenaires, pas l'éditeur.
 
 ### Le bloc « Conditions tarifaires »
 

@@ -79,6 +79,17 @@ class BlocsDynamiques
                 'options' => ['adresse' => ['Adresse de la vidéo (YouTube ou Vimeo)', null], 'titre' => ['Titre de la vidéo (lu par les lecteurs d’écran)', null]],
                 'aide' => 'Collez l’adresse d’une vidéo YouTube ou Vimeo. Elle ne se charge qu’au clic du visiteur sur « Lire la vidéo ».',
             ],
+            // Partenaires (14/12/2026) : logos de Contenus › Partenaires ; élément posé sous un titre (accueil : bandeau des
+            // partenaires « Affiché sur l'accueil » ; Qui sommes-nous : cartes de tous les partenaires)
+            'partenaires' => [
+                'libelle' => 'Logos des partenaires', 'titre' => '', 'ecran' => 'Contenus › Partenaires',
+                'element' => true, 'famille' => 'images',
+                'aide' => 'Logos des partenaires publiés, dans l’ordre de l’écran Partenaires.',
+                'options' => [
+                    'presentation' => ['Présentation', ['bandeau' => 'Ligne de logos', 'cartes' => 'Cartes blanches']],
+                    'selection' => ['Partenaires', ['tous' => 'Tous les partenaires publiés', 'accueil' => 'Seulement ceux « Affiché sur l’accueil »']],
+                ],
+            ],
             // Réseaux sociaux : élément posé où l'on veut (pied d'une section, colonne) ; adresses des Réglages, un réseau sans
             // adresse n'est pas affiché (partials/blocs/reseaux).
             'reseaux' => [

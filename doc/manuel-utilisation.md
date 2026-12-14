@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.6 — 14/12/2026.*
+*Version 1.7 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -15,7 +15,7 @@ Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise e
 2. Les rôles : qui voit quoi
 3. L'écran d'accueil et les gestes communs
 4. Site web : pages, actualités, médias, sections modèles
-5. Contenus : produits, conditions tarifaires, grilles des simulateurs, agences, FAQ, documents
+5. Contenus : produits, conditions tarifaires, grilles des simulateurs, agences, FAQ, documents, partenaires
 6. Apparence : menus et textes du site
 7. Relation client : les demandes
 8. Recrutement : offres d'emploi et candidatures
@@ -58,7 +58,7 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 |---|---|
 | **Super administrateur** | tout, y compris les comptes des super administrateurs |
 | **Direction générale** | tous les contenus, les demandes, le recrutement, les redirections, le journal des opérations, les données personnelles |
-| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, textes du site |
+| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, partenaires, textes du site |
 | **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements |
 | **Ressources humaines** | offres d'emploi et candidatures |
 | **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, surveillance du site, textes du site |
@@ -187,6 +187,17 @@ Une section **partagée** se modifie une fois et change partout où elle est pla
 
 **Contenus › Documents** : les PDF téléchargeables (conditions, dépliants, rapports).
 Chaque document a un titre, une description, un fichier PDF ; la colonne **Téléchargements** compte les téléchargements. Ne changez pas l'adresse d'un document déjà diffusé (les liens envoyés ne marcheraient plus).
+
+### Partenaires
+
+**Contenus › Partenaires** : les logos des partenaires d'ACEP Burkina, affichés en bas de la page d'accueil et dans la page Qui sommes-nous (« Ils nous accompagnent »).
+- **Créer** : nom du partenaire (lu par les lecteurs d'écran à la place du logo), logo (PNG, JPEG ou WebP, 2 Mo au plus, de préférence sur fond transparent et en haute définition), site du partenaire (facultatif, adresse en `https://` : le logo devient un lien).
+- **Affiché sur l'accueil** : le logo apparaît dans la ligne de logos de l'accueil (7 logos au plus tiennent sur une ligne d'ordinateur). La page Qui sommes-nous affiche tous les partenaires publiés.
+- **Publié** décoché : le logo disparaît des deux pages.
+- L'ordre des logos se change en faisant glisser les lignes (bouton ⇅ en haut de la liste).
+- Pour remplacer un logo : **Modifier**, puis **Remplacer le logo**.
+
+Dans l'éditeur visuel, le bloc **« Logos des partenaires »** (famille Images) place cette liste dans n'importe quelle page.
 
 ---
 
@@ -369,6 +380,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.7 | 14/12/2026 | Contenus › Partenaires : logos de l'accueil et de Qui sommes-nous gérés au back office (ajout, logo, lien, ordre, affichage sur l'accueil). |
 | 1.6 | 14/12/2026 | Administration › Surveillance : contrôles automatiques du site toutes les 5 minutes, alertes par e-mail, dans la cloche et au tableau de bord. |
 | 1.5 | 14/12/2026 | Menu rangé : « Réglages » (paramètres du site, redirections) séparé du nouveau groupe « Administration » (utilisateurs, rôles et droits, sauvegardes, journal, données personnelles) ; « Textes du site » sous Apparence ; « Grilles des simulateurs » sous Produits et services. |
 | 1.4 | 14/12/2026 | Réglages › Rôles et droits (lecture seule) remplace l'écran « Rôles ». |
