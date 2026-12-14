@@ -4,12 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Settings\ParametresSite;
 use App\Support\CouleursSite;
+use App\Support\EnvoiEmails;
 use App\Support\TypographieSite;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -43,6 +45,35 @@ class ParametresDuSite extends SettingsPage
 
     /** Valeurs avant enregistrement, pour le journal. */
     private array $avant = [];
+
+    /** Avertissement tant que l'envoi réel des e-mails n'est pas configuré (.env du serveur). */
+    public function getSubheading(): ?string
+    {
+        $problemes = EnvoiEmails::problemes();
+
+        return $problemes ? 'Envoi des e-mails pas encore configuré : '.implode(' ; ', $problemes).'. Les invitations, accusés de réception et alertes ne partent pas.' : null;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('email_essai')
+                ->label('Envoyer un e-mail d’essai')
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->color('gray')
+                ->modalDescription('Vérifie que le site peut envoyer des e-mails (invitations, accusés de réception, alertes). Regardez aussi les courriers indésirables.')
+                ->schema([TextInput::make('adresse')->label('Envoyer à')->email()->required()->default(fn () => auth()->user()?->email)])
+                ->modalSubmitActionLabel('Envoyer')
+                ->action(function (array $data) {
+                    $erreur = EnvoiEmails::essai($data['adresse']);
+                    match (true) {
+                        $erreur !== null => Notification::make()->title('L’e-mail n’a pas pu partir')->body(str($erreur)->limit(300))->danger()->persistent()->send(),
+                        ! EnvoiEmails::pret() => Notification::make()->title('E-mail écrit dans le journal du serveur, pas envoyé')->body(ucfirst(implode(' ; ', EnvoiEmails::problemes())).'.')->warning()->persistent()->send(),
+                        default => Notification::make()->title('E-mail d’essai envoyé à '.$data['adresse'])->body('Vérifiez la boîte de réception (et les courriers indésirables).')->success()->send(),
+                    };
+                }),
+        ];
+    }
 
     public static function canAccess(): bool
     {
