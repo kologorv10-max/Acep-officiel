@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Données de démonstration (tableau de bord, Relation client, Recrutement) : demandes et candidatures fictives, adresses
- * @demo.acep.test. Refusé en production. php artisan demo:donnees [--supprimer]
+ * @demo.acep.test. Création refusée en production (retrait permis). php artisan demo:donnees [--supprimer]
  */
 class DonneesDemo extends Command
 {
@@ -26,8 +26,9 @@ class DonneesDemo extends Command
 
     public function handle(): int
     {
-        if (app()->isProduction()) {
-            $this->error('Refusé en production.');
+        // En production, seul le retrait est permis (base importée depuis la préparation locale, par exemple)
+        if (app()->isProduction() && ! $this->option('supprimer')) {
+            $this->error('Refusé en production (seul --supprimer est permis).');
 
             return self::FAILURE;
         }
