@@ -134,9 +134,30 @@ class TesterSauvegarde extends Command
             }
             File::deleteDirectory($dossier);
             Sauvegardes::enregistrerTest($ok, implode(' ; ', $constats));
+            if (! $ok) {
+                $this->alerter(end($constats) ?: 'Échec');
+            }
         }
 
         return $ok ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** Échec : cloche du back office (technique, super administrateur) et e-mail à l'équipe technique. */
+    private function alerter(string $detail): void
+    {
+        try {
+            $url = \App\Filament\Pages\SauvegardesSite::getUrl(panel: 'admin');
+            \App\Support\Alertes::incident('Échec du test de restauration', \Illuminate\Support\Str::limit($detail, 160), $url);
+            $destinataire = app(\App\Settings\ParametresSite::class)->email_technique;
+            if (filled($destinataire)) {
+                \Illuminate\Support\Facades\Mail::raw(
+                    "Le test de restauration de la dernière sauvegarde du site ACEP Burkina a échoué.\n\n{$detail}\n\nDétail : {$url}",
+                    fn ($m) => $m->to($destinataire)->subject('Échec du test de restauration — site ACEP Burkina'),
+                );
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     /** Import du fichier SQL avec le client mysql (même dossier que mysqldump). */

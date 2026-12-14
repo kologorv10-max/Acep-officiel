@@ -58,6 +58,37 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn () => $this->tropDEnvois($requete)));
         RateLimiter::for('suivi', fn (Request $requete) => Limit::perMinute(10)->by($requete->ip())
             ->response(fn () => $this->tropDEnvois($requete)));
+
+        $this->brancherAlertes();
+    }
+
+    /** Notifications du back office (cloche) : App\Support\Alertes. */
+    private function brancherAlertes(): void
+    {
+        // Attention : un écouteur d'événement de modèle qui renvoie false arrête les suivants (historique, journal).
+        // D'où des fonctions qui ne renvoient rien, et non des expressions « condition && action ».
+        // Pas d'alerte pour les dossiers créés en ligne de commande (données de démonstration), sauf en test.
+        $alerter = fn () => ! $this->app->runningInConsole() || $this->app->runningUnitTests();
+        $quand = fn (callable $action) => function ($modele) use ($alerter, $action): void {
+            if ($alerter()) {
+                $action($modele);
+            }
+        };
+
+        \App\Models\Demande::created($quand(fn ($d) => \App\Support\Alertes::nouvelleDemande($d)));
+        \App\Models\Candidature::created($quand(fn ($c) => \App\Support\Alertes::nouvelleCandidature($c)));
+        foreach ([\App\Models\Demande::class, \App\Models\Candidature::class] as $classe) {
+            $classe::updated($quand(function ($dossier): void {
+                if ($dossier->wasChanged('responsable_id')) {
+                    \App\Support\Alertes::attribution($dossier);
+                }
+            }));
+        }
+
+        // Incidents : sauvegarde de nuit en échec (l'e-mail part aussi à l'équipe technique)
+        \Illuminate\Support\Facades\Event::listen(\Spatie\Backup\Events\BackupHasFailed::class, function ($e): void {
+            \App\Support\Alertes::incident('Échec de la sauvegarde', \Illuminate\Support\Str::limit($e->exception->getMessage(), 160), \App\Filament\Pages\SauvegardesSite::getUrl(panel: 'admin'));
+        });
     }
 
     private function tropDEnvois(Request $requete): \Symfony\Component\HttpFoundation\Response

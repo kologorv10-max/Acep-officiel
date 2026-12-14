@@ -31,6 +31,9 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile()
+            // Cloche des notifications (App\Support\Alertes) : nouveaux dossiers, attributions, incidents de sauvegarde
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('60s')
             ->navigationGroups(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles-acep'))
             ->brandName('ACEP Burkina')
