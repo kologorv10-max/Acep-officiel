@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.3 — 14/12/2026.*
+*Version 1.4 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -63,6 +63,7 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 | **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, textes du site |
 
 Les paramètres du site et les sauvegardes sont ouverts au super administrateur, à la direction générale et à l'équipe technique.
+Le détail écran par écran se consulte dans **Réglages › Rôles et droits** (lecture seule : pour changer ce qu'un rôle ouvre, demander à l'équipe technique).
 
 ---
 
@@ -283,6 +284,10 @@ Les mots précédés de deux-points (`:numero`, `:n`) doivent être gardés tels
 - Quelqu'un quitte ACEP : **décochez « Compte actif »**. On ne supprime pas un compte qui a déjà servi (il reste l'auteur de ses actions dans l'historique).
 - Seul un super administrateur peut donner le rôle de super administrateur.
 
+### Rôles et droits
+
+**Réglages › Rôles et droits** (super administrateur, direction, équipe technique) : chaque rôle, ce qu'il ouvre et le nombre de comptes actifs, puis un tableau écran par écran (« Modifier », « Consulter », — pas d'accès). Rien ne s'y modifie : on donne des rôles aux personnes dans **Utilisateurs**.
+
 ### Sauvegardes
 
 **Réglages › Sauvegardes** : chaque nuit, une copie chiffrée de la base et des fichiers est faite ; chaque dimanche, le site vérifie qu'elle se restaure. L'écran montre les archives et le résultat du dernier test ; **Sauvegarder maintenant** et **Tester la restauration** à la demande. En cas d'échec, l'équipe technique est prévenue.
@@ -346,6 +351,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.4 | 14/12/2026 | Réglages › Rôles et droits (lecture seule) remplace l'écran « Rôles ». |
 | 1.3 | 14/12/2026 | Paramètres du site : onglet « Suivi des demandes » (délai avant qu'une demande soit signalée en retard). |
 | 1.2 | 14/12/2026 | Menu : « Sections modèles » rangé sous « Pages », « Conditions tarifaires » sous « Produits et services ». |
 | 1.1 | 14/12/2026 | Recherche dans tout le back office (pages, actualités, fiches, agences, dossiers), sans tenir compte des majuscules ni des accents. |

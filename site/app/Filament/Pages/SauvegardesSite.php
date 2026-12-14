@@ -20,6 +20,8 @@ use UnitEnum;
  */
 class SauvegardesSite extends Page
 {
+    public const ROLES = ParametresDuSite::ROLES;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCircleStack;
 
     protected static string|UnitEnum|null $navigationGroup = 'Réglages';
@@ -36,7 +38,7 @@ class SauvegardesSite extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->hasAnyRole(ParametresDuSite::ROLES);
+        return (bool) auth()->user()?->hasAnyRole(self::ROLES);
     }
 
     /** @return Collection<int, array{date: \Illuminate\Support\Carbon, taille: string}>|null null si le disque est inaccessible */

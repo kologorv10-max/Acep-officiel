@@ -3,7 +3,6 @@
 namespace App\Providers\Filament;
 
 use App\Filament\CouleursAcep;
-use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -53,7 +52,8 @@ class AdminPanelProvider extends PanelProvider
                 'info' => CouleursAcep::menthe(),
             ])
             ->plugins([
-                FilamentShieldPlugin::make(),
+                // Pas de FilamentShieldPlugin : son écran « Rôles » (droits modifiables à la main, écrasés par RoleSeeder)
+                // est remplacé par Réglages › Rôles et droits, en lecture seule. Les commandes shield:* restent utilisables.
                 SpatieTranslatablePlugin::make()->defaultLocales(['fr', 'en']),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

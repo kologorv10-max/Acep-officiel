@@ -53,9 +53,11 @@ class ContenusBackOfficeTest extends TestCase
             $this->actingAs($u)->get('/admin/agences')->assertStatus($agences);
             $this->actingAs($u)->get('/admin/faq')->assertStatus($faq);
             $this->actingAs($u)->get('/admin/parametres')->assertStatus($parametres);
-            $this->actingAs($u)->get('/admin/shield/roles')->assertForbidden();
+            // Écran « Rôles » de Shield retiré (droits en lecture seule dans Réglages › Rôles et droits)
+            $this->actingAs($u)->get('/admin/shield/roles')->assertNotFound();
+            $this->actingAs($u)->get('/admin/roles-et-droits')->assertStatus(in_array($role, ['general', 'technique'], true) ? 200 : 403);
         }
-        $this->actingAs($this->compte('super_admin'))->get('/admin/shield/roles')->assertOk();
+        $this->actingAs($this->compte('super_admin'))->get('/admin/roles-et-droits')->assertOk();
     }
 
     public function test_une_agence_modifiee_apparait_sur_le_site_et_au_journal(): void

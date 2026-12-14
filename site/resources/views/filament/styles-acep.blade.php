@@ -159,4 +159,22 @@
     .acep-dp-libelle { display: block; font-weight: 500; font-size: .875rem; margin-bottom: .3rem; }
     .acep-dp-erreur { display: block; color: rgb(185 28 28); font-size: .85rem; margin-top: .25rem; }
     .dark .acep-dp-erreur { color: rgb(252 165 165); }
+    /* Réglages › Rôles et droits */
+    .acep-roles td:last-child { text-align: center; }
+    .acep-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .acep-matrice { overflow-x: auto; }
+    .acep-matrice table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .acep-matrice th, .acep-matrice td { padding: .45rem .6rem; border-top: 1px solid rgb(229 231 235); }
+    .acep-matrice thead th { font-weight: 600; text-align: center; vertical-align: bottom; color: rgb(55 65 81); }
+    .acep-matrice thead th:first-child, .acep-matrice tbody th { text-align: left; }
+    .acep-matrice tbody th { font-weight: 500; }
+    .acep-matrice td { text-align: center; }
+    .acep-matrice-groupe th { background: rgb(249 250 251); font-weight: 600 !important; color: rgb(4 87 76); }
+    .acep-droit-modifier { color: rgb(4 87 76); font-weight: 600; }
+    .acep-droit-aucun { color: rgb(107 114 128); }
+    .dark .acep-matrice th, .dark .acep-matrice td { border-top-color: rgb(255 255 255 / .1); }
+    .dark .acep-matrice thead th { color: rgb(209 213 219); }
+    .dark .acep-matrice-groupe th { background: rgb(255 255 255 / .05); color: rgb(94 234 212); }
+    .dark .acep-droit-modifier { color: rgb(94 234 212); }
+    .dark .acep-droit-aucun { color: rgb(156 163 175); }
 </style>
