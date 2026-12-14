@@ -140,4 +140,18 @@
     .acep-sauvegardes td { padding: .5rem 1rem .5rem 0; border-top: 1px solid rgb(229 231 235); }
     .dark .acep-sauvegardes th { color: rgb(156 163 175); }
     .dark .acep-sauvegardes td { border-top-color: rgb(255 255 255 / .1); }
+    /* Réglages › Journal des opérations : détail d'une entrée */
+    .acep-journal-detail { overflow-x: auto; border-radius: .75rem; box-shadow: 0 0 0 1px rgb(229 231 235); }
+    .acep-journal-detail table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+    .acep-journal-detail thead { background: rgb(249 250 251); color: rgb(55 65 81); }
+    .acep-journal-detail th, .acep-journal-detail td { padding: .5rem .75rem; vertical-align: top; }
+    .acep-journal-detail thead th { font-weight: 600; }
+    .acep-journal-detail tbody tr + tr { border-top: 1px solid rgb(229 231 235); }
+    .acep-journal-detail tbody th { font-weight: 500; color: rgb(17 24 39); }
+    .acep-journal-detail .acep-journal-avant { color: rgb(75 85 99); }
+    .dark .acep-journal-detail { box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
+    .dark .acep-journal-detail thead { background: rgb(255 255 255 / .05); color: rgb(229 231 235); }
+    .dark .acep-journal-detail tbody tr + tr { border-top-color: rgb(255 255 255 / .1); }
+    .dark .acep-journal-detail tbody th, .dark .acep-journal-detail td { color: #fff; }
+    .dark .acep-journal-detail .acep-journal-avant { color: rgb(209 213 219); }
 </style>

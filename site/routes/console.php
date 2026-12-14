@@ -17,3 +17,6 @@ Illuminate\Support\Facades\Schedule::command('backup:clean')->dailyAt('01:00');
 Illuminate\Support\Facades\Schedule::command('backup:run')->dailyAt('01:30');
 Illuminate\Support\Facades\Schedule::command('backup:monitor')->dailyAt('07:00');
 Illuminate\Support\Facades\Schedule::command('sauvegarde:tester')->weeklyOn(0, '04:00');
+
+// Journal des opérations : entrées de plus de 365 jours supprimées (config/activitylog.php)
+Illuminate\Support\Facades\Schedule::command('activitylog:clean')->dailyAt('02:50');

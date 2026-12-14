@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Écran « Rôles » de Shield : policy hors découverte automatique (sinon ouvert à tout compte du back office).
         Gate::policy(Role::class, RolePolicy::class);
+        // Journal des opérations : modèle de spatie/activitylog, policy enregistrée à la main
+        Gate::policy(\Spatie\Activitylog\Models\Activity::class, \App\Policies\ActivityPolicy::class);
 
         // Réglages › Utilisateurs : date de dernière connexion (sans journal ni changement de updated_at)
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $evenement) {

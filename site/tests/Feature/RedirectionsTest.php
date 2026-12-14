@@ -161,7 +161,7 @@ class RedirectionsTest extends TestCase
 
     public function test_une_regle_vers_la_page_demandee_ne_tourne_pas_en_boucle(): void
     {
-        Redirection::create(['source' => '/credit', 'destination' => '/credit#tpe', 'code' => 301, 'active' => true]);
+        Redirection::create(['source' => '/credit', 'destination' => '/credit#tpe', 'code' => 301, 'actif' => true]);
 
         $this->get('/credit')->assertOk();
         $this->get('https://acep-bf.com/credit')->assertRedirect(rtrim(config('app.url'), '/').'/credit#tpe');
