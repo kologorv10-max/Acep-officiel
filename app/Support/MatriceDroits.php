@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Filament\Pages\DonneesPersonnellesPage;
 use App\Filament\Pages\ParametresDuSite;
 use App\Filament\Pages\SauvegardesSite;
+use App\Filament\Pages\Supervision;
 use App\Filament\Pages\TextesDuSite;
 use Database\Seeders\RoleSeeder;
 use Filament\Facades\Filament;
@@ -30,6 +31,7 @@ class MatriceDroits
         ParametresDuSite::class => 'Paramètres du site',
         TextesDuSite::class => 'Textes du site',
         SauvegardesSite::class => 'Sauvegardes',
+        Supervision::class => 'Surveillance',
         DonneesPersonnellesPage::class => 'Données personnelles',
     ];
 
@@ -70,13 +72,14 @@ class MatriceDroits
 
         foreach (self::PAGES as $page => $libelle) {
             $lignes[] = [
-                'groupe' => 'Réglages',
+                'groupe' => (string) ($page::getNavigationGroup() ?? 'Autres'),
                 'ecran' => $libelle,
                 'droits' => collect(self::roles())->mapWithKeys(fn (string $r) => [$r => in_array($r, $page::ROLES, true) || $r === 'super_admin' ? self::MODIFIER : null])->all(),
             ];
         }
 
-        $ordre = array_flip(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages']);
+        // Ordre des groupes du menu (AdminPanelProvider::navigationGroups)
+        $ordre = array_flip(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages', 'Administration']);
 
         return collect($lignes)
             ->sortBy([fn ($a, $b) => ($ordre[$a['groupe']] ?? 99) <=> ($ordre[$b['groupe']] ?? 99), fn ($a, $b) => strcmp($a['ecran'], $b['ecran'])])

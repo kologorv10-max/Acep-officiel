@@ -6,7 +6,7 @@ use App\Settings\ParametresSite;
 use Spatie\Backup\Notifications\Notifiable;
 
 /**
- * Destinataire des alertes de sauvegarde (spatie/laravel-backup) : « Alertes de supervision à »
+ * Destinataire des alertes de sauvegarde (spatie/laravel-backup) : « Équipe technique »
  * des Paramètres du site, comme les alertes de supervision.
  */
 class DestinataireSauvegardes extends Notifiable

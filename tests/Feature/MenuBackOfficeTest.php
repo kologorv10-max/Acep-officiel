@@ -54,7 +54,7 @@ class MenuBackOfficeTest extends TestCase
 
         $this->assertSame(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages', 'Administration'], array_values(array_filter(array_keys($menu))));
         $this->assertSame(['Paramètres du site', 'Redirections'], $menu['Réglages']);
-        $this->assertSame(['Utilisateurs', 'Rôles et droits', 'Sauvegardes', 'Journal des opérations', 'Données personnelles'], $menu['Administration']);
+        $this->assertSame(['Utilisateurs', 'Rôles et droits', 'Sauvegardes', 'Surveillance', 'Journal des opérations', 'Données personnelles'], $menu['Administration']);
         $this->assertSame(['Menus', 'Textes du site'], $menu['Apparence']);
         // Grilles : sous-entrée de « Produits et services », visible seulement quand la rubrique est ouverte
         $this->assertNotContains('Grilles des simulateurs', $menu['Contenus']);

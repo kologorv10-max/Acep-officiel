@@ -20,6 +20,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/fichiers/{media}', App\Http\Controllers\TelechargementPriveController::class)->name('fichiers.prives');
 });
 
+// Surveillance (EX 4.13.1) : état du site pour une sonde de disponibilité externe, 200 « ok » ou 503, sans détail
+Route::get('/sante', App\Http\Controllers\SanteController::class)->name('sante');
+
 // Référencement : plan du site et robots, générés (hors langue)
 Route::get('/sitemap.xml', [App\Http\Controllers\ReferencementController::class, 'planDuSite'])->name('plan-du-site');
 Route::get('/robots.txt', [App\Http\Controllers\ReferencementController::class, 'robots'])->name('robots');

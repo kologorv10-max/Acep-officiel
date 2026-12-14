@@ -56,7 +56,8 @@ class TableauDeBordTest extends TestCase
         $this->assertTrue(ASurveiller::canView());
 
         $this->actingAs($this->compte('technique'));
-        $this->assertFalse(ASurveiller::canView());
+        // Technique : « À surveiller » pour les alertes de la surveillance du site (Administration › Surveillance)
+        $this->assertTrue(ASurveiller::canView());
     }
 
     public function test_la_synthese_compte_les_demandes_a_traiter_et_en_retard(): void

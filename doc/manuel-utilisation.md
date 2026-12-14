@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.5 — 14/12/2026.*
+*Version 1.6 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -20,7 +20,7 @@ Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise e
 7. Relation client : les demandes
 8. Recrutement : offres d'emploi et candidatures
 9. Réglages : paramètres du site, redirections
-10. Administration : comptes, droits, sauvegardes, journal, données personnelles
+10. Administration : comptes, droits, sauvegardes, surveillance, journal, données personnelles
 11. Le site en anglais
 12. Bonnes pratiques
 13. En cas de problème
@@ -61,7 +61,7 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 | **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, textes du site |
 | **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements |
 | **Ressources humaines** | offres d'emploi et candidatures |
-| **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, textes du site |
+| **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, surveillance du site, textes du site |
 
 Les paramètres du site et les sauvegardes sont ouverts au super administrateur, à la direction générale et à l'équipe technique.
 Le détail écran par écran se consulte dans **Administration › Rôles et droits** (lecture seule : pour changer ce qu'un rôle ouvre, demander à l'équipe technique).
@@ -81,7 +81,7 @@ En haut à droite, la cloche signale ce qui vous attend, sans donnée personnell
 - nouvelle demande → équipe Relation client ;
 - nouvelle candidature → Ressources humaines ;
 - dossier qui vous est attribué → vous ;
-- échec d'une sauvegarde → équipe technique et super administrateurs.
+- échec d'une sauvegarde ou problème détecté par la surveillance du site → équipe technique et super administrateurs.
 
 Le bouton **« Ouvrir le dossier »** mène directement à la fiche. La liste se met à jour toute seule chaque minute.
 
@@ -301,6 +301,15 @@ Comptes, droits, sauvegardes, journal et données personnelles : les écrans de 
 
 **Administration › Sauvegardes** : chaque nuit, une copie chiffrée de la base et des fichiers est faite ; chaque dimanche, le site vérifie qu'elle se restaure. L'écran montre les archives et le résultat du dernier test ; **Sauvegarder maintenant** et **Tester la restauration** à la demande. En cas d'échec, l'équipe technique est prévenue.
 
+### Surveillance
+
+**Administration › Surveillance** (super administrateur, direction, équipe technique) : toutes les 5 minutes, le site vérifie lui-même qu'il fonctionne (base de données, espace disque, fichiers, tâches automatiques, sauvegardes ; en ligne : page d'accueil, certificat HTTPS, configuration).
+
+- Chaque contrôle est **OK**, **Attention** (à surveiller) ou **Échec** (à corriger), avec une explication en français. « Production seulement » : contrôle fait uniquement sur le site en ligne.
+- **Relancer les contrôles** : refait les contrôles tout de suite (après une correction, par exemple).
+- En cas d'échec, l'équipe technique reçoit un e-mail (une fois par heure au plus) et une notification dans la cloche ; le tableau de bord l'affiche aussi dans « À surveiller ».
+- Que faire : prévenir l'équipe technique si elle ne l'est pas déjà ; rien ne se répare depuis cet écran.
+
 ### Journal des opérations
 
 **Administration › Journal des opérations** (super administrateur, direction) : qui a modifié quoi et quand (contenus, dossiers, paramètres, comptes). **Détail** montre l'avant et l'après de chaque champ. Lecture seule ; exportable.
@@ -360,6 +369,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.6 | 14/12/2026 | Administration › Surveillance : contrôles automatiques du site toutes les 5 minutes, alertes par e-mail, dans la cloche et au tableau de bord. |
 | 1.5 | 14/12/2026 | Menu rangé : « Réglages » (paramètres du site, redirections) séparé du nouveau groupe « Administration » (utilisateurs, rôles et droits, sauvegardes, journal, données personnelles) ; « Textes du site » sous Apparence ; « Grilles des simulateurs » sous Produits et services. |
 | 1.4 | 14/12/2026 | Réglages › Rôles et droits (lecture seule) remplace l'écran « Rôles ». |
 | 1.3 | 14/12/2026 | Paramètres du site : onglet « Suivi des demandes » (délai avant qu'une demande soit signalée en retard). |

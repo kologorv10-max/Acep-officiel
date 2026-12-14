@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\StatutCandidature;
 use App\Enums\StatutDemande;
+use App\Filament\Pages\Supervision;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Candidatures\CandidatureResource;
 use App\Filament\Resources\Demandes\DemandeResource;
@@ -20,7 +21,7 @@ use Filament\Widgets\Widget;
 /**
  * « À surveiller » : ce qui demande une action (selon les droits), chaque ligne menant à l'écran concerné — demandes
  * en attente depuis plus de 2 jours, candidatures à étudier, offres qui ferment bientôt, pages modifiées non publiées,
- * actualités trop anciennes. « Tout est à jour » sinon.
+ * actualités trop anciennes, contrôles de la surveillance du site en échec. « Tout est à jour » sinon.
  */
 class ASurveiller extends Widget
 {
@@ -38,8 +39,8 @@ class ASurveiller extends Widget
     {
         $u = auth()->user();
 
-        return $u && collect([Demande::class, Candidature::class, OffreEmploi::class, PageSite::class, Article::class])
-            ->contains(fn ($modele) => $u->can('viewAny', $modele));
+        return $u && (Supervision::canAccess() || collect([Demande::class, Candidature::class, OffreEmploi::class, PageSite::class, Article::class])
+            ->contains(fn ($modele) => $u->can('viewAny', $modele)));
     }
 
     protected function getViewData(): array
@@ -47,6 +48,13 @@ class ASurveiller extends Widget
         $u = auth()->user();
         $alertes = [];
         $s = fn (int $n, string $mot) => $n.' '.$mot.($n > 1 ? 's' : '');
+
+        // Surveillance du site : contrôles en échec (ou plus lancés depuis une heure, en production)
+        if (Supervision::canAccess() && ($probleme = S::problemeSurveillance())) {
+            $alertes[] = ['forte' => true, 'icone' => 'heroicon-o-heart',
+                'texte' => 'Surveillance du site : <strong>'.e($probleme).'</strong>',
+                'url' => Supervision::getUrl()];
+        }
 
         if ($u->can('viewAny', Demande::class) && ($n = S::demandesEnRetard())) {
             $alertes[] = ['forte' => true, 'icone' => 'heroicon-o-clock',

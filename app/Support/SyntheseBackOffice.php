@@ -106,6 +106,32 @@ class SyntheseBackOffice
         return once(fn () => Candidature::where('statut', StatutCandidature::Recue)->count());
     }
 
+    /**
+     * Problème signalé par la surveillance du site (Administration › Surveillance) : noms des contrôles en échec du
+     * dernier lot, ou, en production, contrôles qui ne tournent plus depuis une heure ; null si tout va bien ou si aucun
+     * contrôle n'a encore tourné hors production.
+     */
+    public static function problemeSurveillance(): ?string
+    {
+        return once(function (): ?string {
+            $derniers = app(\Spatie\Health\ResultStores\ResultStore::class)->latestResults();
+            if (! $derniers) {
+                return app()->isProduction() ? 'aucun contrôle lancé (tâches planifiées à vérifier)' : null;
+            }
+            $echecs = $derniers->storedCheckResults
+                ->filter(fn ($r) => in_array($r->status, ['failed', 'crashed'], true))
+                ->map(fn ($r) => $r->label ?: $r->name);
+            if ($echecs->isNotEmpty()) {
+                return $echecs->join(', ', ' et ').' en échec';
+            }
+            if (app()->isProduction() && $derniers->finishedAt < now()->subHour()) {
+                return 'les contrôles ne tournent plus (tâches planifiées à vérifier)';
+            }
+
+            return null;
+        });
+    }
+
     /** Offres ouvertes dont la date limite approche (JOURS_OFFRE). */
     public static function offresQuiFerment(): Collection
     {

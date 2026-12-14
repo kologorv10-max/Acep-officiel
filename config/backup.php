@@ -68,7 +68,7 @@ return [
         'retry_delay' => 60,
     ],
 
-    // Alertes à « Alertes de supervision à » (Paramètres du site) : échecs seulement
+    // Alertes à « Équipe technique » (Paramètres du site) : échecs seulement
     'notifications' => [
         'notifications' => [
             BackupHasFailedNotification::class => ['mail'],

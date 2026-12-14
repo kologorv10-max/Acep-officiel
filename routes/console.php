@@ -18,5 +18,12 @@ Illuminate\Support\Facades\Schedule::command('backup:run')->dailyAt('01:30');
 Illuminate\Support\Facades\Schedule::command('backup:monitor')->dailyAt('07:00');
 Illuminate\Support\Facades\Schedule::command('sauvegarde:tester')->weeklyOn(0, '04:00');
 
+// Surveillance du site (EX 4.13.1, spatie/laravel-health) : contrôles toutes les 5 minutes, alerte par e-mail à l'équipe
+// technique (une par heure au plus) ; battement des tâches planifiées chaque minute (contrôle en échec si cron s'arrête) ;
+// historique des résultats gardé 30 jours.
+Illuminate\Support\Facades\Schedule::command(\Spatie\Health\Commands\RunHealthChecksCommand::class)->everyFiveMinutes();
+Illuminate\Support\Facades\Schedule::command(\Spatie\Health\Commands\ScheduleCheckHeartbeatCommand::class)->everyMinute();
+Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [\Spatie\Health\Models\HealthCheckResultHistoryItem::class]])->dailyAt('02:40');
+
 // Journal des opérations : entrées de plus de 365 jours supprimées (config/activitylog.php)
 Illuminate\Support\Facades\Schedule::command('activitylog:clean')->dailyAt('02:50');

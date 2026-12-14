@@ -61,6 +61,23 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('suivi', fn (Request $requete) => Limit::perMinute(10)->by($requete->ip())
             ->response(fn () => $this->tropDEnvois($requete)));
 
+        // Surveillance du site (EX 4.13.1, spatie/laravel-health, repris d'Acep-Burkina) : contrôles toutes les 5 minutes
+        // (routes/console.php), résultats dans Administration › Surveillance, alerte par e-mail à l'équipe technique et
+        // dans la cloche en cas d'échec, état public sans détail sur /sante (sonde externe)
+        $production = $this->app->isProduction();
+        \Spatie\Health\Facades\Health::checks([
+            \Spatie\Health\Checks\Checks\DatabaseCheck::new()->label('Base de données'),
+            \Spatie\Health\Checks\Checks\CacheCheck::new()->label('Cache'),
+            \App\Supervision\StockageCheck::new(),
+            \Spatie\Health\Checks\Checks\UsedDiskSpaceCheck::new()->label('Espace disque')->warnWhenUsedSpaceIsAbovePercentage(80)->failWhenUsedSpaceIsAbovePercentage(90),
+            \Spatie\Health\Checks\Checks\ScheduleCheck::new()->label('Tâches planifiées (cron)')->heartbeatMaxAgeInMinutes(3),
+            \App\Supervision\SauvegardesCheck::new(),
+            \Spatie\Health\Checks\Checks\PingCheck::new()->label('Page d’accueil')->url((string) config('app.url'))->timeout(10)->failureMessage('La page d’accueil ne répond pas.')->if($production),
+            \App\Supervision\CertificatCheck::new()->if($production),
+            \App\Supervision\ConfigurationProductionCheck::new()->if($production),
+            \Spatie\Health\Checks\Checks\OptimizedAppCheck::new()->label('Application optimisée (caches)')->if($production),
+        ]);
+
         $this->brancherAlertes();
     }
 
@@ -90,6 +107,16 @@ class AppServiceProvider extends ServiceProvider
         // Incidents : sauvegarde de nuit en échec (l'e-mail part aussi à l'équipe technique)
         \Illuminate\Support\Facades\Event::listen(\Spatie\Backup\Events\BackupHasFailed::class, function ($e): void {
             \App\Support\Alertes::incident('Échec de la sauvegarde', \Illuminate\Support\Str::limit($e->exception->getMessage(), 160), \App\Filament\Pages\SauvegardesSite::getUrl(panel: 'admin'));
+        });
+
+        // Incidents de la surveillance : en même temps que l'e-mail à l'équipe technique (une alerte par heure au plus)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($evenement): void {
+            if ($evenement->notification instanceof \Spatie\Health\Notifications\CheckFailedNotification && $evenement->channel === 'mail') {
+                $echecs = collect($evenement->notification->results)
+                    ->reject(fn ($r) => $r->status === \Spatie\Health\Enums\Status::ok() || $r->status === \Spatie\Health\Enums\Status::skipped())
+                    ->map(fn ($r) => $r->check->getLabel())->join(', ');
+                \App\Support\Alertes::incident('Incident détecté par la surveillance du site', $echecs ?: null, \App\Filament\Pages\Supervision::getUrl(panel: 'admin'));
+            }
         });
     }
 

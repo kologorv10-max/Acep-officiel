@@ -140,6 +140,11 @@
     .acep-sauvegardes td { padding: .5rem 1rem .5rem 0; border-top: 1px solid rgb(229 231 235); }
     .dark .acep-sauvegardes th { color: rgb(156 163 175); }
     .dark .acep-sauvegardes td { border-top-color: rgb(255 255 255 / .1); }
+    /* Administration › Surveillance (même tableau que les sauvegardes) */
+    .acep-surveillance td { vertical-align: top; }
+    .acep-surveillance-nom { font-weight: 500; white-space: nowrap; }
+    .acep-surveillance-detail { color: rgb(75 85 99); }
+    .dark .acep-surveillance-detail { color: rgb(156 163 175); }
     /* Administration › Journal des opérations : détail d'une entrée */
     .acep-journal-detail { overflow-x: auto; border-radius: .75rem; box-shadow: 0 0 0 1px rgb(229 231 235); }
     .acep-journal-detail table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
