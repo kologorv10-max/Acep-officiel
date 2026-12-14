@@ -4,7 +4,7 @@ Projet acep-officiel, 12/12/2026. Phase 1 : état des lieux avant tout changemen
 
 ## Ce qui a été lu
 
-- **Script de l'éditeur**, `site/resources/js/editeur-pages/` (environ 1 050 lignes) :
+- **Script de l'éditeur**, `resources/js/editeur-pages/` (environ 1 050 lignes) :
   - `index.js` : initialisation, types d'éléments, ajout au clic, recherche, enregistrement, raccourci Ctrl+S, enregistrement automatique ;
   - `blocs.js` : 16 blocs, en 7 familles ;
   - `proprietes.js` : réglages de style (couleurs, typographie, espacements, bordures) ;
@@ -12,7 +12,7 @@ Projet acep-officiel, 12/12/2026. Phase 1 : état des lieux avant tout changemen
   - `dynamiques.js` : 18 blocs reliés aux données, éléments modifiables un à un ;
   - `modeles.js` : sections modèles ;
   - `entete.js` : en-tête des actualités et des fiches modifiable sur place.
-- **Vue plein écran** `site/resources/views/filament/pages-site/editeur.blade.php` : barre du haut, onglets Blocs / Réglages / Calques.
+- **Vue plein écran** `resources/views/filament/pages-site/editeur.blade.php` : barre du haut, onglets Blocs / Réglages / Calques.
 - **Pages Filament** `EditeurPage` (pages) et `EditeurContenu` (actualités, fiches) : configuration, Historique.
 - **Côté serveur** :
   - `PageSiteResource` : réglages de la page ;

@@ -1,16 +1,16 @@
 /*
- * Importe la maquette officielle v2 (maquette/) dans le site Laravel (site/) : une seule fois, comme le convertisseur
+ * Importe la maquette officielle v2 (doc/maquette/) dans le site Laravel (racine du dépôt) : une seule fois, comme le convertisseur
  * du projet Acep-Burkina, mais sans régénération permanente — après l'import, les vues Blade sont la référence.
  *
- *   node outils/importer-maquette.mjs            crée les fichiers absents, ne touche jamais une vue existante
- *   node outils/importer-maquette.mjs --forcer   réécrit les vues (ÉCRASE les modifications faites dans les vues)
+ *   node doc/outils/importer-maquette.mjs            crée les fichiers absents, ne touche jamais une vue existante
+ *   node doc/outils/importer-maquette.mjs --forcer   réécrit les vues (ÉCRASE les modifications faites dans les vues)
  *
  * Produit :
- *   - site/resources/views/partials/{entete,pied,barre-mobile,assistant,tiroir-rappel}.blade.php (gabarit commun)
- *   - site/resources/views/pages/*.blade.php (contenu de <main> de chaque page)
- *   - site/resources/js/maquette/{data,site,pages}.js (scripts de la maquette ; pages.js = scripts propres à une page)
- *   - site/resources/css/maquette.css (styles communs de la maquette)
- *   - site/public/images/ (photos et logos de maquette/img)
+ *   - resources/views/partials/{entete,pied,barre-mobile,assistant,tiroir-rappel}.blade.php (gabarit commun)
+ *   - resources/views/pages/*.blade.php (contenu de <main> de chaque page)
+ *   - resources/js/maquette/{data,site,pages}.js (scripts de la maquette ; pages.js = scripts propres à une page)
+ *   - resources/css/maquette.css (styles communs de la maquette)
+ *   - public/images/ (photos et logos de doc/maquette/img)
  * Les liens entre pages deviennent des adresses Laravel (url()), les images des asset('images/…').
  * Les vues ET les scripts (data.js, site.js, pages.js) ne sont créés qu'une fois : modifiés depuis (notes de travail
  * retirées, agences vérifiées). Seuls maquette.css et les images sont recopiés à chaque lancement.
@@ -18,9 +18,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
-const MAQ = path.join(RACINE, 'maquette');
-const SITE = path.join(RACINE, 'site');
+const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
+const MAQ = path.join(RACINE, 'doc', 'maquette');
+const SITE = RACINE;
 const FORCER = process.argv.includes('--forcer');
 
 /** Page de la maquette → vue Blade, adresse, rubrique du menu (lien actif), carte Leaflet. */

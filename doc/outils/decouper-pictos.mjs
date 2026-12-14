@@ -1,12 +1,12 @@
 // Découpe les pictogrammes illustrés des captures de la Fondation (planches 3 × 3)
-// en WebP à fond transparent dans site/public/images/pictos/.
-// Usage (depuis la racine) : node outils/decouper-pictos.mjs "<dossier Fondation>"
+// en WebP à fond transparent dans public/images/pictos/.
+// Usage (depuis la racine) : node doc/outils/decouper-pictos.mjs "<dossier Fondation>"
 // Le dossier source est lu seulement.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const require = createRequire(new URL('../site/package.json', import.meta.url));
+const require = createRequire(new URL('../../package.json', import.meta.url));
 const puppeteer = require('puppeteer-core');
 
 const PLANCHES = {
@@ -16,7 +16,7 @@ const PLANCHES = {
 };
 
 const dossier = process.argv[2];
-const sortie = new URL('../site/public/images/pictos/', import.meta.url);
+const sortie = new URL('../../public/images/pictos/', import.meta.url);
 mkdirSync(sortie, { recursive: true });
 
 const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
@@ -71,4 +71,4 @@ for (const [heure, noms] of Object.entries(PLANCHES)) {
   for (const { nom, url } of images) writeFileSync(new URL(`${nom}.webp`, sortie), Buffer.from(url.split(',')[1], 'base64'));
 }
 await nav.close();
-console.log('Pictogrammes écrits dans site/public/images/pictos/');
+console.log('Pictogrammes écrits dans public/images/pictos/');

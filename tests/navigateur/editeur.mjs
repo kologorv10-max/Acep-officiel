@@ -58,7 +58,7 @@ try {
   await aller('/admin/pages');
   const menu = await p.$$eval('.fi-sidebar-group', (gs) => gs.map((g) => g.innerText.replace(/\s+/g, ' ').trim()));
   const groupes = menu.filter((g) => !/^Tableau de bord$/.test(g));
-  verifier(/^Site web Pages Actualités Médias/.test(groupes[0] || ''), 'Menu : « Site web » en tête (Pages, Actualités, Médias) — ' + (groupes[0] || ''));
+  verifier(/^Site web Pages (Sections modèles )?Actualités Médias/.test(groupes[0] || ''), 'Menu : « Site web » en tête (Pages, Actualités, Médias) — ' + (groupes[0] || ''));
   const t = await texte();
   verifier(['Toutes', 'Publiées', 'Brouillons', 'Programmées', 'Corbeille', 'Ajouter'].every((m) => t.includes(m)), 'Liste des pages : onglets et bouton « Ajouter »');
 

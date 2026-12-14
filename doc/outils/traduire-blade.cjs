@@ -9,7 +9,7 @@
  *
  * Modifie sur place les vues données (diff à relire) ; ne pas l'appliquer aux gabarits des pages reprises dans
  * l'éditeur (resources/views/pages, produits/corps, partials/bandeau, partials/fiche/pieces) :
- *   node outils/traduire-blade.cjs site/resources/views/partials/pied.blade.php …
+ *   node doc/outils/traduire-blade.cjs resources/views/partials/pied.blade.php …
  */
 const fs = require('fs');
 

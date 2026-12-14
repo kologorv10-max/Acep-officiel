@@ -1,16 +1,16 @@
-// Photos de la maquette définitive en WebP dans site/public/images/maquette/, à partir des captures du dossier
+// Photos de la maquette définitive en WebP dans public/images/maquette/, à partir des captures du dossier
 // Refonte_Acep (1920 × 1080) : la photothèque de « Fondation » (vignettes de 300 px, agence en 1 152 px) quand la photo
 // y figure, sinon la photo découpée dans la capture de la page « Acep » (zones arrêtées au-dessus des pastilles,
 // légendes et téléphone, que le site redessine en HTML).
 // Chaque photo est agrandie deux fois (lissage de qualité) puis rendue plus nette (masque flou) : les captures ne
 // donnent pas mieux, et sans cela le navigateur agrandissait lui-même les petites découpes, d'où des photos floues.
-// Usage (depuis la racine) : node outils/decouper-photos.mjs "<dossier Refonte_Acep>"
+// Usage (depuis la racine) : node doc/outils/decouper-photos.mjs "<dossier Refonte_Acep>"
 // Le dossier source est lu seulement. Photos générées ou Freepik (licence gratuite, attribution requise).
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const require = createRequire(new URL('../site/package.json', import.meta.url));
+const require = createRequire(new URL('../../package.json', import.meta.url));
 const puppeteer = require('puppeteer-core');
 
 // Photothèque (Fondation, capture 162735) : vignettes de 300 × 300, colonnes x = 24, 340, 656… ; lignes y = 74, 390, 706
@@ -48,14 +48,14 @@ const PHOTOS = {
 };
 
 const racine = process.argv[2];
-const sortie = new URL('../site/public/images/maquette/', import.meta.url);
+const sortie = new URL('../../public/images/maquette/', import.meta.url);
 mkdirSync(sortie, { recursive: true });
 
 const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await nav.newPage();
 const captures = {};
 const charger = (dossier, heure) => captures[dossier + heure] ??= dossier === 'site'
-  ? 'data:image/jpeg;base64,' + readFileSync(new URL(`../site/public/images/${heure}`, import.meta.url)).toString('base64')
+  ? 'data:image/jpeg;base64,' + readFileSync(new URL(`../../public/images/${heure}`, import.meta.url)).toString('base64')
   : 'data:image/png;base64,' + readFileSync(join(racine, dossier, `Capture d'écran 2026-12-10 ${heure}.png`)).toString('base64');
 const mobileVignette = charger('Fondation', '162735');
 
@@ -85,4 +85,4 @@ for (const [nom, [dossier, heure, x, y, l, h, retouche]] of Object.entries(PHOTO
   writeFileSync(new URL(`${nom}.webp`, sortie), Buffer.from(url.split(',')[1], 'base64'));
 }
 await nav.close();
-console.log(`${Object.keys(PHOTOS).length} photos écrites dans site/public/images/maquette/`);
+console.log(`${Object.keys(PHOTOS).length} photos écrites dans public/images/maquette/`);
