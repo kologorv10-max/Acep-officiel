@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.1 — 14/12/2026.*
+*Version 1.2 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -138,7 +138,7 @@ Toute la mise en forme se fait dans l'**éditeur visuel** : voir `GUIDE_EDITEUR.
 
 ### Sections modèles
 
-**Site web › Sections modèles** : des morceaux de page enregistrés pour être réutilisés (un bandeau d'appel, un encadré « Ouvrir un compte »…).
+**Site web › Pages › Sections modèles** (l'entrée apparaît sous « Pages » quand on ouvre les pages) : des morceaux de page enregistrés pour être réutilisés (un bandeau d'appel, un encadré « Ouvrir un compte »…).
 Une section **partagée** se modifie une fois et change partout où elle est placée ; une **copie libre** devient indépendante une fois posée. Voir `GUIDE_EDITEUR.md`, chapitre 10.
 
 ---
@@ -156,7 +156,7 @@ Une section **partagée** se modifie une fois et change partout où elle est pla
 
 ### Conditions tarifaires
 
-**Contenus › Conditions tarifaires** : les tarifs officiels (frais de dossier, frais de tenue de compte…) affichés dans les tableaux des fiches.
+**Contenus › Produits et services › Conditions tarifaires** (l'entrée apparaît sous « Produits et services » quand on ouvre les fiches) : les tarifs officiels (frais de dossier, frais de tenue de compte…) affichés dans les tableaux des fiches.
 
 - **Date d'entrée en vigueur** : préparez un nouveau tarif à l'avance, il s'appliquera seul à cette date.
 - **Fiches concernées** et **Où l'afficher** : choisissent les pages où apparaît chaque ligne.
@@ -345,5 +345,6 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.2 | 14/12/2026 | Menu : « Sections modèles » rangé sous « Pages », « Conditions tarifaires » sous « Produits et services ». |
 | 1.1 | 14/12/2026 | Recherche dans tout le back office (pages, actualités, fiches, agences, dossiers), sans tenir compte des majuscules ni des accents. |
 | 1.0 | 14/12/2026 | Première version : connexion et double authentification, rôles, gestes communs, tous les écrans du back office. |

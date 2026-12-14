@@ -41,6 +41,9 @@ class SectionModeleResource extends Resource
 
     protected static ?int $navigationSort = 60;
 
+    /** Rangé sous « Pages » dans le menu (sous-entrée, comme dans WordPress). */
+    protected static ?string $navigationParentItem = 'Pages';
+
     protected static ?string $navigationLabel = 'Sections modèles';
 
     protected static ?string $modelLabel = 'section modèle';

@@ -34,6 +34,9 @@ class ConditionTarifaireResource extends Resource
 
     protected static ?int $navigationSort = 15;
 
+    /** Rangé sous « Produits et services » dans le menu (sous-entrée, comme dans WordPress). */
+    protected static ?string $navigationParentItem = 'Produits et services';
+
     protected static ?string $modelLabel = 'condition tarifaire';
 
     protected static ?string $pluralModelLabel = 'conditions tarifaires';
