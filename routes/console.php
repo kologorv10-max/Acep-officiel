@@ -27,3 +27,7 @@ Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [\Spat
 
 // Journal des opérations : entrées de plus de 365 jours supprimées (config/activitylog.php)
 Illuminate\Support\Facades\Schedule::command('activitylog:clean')->dailyAt('02:50');
+
+// Statistiques de fréquentation (Site web › Statistiques) : visiteurs des jours passés comptés, empreintes du jour et sel
+// supprimés, statistiques de plus de 25 mois retirées
+Illuminate\Support\Facades\Schedule::call(fn () => App\Support\Statistiques::consolider())->name('statistiques:consolider')->dailyAt('00:05');

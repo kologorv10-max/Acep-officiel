@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Filament\Pages\DonneesPersonnellesPage;
 use App\Filament\Pages\ParametresDuSite;
 use App\Filament\Pages\SauvegardesSite;
+use App\Filament\Pages\StatistiquesSite;
 use App\Filament\Pages\Supervision;
 use App\Filament\Pages\TextesDuSite;
 use Database\Seeders\RoleSeeder;
@@ -32,6 +33,7 @@ class MatriceDroits
         TextesDuSite::class => 'Textes du site',
         SauvegardesSite::class => 'Sauvegardes',
         Supervision::class => 'Surveillance',
+        StatistiquesSite::class => 'Statistiques',
         DonneesPersonnellesPage::class => 'Données personnelles',
     ];
 

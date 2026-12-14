@@ -182,4 +182,46 @@
     .dark .acep-matrice-groupe th { background: rgb(255 255 255 / .05); color: rgb(94 234 212); }
     .dark .acep-droit-modifier { color: rgb(94 234 212); }
     .dark .acep-droit-aucun { color: rgb(156 163 175); }
+
+    /* ── Site web › Statistiques (14/12/2026) : mêmes cartes que le tableau de bord, graphique en barres sans script ── */
+    .acep-stats { display: grid; gap: 20px; }
+    .acep-stats > *, .acep-stats-grille > * { min-width: 0; }
+    .acep-stats-periodes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .acep-stats-periode { border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 500; background: var(--tdb-carte); color: var(--tdb-vert); box-shadow: var(--tdb-ombre); }
+    .acep-stats-periode:hover { background: var(--tdb-pale); }
+    .acep-stats-periode.is-active { background: var(--tdb-vert); color: #fff; }
+    .dark .acep-stats-periode { color: var(--tdb-menthe); }
+    .dark .acep-stats-periode.is-active { background: var(--tdb-menthe); color: #10231e; }
+    .acep-stats-chiffres { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .acep-stats-chiffres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .acep-stats-chiffre { padding: 20px 22px; }
+    .acep-stats-valeur { margin-top: 6px; font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--tdb-encre); }
+    .acep-stats-aide { margin-top: 6px; font-size: 12px; color: var(--tdb-gris); }
+    .acep-stats-aide code { white-space: nowrap; font-size: 11px; background: var(--tdb-pale); border-radius: 6px; padding: 1px 5px; }
+    .acep-stats-titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .acep-stats-legende { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tdb-gris); }
+    .acep-stats-pastille { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 8px; }
+    .acep-stats-pastille.is-vues, .acep-stats-barre.is-vues { background: var(--tdb-menthe); }
+    .acep-stats-pastille.is-visiteurs, .acep-stats-barre.is-visiteurs { background: var(--tdb-vert); }
+    .dark .acep-stats-pastille.is-visiteurs, .dark .acep-stats-barre.is-visiteurs { background: #a7e3d8; }
+    .acep-stats-graphique { display: flex; align-items: stretch; gap: 3px; height: 240px; margin-top: 18px; overflow: hidden; }
+    .acep-stats-colonne { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    .acep-stats-barres { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--tdb-trait); }
+    .acep-stats-barre { width: 42%; max-width: 18px; min-height: 0; border-radius: 4px 4px 0 0; }
+    .acep-stats-colonne:hover .acep-stats-barre { opacity: .75; }
+    .acep-stats-jour { height: 30px; padding-top: 6px; font-size: 10px; color: var(--tdb-gris); white-space: nowrap; overflow: visible; }
+    .acep-stats-grille { display: grid; gap: 20px; }
+    @media (min-width: 1280px) { .acep-stats-grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+    .acep-stats-colonne-droite { display: grid; gap: 20px; }
+    .acep-stats-ligne { margin-top: 14px; }
+    .acep-stats-ligne-haut { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--tdb-encre); }
+    .acep-stats-ligne-haut strong { margin-left: auto; font-weight: 600; white-space: nowrap; }
+    .acep-stats-nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    a.acep-stats-nom { color: var(--tdb-vert); }
+    a.acep-stats-nom:hover { text-decoration: underline; }
+    .dark a.acep-stats-nom { color: var(--tdb-menthe); }
+    .acep-stats-chemin { font-size: 12px; color: var(--tdb-gris); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acep-stats-jauge { margin-top: 6px; height: 6px; border-radius: 999px; background: var(--tdb-pale); overflow: hidden; }
+    .acep-stats-jauge span { display: block; height: 100%; border-radius: 999px; background: var(--tdb-menthe); }
+    .acep-stats-vide { margin-top: 12px; font-size: 14px; color: var(--tdb-gris); }
 </style>

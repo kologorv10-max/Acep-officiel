@@ -29,5 +29,5 @@ Route::get('/robots.txt', [App\Http\Controllers\ReferencementController::class, 
 
 // Site public (routes/site.php) : en anglais sous /en (déclaré d'abord : /en ne doit pas être pris pour une page de
 // l'éditeur, MOTIF_SLUG l'exclut déjà), puis en français à la racine
-Route::prefix('en')->name('en.')->middleware('langue:en')->group(base_path('routes/site.php'));
-Route::middleware('langue:fr')->group(base_path('routes/site.php'));
+Route::prefix('en')->name('en.')->middleware(['langue:en', 'compter'])->group(base_path('routes/site.php'));
+Route::middleware(['langue:fr', 'compter'])->group(base_path('routes/site.php'));

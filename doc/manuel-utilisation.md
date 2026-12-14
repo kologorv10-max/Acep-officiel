@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.8 — 14/12/2026.*
+*Version 1.9 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -14,7 +14,7 @@ Les opérations réservées à l'équipe technique (serveur, sauvegardes, mise e
 1. Se connecter
 2. Les rôles : qui voit quoi
 3. L'écran d'accueil et les gestes communs
-4. Site web : pages, actualités, médias, sections modèles
+4. Site web : pages, actualités, médias, sections modèles, statistiques
 5. Contenus : produits, conditions tarifaires, grilles des simulateurs, agences, FAQ, documents, partenaires
 6. Apparence : menus et textes du site
 7. Relation client : les demandes et les questions de l'assistant
@@ -57,8 +57,8 @@ Chaque compte reçoit un ou plusieurs rôles. Le menu n'affiche que les écrans 
 | Rôle | Ce qu'il ouvre |
 |---|---|
 | **Super administrateur** | tout, y compris les comptes des super administrateurs |
-| **Direction générale** | tous les contenus, les demandes, le recrutement, les redirections, le journal des opérations, les données personnelles |
-| **Communication** | pages, actualités, médias, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, partenaires, textes du site, questions posées à l'assistant |
+| **Direction générale** | tous les contenus, les demandes, le recrutement, les statistiques, les redirections, le journal des opérations, les données personnelles |
+| **Communication** | pages, actualités, médias, statistiques, sections modèles, menus, produits, conditions tarifaires, agences, FAQ, documents, partenaires, textes du site, questions posées à l'assistant |
 | **Relation client (demandes)** | demandes de rappel, de crédit, d'ouverture de compte, contacts et signalements ; questions posées à l'assistant |
 | **Ressources humaines** | offres d'emploi et candidatures |
 | **Équipe technique** | paramètres du site, grilles des simulateurs, redirections, comptes, sauvegardes, surveillance du site, textes du site |
@@ -142,6 +142,16 @@ Toute la mise en forme se fait dans l'**éditeur visuel** : voir `GUIDE_EDITEUR.
 
 **Site web › Pages › Sections modèles** (l'entrée apparaît sous « Pages » quand on ouvre les pages) : des morceaux de page enregistrés pour être réutilisés (un bandeau d'appel, un encadré « Ouvrir un compte »…).
 Une section **partagée** se modifie une fois et change partout où elle est placée ; une **copie libre** devient indépendante une fois posée. Voir `GUIDE_EDITEUR.md`, chapitre 10.
+
+### Statistiques
+
+**Site web › Statistiques** : la fréquentation du site public. Choisissez la période en haut (7 derniers jours, 30 derniers jours, 3 derniers mois, 12 derniers mois).
+- **Visiteurs** : personnes différentes, comptées jour par jour (une personne revenue trois jours compte trois fois) ; **Pages vues** : pages ouvertes ; **Demandes reçues** et **Questions à l'assistant** de la même période.
+- **Fréquentation** : une barre par jour (par semaine sur 12 mois) ; passez la souris sur une barre pour lire les chiffres.
+- **Pages les plus vues** (cliquez pour ouvrir la page), **D'où viennent les visiteurs** (Google, Facebook, WhatsApp, accès direct…), **Appareils** (téléphone, tablette, ordinateur), **Langue du site**.
+- Pour suivre une campagne (publication Facebook, message WhatsApp, affiche avec un lien), ajoutez `?utm_source=nom` à l'adresse partagée, par exemple `https://acep.bf/credit?utm_source=campagne-tabaski` : la campagne apparaît dans « D'où viennent les visiteurs ».
+
+Les chiffres sont comptés par le site lui-même, **sans cookie ni service extérieur** (aucun bandeau de cookies n'est nécessaire) et sans garder l'adresse des visiteurs. Ne sont pas comptés : les robots (moteurs de recherche, aperçus de liens), les pages en erreur et **vous-même quand vous êtes connecté au back office**. Les chiffres sont gardés 25 mois.
 
 ---
 
@@ -390,6 +400,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.9 | 14/12/2026 | Site web › Statistiques : fréquentation du site (visiteurs, pages vues, provenance, appareils), sans cookie. |
 | 1.8 | 14/12/2026 | Assistant du site branché sur la FAQ : Relation client › Questions de l'assistant (questions sans réponse, avis des visiteurs, « Ajouter à la FAQ »). |
 | 1.7 | 14/12/2026 | Contenus › Partenaires : logos de l'accueil et de Qui sommes-nous gérés au back office (ajout, logo, lien, ordre, affichage sur l'accueil). |
 | 1.6 | 14/12/2026 | Administration › Surveillance : contrôles automatiques du site toutes les 5 minutes, alertes par e-mail, dans la cloche et au tableau de bord. |
