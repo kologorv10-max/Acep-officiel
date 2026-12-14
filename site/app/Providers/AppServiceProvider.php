@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Recherches des listes du back office sans distinction de majuscules ni d'accents
+        \App\Support\Recherche::brancher();
         // Écran « Rôles » de Shield : policy hors découverte automatique (sinon ouvert à tout compte du back office).
         Gate::policy(Role::class, RolePolicy::class);
         // Journal des opérations : modèle de spatie/activitylog, policy enregistrée à la main

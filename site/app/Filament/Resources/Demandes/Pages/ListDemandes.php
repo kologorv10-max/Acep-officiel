@@ -32,7 +32,7 @@ class ListDemandes extends ListRecords
                 TypeDemande::Compte => 'Compte',
                 TypeDemande::Contact => 'Contact',
                 TypeDemande::Signalement => 'Signalements',
-            })->modifyQueryUsing(fn (Builder $q) => $q->where('type', $type))->badge($recues($type))->badgeColor('warning');
+            })->modifyQueryUsing(fn (Builder $query) => $query->where('type', $type))->badge($recues($type))->badgeColor('warning');
         }
 
         return $onglets;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Agences\Tables;
 
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\Agence;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -22,7 +23,7 @@ class AgencesTable
             ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('nom')->label('Agence')
-                    ->searchable(query: fn ($requete, string $search) => $requete->where('nom', 'like', "%{$search}%"))
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereContient('nom', $search))
                     ->description(fn (Agence $record) => $record->quartier)->wrap(),
                 TextColumn::make('ville')->label('Ville')->badge()->color('gray'),
                 TextColumn::make('telephone')->label('Téléphone')->placeholder('Numéro général'),

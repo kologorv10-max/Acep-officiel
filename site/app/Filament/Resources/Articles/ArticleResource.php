@@ -41,6 +41,23 @@ class ArticleResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'titre';
 
+    /** Recherche globale du back office (en haut de l'écran) : champs cherchés, sans distinction de majuscules ni d'accents. */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['titre', 'resume', 'slug'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Catégorie' => $record->libelleCategorie(), 'État' => $record->publie ? 'Publiée' : 'Brouillon'];
+    }
+
+    /** Les éléments à la corbeille ne sortent pas dans la recherche globale. */
+    public static function getGlobalSearchEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->withoutTrashed();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ArticleForm::configure($schema);

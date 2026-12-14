@@ -77,9 +77,9 @@ class JournalResource extends Resource
                     ->placeholder('Toutes')
                     ->default(true)
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('causer_id'),
-                        false: fn (Builder $q) => $q->whereNull('causer_id'),
-                        blank: fn (Builder $q) => $q,
+                        true: fn (Builder $query) => $query->whereNotNull('causer_id'),
+                        false: fn (Builder $query) => $query->whereNull('causer_id'),
+                        blank: fn (Builder $query) => $query,
                     ),
                 SelectFilter::make('causer_id')->label('Auteur')
                     ->options(fn () => User::orderBy('name')->pluck('name', 'id')->all())

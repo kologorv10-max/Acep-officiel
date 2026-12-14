@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\QuestionFaqs\Tables;
 
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\QuestionFaq;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -22,7 +23,7 @@ class QuestionFaqsTable
             ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('question')->label('Question')->wrap()
-                    ->searchable(query: fn ($requete, string $search) => $requete->where('question', 'like', "%{$search}%")),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereContient('question', $search)),
                 TextColumn::make('theme')->label('Thème')->badge()->color('gray')
                     ->formatStateUsing(fn (string $state) => QuestionFaq::THEMES[$state] ?? $state),
                 ToggleColumn::make('accueil')->label('Accueil'),

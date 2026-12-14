@@ -66,6 +66,23 @@ class PageSiteResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'titre';
 
+    /** Recherche globale du back office (en haut de l'écran) : champs cherchés, sans distinction de majuscules ni d'accents. */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['titre', 'slug'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Adresse' => parse_url($record->url(), PHP_URL_PATH) ?: '/', 'État' => $record->publie ? 'Publiée' : 'Brouillon'];
+    }
+
+    /** Les éléments à la corbeille ne sortent pas dans la recherche globale. */
+    public static function getGlobalSearchEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->withoutTrashed();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
@@ -121,7 +138,7 @@ class PageSiteResource extends Resource
             ->emptyStateDescription('Créez une page avec « Ajouter ».')
             ->columns([
                 TextColumn::make('titre')->label('Titre')->sortable()
-                    ->searchable(query: fn (Builder $q, string $search) => $q->where(fn ($r) => $r->where('titre', 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%")))
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn ($r) => $r->whereContient('titre', $search)->orWhereContient('slug', $search)))
                     // HtmlString (et non html(), qui nettoierait les wire:click des liens d'action) : vue à valeurs échappées
                     ->formatStateUsing(fn (PageSite $record) => new HtmlString(view('filament.pages-site.ligne-titre', [
                         'page' => $record,

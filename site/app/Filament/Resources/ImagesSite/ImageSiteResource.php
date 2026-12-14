@@ -95,8 +95,8 @@ class ImageSiteResource extends Resource
                     ]),
                 TextColumn::make('nom_fichier')->label('Fichier')->state(fn (ImageSite $record) => $record->nomFichier())
                     ->size('xs')->color('gray')->limit(24)->extraAttributes(['style' => 'overflow-wrap:anywhere'])
-                    ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q->where('origine', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")
-                        ->orWhereHas('media', fn ($m) => $m->where('file_name', 'like', "%{$search}%")))),
+                    ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q->whereContient('origine', $search)->orWhereContient('description', $search)
+                        ->orWhereHas('media', fn ($m) => $m->whereContient('file_name', $search)))),
             ])->space(2)])
             ->recordActions([
                 DeleteAction::make()->label('Supprimer')->iconButton()

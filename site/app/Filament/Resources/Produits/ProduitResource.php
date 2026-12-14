@@ -43,6 +43,23 @@ class ProduitResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nom';
 
+    /** Recherche globale du back office (en haut de l'écran) : champs cherchés, sans distinction de majuscules ni d'accents. */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['nom', 'nom_menu', 'slug'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Rubrique' => \App\Models\Produit::RUBRIQUES[$record->rubrique][0] ?? $record->rubrique, 'État' => $record->publie ? 'Publiée' : 'Brouillon'];
+    }
+
+    /** Les éléments à la corbeille ne sortent pas dans la recherche globale. */
+    public static function getGlobalSearchEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->withoutTrashed();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProduitForm::configure($schema);

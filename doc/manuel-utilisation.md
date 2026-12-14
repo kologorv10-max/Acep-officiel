@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.0 — 14/12/2026.*
+*Version 1.1 — 14/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -85,7 +85,8 @@ Le bouton **« Ouvrir le dossier »** mène directement à la fiche. La liste se
 
 ### Gestes communs à toutes les listes
 
-- **Rechercher** : champ en haut à droite de la liste.
+- **Rechercher dans tout le back office** : champ « Rechercher » tout en haut de l'écran. Tapez un nom de page, d'actualité, de fiche, d'agence, un numéro de dossier… : les résultats s'affichent par écran ; un clic ouvre la fiche. Les majuscules et les accents ne comptent pas (« epargne » trouve « Épargne »).
+- **Rechercher dans une liste** : champ en haut à droite de la liste (mêmes règles).
 - **Filtrer** : icône entonnoir (état, agence, période…).
 - **Trier** : cliquer sur le titre d'une colonne.
 - **Colonnes** : icône à côté des filtres, pour afficher ou masquer une colonne.
@@ -344,4 +345,5 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.1 | 14/12/2026 | Recherche dans tout le back office (pages, actualités, fiches, agences, dossiers), sans tenir compte des majuscules ni des accents. |
 | 1.0 | 14/12/2026 | Première version : connexion et double authentification, rôles, gestes communs, tous les écrans du back office. |

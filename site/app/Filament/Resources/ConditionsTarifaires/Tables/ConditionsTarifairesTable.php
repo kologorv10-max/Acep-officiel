@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ConditionsTarifaires\Tables;
 
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\ConditionTarifaire;
 use App\Models\Produit;
 use App\Support\Jetons;
@@ -32,7 +33,7 @@ class ConditionsTarifairesTable
             ->columns([
                 TextColumn::make('libelle')->label('Libellé')->wrap()
                     ->description(fn (ConditionTarifaire $l) => collect([$l->detail_1, $l->detail_2, $l->detail_3])->filter()->implode(' · ') ?: null)
-                    ->searchable(query: fn ($requete, string $search) => $requete->where('libelle', 'like', "%{$search}%")),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereContient('libelle', $search)),
                 TextColumn::make('valeur')->label('Tarif affiché')->wrap()
                     ->formatStateUsing(fn (?string $state) => Jetons::texte((string) $state))
                     ->description(fn (ConditionTarifaire $l) => str_contains((string) $l->valeur, '{') ? 'Repris de la grille du simulateur' : null),

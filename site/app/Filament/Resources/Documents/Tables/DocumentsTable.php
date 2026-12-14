@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Documents\Tables;
 
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\Document;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -23,7 +24,7 @@ class DocumentsTable
             ->columns([
                 TextColumn::make('titre')->label('Titre')->wrap()
                     ->description(fn (Document $record) => $record->categorie)
-                    ->searchable(query: fn ($requete, string $search) => $requete->where('titre', 'like', "%{$search}%")),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereContient('titre', $search)),
                 TextColumn::make('fichier')->label('Fichier')
                     ->state(fn (Document $record) => $record->fichierPresent() ? 'PDF, '.$record->tailleLisible() : 'Aucun fichier')
                     ->badge()->color(fn (Document $record) => $record->fichierPresent() ? 'gray' : 'warning'),

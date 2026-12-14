@@ -34,7 +34,7 @@ class ListeWordPress
     public static function titre(string $colonne, string $libelle, string $ressource, Closure $nom, Closure $mention, ?Closure $precision = null): TextColumn
     {
         return TextColumn::make($colonne)->label($libelle)->sortable()
-            ->searchable(query: fn (Builder $q, string $search) => $q->where(fn ($r) => $r->where($colonne, 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%")))
+            ->searchable(query: fn (Builder $query, string $search) => $query->where(fn ($r) => $r->whereContient($colonne, $search)->orWhereContient('slug', $search)))
             // HtmlString (et non html(), qui nettoierait les wire:click des liens d'action) : vue à valeurs échappées
             ->formatStateUsing(fn (Article|Produit $record) => new HtmlString(view('filament.liste-wp.titre', [
                 'cle' => (string) $record->getKey(),

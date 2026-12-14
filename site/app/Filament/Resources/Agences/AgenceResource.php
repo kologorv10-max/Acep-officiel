@@ -40,6 +40,17 @@ class AgenceResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nom';
 
+    /** Recherche globale du back office (en haut de l'écran) : champs cherchés, sans distinction de majuscules ni d'accents. */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['nom', 'quartier', 'ville'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Ville' => $record->ville, 'Quartier' => $record->quartier ?: '—'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return AgenceForm::configure($schema);

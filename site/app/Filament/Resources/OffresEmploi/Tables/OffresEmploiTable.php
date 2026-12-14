@@ -24,7 +24,7 @@ class OffresEmploiTable
             ->columns([
                 TextColumn::make('titre')->label('Intitulé')->wrap()
                     ->description(fn (OffreEmploi $record) => $record->postes())
-                    ->searchable(query: fn ($requete, string $search) => $requete->where('titre', 'like', "%{$search}%")),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereContient('titre', $search)),
                 TextColumn::make('etat')->label('État')->badge()
                     ->state(fn (OffreEmploi $record) => $record->estOuverte() ? 'Ouverte' : 'Clôturée')
                     ->color(fn (string $state) => $state === 'Ouverte' ? 'success' : 'gray'),
@@ -36,9 +36,9 @@ class OffresEmploiTable
                 TernaryFilter::make('ouverte')->label('État')
                     ->trueLabel('Ouvertes')->falseLabel('Clôturées')
                     ->queries(
-                        true: fn (Builder $q) => $q->where('cloturee', false)
+                        true: fn (Builder $query) => $query->where('cloturee', false)
                             ->where(fn (Builder $r) => $r->whereNull('date_limite')->orWhere('date_limite', '>=', today())),
-                        false: fn (Builder $q) => $q->where(fn (Builder $r) => $r->where('cloturee', true)->orWhere('date_limite', '<', today())),
+                        false: fn (Builder $query) => $query->where(fn (Builder $r) => $r->where('cloturee', true)->orWhere('date_limite', '<', today())),
                     ),
             ])
             ->recordActions([
