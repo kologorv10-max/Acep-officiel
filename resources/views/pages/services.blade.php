@@ -121,12 +121,9 @@
   </div>
 </section>
 
-<!-- 4. Frais du compte et des services (écran Conditions tarifaires) -->
-@bloc('conditions-tarifaires', ['rubrique' => 'services', 'titre' => '4', 'fond' => 'vert'])
-
-<!-- 5. Un conseiller vous rappelle -->
+<!-- Un conseiller vous rappelle -->
 @include('partials.bandeau-conseiller')
 
-@bloc('formulaire-signaler', ['numero' => '5'])
-@bloc('formulaire-contact', ['numero' => '6'])
+@bloc('formulaire-signaler', ['numero' => '4'])
+@bloc('formulaire-contact', ['numero' => '5'])
 @endsection

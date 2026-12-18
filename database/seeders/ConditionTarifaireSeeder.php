@@ -28,7 +28,7 @@ class ConditionTarifaireSeeder extends Seeder
                 'detail_3' => isset($details[2]) ? ['fr' => $details[2]] : null,
                 'valeur' => ['fr' => $ligne['valeur']],
                 'produits' => $ligne['produits'] ?? [],
-                'publie' => true,
+                'publie' => $ligne['publie'] ?? true,
                 'ordre' => $ordre + 1,
             ]);
         }

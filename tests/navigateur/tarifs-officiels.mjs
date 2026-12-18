@@ -62,16 +62,17 @@ const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (
   await p.setViewport({ width: 1366, height: 900 });
 
   // Fiches de services et document
-  for (const [u, attendus] of [['/produits/cautions', ['10 000', 'bonne exécution', '50']], ['/produits/mobile-money', ['Moov', 'Orange']], ['/produits/attestations', ['25 000', '0,75']]]) {
+  for (const [u, attendus] of [['/produits/cautions', ['10 000', 'bonne exécution', '50']], ['/produits/mobile-money', ['Moov', 'Orange']], ['/produits/attestations', ['capacité financière', 'en agence']]]) {
     await aller(u);
     const t = (await p.evaluate(() => document.body.innerText));
     ok(attendus.every((x) => t.toLowerCase().includes(x.toLowerCase())) && !/environ 5 %/.test(t), `${u} : ${attendus.join(', ')}`);
+    if (u !== '/produits/cautions') { const m = await p.evaluate(() => document.querySelector('main').innerText); ok(!/2 119|4 237|0,75 %|25 000 F|1 % du montant/.test(m), `${u} : aucun frais affiché (demande d’ACEP)`); }
     await p.screenshot({ path: path.join(DOSSIER, u.split('/').pop() + '.png'), fullPage: true });
   }
   await aller('/documents');
-  ok((await p.evaluate(() => document.body.innerText)).includes('Conditions tarifaires 2025'), 'Documents : « Conditions tarifaires 2025 » listé');
-  const lien = await p.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.href.includes('conditions-tarifaires-2025'))?.href);
-  if (lien) { const r = await p.evaluate(async (h) => { const x = await fetch(h); return [x.status, x.headers.get('content-type')]; }, lien); ok(r[0] === 200 && /pdf/.test(r[1]), `Documents : PDF servi (${r.join(' ')})`); } else ok(false, 'Documents : lien du PDF');
+  // PDF signé dépublié (il contient les frais du compte et des services, que l’on n’affiche plus)
+  ok(!(await p.evaluate(() => document.body.innerText)).includes('Conditions tarifaires 2025'), 'Documents : PDF des conditions non listé');
+  ok((await p.evaluate(async () => (await fetch('/documents/conditions-tarifaires-2025/telecharger')).status)) === 404, 'Documents : PDF des conditions non servi (404)');
   await aller('/en/credit');
   ok((await p.evaluate(() => document.body.innerText)).includes('Management fee'), 'Anglais : frais de gestion traduits');
 
@@ -81,12 +82,13 @@ const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (
   ok(lienPied, 'Pied de page : lien « Conditions tarifaires »');
   await aller('/conditions-tarifaires');
   const ct = await p.evaluate(() => document.body.innerText);
-  const attendus = ['1. Gestion du compte', '7. Autres services', '4 237 F CFA', '1 271 F CFA', '1,7867 %', '1,483 %', '0,25 %', 'Crédit Flash', '9 % l’an', '100 000 F CFA', 'M’Beog Neere', 'Sounoogo', '50 000 000 F CFA', '2,75 %', '25 000 F CFA', 'Dépôt via Orange Money', 'Tarif (TTC)'];
+  const attendus = ['1. Gestion du crédit', '4. Engagements par signature', '1,7867 %', '1,483 %', '0,25 %', 'Crédit Flash', '9 % l’an', '100 000 F CFA', 'M’Beog Neere', 'Sounoogo', '50 000 000 F CFA', '2,75 %', '25 000 F CFA'];
   const manquants = attendus.filter((x) => !ct.includes(x));
   ok(manquants.length === 0, 'Conditions tarifaires : contenu du PDF' + (manquants.length ? ' — manque ' + manquants.join(', ') : ''));
-  ok(await p.evaluate(() => document.querySelectorAll('main table').length === 8 && [...document.querySelectorAll('nav[aria-label] a[href^="#"]')].every((a) => document.getElementById(a.hash.slice(1)))), 'Conditions tarifaires : 8 tableaux, rubriques en ancres');
+  ok(!/Gestion du compte|4 237|1 271|Orange Money|Attestation de capacité/.test(ct), 'Conditions tarifaires : frais du compte et des services absents');
+  ok(await p.evaluate(() => document.querySelectorAll('main table').length === 5 && [...document.querySelectorAll('nav[aria-label] a[href^="#"]')].every((a) => document.getElementById(a.hash.slice(1)))), 'Conditions tarifaires : 5 tableaux, rubriques en ancres');
   const pdf = await p.evaluate(async () => { const a = [...document.querySelectorAll('a')].find((x) => x.href.includes('conditions-tarifaires-2025/telecharger')); if (!a) return null; const r = await fetch(a.href); return r.status + ' ' + r.headers.get('content-type'); });
-  ok(/^200 application\/pdf/.test(pdf || ''), `Conditions tarifaires : bouton du PDF signé (${pdf})`);
+  ok(pdf === null, 'Conditions tarifaires : plus de bouton du PDF signé');
   await p.setViewport({ width: 390, height: 844, isMobile: true });
   await aller('/conditions-tarifaires');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Conditions tarifaires : pas de débordement sur téléphone');

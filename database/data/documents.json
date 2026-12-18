@@ -36,7 +36,7 @@
         "description": "Frais de compte, taux et frais des crédits, épargne, cautions, attestations et Mobile Money (conditions du 6 janvier 2025).",
         "fichier": "conditions-tarifaires-2025.pdf",
         "icone": "coins",
-        "publie": true,
+        "publie": false,
         "ordre": 4
     }
 ]

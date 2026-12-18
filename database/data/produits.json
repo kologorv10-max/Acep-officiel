@@ -1448,7 +1448,7 @@
             {
                 "icone": "coins",
                 "question": "Combien coûte SMS Banking ?",
-                "reponse": "Il est compris dans les frais mensuels de tenue de compte : 1 000 F par mois pour une TPE, 3 000 F par mois pour une PME (hors taxes)."
+                "reponse": "Il est compris dans les frais mensuels de tenue de compte. Votre conseiller vous en indique le montant en agence."
             }
         ],
         "ordre": 12
@@ -1520,13 +1520,13 @@
                 "texte": true
             },
             {
-                "etiquette": "Frais de dépôt",
+                "etiquette": "Dépôt",
                 "icone": "coins",
-                "valeur": "1 %",
+                "valeur": "Depuis votre téléphone",
                 "unite": null,
-                "note": "du montant (Moov Money : 200 F jusqu’à 20 000 F)",
+                "note": "*555*3*3*1# pour Moov Money",
                 "style": "fonce",
-                "texte": false
+                "texte": true
             },
             {
                 "etiquette": "Retrait",
@@ -1552,7 +1552,7 @@
             {
                 "icone": "coins",
                 "question": "Combien coûte un dépôt ?",
-                "reponse": "Moov Money : 1 % du montant du dépôt, 200 F pour un dépôt jusqu’à 20 000 F. Orange Money : 1 % du montant à partir de 20 001 F. Frais toutes taxes comprises."
+                "reponse": "Les frais de dépôt dépendent de l’opérateur et du montant. Votre conseiller ou le service clients vous les indique."
             },
             {
                 "icone": "wallet",
@@ -1633,31 +1633,31 @@
         },
         "chiffres": [
             {
-                "etiquette": "Capacité financière",
+                "etiquette": "Attestations",
                 "icone": "file-text",
-                "valeur": "25 000 F",
+                "valeur": "3 types",
                 "unite": null,
-                "note": "hors taxes",
+                "note": "capacité financière, garantie financière, dépôt de capital",
                 "style": "fonce",
-                "texte": false
+                "texte": true
             },
             {
-                "etiquette": "Garantie financière",
-                "icone": "shield-check",
-                "valeur": "0,75 %",
+                "etiquette": "Où les demander ?",
+                "icone": "map-pin",
+                "valeur": "En agence",
                 "unite": null,
-                "note": "du montant de la garantie (hors taxes), jusqu’à 50 M F",
+                "note": "dans l’une de nos agences",
                 "style": "fonce",
-                "texte": false
+                "texte": true
             },
             {
-                "etiquette": "Dépôt de capital",
+                "etiquette": "Autres services",
                 "icone": "landmark",
-                "valeur": "5 000 F",
+                "valeur": "RIB et relevés",
                 "unite": null,
-                "note": "forfait hors taxes, plus le dépôt du capital (non rémunéré)",
+                "note": "ordres de paiement, carnets",
                 "style": "mint",
-                "texte": false
+                "texte": true
             }
         ],
         "conditions": [],
@@ -1674,12 +1674,12 @@
             {
                 "icone": "coins",
                 "question": "Combien coûtent les attestations ?",
-                "reponse": "Attestation de capacité financière : 25 000 F. Attestation de garantie financière : 0,75 % du montant de la garantie, plafond de 50 millions de F CFA. Attestation de dépôt de capital : forfait de 5 000 F, plus le dépôt (non rémunéré) du capital en numéraire. Tarifs hors taxes."
+                "reponse": "Votre conseiller vous indique les tarifs en agence."
             },
             {
                 "icone": "landmark",
                 "question": "Quels autres services sont proposés ?",
-                "reponse": "Relevé d’identité bancaire (RIB) : 2 119 F. Relevé de compte à la demande : 4 237 F. Ordres de paiement (procuration) : 1 271 F le carnet de 25 feuillets, 2 119 F le carnet de 50. Tarifs hors taxes."
+                "reponse": "Relevé d’identité bancaire (RIB), relevé de compte à la demande, ordres de paiement (procuration) en carnets de 25 ou 50 feuillets : demandez-les en agence."
             }
         ],
         "ordre": 14

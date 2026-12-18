@@ -1,15 +1,15 @@
 {
     "_note": "Conditions débitrices et créditrices d'ACEP-Burkina SA signées le 06/01/2025 (PDF du dossier partagé, confirmé par ACEP le 13/12/2026 ; aussi dans Documents). Une ligne par condition : tableau, cle (identifiant de départ, jamais affiché), libelle, details (colonnes du milieu), valeur (dernière colonne), produits (fiches où la ligne s'affiche). Taux et frais du crédit TPE / PME : jetons de la grille du simulateur (un seul endroit à modifier). « SMA Banking » du PDF écrit « SMS Banking » ; « 0,75 du montant » compris 0,75 %.",
     "conditions": [
-        {"tableau": "compte", "cle": "ouverture", "libelle": "Frais d’ouverture de compte", "valeur": "3 000 F CFA", "produits": []},
-        {"tableau": "compte", "cle": "tenue-tpe", "libelle": "Frais de tenue de compte mensuels + SMS Banking — TPE", "valeur": "1 000 F CFA", "produits": ["sms-banking"]},
-        {"tableau": "compte", "cle": "tenue-pme", "libelle": "Frais de tenue de compte mensuels + SMS Banking — PME", "valeur": "3 000 F CFA", "produits": ["sms-banking"]},
-        {"tableau": "compte", "cle": "livret", "libelle": "Coût du livret", "valeur": "500 F CFA", "produits": []},
-        {"tableau": "compte", "cle": "depot-initial", "libelle": "Dépôt initial à l’ouverture (TPE et PME)", "valeur": "3 000 F CFA", "produits": []},
-        {"tableau": "compte", "cle": "releve", "libelle": "Relevé de compte (à la demande)", "valeur": "4 237 F CFA", "produits": ["attestations"]},
-        {"tableau": "compte", "cle": "rib", "libelle": "Relevé d’identité bancaire (RIB)", "valeur": "2 119 F CFA", "produits": ["attestations"]},
-        {"tableau": "compte", "cle": "ordre-25", "libelle": "Ordre de paiement (procuration) — 25 feuillets", "valeur": "1 271 F CFA", "produits": []},
-        {"tableau": "compte", "cle": "ordre-50", "libelle": "Ordre de paiement (procuration) — 50 feuillets", "valeur": "2 119 F CFA", "produits": []},
+        {"tableau": "compte", "cle": "ouverture", "libelle": "Frais d’ouverture de compte", "valeur": "3 000 F CFA", "produits": [], "publie": false},
+        {"tableau": "compte", "cle": "tenue-tpe", "libelle": "Frais de tenue de compte mensuels + SMS Banking — TPE", "valeur": "1 000 F CFA", "produits": ["sms-banking"], "publie": false},
+        {"tableau": "compte", "cle": "tenue-pme", "libelle": "Frais de tenue de compte mensuels + SMS Banking — PME", "valeur": "3 000 F CFA", "produits": ["sms-banking"], "publie": false},
+        {"tableau": "compte", "cle": "livret", "libelle": "Coût du livret", "valeur": "500 F CFA", "produits": [], "publie": false},
+        {"tableau": "compte", "cle": "depot-initial", "libelle": "Dépôt initial à l’ouverture (TPE et PME)", "valeur": "3 000 F CFA", "produits": [], "publie": false},
+        {"tableau": "compte", "cle": "releve", "libelle": "Relevé de compte (à la demande)", "valeur": "4 237 F CFA", "produits": ["attestations"], "publie": false},
+        {"tableau": "compte", "cle": "rib", "libelle": "Relevé d’identité bancaire (RIB)", "valeur": "2 119 F CFA", "produits": ["attestations"], "publie": false},
+        {"tableau": "compte", "cle": "ordre-25", "libelle": "Ordre de paiement (procuration) — 25 feuillets", "valeur": "1 271 F CFA", "produits": [], "publie": false},
+        {"tableau": "compte", "cle": "ordre-50", "libelle": "Ordre de paiement (procuration) — 50 feuillets", "valeur": "2 119 F CFA", "produits": [], "publie": false},
 
         {"tableau": "credit", "cle": "taux-tpe", "libelle": "Taux d’intérêt mensuel — Crédit TPE (dégressif)", "valeur": "{taux_credit_tpe}", "produits": ["credit-tpe"]},
         {"tableau": "credit", "cle": "taux-tpe-plus", "libelle": "Taux d’intérêt mensuel — Crédit TPE Plus (dégressif)", "valeur": "{taux_credit_tpe}", "produits": ["credit-tpe-plus"]},
@@ -46,11 +46,11 @@
         {"tableau": "bareme", "cle": "bareme-5m", "libelle": "Plus de 2 000 000 et jusqu’à 5 000 000 F CFA", "valeur": "1,75 %", "produits": ["cautions"]},
         {"tableau": "bareme", "cle": "bareme-plus", "libelle": "Plus de 5 000 000 F CFA", "valeur": "1,5 %", "produits": ["cautions"]},
 
-        {"tableau": "attestations", "cle": "capacite", "libelle": "Attestation de capacité financière", "valeur": "25 000 F CFA", "produits": ["attestations"]},
-        {"tableau": "attestations", "cle": "garantie", "libelle": "Garantie financière", "valeur": "0,75 % du montant de la garantie (plafond de 50 000 000 F CFA)", "produits": ["attestations"]},
-        {"tableau": "attestations", "cle": "depot-capital", "libelle": "Attestation de dépôt de capital", "valeur": "Forfait de 5 000 F CFA + dépôt (non rémunéré) du capital en numéraire", "produits": ["attestations"]},
+        {"tableau": "attestations", "cle": "capacite", "libelle": "Attestation de capacité financière", "valeur": "25 000 F CFA", "produits": ["attestations"], "publie": false},
+        {"tableau": "attestations", "cle": "garantie", "libelle": "Garantie financière", "valeur": "0,75 % du montant de la garantie (plafond de 50 000 000 F CFA)", "produits": ["attestations"], "publie": false},
+        {"tableau": "attestations", "cle": "depot-capital", "libelle": "Attestation de dépôt de capital", "valeur": "Forfait de 5 000 F CFA + dépôt (non rémunéré) du capital en numéraire", "produits": ["attestations"], "publie": false},
 
-        {"tableau": "mobile", "cle": "moov", "libelle": "Dépôt via Moov Money", "valeur": "1 % du montant du dépôt ; 200 F CFA si le dépôt est inférieur ou égal à 20 000 F CFA", "produits": ["mobile-money"]},
-        {"tableau": "mobile", "cle": "orange", "libelle": "Dépôt via Orange Money", "valeur": "1 % du montant du dépôt, à partir de 20 001 F CFA", "produits": ["mobile-money"]}
+        {"tableau": "mobile", "cle": "moov", "libelle": "Dépôt via Moov Money", "valeur": "1 % du montant du dépôt ; 200 F CFA si le dépôt est inférieur ou égal à 20 000 F CFA", "produits": ["mobile-money"], "publie": false},
+        {"tableau": "mobile", "cle": "orange", "libelle": "Dépôt via Orange Money", "valeur": "1 % du montant du dépôt, à partir de 20 001 F CFA", "produits": ["mobile-money"], "publie": false}
     ]
 }

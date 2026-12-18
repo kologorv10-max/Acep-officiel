@@ -65,10 +65,15 @@ class ConditionsTarifairesTest extends TestCase
     public function test_page_complete_et_rubriques(): void
     {
         $complete = $this->get('/conditions-tarifaires')->assertOk()->getContent();
-        foreach (array_keys(ConditionTarifaire::TABLEAUX) as $tableau) {
+        foreach (['credit', 'epargne_terme', 'epargne_specifique', 'cautions', 'bareme'] as $tableau) {
             $this->tableau($complete, $tableau);
         }
-        $this->assertStringContainsString('4 237 F CFA', $this->tableau($complete, 'compte'));
+        // Frais du compte et des services : pas affichés (demande d'ACEP, 18/12/2026), ni le PDF signé qui les contient
+        foreach (['compte', 'attestations', 'mobile'] as $tableau) {
+            $this->assertStringNotContainsString('data-tarifs="'.$tableau.'"', $complete);
+        }
+        $this->assertStringNotContainsString('4 237', $complete);
+        $this->assertStringNotContainsString('conditions-tarifaires-2025', $complete);
         $this->assertStringContainsString('en vigueur depuis le 6 janvier 2025', $complete);
 
         $credit = $this->get('/credit')->assertOk()->getContent();
@@ -78,10 +83,8 @@ class ConditionsTarifairesTest extends TestCase
         $this->assertStringContainsString('M’Beog Neere', $this->tableau($epargne, 'epargne_specifique'));
         $this->assertStringContainsString('100 000 F CFA', $this->tableau($epargne, 'epargne_terme'));
         $services = $this->get('/services')->assertOk()->getContent();
-        foreach (['compte', 'attestations', 'mobile'] as $tableau) {
-            $this->tableau($services, $tableau);
-        }
-        $this->assertStringContainsString('href="'.url('/conditions-tarifaires').'"', $services);
+        $this->assertStringNotContainsString('data-tarifs=', $services);
+        $this->assertStringNotContainsString('Frais du compte', $services);
     }
 
     public function test_les_taux_du_credit_suivent_la_grille_du_simulateur(): void
@@ -112,9 +115,15 @@ class ConditionsTarifairesTest extends TestCase
         $this->assertStringNotContainsString('Crédit TPE (dégressif)', $lignes);
 
         $this->assertStringContainsString('Pèlerinage', $this->tableau($this->get('/produits/epargne-pelerinage')->getContent(), 'epargne_specifique'));
-        $attestations = $this->get('/produits/attestations')->getContent();
-        $this->assertStringContainsString('2 119 F CFA', $this->tableau($attestations, 'compte'));
-        $this->assertStringContainsString('25 000 F CFA', $this->tableau($attestations, 'attestations'));
+        // Fiches des services : aucun prix (demande d'ACEP, 18/12/2026)
+        foreach (['attestations', 'mobile-money', 'sms-banking'] as $slug) {
+            preg_match('~<main\b.*</main>~s', $this->get('/produits/'.$slug)->assertOk()->getContent(), $main); // hors menus (« dès 25 000 F »)
+            $html = $main[0];
+            $this->assertStringNotContainsString('data-tarifs=', $html);
+            foreach (['2 119', '4 237', '25 000 F', '0,75 %', '5 000 F', '1 %', '1 000 F'] as $prix) {
+                $this->assertStringNotContainsString($prix, $html, "$prix sur la fiche $slug");
+            }
+        }
 
         // Fiche dont toutes les lignes sont masquées : pas d'encadré vide
         ConditionTarifaire::whereJsonContains('produits', 'sms-banking')->update(['publie' => false]);
@@ -131,13 +140,13 @@ class ConditionsTarifairesTest extends TestCase
         $this->actingAs($this->compte('communication'));
         $livret = ConditionTarifaire::where('cle', 'livret')->first();
         Livewire::test(EditConditionTarifaire::class, ['record' => $livret->getRouteKey()])
-            ->fillForm(['valeur' => '600 F CFA'])->call('save')->assertHasNoFormErrors();
+            ->fillForm(['valeur' => '600 F CFA', 'publie' => true])->call('save')->assertHasNoFormErrors();
         app()->forgetScopedInstances();
-        $this->assertStringContainsString('Coût du livret 600 F CFA', $this->tableau($this->get('/services')->getContent(), 'compte'));
+        $this->assertStringContainsString('Coût du livret 600 F CFA', $this->tableau($this->get('/conditions-tarifaires')->getContent(), 'compte'));
         $this->assertTrue(Activity::where('subject_type', ConditionTarifaire::class)->where('subject_id', $livret->id)->exists());
 
         // Ligne masquée : retirée de tous les tableaux
-        $livret->update(['publie' => false]);
+        $livret->refresh()->update(['publie' => false]);
         app()->forgetScopedInstances();
         $this->assertStringNotContainsString('Coût du livret', $this->get('/conditions-tarifaires')->getContent());
 
@@ -147,7 +156,7 @@ class ConditionsTarifairesTest extends TestCase
             ->call('create')->assertHasNoFormErrors();
         app()->forgetScopedInstances();
         $this->assertStringContainsString('Retrait via Orange Money', $this->tableau($this->get('/produits/mobile-money')->getContent(), 'mobile'));
-        $this->assertStringContainsString('Retrait via Orange Money', $this->tableau($this->get('/services')->getContent(), 'mobile'));
+        $this->assertStringContainsString('Retrait via Orange Money', $this->tableau($this->get('/conditions-tarifaires')->getContent(), 'mobile'));
 
         // Date d'entrée en vigueur (journalisée comme les Réglages)
         Livewire::test(ListConditionsTarifaires::class)->callAction('date', ['date' => '2026-02-01']);
@@ -180,5 +189,33 @@ class ConditionsTarifairesTest extends TestCase
         $this->assertNull($page->fresh()->getTranslation('brouillon_projet', 'fr', false) ?: null, 'projet vidé : l’éditeur repart du HTML');
         $this->assertSame(1, substr_count($fiche->fresh()->getTranslation('contenu', 'fr'), 'data-produit="cautions"'));
         $this->assertStringContainsString('Nos conditions de crédit', $this->get('/credit')->getContent());
+    }
+
+    public function test_migration_retire_les_frais_du_compte_et_des_services(): void
+    {
+        // État d'avant (13/12/2026) : lignes publiées, PDF publié, section 4 de Services, fiches avec leurs prix
+        ConditionTarifaire::query()->update(['publie' => true]);
+        \App\Models\Document::create(['slug' => 'conditions-tarifaires-2025', 'categorie' => 'Tarifs', 'titre' => ['fr' => 'Conditions tarifaires 2025'], 'publie' => true, 'ordre' => 4]);
+        $attestations = Produit::where('slug', 'attestations')->first();
+        $attestations->setTranslation('faq', 'fr', [['icone' => 'coins', 'question' => 'Combien ?', 'reponse' => 'RIB : 2 119 F.']])->save();
+        $services = PageSite::create(['slug' => 'services', 'titre' => ['fr' => 'Services']]);
+        $avant = '<section id="attestations"></section><div data-acep-bloc="conditions-tarifaires" data-rubrique="services" data-titre="4" data-fond="vert" data-presentation="section" data-produit=""></div>'
+            .'<div data-acep-bloc="formulaire-signaler" data-numero="5"></div><div data-acep-bloc="formulaire-contact" data-numero="6"></div>';
+        $services->forceFill(['html' => ['fr' => $avant], 'brouillon_html' => ['fr' => $avant], 'brouillon_projet' => ['fr' => '{"pages":[]}']])->saveQuietly();
+
+        $migration = require database_path('migrations/2026_12_18_110000_frais_du_compte_et_des_services_retires.php');
+        $migration->up();
+        $migration->up(); // rejouable
+
+        $this->assertSame(0, ConditionTarifaire::whereIn('tableau', ['compte', 'attestations', 'mobile'])->where('publie', true)->count());
+        $this->assertSame(30, ConditionTarifaire::where('publie', true)->count());
+        $this->assertFalse(\App\Models\Document::where('slug', 'conditions-tarifaires-2025')->first()->publie);
+        $this->assertStringNotContainsString('2 119', json_encode($attestations->fresh()->getTranslation('faq', 'fr'), JSON_UNESCAPED_UNICODE));
+        $html = $services->fresh()->getTranslation('html', 'fr');
+        $this->assertStringNotContainsString('conditions-tarifaires', $html);
+        $this->assertStringContainsString('data-acep-bloc="formulaire-signaler" data-numero="4"', $html);
+        $this->assertStringContainsString('data-acep-bloc="formulaire-contact" data-numero="5"', $html);
+        $this->assertSame($html, $services->fresh()->getTranslation('brouillon_html', 'fr'));
+        $this->assertEmpty($services->fresh()->getTranslation('brouillon_projet', 'fr', false));
     }
 }

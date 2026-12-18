@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.9 — 14/12/2026.*
+*Version 1.10 — 18/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -173,6 +173,7 @@ Les chiffres sont comptés par le site lui-même, **sans cookie ni service exté
 - **Date d'entrée en vigueur** : préparez un nouveau tarif à l'avance, il s'appliquera seul à cette date.
 - **Fiches concernées** et **Où l'afficher** : choisissent les pages où apparaît chaque ligne.
 - Ne saisissez que des tarifs **signés par ACEP**.
+- **Frais du compte et des services** (tableaux « Gestion du compte », « Attestations », « Autres services (Mobile Money) ») : **pas affichés sur le site, à la demande d’ACEP** (lignes non publiées). Ils restent dans l’écran pour mémoire ; ne cochez pas « Publié » sans l’accord d’ACEP. Le PDF signé des conditions, qui les contient, n’est plus publié dans **Contenus › Documents**.
 
 ### Grilles des simulateurs
 
@@ -400,6 +401,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.10 | 18/12/2026 | Conditions tarifaires : frais du compte et des services non affichés sur le site (demande d’ACEP) ; fiche Crédit Flash. |
 | 1.9 | 14/12/2026 | Site web › Statistiques : fréquentation du site (visiteurs, pages vues, provenance, appareils), sans cookie. |
 | 1.8 | 14/12/2026 | Assistant du site branché sur la FAQ : Relation client › Questions de l'assistant (questions sans réponse, avis des visiteurs, « Ajouter à la FAQ »). |
 | 1.7 | 14/12/2026 | Contenus › Partenaires : logos de l'accueil et de Qui sommes-nous gérés au back office (ajout, logo, lien, ordre, affichage sur l'accueil). |
