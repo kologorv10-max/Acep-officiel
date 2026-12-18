@@ -3,12 +3,12 @@
         "slug": "credit-tpe",
         "rubrique": "credit",
         "icone": "store",
-        "nom": "Crédit TPE",
-        "nom_menu": "Crédit TPE",
+        "nom": "Crédit TPE et TPE+",
+        "nom_menu": "Crédit TPE et TPE+",
         "accroche_menu": "Dès 100 000 F",
         "titre_seo": null,
-        "description": "Crédit TPE dès 100 000 F pour le stock, la boutique et le fonds de roulement. Être rappelé, appeler ou écrire sur WhatsApp.",
-        "sous_titre": "Stock · Boutique · Fonds de roulement",
+        "description": "Crédit TPE dès 100 000 F et Crédit TPE+ dès 15 000 000 F : stock, équipement et fonds de roulement, sans épargne préalable.",
+        "sous_titre": "Stock · Équipement · Fonds de roulement",
         "montant_prefixe": "Dès",
         "montant": "100 000 F",
         "activite": "commerce",
@@ -58,6 +58,14 @@
                     "libelle": "Boutique"
                 },
                 {
+                    "icone": "wrench",
+                    "libelle": "Équipement"
+                },
+                {
+                    "icone": "trending-up",
+                    "libelle": "Agrandissement"
+                },
+                {
                     "icone": "coins",
                     "libelle": "Fonds de roulement"
                 }
@@ -65,11 +73,20 @@
         },
         "chiffres": [
             {
-                "etiquette": "Minimum",
+                "etiquette": "Crédit TPE · dès",
                 "icone": "arrow-right|rotate-90",
                 "valeur": "100 000 F",
                 "unite": null,
-                "note": null,
+                "note": "jusqu’à 15 M F",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Crédit TPE+ · dès",
+                "icone": "trending-up",
+                "valeur": "15 M F",
+                "unite": null,
+                "note": "pour les TPE en croissance",
                 "style": "fonce",
                 "texte": false
             },
@@ -79,15 +96,6 @@
                 "valeur": "Aucune",
                 "unite": null,
                 "note": "Crédit direct",
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Au-delà de 15 M F",
-                "icone": "trending-up",
-                "valeur": "TPE Plus",
-                "unite": null,
-                "note": "[Voir le Crédit TPE Plus](/produits/credit-tpe-plus)",
                 "style": "mint",
                 "texte": true
             }
@@ -113,13 +121,18 @@
         "faq": [
             {
                 "icone": "id-card",
-                "question": "Qui peut obtenir un Crédit TPE ?",
+                "question": "Qui peut obtenir un Crédit TPE ou TPE+ ?",
                 "reponse": "Toute personne qui exerce une activité commerciale depuis au moins un an dans un local identifié, avec une garantie couvrant le montant du crédit (carte grise, attestation d’attribution de parcelle ou PUH)."
+            },
+            {
+                "icone": "trending-up",
+                "question": "Quelle différence entre le Crédit TPE et le Crédit TPE+ ?",
+                "reponse": "C’est le même crédit, avec les mêmes conditions et le même taux. Le Crédit TPE va de 100 000 FCFA à 15 000 000 FCFA ; au-delà de 15 000 000 FCFA, c’est le Crédit TPE+, pour les très petites entreprises en croissance (équipement, stock, agrandissement)."
             },
             {
                 "icone": "coins",
                 "question": "Quel montant puis-je emprunter ?",
-                "reponse": "À partir de 100 000 FCFA. Au-delà de 15 000 000 FCFA, c’est le Crédit TPE Plus. Le montant final dépend de l’étude de votre activité."
+                "reponse": "À partir de 100 000 FCFA avec le Crédit TPE, et à partir de 15 000 000 FCFA avec le Crédit TPE+. Le montant final dépend de l’étude de votre activité."
             },
             {
                 "icone": "coins",
@@ -143,146 +156,6 @@
             }
         ],
         "ordre": 1
-    },
-    {
-        "slug": "credit-tpe-plus",
-        "rubrique": "credit",
-        "icone": "trending-up",
-        "nom": "Crédit TPE Plus",
-        "nom_menu": "Crédit TPE Plus",
-        "accroche_menu": "Dès 15 000 000 F",
-        "titre_seo": null,
-        "description": "Crédit TPE Plus dès 15 000 000 F pour les très petites entreprises en croissance, sans épargne préalable.",
-        "sous_titre": "Croissance · Équipement · Stock",
-        "montant_prefixe": "Dès",
-        "montant": "15 000 000 F",
-        "activite": "commerce",
-        "image": "images.webp",
-        "image_alt": "Un artisan dans son atelier",
-        "badge": "Sans épargne préalable",
-        "pour_qui": {
-            "titre": "Pour qui ?",
-            "icone": "users",
-            "elements": [
-                {
-                    "icone": "store",
-                    "libelle": "Commerçants"
-                },
-                {
-                    "icone": "scissors",
-                    "libelle": "Couture & artisanat"
-                },
-                {
-                    "icone": "utensils",
-                    "libelle": "Restauration"
-                },
-                {
-                    "icone": "truck",
-                    "libelle": "Transport"
-                },
-                {
-                    "icone": "shopping-bag",
-                    "libelle": "Vente au marché"
-                },
-                {
-                    "icone": "wrench",
-                    "libelle": "Réparation & services"
-                }
-            ]
-        },
-        "pour_quoi": {
-            "titre": "Pour quoi ?",
-            "icone": "target",
-            "elements": [
-                {
-                    "icone": "wrench",
-                    "libelle": "Équipement"
-                },
-                {
-                    "icone": "shopping-bag",
-                    "libelle": "Stock"
-                },
-                {
-                    "icone": "store",
-                    "libelle": "Agrandissement"
-                }
-            ]
-        },
-        "chiffres": [
-            {
-                "etiquette": "Minimum",
-                "icone": "arrow-right|rotate-90",
-                "valeur": "15 M F",
-                "unite": null,
-                "note": "En dessous : [Crédit TPE](/produits/credit-tpe), dès 100 000 F",
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Épargne préalable",
-                "icone": "wallet",
-                "valeur": "Aucune",
-                "unite": null,
-                "note": "Crédit direct",
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Montant final",
-                "icone": "search",
-                "valeur": "Sur étude",
-                "unite": null,
-                "note": "Selon votre activité",
-                "style": "mint",
-                "texte": true
-            }
-        ],
-        "conditions": [
-            {
-                "icone": "calendar",
-                "libelle": "Activité depuis 1 an au moins"
-            },
-            {
-                "icone": "store",
-                "libelle": "Dans un local identifié"
-            },
-            {
-                "icone": "shield-check",
-                "libelle": "Garantie couvrant le crédit"
-            }
-        ],
-        "pieces": true,
-        "simulateur": "credit",
-        "montant_simulation": 15000000,
-        "produit_epargne": null,
-        "faq": [
-            {
-                "icone": "id-card",
-                "question": "Qui peut obtenir un Crédit TPE Plus ?",
-                "reponse": "Toute personne qui exerce une activité commerciale depuis au moins un an dans un local identifié, avec une garantie couvrant le montant du crédit (carte grise, attestation d’attribution de parcelle ou PUH)."
-            },
-            {
-                "icone": "coins",
-                "question": "Quel montant puis-je emprunter ?",
-                "reponse": "À partir de 15 000 000 FCFA. En dessous, c’est le Crédit TPE, dès 100 000 FCFA. Le montant final dépend de l’étude de votre activité."
-            },
-            {
-                "icone": "coins",
-                "question": "Quels sont le taux et les frais ?",
-                "reponse": "Taux de 1,7867 % par mois hors taxes, dégressif (calculé sur le capital restant dû). Frais de gestion hors taxes selon la durée : 0,25 % (3 mois), 0,5 % (6 mois), 1 % (12 mois), 1,5 % (18 mois). Les conditions définitives dépendent de l’étude de votre dossier."
-            },
-            {
-                "icone": "wallet",
-                "question": "Faut-il épargner avant ?",
-                "reponse": "Non. Le crédit ACEP est direct, sans épargne préalable."
-            },
-            {
-                "icone": "smartphone",
-                "question": "Puis-je rembourser par Mobile Money ?",
-                "reponse": "Oui, vous pouvez rembourser vos échéances via Moov Money ou Orange Money, sans vous déplacer."
-            }
-        ],
-        "ordre": 2
     },
     {
         "slug": "credit-pme",
@@ -422,7 +295,7 @@
                 "reponse": "Taux de 1,483 % par mois hors taxes, dégressif (calculé sur le capital restant dû). Frais de gestion : 1,06 % hors taxes. Les conditions définitives dépendent de l’étude de votre dossier."
             }
         ],
-        "ordre": 3
+        "ordre": 2
     },
     {
         "slug": "credit-flash",
@@ -537,7 +410,7 @@
                 "reponse": "Passez dans votre agence ou demandez à être rappelé : un conseiller vérifie votre éligibilité et vous accompagne."
             }
         ],
-        "ordre": 4
+        "ordre": 3
     },
     {
         "slug": "cautions",
@@ -668,7 +541,7 @@
                 "reponse": "Votre conseiller vous explique les conditions et peut associer la caution à un Crédit PME."
             }
         ],
-        "ordre": 5
+        "ordre": 4
     },
     {
         "slug": "depot-a-terme",
@@ -777,7 +650,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 6
+        "ordre": 5
     },
     {
         "slug": "epargne-education",
@@ -891,7 +764,7 @@
                 "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
             }
         ],
-        "ordre": 7
+        "ordre": 6
     },
     {
         "slug": "epargne-projet",
@@ -1005,7 +878,7 @@
                 "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
             }
         ],
-        "ordre": 8
+        "ordre": 7
     },
     {
         "slug": "epargne-logement",
@@ -1119,7 +992,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 9
+        "ordre": 8
     },
     {
         "slug": "epargne-sounoogo",
@@ -1228,7 +1101,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 10
+        "ordre": 9
     },
     {
         "slug": "epargne-pelerinage",
@@ -1337,7 +1210,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 11
+        "ordre": 10
     },
     {
         "slug": "sms-banking",
@@ -1451,7 +1324,7 @@
                 "reponse": "Il est compris dans les frais mensuels de tenue de compte. Votre conseiller vous en indique le montant en agence."
             }
         ],
-        "ordre": 12
+        "ordre": 11
     },
     {
         "slug": "mobile-money",
@@ -1565,7 +1438,7 @@
                 "reponse": "Votre conseiller ou le service clients (+226 25 41 49 31) vous donne la marche à suivre."
             }
         ],
-        "ordre": 13
+        "ordre": 12
     },
     {
         "slug": "attestations",
@@ -1682,6 +1555,6 @@
                 "reponse": "Relevé d’identité bancaire (RIB), relevé de compte à la demande, ordres de paiement (procuration) en carnets de 25 ou 50 feuillets : demandez-les en agence."
             }
         ],
-        "ordre": 14
+        "ordre": 13
     }
 ]

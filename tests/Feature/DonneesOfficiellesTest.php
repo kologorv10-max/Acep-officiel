@@ -98,8 +98,8 @@ class DonneesOfficiellesTest extends TestCase
         $this->migration('2026_12_18_100000_fiche_credit_flash')->up(); // rejouable
 
         $fiche = Produit::where('slug', 'credit-flash')->first();
-        $this->assertSame(4, $fiche->ordre);
-        $this->assertSame(5, Produit::where('slug', 'cautions')->value('ordre'));
+        $this->assertSame(3, $fiche->ordre); // après le Crédit TPE et TPE+ et le Crédit PME
+        $this->assertSame(4, Produit::where('slug', 'cautions')->value('ordre'));
         $this->assertNotEmpty($fiche->getTranslation('contenu', 'fr', false));
         $this->assertSame(['credit-flash'], \App\Models\ConditionTarifaire::where('cle', 'flash')->first()->produits);
         $this->assertSame('/produits/credit-flash', \App\Models\Redirection::where('source', '/portfolio/credit-flash')->value('destination'));
@@ -134,6 +134,35 @@ class DonneesOfficiellesTest extends TestCase
         preg_match('~<footer\b.*</footer>~s', $this->get('/')->getContent(), $pied);
         $this->assertStringContainsString('Épargne Sounoogo', $pied[0]);
         $this->assertStringContainsString('Épargne Pèlerinage', $pied[0]);
+    }
+
+    public function test_migration_credit_tpe_et_tpe_plus_sur_une_fiche(): void
+    {
+        $this->seed([\Database\Seeders\ConditionTarifaireSeeder::class, \Database\Seeders\MenuSeeder::class]);
+        // Base d'avant : deux fiches, ligne des conditions sur la fiche TPE Plus, pied de page avec les deux
+        $tpe = Produit::where('slug', 'credit-tpe')->first();
+        $tpe->setTranslation('nom', 'fr', 'Crédit TPE')->save();
+        tap($tpe->replicate(), fn ($copie) => $copie->forceFill(['slug' => 'credit-tpe-plus', 'publie' => true, 'ordre' => 2])->setTranslation('nom', 'fr', 'Crédit TPE Plus'))->save();
+        \App\Models\ConditionTarifaire::where('cle', 'taux-tpe-plus')->update(['produits' => '["credit-tpe-plus"]']);
+        $menu = \App\Models\Menu::where('emplacement', 'pied_1')->first();
+        $menu->setTranslation('elements', 'fr', [
+            ['type' => 'page', 'page' => '/produits/credit-tpe', 'libelle' => 'Crédit TPE'],
+            ['type' => 'page', 'page' => '/produits/credit-tpe-plus', 'libelle' => 'Crédit TPE Plus'],
+            ['type' => 'page', 'page' => '/produits/credit-pme', 'libelle' => 'Crédit PME'],
+        ])->save();
+
+        $migration = $this->migration('2026_12_18_130000_credit_tpe_et_tpe_plus_sur_une_fiche');
+        $migration->up();
+        $migration->up(); // rejouable
+
+        $this->assertSame('Crédit TPE et TPE+', $tpe->fresh()->nom);
+        $this->assertFalse(Produit::where('slug', 'credit-tpe-plus')->first()->publie);
+        $this->assertSame(['credit-tpe'], \App\Models\ConditionTarifaire::where('cle', 'taux-tpe-plus')->first()->produits);
+        $this->assertSame(1, \App\Models\Redirection::where('source', '/produits/credit-tpe-plus')->where('destination', '/produits/credit-tpe')->count());
+        $this->assertSame([['/produits/credit-tpe', 'Crédit TPE et TPE+'], ['/produits/credit-pme', 'Crédit PME']],
+            array_map(fn ($e) => [$e['page'], $e['libelle']], $menu->fresh()->getTranslation('elements', 'fr')));
+        $this->get('/produits/credit-tpe-plus')->assertRedirect(url('/produits/credit-tpe'));
+        $this->get('/produits/credit-tpe')->assertOk()->assertSee('15 M F');
     }
 
     public function test_les_migrations_mettent_a_jour_une_base_existante(): void

@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('titre', 'Crédit — ACEP Burkina')
-@section('description', 'Crédit TPE, TPE Plus, PME, cautions et garanties : de 100 000 F à 200 millions F, sans épargne préalable.')
+@section('description', 'Crédit TPE et TPE+, PME, Crédit Flash, cautions et garanties : de 100 000 F à 200 millions F, sans épargne préalable.')
 @section('rubrique', 'credit')
 
 @php
@@ -11,11 +11,11 @@
     ['Agriculture', 'agriculture', 'agriculture'], ['Élevage', 'elevage', 'agriculture'], ['Transport', 'livraison', 'transport'],
     ['Restauration', 'restauration', 'services'], ['PME', 'boutique', 'entreprise'],
   ];
-  // Gamme réelle d'ACEP (acep-bf.com) : aucune durée ni aucun taux de crédit n'est publié
+  // Gamme d'ACEP (remarque d'ACEP du 18/12/2026 : TPE et TPE+ sur une seule fiche, PME, Flash ; cautions gardées ici en attendant confirmation)
   $creditsGamme = [
-    ['Crédit TPE', 'credit-tpe', 'marche', 'Dès 100 000 FCFA', 'Stock, boutique, fonds de roulement', '/produits/credit-tpe', 'Voir le crédit'],
-    ['Crédit TPE Plus', 'credit-equipement', 'menuiserie', 'Dès 15 M FCFA', 'TPE en croissance, équipements', '/produits/credit-tpe-plus', 'Voir le crédit'],
+    ['Crédit TPE et TPE+', 'credit-tpe', 'marche', 'Dès 100 000 FCFA', 'Stock, équipement, fonds de roulement', '/produits/credit-tpe', 'Voir le crédit'],
     ['Crédit PME', 'credit-pme', 'boutique', 'Jusqu’à 200 M FCFA', 'Investissement, développement', '/produits/credit-pme', 'Voir le crédit'],
+    ['Crédit Flash', 'credit-equipement', 'echeancier', 'Décaissé le jour même', 'Besoin urgent de trésorerie', '/produits/credit-flash', 'Voir le crédit'],
     ['Cautions et garanties', 'credit-cautions', 'securite', 'Marchés publics et privés', 'Soumission, avance, bonne fin', '/produits/cautions', 'Voir les cautions'],
   ];
   $etapesCredit = [

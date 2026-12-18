@@ -26,6 +26,7 @@
         { "source": "/portfolio/caution-de-retenue-de-garantie", "destination": "/produits/cautions" },
         { "source": "/portfolio/caution-de-soumission", "destination": "/produits/cautions" },
         { "source": "/portfolio/credit-flash", "destination": "/produits/credit-flash", "note": "Crédit Flash" },
+        { "source": "/produits/credit-tpe-plus", "destination": "/produits/credit-tpe", "note": "Crédit TPE+ présenté avec le Crédit TPE (même fiche)" },
         { "source": "/portfolio/epargne-projet", "destination": "/produits/epargne-projet" },
         { "source": "/portfolio/epargne-logement", "destination": "/produits/epargne-logement" },
         { "source": "/portfolio/devenir-client", "destination": "/demande" },

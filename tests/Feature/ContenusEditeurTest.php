@@ -64,7 +64,7 @@ class ContenusEditeurTest extends TestCase
         ];
         $avant = collect($chemins)->mapWithKeys(fn ($c) => [$c => $this->texte($c)]);
 
-        $this->assertSame(['produits' => 14, 'articles' => 6], ContenusEditeur::convertirTout());
+        $this->assertSame(['produits' => 13, 'articles' => 6], ContenusEditeur::convertirTout());
         $this->assertSame(['produits' => 0, 'articles' => 0], ContenusEditeur::convertirTout(), 'rejouable');
 
         foreach ($chemins as $chemin) {

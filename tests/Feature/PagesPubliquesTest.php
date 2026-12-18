@@ -85,8 +85,10 @@ class PagesPubliquesTest extends TestCase
 
     public function test_les_treize_fiches_produits_et_une_fiche_inconnue(): void
     {
-        $this->assertSame(14, Produit::query()->publies()->count());
-        $this->get('/produits/credit-tpe-plus')->assertSee('15 000 000 F')->assertSee('value="15000000"', false);
+        $this->assertSame(13, Produit::query()->publies()->count());
+        // Crédit TPE et TPE+ sur une seule fiche (remarque d'ACEP, 18/12/2026)
+        $this->get('/produits/credit-tpe')->assertSee('Crédit TPE et TPE+')->assertSee('15 M F')->assertSee('Quelle différence entre le Crédit TPE et le Crédit TPE+ ?');
+        $this->get('/produits/credit-tpe-plus')->assertNotFound(); // sans règle de redirection (base de test) ; sur le site : 301 vers credit-tpe
         $this->get('/produits/epargne-projet')->assertSee('<option value="djigui" data-rate="3.5" data-mode="periodique" data-duree="6" selected>', false);
         $this->get('/produits/inconnu')->assertNotFound()->assertSee('Cette page n’existe pas (ou plus)')->assertSee('id="siteHeader"', false);
     }

@@ -61,7 +61,7 @@ class EnTeteEditeurTest extends TestCase
         // Nom vide refusé, image inconnue refusée
         $this->envoyer('produits.enregistrer', $fiche->id, ['nom' => ' '])->assertStatus(422);
         $this->envoyer('produits.enregistrer', $fiche->id, ['image' => '999999'])->assertStatus(422);
-        $this->assertSame('Crédit TPE', $fiche->refresh()->nom);
+        $this->assertSame('Crédit TPE et TPE+', $fiche->refresh()->nom);
     }
 
     public function test_champs_de_l_actualite_et_droits(): void

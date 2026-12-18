@@ -68,7 +68,7 @@ class ApparenceTest extends TestCase
         $this->assertMatchesRegularExpression('#href="'.preg_quote(url('/credit'), '#').'" class="[^"]*text-brand font-semibold[^"]*"\s+aria-current="page"#', $entete);
         $this->assertStringContainsString('data-i18n="nav.agencies"', $entete);
         $pied = $this->pied($this->page('/credit'));
-        foreach (['aria-label="Épargne"', 'aria-label="ACEP"', 'Cautions et garanties', 'Crédit TPE Plus', 'Épargne Projet', 'href="'.url('/recrutements').'"', 'href="'.url('/faq').'"'] as $texte) {
+        foreach (['aria-label="Épargne"', 'aria-label="ACEP"', 'Cautions et garanties', 'Crédit TPE et TPE+', 'Crédit Flash', 'Épargne Projet', 'href="'.url('/recrutements').'"', 'href="'.url('/faq').'"'] as $texte) {
             $this->assertStringContainsString($texte, $pied);
         }
 
@@ -155,7 +155,7 @@ class ApparenceTest extends TestCase
     {
         $pages = Menu::pagesProposees();
         $this->assertSame('Accueil', $pages['/']);
-        $this->assertSame('Fiche : Crédit TPE', $pages['/produits/credit-tpe']);
+        $this->assertSame('Fiche : Crédit TPE et TPE+', $pages['/produits/credit-tpe']);
         $this->assertArrayHasKey('/recrutements', $pages);
     }
 
