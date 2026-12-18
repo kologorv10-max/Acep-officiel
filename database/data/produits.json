@@ -894,120 +894,6 @@
         "ordre": 7
     },
     {
-        "slug": "epargne-logement",
-        "rubrique": "epargne",
-        "icone": "home",
-        "nom": "Épargne Logement « M’Roogo »",
-        "nom_menu": "Épargne Logement",
-        "accroche_menu": "4 % · dès 25 000 F",
-        "titre_seo": null,
-        "description": "Épargne Logement M’Roogo : devenez plus vite propriétaire de votre maison, au taux de 4 % l’an, dès 25 000 F puis 10 000 F par mois.",
-        "sous_titre": "Maison · Parcelle · Projet immobilier",
-        "montant_prefixe": "Taux",
-        "montant": "4 %",
-        "activite": null,
-        "image": "roogo-800.webp",
-        "image_alt": null,
-        "badge": "Dès 25 000 F",
-        "pour_qui": {
-            "titre": "Pour qui ?",
-            "icone": "users",
-            "elements": [
-                {
-                    "icone": "users",
-                    "libelle": "Familles"
-                },
-                {
-                    "icone": "user",
-                    "libelle": "Particuliers"
-                },
-                {
-                    "icone": "store",
-                    "libelle": "Commerçants"
-                },
-                {
-                    "icone": "briefcase",
-                    "libelle": "Salariés"
-                }
-            ]
-        },
-        "pour_quoi": {
-            "titre": "Pour quoi ?",
-            "icone": "target",
-            "elements": [
-                {
-                    "icone": "home",
-                    "libelle": "Construire"
-                },
-                {
-                    "icone": "map-pin",
-                    "libelle": "Acquérir une parcelle"
-                },
-                {
-                    "icone": "trending-up",
-                    "libelle": "Épargne rémunérée"
-                }
-            ]
-        },
-        "chiffres": [
-            {
-                "etiquette": "Taux d’intérêt",
-                "icone": "coins",
-                "valeur": "4 %",
-                "unite": null,
-                "note": null,
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Dépôt",
-                "icone": "wallet",
-                "valeur": "25 000 F",
-                "unite": null,
-                "note": "au départ, puis 10 000 F par mois",
-                "style": "fonce",
-                "texte": false
-            },
-            {
-                "etiquette": "Avantage",
-                "icone": "home",
-                "valeur": "Financement à 80 %",
-                "unite": null,
-                "note": "après 12 mois d’épargne · crédit à 9 % l’an hors taxes",
-                "style": "mint",
-                "texte": true
-            }
-        ],
-        "conditions": [],
-        "pieces": true,
-        "simulateur": "epargne",
-        "montant_simulation": null,
-        "produit_epargne": "mroogo",
-        "faq": [
-            {
-                "icone": "home",
-                "question": "À quoi sert l’Épargne M’Roogo ?",
-                "reponse": "À devenir plus vite propriétaire de votre maison."
-            },
-            {
-                "icone": "coins",
-                "question": "Quel est le taux ?",
-                "reponse": "4 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins. Compte bloqué 3 ans au minimum."
-            },
-            {
-                "icone": "map-pin",
-                "question": "Puis-je acquérir une parcelle ?",
-                "reponse": "Oui : après au moins 12 mois d’épargne régulière, si votre épargne représente 20 % de la valeur de la parcelle ou du logement, ACEP peut financer les 80 % restants, remboursables sur 3 ans au plus. Le crédit logement est au taux de 9 % l’an hors taxes, avec 1 % de frais de gestion."
-            },
-            {
-                "icone": "id-card",
-                "question": "Comment ouvrir ce compte ?",
-                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
-            }
-        ],
-        "ordre": 8
-    },
-    {
         "slug": "epargne-projet",
         "rubrique": "epargne",
         "icone": "target",
@@ -1119,35 +1005,35 @@
                 "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
             }
         ],
-        "ordre": 9
+        "ordre": 8
     },
     {
-        "slug": "epargne-pelerinage",
+        "slug": "epargne-logement",
         "rubrique": "epargne",
-        "icone": "globe",
-        "nom": "Épargne Pèlerinage",
-        "nom_menu": "Épargne Pèlerinage",
-        "accroche_menu": "3,5 % · 6 à 24 mois",
+        "icone": "home",
+        "nom": "Épargne Logement « M’Roogo »",
+        "nom_menu": "Épargne Logement",
+        "accroche_menu": "4 % · dès 25 000 F",
         "titre_seo": null,
-        "description": "Épargne Pèlerinage : préparez votre pèlerinage en épargnant chaque mois, au taux de 3,5 % l’an, dès 25 000 F.",
-        "sous_titre": "Pèlerinage · Épargne mensuelle · 6 à 24 mois",
+        "description": "Épargne Logement M’Roogo : devenez plus vite propriétaire de votre maison, au taux de 4 % l’an, dès 25 000 F puis 10 000 F par mois.",
+        "sous_titre": "Maison · Parcelle · Projet immobilier",
         "montant_prefixe": "Taux",
-        "montant": "3,5 %",
+        "montant": "4 %",
         "activite": null,
-        "image": "2020170433_argent.webp",
-        "image_alt": "Des pièces de monnaie et de jeunes pousses",
+        "image": "roogo-800.webp",
+        "image_alt": null,
         "badge": "Dès 25 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
             "icone": "users",
             "elements": [
                 {
-                    "icone": "user",
-                    "libelle": "Particuliers"
-                },
-                {
                     "icone": "users",
                     "libelle": "Familles"
+                },
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
                 },
                 {
                     "icone": "store",
@@ -1164,12 +1050,12 @@
             "icone": "target",
             "elements": [
                 {
-                    "icone": "globe",
-                    "libelle": "Préparer un pèlerinage"
+                    "icone": "home",
+                    "libelle": "Construire"
                 },
                 {
-                    "icone": "calendar",
-                    "libelle": "Épargner chaque mois"
+                    "icone": "map-pin",
+                    "libelle": "Acquérir une parcelle"
                 },
                 {
                     "icone": "trending-up",
@@ -1181,9 +1067,9 @@
             {
                 "etiquette": "Taux d’intérêt",
                 "icone": "coins",
-                "valeur": "3,5 %",
+                "valeur": "4 %",
                 "unite": null,
-                "note": "l’an",
+                "note": null,
                 "style": "fonce",
                 "texte": false
             },
@@ -1197,11 +1083,11 @@
                 "texte": false
             },
             {
-                "etiquette": "Durée",
-                "icone": "calendar",
-                "valeur": "6 à 24 mois",
+                "etiquette": "Avantage",
+                "icone": "home",
+                "valeur": "Financement à 80 %",
                 "unite": null,
-                "note": "selon votre projet",
+                "note": "après 12 mois d’épargne · crédit à 9 % l’an hors taxes",
                 "style": "mint",
                 "texte": true
             }
@@ -1210,17 +1096,22 @@
         "pieces": true,
         "simulateur": "epargne",
         "montant_simulation": null,
-        "produit_epargne": "pelerinage",
+        "produit_epargne": "mroogo",
         "faq": [
             {
-                "icone": "globe",
-                "question": "À quoi sert l’Épargne Pèlerinage ?",
-                "reponse": "À constituer, mois après mois, l’épargne nécessaire à votre pèlerinage."
+                "icone": "home",
+                "question": "À quoi sert l’Épargne M’Roogo ?",
+                "reponse": "À devenir plus vite propriétaire de votre maison."
             },
             {
                 "icone": "coins",
                 "question": "Quel est le taux ?",
-                "reponse": "3,5 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins, sur 6 à 24 mois selon votre projet."
+                "reponse": "4 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins. Compte bloqué 3 ans au minimum."
+            },
+            {
+                "icone": "map-pin",
+                "question": "Puis-je acquérir une parcelle ?",
+                "reponse": "Oui : après au moins 12 mois d’épargne régulière, si votre épargne représente 20 % de la valeur de la parcelle ou du logement, ACEP peut financer les 80 % restants, remboursables sur 3 ans au plus. Le crédit logement est au taux de 9 % l’an hors taxes, avec 1 % de frais de gestion."
             },
             {
                 "icone": "id-card",
@@ -1228,7 +1119,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 10
+        "ordre": 9
     },
     {
         "slug": "epargne-sounoogo",
@@ -1330,6 +1221,115 @@
                 "icone": "coins",
                 "question": "Quel est le taux ?",
                 "reponse": "3,5 % l’an, avec un dépôt de départ de 5 000 F, sur 6 à 12 mois. Une pièce d’identité est demandée à l’ouverture."
+            },
+            {
+                "icone": "id-card",
+                "question": "Comment ouvrir ce compte ?",
+                "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
+            }
+        ],
+        "ordre": 10
+    },
+    {
+        "slug": "epargne-pelerinage",
+        "rubrique": "epargne",
+        "icone": "globe",
+        "nom": "Épargne Pèlerinage",
+        "nom_menu": "Épargne Pèlerinage",
+        "accroche_menu": "3,5 % · 6 à 24 mois",
+        "titre_seo": null,
+        "description": "Épargne Pèlerinage : préparez votre pèlerinage en épargnant chaque mois, au taux de 3,5 % l’an, dès 25 000 F.",
+        "sous_titre": "Pèlerinage · Épargne mensuelle · 6 à 24 mois",
+        "montant_prefixe": "Taux",
+        "montant": "3,5 %",
+        "activite": null,
+        "image": "2020170433_argent.webp",
+        "image_alt": "Des pièces de monnaie et de jeunes pousses",
+        "badge": "Dès 25 000 F",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Particuliers"
+                },
+                {
+                    "icone": "users",
+                    "libelle": "Familles"
+                },
+                {
+                    "icone": "store",
+                    "libelle": "Commerçants"
+                },
+                {
+                    "icone": "briefcase",
+                    "libelle": "Salariés"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "globe",
+                    "libelle": "Préparer un pèlerinage"
+                },
+                {
+                    "icone": "calendar",
+                    "libelle": "Épargner chaque mois"
+                },
+                {
+                    "icone": "trending-up",
+                    "libelle": "Épargne rémunérée"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Taux d’intérêt",
+                "icone": "coins",
+                "valeur": "3,5 %",
+                "unite": null,
+                "note": "l’an",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Dépôt",
+                "icone": "wallet",
+                "valeur": "25 000 F",
+                "unite": null,
+                "note": "au départ, puis 10 000 F par mois",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Durée",
+                "icone": "calendar",
+                "valeur": "6 à 24 mois",
+                "unite": null,
+                "note": "selon votre projet",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [],
+        "pieces": true,
+        "simulateur": "epargne",
+        "montant_simulation": null,
+        "produit_epargne": "pelerinage",
+        "faq": [
+            {
+                "icone": "globe",
+                "question": "À quoi sert l’Épargne Pèlerinage ?",
+                "reponse": "À constituer, mois après mois, l’épargne nécessaire à votre pèlerinage."
+            },
+            {
+                "icone": "coins",
+                "question": "Quel est le taux ?",
+                "reponse": "3,5 % l’an. Dépôt de départ : 25 000 F, puis 10 000 F par mois au moins, sur 6 à 24 mois selon votre projet."
             },
             {
                 "icone": "id-card",

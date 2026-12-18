@@ -109,6 +109,33 @@ class DonneesOfficiellesTest extends TestCase
         $this->get('/produits/credit-flash')->assertOk()->assertSee('data-tarifs', false);
     }
 
+    public function test_les_cinq_epargnes_specifiques_dans_le_pied_de_page_dans_l_ordre_d_acep(): void
+    {
+        $this->seed(\Database\Seeders\MenuSeeder::class);
+        $ordre = ['epargne-education', 'epargne-projet', 'epargne-logement', 'epargne-sounoogo', 'epargne-pelerinage'];
+        $this->assertSame($ordre, Produit::where('rubrique', 'epargne')->whereIn('slug', $ordre)->orderBy('ordre')->pluck('slug')->all());
+
+        // Base d'avant : colonne Épargne avec trois épargnes spécifiques seulement, dans un autre ordre
+        $menu = \App\Models\Menu::where('emplacement', 'pied_2')->first();
+        $menu->setTranslation('elements', 'fr', [
+            ['type' => 'page', 'page' => '/epargne', 'libelle' => 'Épargne libre'],
+            ['type' => 'page', 'page' => '/produits/depot-a-terme', 'libelle' => 'Dépôt à terme'],
+            ['type' => 'page', 'page' => '/produits/epargne-education', 'libelle' => 'Éducation'],
+            ['type' => 'page', 'page' => '/produits/epargne-logement', 'libelle' => 'Épargne Logement'],
+            ['type' => 'page', 'page' => '/produits/epargne-projet', 'libelle' => 'Épargne Projet'],
+        ])->save();
+        $migration = $this->migration('2026_12_18_120000_epargnes_specifiques_dans_les_menus');
+        $migration->up();
+        $migration->up(); // rejouable
+
+        $elements = $menu->fresh()->getTranslation('elements', 'fr');
+        $this->assertSame(['/epargne', '/produits/depot-a-terme', ...array_map(fn ($s) => "/produits/$s", $ordre)], array_column($elements, 'page'));
+        $this->assertSame('Éducation', $elements[2]['libelle'], 'libellé déjà saisi gardé');
+        preg_match('~<footer\b.*</footer>~s', $this->get('/')->getContent(), $pied);
+        $this->assertStringContainsString('Épargne Sounoogo', $pied[0]);
+        $this->assertStringContainsString('Épargne Pèlerinage', $pied[0]);
+    }
+
     public function test_les_migrations_mettent_a_jour_une_base_existante(): void
     {
         // État d'avant : siège à Koulouba, anciennes questions, fiche M'Roogo « dès 10 000 F », page Épargne sans Pèlerinage

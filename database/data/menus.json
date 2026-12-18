@@ -40,8 +40,10 @@
                 {"type": "page", "page": "/epargne", "libelle": "Épargne libre"},
                 {"type": "page", "page": "/produits/depot-a-terme", "libelle": "Dépôt à terme"},
                 {"type": "page", "page": "/produits/epargne-education", "libelle": "Épargne Éducation"},
+                {"type": "page", "page": "/produits/epargne-projet", "libelle": "Épargne Projet"},
                 {"type": "page", "page": "/produits/epargne-logement", "libelle": "Épargne Logement"},
-                {"type": "page", "page": "/produits/epargne-projet", "libelle": "Épargne Projet"}
+                {"type": "page", "page": "/produits/epargne-sounoogo", "libelle": "Épargne Sounoogo"},
+                {"type": "page", "page": "/produits/epargne-pelerinage", "libelle": "Épargne Pèlerinage"}
             ]
         }
     },

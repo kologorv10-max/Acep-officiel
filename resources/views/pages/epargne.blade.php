@@ -8,14 +8,24 @@
   // Même présentation que la page Crédit (maquette définitive). Taux officiels d'ACEP (acep-bf.com) :
   // Éducation 4 %, Logement 4 %, Projet, Pèlerinage et Sounoogo 3,5 %, dépôt à terme de 4 à 8 % (Conditions tarifaires du 06/01/2025).
   // [nom, ancre, photo, cadrage (classe complète, lue par Tailwind), pictogramme, taux, objectif, lien, libellé du lien]
-  $formulesEpargne = [
-    ['Dépôt à terme', 'dat', 'images/2020170433_argent.webp', 'object-[50%_60%]', 'echeancier', 'De 4 % à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
+  // Épargnes spécifiques (comptes bloqués pour un objectif), dans l’ordre donné par ACEP (18/12/2026)
+  $epargnesSpecifiques = [
     ['Épargne Éducation « M’Beog Neere »', 'mbeog-neere', 'images/beogo.webp', 'object-[50%_6%]', 'contrat', '4 % · dès 5 000 F', 'L’école des enfants', '/produits/epargne-education', 'Voir l’épargne'],
-    ['Épargne Logement « M’Roogo »', 'mroogo', 'images/roogo-800.webp', 'object-[20%_35%]', 'justificatif-domicile', '4 % · dès 25 000 F', 'Ma maison', '/produits/epargne-logement', 'Voir l’épargne'],
     ['Épargne Projet « Djigui »', 'djigui', 'images/images-3.webp', 'object-[50%_22%]', 'boutique', '3,5 % · dès 10 000 F', 'Mon projet', '/produits/epargne-projet', 'Voir l’épargne'],
-    ['Épargne Pèlerinage', 'pelerinage', 'images/2020170433_argent.webp', 'object-[50%_30%]', 'argent', '3,5 % · 6 à 24 mois', 'Mon pèlerinage', '/produits/epargne-pelerinage', 'Voir l’épargne'],
+    ['Épargne Logement « M’Roogo »', 'mroogo', 'images/roogo-800.webp', 'object-[20%_35%]', 'justificatif-domicile', '4 % · dès 25 000 F', 'Ma maison', '/produits/epargne-logement', 'Voir l’épargne'],
     ['Épargne Sounoogo', 'sounoogo', 'images/epargne-800.webp', 'object-[75%_45%]', 'partenariat', '3,5 % · dès 5 000 F', 'Mes fêtes', '/produits/epargne-sounoogo', 'Voir l’épargne'],
+    ['Épargne Pèlerinage', 'pelerinage', 'images/2020170433_argent.webp', 'object-[50%_30%]', 'argent', '3,5 % · 6 à 24 mois', 'Mon pèlerinage', '/produits/epargne-pelerinage', 'Voir l’épargne'],
+  ];
+  // Épargne à terme et épargne libre
+  $autresEpargnes = [
+    ['Dépôt à terme', 'dat', 'images/2020170433_argent.webp', 'object-[50%_60%]', 'echeancier', 'De 4 % à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
     ['Épargne libre', 'libre', 'images/maquette/offre-epargne.webp', 'object-[50%_22%]', 'epargne', 'Dépôts et retraits libres', 'Les imprévus', '#comment', 'Ouvrir un compte'],
+  ];
+  $formulesEpargne = [...$epargnesSpecifiques, ...$autresEpargnes];
+  // Groupes de la section 1 : [titre, phrase, formules, carte « Vous hésitez ? »]
+  $groupesEpargne = [
+    ['Nos épargnes spécifiques', 'Un compte bloqué pour un objectif précis : l’école, un projet, la maison, vos fêtes ou votre pèlerinage.', $epargnesSpecifiques, true],
+    ['Épargne à terme et épargne libre', 'Placez une somme pour une durée choisie, ou gardez votre argent disponible.', $autresEpargnes, false],
   ];
   $etapesEpargne = [
     ['agence', 'Je viens en agence', 'Dans l’une de nos agences'],
@@ -59,8 +69,11 @@
 <section id="formules" class="scroll-mt-24 py-8 md:py-16">
   <div class="wrap">
     <h2 class="flex items-center gap-3 text-[24px] font-semibold leading-tight tracking-[-.02em] text-ink md:gap-4 md:text-[34px]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[16px] text-white md:h-11 md:w-11 md:text-[20px]">1</span>Choisissez votre épargne</h2>
-    <div class="mt-5 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-      @foreach ($formulesEpargne as [$nom, $ancre, $photo, $cadrage, $picto, $taux, $objectif, $lien, $libelleLien])
+    @foreach ($groupesEpargne as $g => [$titreGroupe, $phraseGroupe, $formules, $hesitez])
+    <h3 class="{{ $g ? 'mt-10 md:mt-14' : 'mt-6 md:mt-9' }} text-[19px] font-semibold leading-tight text-ink md:text-[24px]">{{ $titreGroupe }}</h3>
+    <p class="mt-1.5 text-[14px] text-muted md:text-[15px]">{{ $phraseGroupe }}</p>
+    <div class="mt-4 grid gap-4 md:mt-6 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+      @foreach ($formules as [$nom, $ancre, $photo, $cadrage, $picto, $taux, $objectif, $lien, $libelleLien])
         <a id="{{ $ancre }}" href="{{ str_starts_with($lien, '#') ? $lien : url($lien) }}" class="group flex scroll-mt-28 items-center gap-3 rounded-[18px] bg-white p-2.5 shadow-card transition hover:-translate-y-1 hover:shadow-pop md:flex-col md:items-stretch md:gap-0 md:rounded-[22px] md:p-1.5">
           <span class="relative block shrink-0"><span class="block overflow-hidden rounded-[12px] md:rounded-[18px]"><img src="{{ asset($photo) }}" alt="" class="h-[92px] w-[92px] object-cover {{ $cadrage }} transition duration-500 ease-out group-hover:scale-[1.05] md:aspect-[37/18] md:h-auto md:w-full" loading="lazy"></span><span class="absolute bottom-1.5 left-1.5 grid h-9 w-9 place-items-center rounded-full bg-white shadow-card md:-bottom-8 md:left-3 md:h-[70px] md:w-[70px]"><img src="{{ asset('images/pictos/'.$picto.'.webp') }}" alt="" class="h-6 w-6 md:h-11 md:w-11" loading="lazy"></span></span>
           <span class="flex min-w-0 flex-1 flex-col md:px-4 md:pb-5 md:pt-11">
@@ -72,11 +85,14 @@
           <i class="ico shrink-0 pr-2 text-[20px] text-brand md:hidden" data-icon="arrow-right"></i>
         </a>
       @endforeach
+      @if ($hesitez)
       <div class="hidden flex-col justify-center rounded-[22px] bg-brand p-7 text-white md:flex">
         <span class="grid h-[72px] w-[72px] place-items-center rounded-full bg-white"><img src="{{ asset('images/pictos/assistant.webp') }}" alt="" class="h-12 w-12" loading="lazy"></span><p class="mt-5 text-[30px] font-semibold leading-tight">Vous hésitez ?</p><p class="mt-3 text-[16px] text-white/85">Un conseiller vous aide à choisir.</p>
         <div class="mt-6 flex flex-wrap gap-3"><button type="button" data-callback="" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#7AD3C3] to-mint px-6 text-[16px] font-semibold text-brand-deep transition hover:-translate-y-0.5"><i class="ico" data-icon="phone"></i>Être rappelé</button><a href="@jeton('whatsapp_lien')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand transition hover:-translate-y-0.5"><i class="ico" data-icon="message-circle"></i>WhatsApp</a></div>
       </div>
+      @endif
     </div>
+    @endforeach
     <p class="mt-5 text-[13px] text-muted">Taux en vigueur chez ACEP Burkina. Le dépôt à terme est rémunéré jusqu’à 8 % l’an selon le montant et la durée.</p>
   </div>
 </section>
