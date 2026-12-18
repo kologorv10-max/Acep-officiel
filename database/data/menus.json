@@ -28,6 +28,7 @@
                 {"type": "page", "page": "/produits/credit-tpe", "libelle": "Crédit TPE"},
                 {"type": "page", "page": "/produits/credit-tpe-plus", "libelle": "Crédit TPE Plus"},
                 {"type": "page", "page": "/produits/credit-pme", "libelle": "Crédit PME"},
+                {"type": "page", "page": "/produits/credit-flash", "libelle": "Crédit Flash"},
                 {"type": "page", "page": "/produits/cautions", "libelle": "Cautions et garanties"}
             ]
         }

@@ -425,6 +425,121 @@
         "ordre": 3
     },
     {
+        "slug": "credit-flash",
+        "rubrique": "credit",
+        "icone": "hourglass",
+        "nom": "Crédit Flash",
+        "nom_menu": "Crédit Flash",
+        "accroche_menu": "Décaissé le jour même",
+        "titre_seo": null,
+        "description": "Crédit Flash : le crédit d’urgence d’ACEP Burkina pour un besoin imprévu de trésorerie, décaissé le jour même. Réservé aux clients ayant déjà un historique de crédit chez ACEP.",
+        "sous_titre": "Crédit d’urgence · Besoin imprévu de trésorerie",
+        "montant_prefixe": null,
+        "montant": null,
+        "activite": "commerce",
+        "image": "maquette/offre-commerce.webp",
+        "image_alt": "Une commerçante souriante à son étal du marché",
+        "badge": "Réservé aux clients ACEP",
+        "pour_qui": {
+            "titre": "Pour qui ?",
+            "icone": "users",
+            "elements": [
+                {
+                    "icone": "user",
+                    "libelle": "Clients ACEP"
+                },
+                {
+                    "icone": "calendar",
+                    "libelle": "Avec un historique de crédit chez ACEP"
+                }
+            ]
+        },
+        "pour_quoi": {
+            "titre": "Pour quoi ?",
+            "icone": "target",
+            "elements": [
+                {
+                    "icone": "coins",
+                    "libelle": "Besoin imprévu de trésorerie"
+                },
+                {
+                    "icone": "hourglass",
+                    "libelle": "Urgence"
+                }
+            ]
+        },
+        "chiffres": [
+            {
+                "etiquette": "Décaissement",
+                "icone": "clock",
+                "valeur": "Le jour même",
+                "unite": null,
+                "note": "de la demande",
+                "style": "fonce",
+                "texte": true
+            },
+            {
+                "etiquette": "Commission",
+                "icone": "coins",
+                "valeur": "6 %",
+                "unite": null,
+                "note": "[Voir nos conditions tarifaires](/conditions-tarifaires)",
+                "style": "fonce",
+                "texte": false
+            },
+            {
+                "etiquette": "Réservé",
+                "icone": "user",
+                "valeur": "Clients ACEP",
+                "unite": null,
+                "note": "ayant déjà un historique de crédit",
+                "style": "mint",
+                "texte": true
+            }
+        ],
+        "conditions": [
+            {
+                "icone": "user",
+                "libelle": "Être déjà client ACEP, avec un historique de crédit"
+            },
+            {
+                "icone": "map-pin",
+                "libelle": "Être burkinabè et résider au Burkina Faso"
+            },
+            {
+                "icone": "store",
+                "libelle": "Activité rentable, depuis au moins un an dans le local"
+            }
+        ],
+        "pieces": false,
+        "simulateur": null,
+        "montant_simulation": null,
+        "produit_epargne": null,
+        "faq": [
+            {
+                "icone": "hourglass",
+                "question": "Qu’est-ce que le Crédit Flash ?",
+                "reponse": "Le Crédit Flash est un crédit d’urgence conçu pour permettre à nos clients de faire face rapidement à un besoin imprévu de trésorerie. Le décaissement se fait le jour même de la demande."
+            },
+            {
+                "icone": "user",
+                "question": "Je suis un nouveau client : puis-je bénéficier du Crédit Flash ?",
+                "reponse": "Le Crédit Flash est réservé aux clients ACEP ayant déjà un historique de crédit chez nous ; il n’est pas accessible aux nouveaux clients. Si vous êtes déjà client, passez en agence pour vérifier votre éligibilité."
+            },
+            {
+                "icone": "coins",
+                "question": "Combien coûte le Crédit Flash ?",
+                "reponse": "Une commission de 6 % s’applique (conditions tarifaires d’ACEP Burkina du 6 janvier 2025). Votre conseiller vous précise le montant et la durée possibles selon votre historique."
+            },
+            {
+                "icone": "map-pin",
+                "question": "Comment le demander ?",
+                "reponse": "Passez dans votre agence ou demandez à être rappelé : un conseiller vérifie votre éligibilité et vous accompagne."
+            }
+        ],
+        "ordre": 4
+    },
+    {
         "slug": "cautions",
         "rubrique": "credit",
         "icone": "pen-line",
@@ -553,7 +668,7 @@
                 "reponse": "Votre conseiller vous explique les conditions et peut associer la caution à un Crédit PME."
             }
         ],
-        "ordre": 4
+        "ordre": 5
     },
     {
         "slug": "depot-a-terme",
@@ -662,7 +777,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 5
+        "ordre": 6
     },
     {
         "slug": "epargne-education",
@@ -776,7 +891,7 @@
                 "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
             }
         ],
-        "ordre": 6
+        "ordre": 7
     },
     {
         "slug": "epargne-logement",
@@ -890,7 +1005,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 7
+        "ordre": 8
     },
     {
         "slug": "epargne-projet",
@@ -1004,7 +1119,7 @@
                 "reponse": "Oui, vous pouvez faire vos versements via Moov Money."
             }
         ],
-        "ordre": 8
+        "ordre": 9
     },
     {
         "slug": "epargne-pelerinage",
@@ -1113,7 +1228,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 9
+        "ordre": 10
     },
     {
         "slug": "epargne-sounoogo",
@@ -1222,7 +1337,7 @@
                 "reponse": "Rendez-vous dans l'une de nos {agences} agences avec vos pièces (photo d’identité, CNIB ou passeport, justificatif de résidence), ou demandez à être rappelé : un conseiller vous guide."
             }
         ],
-        "ordre": 10
+        "ordre": 11
     },
     {
         "slug": "sms-banking",
@@ -1336,7 +1451,7 @@
                 "reponse": "Il est compris dans les frais mensuels de tenue de compte : 1 000 F par mois pour une TPE, 3 000 F par mois pour une PME (hors taxes)."
             }
         ],
-        "ordre": 11
+        "ordre": 12
     },
     {
         "slug": "mobile-money",
@@ -1450,7 +1565,7 @@
                 "reponse": "Votre conseiller ou le service clients (+226 25 41 49 31) vous donne la marche à suivre."
             }
         ],
-        "ordre": 12
+        "ordre": 13
     },
     {
         "slug": "attestations",
@@ -1567,6 +1682,6 @@
                 "reponse": "Relevé d’identité bancaire (RIB) : 2 119 F. Relevé de compte à la demande : 4 237 F. Ordres de paiement (procuration) : 1 271 F le carnet de 25 feuillets, 2 119 F le carnet de 50. Tarifs hors taxes."
             }
         ],
-        "ordre": 13
+        "ordre": 14
     }
 ]

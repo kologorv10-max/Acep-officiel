@@ -14,7 +14,7 @@ import puppeteer from 'puppeteer-core';
 const SITE = process.env.SITE || 'http://acep-officiel.test';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const LARGEURS = (process.env.LARGEURS || '1366,390').split(',').map(Number);
-const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'epargne-pelerinage', 'epargne-sounoogo', 'sms-banking', 'mobile-money', 'attestations'];
+const FICHES = ['credit-tpe', 'credit-tpe-plus', 'credit-pme', 'credit-flash', 'cautions', 'depot-a-terme', 'epargne-education', 'epargne-logement', 'epargne-projet', 'epargne-pelerinage', 'epargne-sounoogo', 'sms-banking', 'mobile-money', 'attestations'];
 const ARTICLES = ['diner-gala-10-ans', 'don-de-sang', 'reboisement-patrimoine-ecologique', 'salubrite-marche-10-yaar', 'paiement-mobile-money', 'nouvelles-couleurs'];
 const PAGES = ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq', '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite', ...FICHES.map((s) => '/produits/' + s), ...ARTICLES.map((s) => '/actualites/' + s)];
 // Notes de travail interdites dans le texte visible (« Pièces à fournir » est un intitulé légitime)

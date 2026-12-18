@@ -19,7 +19,7 @@
         {"tableau": "credit", "cle": "frais-18", "libelle": "Frais de gestion — TPE et TPE Plus, crédit sur 18 mois", "valeur": "{frais_credit_18}", "produits": ["credit-tpe", "credit-tpe-plus"]},
         {"tableau": "credit", "cle": "taux-pme", "libelle": "Taux d’intérêt mensuel — Crédit PME (dégressif)", "valeur": "{taux_credit_pme}", "produits": ["credit-pme"]},
         {"tableau": "credit", "cle": "frais-pme", "libelle": "Frais de gestion — Crédit PME", "valeur": "{frais_credit_pme}", "produits": ["credit-pme"]},
-        {"tableau": "credit", "cle": "flash", "libelle": "Commission — Crédit Flash", "valeur": "6 %", "produits": []},
+        {"tableau": "credit", "cle": "flash", "libelle": "Commission — Crédit Flash", "valeur": "6 %", "produits": ["credit-flash"]},
         {"tableau": "credit", "cle": "taux-ra", "libelle": "Taux d’intérêt mensuel — renouvellement automatique (RA)", "valeur": "1,06 %", "produits": []},
         {"tableau": "credit", "cle": "frais-ra", "libelle": "Frais de gestion — renouvellement automatique (RA)", "valeur": "1 %", "produits": []},
         {"tableau": "credit", "cle": "taux-logement", "libelle": "Taux d’intérêt — crédit logement", "valeur": "9 % l’an", "produits": ["epargne-logement"]},

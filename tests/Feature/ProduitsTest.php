@@ -41,7 +41,7 @@ class ProduitsTest extends TestCase
     {
         Produit::where('slug', 'credit-pme')->first()->update(['nom' => 'Crédit PME modifié']);
         $this->seed(ProduitSeeder::class);
-        $this->assertSame(13, Produit::count());
+        $this->assertSame(14, Produit::count());
         $this->assertSame('Crédit PME modifié', Produit::where('slug', 'credit-pme')->first()->nom);
     }
 

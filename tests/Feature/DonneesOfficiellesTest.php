@@ -74,6 +74,41 @@ class DonneesOfficiellesTest extends TestCase
         $this->get('/epargne')->assertSee('<option value="pelerinage"', false);
     }
 
+    public function test_fiche_credit_flash_avec_les_seules_informations_officielles(): void
+    {
+        $this->seed([\Database\Seeders\ConditionTarifaireSeeder::class, \Database\Seeders\MenuSeeder::class]);
+        $this->get('/produits/credit-flash')->assertOk()->assertSee('Crédit Flash')->assertSee('Le jour même')
+            ->assertSee('6 %')->assertSee('Réservé aux clients ACEP')->assertSee('data-tarifs', false)
+            ->assertDontSee('data-sim', false); // ni montant, ni durée, ni taux : pas de simulateur
+        $this->get('/')->assertSee(url('/produits/credit-flash'), false);
+        $this->get('/en/produits/credit-flash')->assertOk();
+    }
+
+    public function test_migration_credit_flash_sur_une_base_existante(): void
+    {
+        $this->seed([\Database\Seeders\ConditionTarifaireSeeder::class, \Database\Seeders\MenuSeeder::class]);
+        Produit::where('slug', 'credit-flash')->forceDelete();
+        \App\Models\ConditionTarifaire::where('cle', 'flash')->update(['produits' => '[]']);
+        \App\Models\Redirection::create(['source' => '/portfolio/credit-flash', 'destination' => '/credit', 'code' => 301, 'actif' => true]);
+        $menu = \App\Models\Menu::where('emplacement', 'pied_1')->first();
+        $menu->setTranslation('elements', 'fr', collect($menu->getTranslation('elements', 'fr'))
+            ->reject(fn ($e) => ($e['page'] ?? null) === '/produits/credit-flash')->values()->all())->save();
+
+        $this->migration('2026_12_18_100000_fiche_credit_flash')->up();
+        $this->migration('2026_12_18_100000_fiche_credit_flash')->up(); // rejouable
+
+        $fiche = Produit::where('slug', 'credit-flash')->first();
+        $this->assertSame(4, $fiche->ordre);
+        $this->assertSame(5, Produit::where('slug', 'cautions')->value('ordre'));
+        $this->assertNotEmpty($fiche->getTranslation('contenu', 'fr', false));
+        $this->assertSame(['credit-flash'], \App\Models\ConditionTarifaire::where('cle', 'flash')->first()->produits);
+        $this->assertSame('/produits/credit-flash', \App\Models\Redirection::where('source', '/portfolio/credit-flash')->value('destination'));
+        $pages = collect($menu->fresh()->getTranslation('elements', 'fr'))->pluck('page')->all();
+        $this->assertSame(1, collect($pages)->filter(fn ($p) => $p === '/produits/credit-flash')->count());
+        $this->assertSame(array_search('/produits/credit-pme', $pages) + 1, array_search('/produits/credit-flash', $pages));
+        $this->get('/produits/credit-flash')->assertOk()->assertSee('data-tarifs', false);
+    }
+
     public function test_les_migrations_mettent_a_jour_une_base_existante(): void
     {
         // État d'avant : siège à Koulouba, anciennes questions, fiche M'Roogo « dès 10 000 F », page Épargne sans Pèlerinage
