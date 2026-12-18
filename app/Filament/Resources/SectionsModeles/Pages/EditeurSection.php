@@ -83,7 +83,7 @@ class EditeurSection extends Page
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route('sections-modeles.contenu', $section),
             'jeton' => csrf_token(),
-            'blocsDynamiques' => BlocsDynamiques::definitions(),
+            'blocsDynamiques' => BlocsDynamiques::pourEditeur(),
             'apercuBloc' => route('pages-site.apercu-bloc'),
             'texteBloc' => route('pages-site.texte-bloc'),
             // Les autres sections modèles (jamais elle-même : une section ne se contient pas)

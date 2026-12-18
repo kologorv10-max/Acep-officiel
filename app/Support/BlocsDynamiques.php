@@ -26,6 +26,21 @@ class BlocsDynamiques
      *
      * @return array<string, array{libelle: string, aide: string, titre: string, ecran: string, options: array<string, array{0: string, 1: array<string, string>}>}>
      */
+    /**
+     * Définitions pour l'éditeur : choix des options en liste ordonnée de paires [valeur, libellé]. Un objet JSON perdrait
+     * l'ordre (JavaScript range d'abord les clés numériques : « 1 » passait avant « aucun » et devenait la valeur par défaut).
+     */
+    public static function pourEditeur(): array
+    {
+        return array_map(function (array $definition) {
+            foreach ($definition['options'] ?? [] as $nom => [$libelle, $choix]) {
+                $definition['options'][$nom] = [$libelle, $choix === null ? null : array_map(fn ($valeur, $texte) => [(string) $valeur, $texte], array_keys($choix), $choix)];
+            }
+
+            return $definition;
+        }, self::definitions());
+    }
+
     public static function definitions(): array
     {
         return [

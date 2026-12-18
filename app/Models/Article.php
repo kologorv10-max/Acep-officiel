@@ -67,12 +67,12 @@ class Article extends Model
 
     public function libelleCategorie(): string
     {
-        return self::CATEGORIES[$this->categorie] ?? $this->categorie;
+        return isset(self::CATEGORIES[$this->categorie]) ? __(self::CATEGORIES[$this->categorie]) : $this->categorie;
     }
 
     public function dateLongue(): string
     {
-        return Carbon::parse($this->publie_le)->locale('fr')->translatedFormat('j F Y');
+        return Carbon::parse($this->publie_le)->locale(app()->getLocale())->translatedFormat('j F Y');
     }
 
     public function contenuSur(): string

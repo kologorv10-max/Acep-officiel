@@ -54,6 +54,14 @@ class ClesTraduction
                 }
             });
         }
+        // Tableaux des conditions tarifaires (titres, colonnes), rubriques du bloc, catégories des actualités
+        foreach (\App\Models\ConditionTarifaire::TABLEAUX as [$titre, $colonnes]) {
+            array_push($cles, $titre, ...$colonnes);
+        }
+        foreach (\App\Models\ConditionTarifaire::RUBRIQUES as [$titre]) {
+            $cles[] = $titre;
+        }
+        array_push($cles, ...array_values(\App\Models\Article::CATEGORIES));
         foreach (GrilleSimulateur::depart(TypeGrille::Epargne)['parametres']['formules'] as $formule) {
             $cles[] = $formule['nom'];
         }

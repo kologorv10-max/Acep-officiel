@@ -88,7 +88,7 @@ class EditeurPage extends Page
             'apercu' => route('pages-site.apercu', [$page, $this->langue]),
             'reglages' => PageSiteResource::getUrl('edit', ['record' => $page]),
             'reglages_action' => true,
-            'voir' => $page->estEnLigne() ? $page->url() : null,
+            'voir' => $page->estEnLigne() ? \App\Support\Langues::dans($this->langue, fn () => $page->url()) : null,
         ];
     }
 
@@ -139,7 +139,7 @@ class EditeurPage extends Page
             'enregistrement' => route('pages-site.enregistrer', $page),
             'jeton' => csrf_token(),
             // Blocs reliés aux données (App\Support\BlocsDynamiques) : définitions et aperçu demandé au serveur
-            'blocsDynamiques' => BlocsDynamiques::definitions(),
+            'blocsDynamiques' => BlocsDynamiques::pourEditeur(),
             'apercuBloc' => route('pages-site.apercu-bloc'),
             'texteBloc' => route('pages-site.texte-bloc'),
             // Sections modèles : blocs « Mes sections modèles », icône signet des sections

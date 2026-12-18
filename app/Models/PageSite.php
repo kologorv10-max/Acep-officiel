@@ -29,7 +29,7 @@ class PageSite extends Model
     use HasTranslations, LogsActivity, MassPrunable, SoftDeletes;
 
     /** Langues modifiables dans l'éditeur (l'anglais viendra avec la version anglaise du site, étape 6). */
-    public const LANGUES = ['fr' => 'Français'];
+    public const LANGUES = ['fr' => 'Français', 'en' => 'English'];
 
     public const VERSIONS_GARDEES = 30;
 

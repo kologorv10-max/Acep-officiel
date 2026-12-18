@@ -32,7 +32,7 @@ class ContenuEditeurController extends Controller
         abort_unless($requete->user()?->can('update', $element), 403);
         abort_if($element->trashed(), 404);
         $donnees = $requete->validate([
-            'langue' => ['required', Rule::in(['fr'])],
+            'langue' => ['required', Rule::in(array_keys(\App\Models\PageSite::LANGUES))],
             'html' => ['present', 'nullable', 'string', 'max:2000000'],
             'css' => ['present', 'nullable', 'string', 'max:500000'],
             'projet' => ['required', 'json', 'max:6000000'],

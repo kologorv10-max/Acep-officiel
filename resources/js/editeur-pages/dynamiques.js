@@ -222,9 +222,9 @@ export function brancherBlocsDynamiques(editeur, config, informer = () => {}) {
                 this.set('traits', Object.entries(definition.options).map(([nom, [libelle, choix]]) => (choix === null
                     ? { type: 'text', name: 'data-' + nom, label: libelle, changeProp: false }
                     : { type: 'select', name: 'data-' + nom, label: libelle, changeProp: false,
-                        options: Object.entries(choix).map(([id, texte]) => ({ id, label: texte })) })));
+                        options: choix.map(([id, texte]) => ({ id, label: texte })) })));
                 Object.entries(definition.options).forEach(([nom, [, choix]]) => {
-                    if (this.getAttributes()['data-' + nom] === undefined) this.addAttributes({ ['data-' + nom]: choix === null ? '' : Object.keys(choix)[0] });
+                    if (this.getAttributes()['data-' + nom] === undefined) this.addAttributes({ ['data-' + nom]: choix === null ? '' : choix[0][0] });
                 });
                 // Section partagée : son nom, et deux boutons au lieu du numéro (modifier partout, ou détacher une copie)
                 if (this.getAttributes()['data-acep-bloc'] === 'section') {

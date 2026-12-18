@@ -80,7 +80,10 @@ class GrillesEnVigueur
     /** « 2 » ou « 1,75 » */
     public static function pourcentage(float $taux, int $decimales = 2): string
     {
-        return rtrim(rtrim(number_format($taux, $decimales, ',', ' '), '0'), ',');
+        // Anglais : 1.7867 ; français : 1,7867
+        $virgule = Langues::estAnglais() ? '.' : ',';
+
+        return rtrim(rtrim(number_format($taux, $decimales, $virgule, Langues::estAnglais() ? ',' : ' '), '0'), $virgule);
     }
 
     /** Mention du taux de crédit : « taux indicatif de 2 % par mois » (exemple) ou « taux de 2 % par mois » (officiel). */

@@ -35,7 +35,8 @@ abstract class EditeurContenu extends Page
 
     protected Width|string|null $maxContentWidth = 'full';
 
-    /** Langue modifiée (le français seul jusqu'à la version anglaise du site, étape 6). */
+    /** Langue modifiée (?langue=en : version anglaise). */
+    #[\Livewire\Attributes\Url]
     public string $langue = 'fr';
 
     /** Nom affiché dans la barre (titre de l'actualité, nom de la fiche). */
@@ -59,6 +60,7 @@ abstract class EditeurContenu extends Page
                 ->body('Restaurez-le (onglet Corbeille, « Restaurer ») pour pouvoir le modifier.')->send();
             $this->redirect(static::getResource()::getUrl('index', ['tab' => 'corbeille']));
         }
+        $this->langue = array_key_exists($this->langue, \App\Models\PageSite::LANGUES) ? $this->langue : 'fr';
     }
 
     /** Corbeille comprise : mount() redirige au lieu d'une page introuvable. */
@@ -101,12 +103,12 @@ abstract class EditeurContenu extends Page
             'retour' => static::getResource()::getUrl(),
             'retour_libelle' => $this->cadre()['retour'],
             'langue' => $this->langue,
-            'langues' => [],
+            'langues' => collect(\App\Models\PageSite::LANGUES)->mapWithKeys(fn ($nom, $l) => [$l => static::getResource()::getUrl('editeur', ['record' => $element, 'langue' => $l])])->all(),
             'apercu' => route($apercu, [$element->id, $this->langue]),
             'reglages' => static::getResource()::getUrl('edit', ['record' => $element]),
             'reglages_action' => true,
             'reglages_libelle' => $this->cadre()['reglages'],
-            'voir' => $this->enLigne() ? $element->url() : null,
+            'voir' => $this->enLigne() ? \App\Support\Langues::dans($this->langue, fn () => $element->url()) : null,
         ];
     }
 
@@ -159,7 +161,7 @@ abstract class EditeurContenu extends Page
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route($enregistrement, $element->id),
             'jeton' => csrf_token(),
-            'blocsDynamiques' => BlocsDynamiques::definitions(),
+            'blocsDynamiques' => BlocsDynamiques::pourEditeur(),
             'apercuBloc' => route('pages-site.apercu-bloc'),
             'texteBloc' => route('pages-site.texte-bloc'),
             'sectionsModeles' => in_array('modeles', $cadre['familles'] ?? ['modeles'], true)

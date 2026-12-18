@@ -364,9 +364,12 @@ Chaque export ou effacement est noté dans le journal des opérations (sans le n
 
 Le site existe en français et en anglais (adresses commençant par `/en`).
 
-- Dans les fiches et l'éditeur, un **sélecteur de langue** permet de saisir la version anglaise.
-- Un contenu sans version anglaise s'affiche en français sur le site anglais.
-- Quand vous modifiez un texte français, pensez à mettre à jour sa traduction.
+Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fiches produits, les actualités, la FAQ, les agences, les offres d'emploi, les documents et les conditions tarifaires. Elle a été préparée par GENYX et **doit être relue par ACEP**.
+
+- **Pages, fiches et actualités** : dans l'éditeur, les boutons **FR / EN** de la barre du haut changent la version modifiée. La version anglaise a son propre brouillon, son historique et son bouton **Publier** : publier le français ne change pas l'anglais, et inversement. « Voir » ouvre la page dans la langue modifiée.
+- **Autres écrans** (FAQ, agences, offres, documents, conditions tarifaires, réglages d'une fiche) : le sélecteur de langue en haut du formulaire permet de saisir la version anglaise.
+- Un contenu sans version anglaise s'affiche en français sur le site anglais, avec la phrase « This page is not yet available in English ».
+- **Quand vous modifiez un texte français, mettez aussi à jour sa version anglaise** : elle ne suit pas d'elle-même.
 
 ---
 
@@ -401,6 +404,7 @@ Le site existe en français et en anglais (adresses commençant par `/en`).
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.11 | 18/12/2026 | Le site en anglais : version anglaise de tous les contenus ; boutons FR / EN dans l’éditeur des pages, des fiches et des actualités. |
 | 1.10 | 18/12/2026 | Conditions tarifaires : frais du compte et des services non affichés sur le site (demande d’ACEP) ; fiche Crédit Flash. |
 | 1.9 | 14/12/2026 | Site web › Statistiques : fréquentation du site (visiteurs, pages vues, provenance, appareils), sans cookie. |
 | 1.8 | 14/12/2026 | Assistant du site branché sur la FAQ : Relation client › Questions de l'assistant (questions sans réponse, avis des visiteurs, « Ajouter à la FAQ »). |

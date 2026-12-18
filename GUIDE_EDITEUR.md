@@ -54,6 +54,7 @@ De gauche à droite :
 - **◧** : masque le panneau de gauche pour voir la page en grand (Ctrl+P).
 - **←** : retour à la liste.
 - Le **nom** de la page et son **état** : Brouillon, Publiée, Modifications non publiées, Programmée.
+- **FR / EN** : la version modifiée, française ou anglaise. Chaque langue a son brouillon, son historique et sa publication : publier l’une ne change pas l’autre. Pensez à reporter dans l’anglais une modification faite en français.
 - **Ordinateur / Tablette / Téléphone** : la page à la taille de chaque appareil.
 - **Largeur…** : la page à une largeur choisie, en pixels (de 320 à 1 920 ; raccourcis 360, 768, 1024, 1280, 1440). Pratique pour vérifier un petit téléphone ou un grand écran. Le site n’a que trois versions : à 500 px, vos réglages vont à la version Téléphone (jusqu’à 600 px), à 800 px à la version Tablette (jusqu’à 992 px), au-delà à la version Ordinateur. La fenêtre le rappelle. Le bouton affiche alors la largeur (« 500 px ») ; un clic sur Ordinateur, Tablette ou Téléphone revient aux tailles habituelles.
 - L'état de l'enregistrement : « ● Modifications non enregistrées » ou « Enregistré à 10 h 42 ».

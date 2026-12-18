@@ -23,6 +23,9 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/credit', '/epargne', '/services', '/qui-sommes-nous', '/agences', '/actualites', '/demande', '/faq',
   '/contact', '/documents', '/recrutements', '/conditions-tarifaires', '/mentions-legales', '/confidentialite'];
 const SLUGS = PAGES.map((p) => (p === '/' ? 'accueil' : p.slice(1)));
+// LANGUE=en : version anglaise (pages capturées sous /en, éditeur ouvert sur ?langue=en)
+const LANGUE = process.env.LANGUE === 'en' ? 'en' : 'fr';
+const ADRESSE = (chemin) => (LANGUE === 'en' ? (chemin === '/' ? '/en' : '/en' + chemin) : chemin);
 const LARGEURS = [1366, 390];
 // ZONE=body : page entière, et HTML de l'en-tête, du menu mobile, du pied et de la barre mobile comparé (menus, textes)
 const ZONE = process.env.ZONE || 'main';
@@ -45,7 +48,7 @@ async function capturer(dossier) {
     const err = [];
     p.on('pageerror', (e) => err.push(e.message));
     p.on('response', (r) => r.status() >= 400 && !r.url().includes('tile') && err.push(r.status() + ' ' + r.url()));
-    await p.goto(SITE + chemin, { waitUntil: 'networkidle2', timeout: 90000 });
+    await p.goto(SITE + ADRESSE(chemin), { waitUntil: 'networkidle2', timeout: 90000 });
     const h0 = await p.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < h0; y += 600) { await p.evaluate((y) => window.scrollTo(0, y), y); await att(100); }
     await p.evaluate(() => window.scrollTo(0, 0));
@@ -123,7 +126,7 @@ async function allerRetourEditeur() {
   for (const [n, slug] of SLUGS.entries()) {
     const adresse = editeur(PAGES[n], slug);
     if (!adresse) { console.log('ÉCART  ' + slug + ' : pas encore dans l’éditeur'); ecarts++; continue; }
-    await p.goto(SITE + adresse, { waitUntil: 'networkidle2' });
+    await p.goto(SITE + adresse + (LANGUE === 'en' ? '?langue=en' : ''), { waitUntil: 'networkidle2' });
     await p.waitForFunction(() => window.EditeurPagesAcep?.instance?.getWrapper(), { timeout: 60000 });
     await att(2500);
     const reponse = p.waitForResponse((r) => r.url().includes('/contenu') && r.request().method() === 'POST', { timeout: 60000 });

@@ -37,6 +37,17 @@ class Langues
         return $avant;
     }
 
+    /** Exécute $action dans la langue donnée (adresses en /en comprises), puis rétablit la langue courante. */
+    public static function dans(string $langue, callable $action): mixed
+    {
+        $avant = self::activer($langue);
+        try {
+            return $action();
+        } finally {
+            App::setLocale($avant);
+        }
+    }
+
     /** URL::formatPathUsing : en anglais, /x devient /en/x (sauf adresses hors langue et adresses déjà préfixées). */
     public static function formaterChemin(string $chemin): string
     {

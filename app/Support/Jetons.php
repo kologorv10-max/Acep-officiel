@@ -49,7 +49,7 @@ class Jetons
     private static function credit(): array
     {
         $g = GrillesEnVigueur::courantes();
-        $p = fn (?float $taux) => $taux === null ? '—' : GrillesEnVigueur::pourcentage($taux, 4).' %';
+        $p = fn (?float $taux) => $taux === null ? '—' : GrillesEnVigueur::pourcentage($taux, 4).(Langues::estAnglais() ? '%' : ' %');
 
         return [
             'taux_credit_tpe' => $p($g->tauxCredit()), 'taux_credit_pme' => $p($g->tauxCredit(true)),
