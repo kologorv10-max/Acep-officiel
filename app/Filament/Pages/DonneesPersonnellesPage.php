@@ -49,7 +49,7 @@ class DonneesPersonnellesPage extends Page
         $this->validate([
             'email' => ['nullable', 'email', 'required_without:telephone'],
             'telephone' => ['nullable', 'string', 'max:30', 'required_without:email', 'regex:/(\D*\d){8}/'],
-        ], ['telephone.regex' => 'Le téléphone doit compter au moins 8 chiffres.'], ['email' => 'adresse électronique', 'telephone' => 'téléphone']);
+        ], ['telephone.regex' => 'Le téléphone doit compter au moins 8 chiffres.', 'email.required_without' => 'Indiquez une adresse e-mail ou un téléphone.', 'telephone.required_without' => 'Indiquez une adresse e-mail ou un téléphone.'], ['email' => 'adresse électronique', 'telephone' => 'téléphone']);
         $this->recherche = true;
     }
 

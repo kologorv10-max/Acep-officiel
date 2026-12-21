@@ -11,7 +11,7 @@ class SuiviRequest extends FormRequest
     {
         return [
             'numero' => ['required', 'string', 'regex:/^\s*(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}\s*$/i'],
-            'telephone' => ['required', 'string', FormulairePublicRequest::REGLE_TELEPHONE],
+            'telephone' => ['required', 'string', 'regex:/^\+?[\d\s.()+-]{8,30}$/'],
         ];
     }
 

@@ -39,7 +39,8 @@ const bouton = (p, re) => p.evaluate((src) => { const b = [...document.querySele
 
 try {
   // 1. L'administrateur crée le compte
-  const admin = await nav.newPage(); surveiller(admin); await admin.setViewport({ width: 1366, height: 900 });
+  const admin = await nav.newPage();
+  admin.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter surveiller(admin); await admin.setViewport({ width: 1366, height: 900 });
   await connexion(admin, env.ADMIN_EMAIL, env.ADMIN_PASSWORD);
   await admin.goto(SITE + '/admin/utilisateurs', { waitUntil: 'networkidle2' });
   verifier((await admin.evaluate(() => document.body.innerText)).includes('Nouvel utilisateur'), 'Administration › Utilisateurs : liste et bouton « Nouvel utilisateur »');
@@ -66,7 +67,8 @@ try {
 
   // 3. La personne choisit son mot de passe (navigateur séparé, sans session)
   const ctx = await nav.createBrowserContext();
-  const membre = await ctx.newPage(); surveiller(membre); await membre.setViewport({ width: 1366, height: 900 });
+  const membre = await ctx.newPage();
+  membre.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter surveiller(membre); await membre.setViewport({ width: 1366, height: 900 });
   await membre.goto(lien, { waitUntil: 'networkidle2' });
   await membre.screenshot({ path: join(CAPTURES, '3-mot-de-passe.png'), fullPage: true });
   await poser(membre, 'form.password', MDP);
@@ -97,7 +99,7 @@ try {
   await admin.screenshot({ path: join(CAPTURES, '5-desactive.png'), fullPage: true });
   verifier(tinker(`echo App\\Models\\User::find(${id})->actif ? 'oui' : 'non';`).split(/\r?\n/).pop() === 'non', 'Compte désactivé');
   const apres = await membre.goto(SITE + '/admin', { waitUntil: 'networkidle2' });
-  verifier(apres.status() === 403, 'Compte désactivé : le back office lui est refusé, même avec la session ouverte (403)');
+  verifier(apres.status() === 403 || membre.url().endsWith('/admin/login'), 'Compte désactivé : session fermée, le back office lui est refusé (retour à la connexion)');
   verifier(erreurs.length === 0, 'Aucune erreur JavaScript ni erreur 500' + (erreurs.length ? ' : ' + erreurs.join(' | ') : ''));
 } finally {
   await nav.close();

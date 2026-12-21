@@ -8,6 +8,7 @@ const env = Object.fromEntries(readFileSync('.env', 'utf8').split(/\r?\n/).filte
 const nav = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 try {
   const p = await nav.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   const tel = Number(largeur) < 700;
   await p.setViewport({ width: Number(largeur), height: 900, isMobile: tel, hasTouch: tel });
   const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message));

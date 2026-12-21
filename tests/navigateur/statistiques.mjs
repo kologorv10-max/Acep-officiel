@@ -37,6 +37,7 @@ try {
   // 1. Visiteur sur téléphone, arrivé par une campagne (utm_source), puis navigation dans le site
   const ctx = await nav.createBrowserContext();
   let p = await ctx.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   surveiller(p);
   await p.setUserAgent(TEL);
   await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });

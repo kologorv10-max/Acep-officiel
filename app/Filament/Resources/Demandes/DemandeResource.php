@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Demandes;
 
 use App\Enums\StatutDemande;
 use App\Enums\TypeDemande;
+use App\Filament\Concerns\ChercheTelephone;
 use App\Filament\Concerns\LibellesFrancais;
 use App\Filament\Resources\Demandes\Pages\ListDemandes;
 use App\Filament\Resources\Demandes\Pages\ViewDemande;
@@ -12,6 +13,7 @@ use App\Models\Demande;
 use App\Models\DemandeEvenement;
 use App\Support\FichiersPrives;
 use App\Support\SimulationRappel;
+use App\Support\Telephone;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -37,6 +39,7 @@ use UnitEnum;
  */
 class DemandeResource extends Resource
 {
+    use ChercheTelephone;
     use LibellesFrancais;
 
     protected static ?string $model = Demande::class;
@@ -159,7 +162,10 @@ class DemandeResource extends Resource
                 TextColumn::make('created_at')->label('Déposé le')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('type')->label('Nature')->badge()
                     ->description(fn (Demande $d) => $d->simulation() ? 'Après simulation : '.SimulationRappel::resume($d->simulation()) : null),
-                TextColumn::make('nom')->label('Déposant')->searchable(['nom', 'prenom', 'telephone', 'email'])
+                TextColumn::make('nom')->label('Déposant')->searchable(query: fn (Builder $query, string $search) => Telephone::chercher(
+                        $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
+                        $search,
+                    ))
                     ->state(fn (Demande $d) => $d->nomComplet())->description(fn (Demande $d) => $d->telephone),
                 TextColumn::make('agence.nom')->label('Agence')->placeholder('—')->toggleable(),
                 TextColumn::make('montant')->label('Montant')->numeric(locale: 'fr')->suffix(' FCFA')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),

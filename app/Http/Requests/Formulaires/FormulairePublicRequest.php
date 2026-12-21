@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Formulaires;
 
 use App\Rules\Turnstile;
+use App\Support\Telephone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,8 +16,6 @@ abstract class FormulairePublicRequest extends FormRequest
 {
     /** Le formulaire comporte-t-il la case de consentement (tous sauf « Être rappelé ») ? */
     protected bool $consentement = true;
-
-    public const REGLE_TELEPHONE = 'regex:/^\+?[\d\s.()-]{8,20}$/';
 
     abstract protected function reglesPropres(): array;
 
@@ -38,7 +37,6 @@ abstract class FormulairePublicRequest extends FormRequest
             'consentement.accepted' => __('Votre accord est nécessaire pour traiter votre demande.'),
             'site_web.prohibited' => __('Envoi refusé.'),
             'cf-turnstile-response.required' => __(Turnstile::MESSAGE_ABSENT),
-            'telephone.regex' => __('Numéro invalide (ex. : +226 70 00 00 00).'),
             'email.email' => __('Adresse e-mail invalide (ex. : nom@domaine.com).'),
             '*.mimes' => __('Format non accepté. Formats autorisés : :values.'),
             ...collect(['cnib', 'rccm', 'piece_identite', 'justificatif', 'piece', 'cv', 'lettre'])
@@ -69,7 +67,11 @@ abstract class FormulairePublicRequest extends FormRequest
 
     protected static function telephone(): array
     {
-        return ['required', 'string', self::REGLE_TELEPHONE];
+        return ['required', 'string', 'max:40', function (string $champ, mixed $valeur, \Closure $refuser): void {
+            if (Telephone::normaliser((string) $valeur) === null) {
+                $refuser(__('Numéro invalide (ex. : +226 70 00 00 00).'));
+            }
+        }];
     }
 
     protected static function email(bool $obligatoire = false): array
@@ -83,6 +85,11 @@ abstract class FormulairePublicRequest extends FormRequest
             ->filter(fn ($valeur) => is_string($valeur))
             ->map(fn (string $valeur) => trim(mb_scrub($valeur, 'UTF-8')))
             ->all());
+
+        // Numéro enregistré sous une seule forme (« +226 70 12 34 56 ») ; un numéro invalide est gardé tel quel pour l'erreur
+        if (is_string($this->input('telephone')) && $numero = Telephone::normaliser($this->input('telephone'))) {
+            $this->merge(['telephone' => $numero]);
+        }
     }
 
     /** Sans JavaScript : retour à la page du formulaire, à son emplacement. */

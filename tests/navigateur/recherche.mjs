@@ -12,6 +12,7 @@ const verifier = (ok, libelle) => { console.log((ok ? 'ok     ' : 'ÉCHEC  ') + 
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   const p = await nav.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   await p.setViewport({ width: 1400, height: 1000 });
   const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message));
   p.on('response', (r) => { if (r.status() >= 500) erreurs.push(r.status() + ' ' + r.url()); });

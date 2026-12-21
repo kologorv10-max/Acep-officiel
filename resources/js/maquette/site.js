@@ -9,8 +9,16 @@ import { P, svg } from './icones.js';
   const D = window.ACEP_DATA || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  // Nombre lu dans un champ (« 1 500 000 », « 1,500,000 ») : chiffres seulement
-  const chiffres = v => +String(v ?? '').replace(/[^\d]/g, '') || 0;
+  // Nombre lu dans un champ (« 1 500 000 », « 1,500,000 ») : chiffres seulement, centimes ignorés (« 1500000,75 »)
+  const chiffres = v => +String(v ?? '').trim().replace(/[.,]\d{0,2}$/, '').replace(/[^\d]/g, '') || 0;
+  // Téléphone : 8 chiffres burkinabè, avec ou sans +226 (même répété), ou numéro étranger avec + ou 00 (App\Support\Telephone)
+  const telephoneValide = v => {
+    if (!/^[\d\s.()+/-]+$/.test(v)) return false;
+    let c = v.replace(/\D/g, ''), etranger = v.startsWith('+') || c.startsWith('00');
+    if (c.startsWith('00') && c.length > 8) c = c.slice(2);
+    while (c.length > 8 && c.startsWith('226')) { c = c.slice(3); etranger = false; }
+    return etranger ? c.length >= 9 && c.length <= 15 : c.length === 8;
+  };
   const fmt = n => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR').replace(/ | /g, ' ');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -134,7 +142,7 @@ import { P, svg } from './icones.js';
     if (f.required && !v) return f.type === 'checkbox' ? (f.dataset.msg || traduire('Veuillez cocher cette case.')) : (f.dataset.msg || traduire('Ce champ est obligatoire.'));
     if (f.type === 'radio' && f.required) { const g = $$(`input[name="${f.name}"]`, f.form); if (!g.some(x => x.checked)) return f.dataset.msg || traduire('Veuillez choisir une option.'); }
     if (v && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return traduire('Adresse e-mail invalide (ex. : nom@domaine.com).');
-    if (v && f.type === 'tel' && !/^[+\d][\d\s.-]{7,}$/.test(v)) return traduire('Numéro invalide (ex. : +226 70 00 00 00).');
+    if (v && f.type === 'tel' && !telephoneValide(v)) return traduire('Numéro invalide (ex. : +226 70 00 00 00).');
     if (f.type === 'file' && f.files && f.files[0]) {
       const file = f.files[0], max = +(f.dataset.maxMb || 5), ok = (f.accept || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       const ext = '.' + file.name.split('.').pop().toLowerCase();
@@ -448,7 +456,7 @@ import { P, svg } from './icones.js';
     const num = f.elements.numero, tel = f.elements.telephone, out = $('[data-track-result]', f.parentElement), v = num.value.trim().toUpperCase();
     let erreur = false;
     if (!/^(ACEP|CRE|CPT|REC|CT)-\d{4}-\d{6}$/.test(v)) { setErr(num, traduire('Numéro attendu au format CRE-2026-000123.')); erreur = true; } else setErr(num, '');
-    if (!/^[+\d][\d\s.()-]{7,}$/.test(tel.value.trim())) { setErr(tel, traduire('Saisissez le téléphone donné lors de votre demande.')); erreur = true; } else setErr(tel, '');
+    if (!telephoneValide(tel.value.trim())) { setErr(tel, traduire('Saisissez le téléphone donné lors de votre demande.')); erreur = true; } else setErr(tel, '');
     if (erreur) { out.hidden = true; (num.getAttribute('aria-invalid') ? num : tel).focus(); return; }
     try {
       const rep = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });

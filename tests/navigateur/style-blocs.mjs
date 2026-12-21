@@ -30,7 +30,8 @@ $p->setTranslation('brouillon_projet', 'fr', ''); $p->save(); echo $p->id;`).spl
 const nav = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 let ok = false;
 try {
-  const p = await nav.newPage(); await p.setViewport({ width: 1440, height: 900 });
+  const p = await nav.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter await p.setViewport({ width: 1440, height: 900 });
   const err = []; p.on('pageerror', (e) => err.push(e.message));
   await p.goto(SITE + '/admin/login', { waitUntil: 'networkidle2' });
   await p.type('input[type="email"]', env.ADMIN_EMAIL); await p.type('input[type="password"]', env.ADMIN_PASSWORD);
@@ -52,6 +53,7 @@ try {
   await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Enregistrer').click());
   await att(2500);
   const ap = await nav.newPage();
+  ap.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   await ap.goto(SITE + '/admin/apercu/pages/' + ID + '/fr', { waitUntil: 'load' }); await att(500);
   const fondSite = await ap.evaluate(() => getComputedStyle(document.querySelector('form#ct button[type="submit"]')).backgroundColor);
   console.log(`${/bouton du bloc/i.test(encadre) ? 'ok   ' : 'ÉCHEC'}  Clic sur le bouton du bloc : « ${encadre.slice(0, 70)}… »`);

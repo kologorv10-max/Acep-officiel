@@ -27,6 +27,7 @@ const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const err = [];
 const nouvellePage = async (largeur = 1366) => {
   const p = await nav.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   await p.setViewport({ width: largeur, height: 900, isMobile: largeur < 700, hasTouch: largeur < 700 });
   p.on('pageerror', (e) => err.push(e.message));
   p.on('console', (m) => { if (/Content Security Policy|Refused/i.test(m.text())) err.push('CSP : ' + m.text()); });

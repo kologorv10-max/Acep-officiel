@@ -3,12 +3,14 @@
 namespace App\Filament\Resources\Candidatures;
 
 use App\Enums\StatutCandidature;
+use App\Filament\Concerns\ChercheTelephone;
 use App\Filament\Concerns\LibellesFrancais;
 use App\Filament\Resources\Candidatures\Pages\ListCandidatures;
 use App\Filament\Resources\Candidatures\Pages\ViewCandidature;
 use App\Models\Candidature;
 use App\Models\OffreEmploi;
 use App\Support\FichiersPrives;
+use App\Support\Telephone;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -28,6 +30,7 @@ use UnitEnum;
  */
 class CandidatureResource extends Resource
 {
+    use ChercheTelephone;
     use LibellesFrancais;
 
     protected static ?string $model = Candidature::class;
@@ -100,7 +103,10 @@ class CandidatureResource extends Resource
             ->columns([
                 TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold'),
                 TextColumn::make('created_at')->label('Déposée le')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('nom')->label('Candidat')->searchable(['nom', 'prenom', 'email', 'telephone'])
+                TextColumn::make('nom')->label('Candidat')->searchable(query: fn (Builder $query, string $search) => Telephone::chercher(
+                        $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
+                        $search,
+                    ))
                     ->state(fn (Candidature $c) => $c->nomComplet())->description(fn (Candidature $c) => $c->email),
                 TextColumn::make('poste')->label('Poste visé')->state(fn (Candidature $c) => $c->poste())->wrap(),
                 TextColumn::make('statut')->label('État')->badge()->sortable(),

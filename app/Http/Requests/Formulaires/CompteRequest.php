@@ -9,7 +9,7 @@ class CompteRequest extends FormulairePublicRequest
     {
         return [
             'type_personne' => ['required', 'in:physique,morale'],
-            'produit_compte' => ['required', 'in:courant,epargne-libre,mbeog,mroogo,djigui,dat'],
+            'produit_compte' => ['required', 'in:courant,epargne-libre,mbeog,mroogo,djigui,pelerinage,sounoogo,dat'],
             'agence' => self::agence(),
             'prenom' => self::nom(),
             'nom' => self::nom(),

@@ -25,6 +25,7 @@ const php = (v) => (v === null ? 'null' : v);
 
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await nav.newPage();
+p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
 const err = [];
 p.on('pageerror', (e) => err.push(e.message));
 

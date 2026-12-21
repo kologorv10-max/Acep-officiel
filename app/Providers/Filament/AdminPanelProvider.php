@@ -41,6 +41,8 @@ class AdminPanelProvider extends PanelProvider
             // Cloche des notifications (App\Support\Alertes) : nouveaux dossiers, attributions, incidents de sauvegarde
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
+            // Quitter un formulaire modifié sans l'enregistrer : le navigateur demande confirmation
+            ->unsavedChangesAlerts()
             ->navigationGroups(['Site web', 'Contenus', 'Apparence', 'Relation client', 'Recrutement', 'Réglages', 'Administration'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles-acep'))
             ->brandName('ACEP Burkina')

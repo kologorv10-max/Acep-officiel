@@ -1,0 +1,1 @@
+@include('errors.page', ['code' => 403, 'titre' => __('Accès refusé'), 'texte' => __('Votre compte ne donne pas accès à cette page. Si vous en avez besoin, demandez-le à votre administrateur.'), 'compte' => true])

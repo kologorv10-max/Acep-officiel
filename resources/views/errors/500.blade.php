@@ -1,0 +1,1 @@
+@include('errors.page', ['code' => 500, 'titre' => __('Un problème est survenu'), 'texte' => __('Le site n’a pas pu répondre. Réessayez dans un instant ; si le problème continue, appelez-nous ou passez en agence.')])

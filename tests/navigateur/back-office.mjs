@@ -27,6 +27,7 @@ const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉC
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await nav.newPage();
 await p.setViewport({ width: 1366, height: 900 });
+p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
 const err = [];
 p.on('pageerror', (e) => err.push(e.message));
 p.on('response', (r) => r.status() >= 500 && err.push(r.status() + ' ' + r.url()));
@@ -336,7 +337,6 @@ verifier(couleurs.options.length >= 2 && couleurs.options.every((o) => o.include
 verifier(couleurs.lisible?.ratio >= 4.5 && couleurs.illisible?.ratio < 4.5 && /Peu lisible/.test(couleurs.message) && couleurs.repris?.ratio >= 4.5,
   `Éditeur : lisibilité calculée (${couleurs.lisible?.ratio.toFixed(1)} → ${couleurs.illisible?.ratio.toFixed(1)} → ${couleurs.repris?.ratio.toFixed(1)})`);
 await capture('editeur-couleurs');
-p.on('dialog', (d) => d.accept());
 await aller('/admin');
 
 // Produits et services › Grilles des simulateurs (étape 6a) : nouvelle version datée de demain (à venir), taux modifié, le site

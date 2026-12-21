@@ -77,8 +77,12 @@ class TraductionContenus
     /** Texte simple traduit, ou null s'il manque au dictionnaire (relevé dans $manquants). */
     public function texte(?string $texte): ?string
     {
-        if ($texte === null || ! self::aTraduire($texte)) {
-            return $texte;
+        if ($texte === null) {
+            return null;
+        }
+        if (! self::aTraduire($texte)) {
+            // Chiffres seuls : pourcentage au format anglais (« 3,5 % » → « 3.5% »)
+            return (string) preg_replace(['/(\d),(\d+)(?=[\s\x{00A0}\x{202F}]*%)/u', '/(\d)[\s\x{00A0}\x{202F}]+%/u'], ['$1.$2', '$1%'], $texte);
         }
         $cle = self::cle($texte);
         if (isset($this->dictionnaire[$cle])) {

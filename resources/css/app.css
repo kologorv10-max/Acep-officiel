@@ -204,3 +204,18 @@
     html.anim-pret:not(.acep-editeur) .st-anim-droite:not(.st-anim-vu) { transform: translateX(40px); }
     html.anim-pret:not(.acep-editeur) .st-anim-zoom:not(.st-anim-vu) { transform: scale(.92); }
 }
+
+/* Élément actif au clavier (audit du 19/12/2026) : double anneau vert foncé et blanc, visible sur fond clair comme sur
+   fond vert. Hors couche : l'emporte sur les « focus:outline-none » des champs. */
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; box-shadow: 0 0 0 7px #fff; }
+.fld:focus-visible { outline-width: 2px; outline-offset: 1px; box-shadow: none; }
+/* Conteneurs qui reçoivent le focus par programme (titre d'étape, confirmation) : pas d'anneau */
+[tabindex='-1']:focus-visible { outline: none; box-shadow: none; }
+/* Champs masqués (fichier joint, tuiles à cocher) : l'anneau est posé sur leur étiquette visible */
+label:has(> input.sr-only:focus-visible),
+[data-field]:has(> input[type='file'].sr-only:focus-visible) > label { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Panneaux repliés (accordéons, colonnes du pied de page, menu du téléphone) : leurs liens ne sont plus atteints au clavier */
+.acc-panel > div { visibility: hidden; transition: visibility .25s; }
+[data-open='true'] > .acc-panel > div { visibility: visible; }
+@media (min-width: 768px) { .pied-col > .acc-panel > div { visibility: visible; } }

@@ -61,7 +61,8 @@ class Demande extends Model implements HasMedia
         'digital' => 'SMS Banking / Mobile Money', 'oui' => 'Oui',
         'matin' => 'Le matin', 'apres-midi' => 'L’après-midi', 'indifferent' => 'Indifférent',
         'courant' => 'Compte courant', 'epargne-libre' => 'Épargne libre', 'mbeog' => 'Épargne Éducation M’Beog Neere',
-        'mroogo' => 'Épargne Logement M’Roogo', 'djigui' => 'Épargne Projet Djigui', 'dat' => 'Dépôt à terme',
+        'mroogo' => 'Épargne Logement M’Roogo', 'djigui' => 'Épargne Projet Djigui',
+        'pelerinage' => 'Épargne Pèlerinage', 'sounoogo' => 'Épargne Sounoogo', 'dat' => 'Dépôt à terme',
     ];
 
     protected function casts(): array

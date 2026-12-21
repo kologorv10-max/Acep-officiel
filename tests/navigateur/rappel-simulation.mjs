@@ -23,6 +23,7 @@ const verifier = (v, l) => { if (!v) echecs++; console.log(`${v ? 'ok   ' : 'ÉC
 
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await nav.newPage();
+p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
 await p.setViewport({ width: 1366, height: 900 });
 const err = [];
 p.on('pageerror', (e) => err.push(e.message));

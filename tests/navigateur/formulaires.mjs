@@ -34,6 +34,7 @@ writeFileSync(PDF, '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj
 
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await nav.newPage();
+p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
 await p.setViewport({ width: 1366, height: 900 });
 const err = [];
 p.on('pageerror', (e) => err.push(e.message));

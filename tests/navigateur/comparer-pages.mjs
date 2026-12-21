@@ -44,6 +44,7 @@ async function capturer(dossier) {
   const infos = {};
   for (const largeur of LARGEURS) for (const chemin of PAGES) {
     const p = await nav.newPage();
+    p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
     await p.setViewport({ width: largeur, height: 900 });
     const err = [];
     p.on('pageerror', (e) => err.push(e.message));
@@ -115,6 +116,7 @@ async function allerRetourEditeur() {
     : chemin.startsWith('/actualites/') ? idsActualites[chemin.slice(12)] && '/admin/actualites/' + idsActualites[chemin.slice(12)] + '/editeur'
       : ids[slug] && '/admin/pages/' + ids[slug] + '/editeur');
   const p = await nav.newPage();
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   await p.setViewport({ width: 1500, height: 950 });
   const err = [];
   p.on('pageerror', (e) => err.push(e.message));

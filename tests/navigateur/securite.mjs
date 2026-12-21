@@ -16,6 +16,8 @@ try {
   verifier(adresses.length > 20, `Plan du site : ${adresses.length} adresses`);
 
   const p = await nav.newPage();
+
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
   await p.setViewport({ width: 1280, height: 900 });
   const refus = []; const erreurs = [];
   await p.evaluateOnNewDocument(() => document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP-REFUS ${e.violatedDirective} ${e.blockedURI} (${e.sourceFile || ''}:${e.lineNumber || ''})`)));

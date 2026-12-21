@@ -12,6 +12,9 @@ namespace App\Support;
  */
 class Jetons
 {
+    /** Lien vers une page du site dans un texte simple (réponses de la FAQ et des fiches) : [texte](/chemin). */
+    private const LIEN = '#\[([^\]]+)\]\((/(?!/)[\w/\#-]*)\)#u';
+
     /** Jetons proposés : nom => libellé (aide de l'éditeur, manuel). */
     public const LIBELLES = [
         'telephone' => 'Téléphone', 'telephone_lien' => 'Lien d’appel du téléphone (tel:…)',
@@ -89,7 +92,8 @@ class Jetons
     /** Texte saisi au back office (réponse de la FAQ…) affiché dans un gabarit : échappé, jetons remplacés (gardés pendant la reprise). */
     public static function echapper(?string $texte): string
     {
-        $html = e((string) $texte);
+        // Lien écrit [texte](/chemin) : adresse du site seulement
+        $html = (string) preg_replace_callback(self::LIEN, fn (array $m) => '<a href="'.url($m[2]).'" class="font-semibold underline">'.$m[1].'</a>', e((string) $texte));
 
         return PagesRemplacables::enReprise() ? $html : self::remplacer($html);
     }
@@ -97,6 +101,7 @@ class Jetons
     /** Remplace les jetons d'un texte simple, sans échapper les valeurs (données des scripts : FAQ de l'assistant). */
     public static function texte(string $texte): string
     {
+        $texte = (string) preg_replace(self::LIEN, '$1', $texte);
         if (! str_contains($texte, '{')) {
             return $texte;
         }

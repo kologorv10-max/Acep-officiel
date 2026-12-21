@@ -59,6 +59,7 @@ class ImageSiteResource extends Resource
         return $schema->columns(3)->components([
             Section::make('Image')->columnSpan(2)->schema([
                 SpatieMediaLibraryFileUpload::make('image')->label('Fichier')->collection('image')->image()
+                    ->disk('public')->visibility('public')->preserveFilenames()
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(6144)->required()
                     ->helperText('JPEG, PNG ou WebP, 6 Mo au plus. Des versions allégées (WebP) sont créées pour le site.')
                     ->visible(fn (?ImageSite $record) => ! $record?->origine),

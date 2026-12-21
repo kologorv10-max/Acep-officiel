@@ -191,7 +191,7 @@ Les chiffres sont comptés par le site lui-même, **sans cookie ni service exté
 
 ### FAQ
 
-**Contenus › FAQ** : question, réponse, thème (filtres de la page FAQ), icône.
+**Contenus › FAQ** : question, réponse, thème (filtres de la page FAQ), icône. Pour mettre un lien vers une page du site dans la réponse, écrivez le texte entre crochets puis l'adresse entre parenthèses : `[conditions tarifaires](/conditions-tarifaires)`.
 **Affichée sur l'accueil** : la question apparaît aussi sur la page d'accueil. Ces questions servent aussi à l'assistant du site.
 
 ### Documents
@@ -406,7 +406,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
-| 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions. |
+| 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions ; recherche d'un téléphone avec ou sans espaces ; alerte avant de quitter un formulaire modifié ; photos de la médiathèque retrouvées par leur nom ; page « Accès refusé ». |
 | 1.11 | 18/12/2026 | Le site en anglais : version anglaise de tous les contenus ; boutons FR / EN dans l’éditeur des pages, des fiches et des actualités. |
 | 1.10 | 18/12/2026 | Conditions tarifaires : frais du compte et des services non affichés sur le site (demande d’ACEP) ; fiche Crédit Flash. |
 | 1.9 | 14/12/2026 | Site web › Statistiques : fréquentation du site (visiteurs, pages vues, provenance, appareils), sans cookie. |

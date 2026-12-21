@@ -40,7 +40,8 @@ class ImageSite extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('image')->singleFile()->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+        // Disque public imposé : le disque par défaut (FILESYSTEM_DISK=local) est privé, l'image y répondait 403
+        $this->addMediaCollection('image')->useDisk('public')->singleFile()->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 
     public function registerMediaConversions(?Media $media = null): void

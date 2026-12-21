@@ -1,3 +1,15 @@
+# Taille des fichiers envoyés (audit du 19/12/2026). PHP refuse par défaut un fichier de plus de 2 Mo, alors que les
+# formulaires en annoncent 5 et que les documents du back office vont jusqu'à 20 Mo. Ici : PHP en module d'Apache ;
+# avec PHP-FPM, c'est public/.user.ini qui s'applique. Garder les deux fichiers identiques.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 64M
+    php_value max_file_uploads 20
+</IfModule>
+<Files ".user.ini">
+    Require all denied
+</Files>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
