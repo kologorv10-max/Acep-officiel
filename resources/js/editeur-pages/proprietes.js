@@ -4,6 +4,7 @@
  * espacements, bordures. Les pastilles des couleurs du site écrivent des variables (var(--color-brand)…) : elles suivent
  * Réglages › Paramètres du site › Couleurs ; une autre couleur est écrite telle quelle.
  */
+import { brancherCotes } from './cotes';
 import { brancherFond } from './fond';
 
 const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,6 +30,7 @@ function enHex(couleur) {
 
 export function brancherProprietes(editeur, palette) {
     brancherFond(editeur);
+    brancherCotes(editeur);
     const recentes = [];
     editeur.StyleManager.addType('acep-couleur', {
         create({ change }) {
@@ -118,8 +120,9 @@ export function brancherProprietes(editeur, palette) {
         ] },
         // Onglet Avancé (panneau-reglages.js) : espacements et dimensions
         { id: 'espacements', name: 'Espacements', open: true, properties: [
-            { extend: 'padding', property: 'padding', label: 'Marge intérieure' },
-            { extend: 'margin', property: 'margin', label: 'Marge extérieure' },
+            // Quatre cases sur une ligne, maillon et unité (cotes.js), comme Elementor
+            { property: 'padding', label: 'Marge intérieure', type: 'acep-cotes', default: '' },
+            { property: 'margin', label: 'Marge extérieure', type: 'acep-cotes', default: '' },
         ] },
         { id: 'dimensions', name: 'Dimensions', open: true, properties: [
             taille('width', 'Largeur', ['%', 'px', 'vw', 'rem']),

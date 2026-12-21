@@ -309,15 +309,19 @@ try {
   // Avancé : marges liées, animation à l'apparition
   await choisir('[data-colonne] h4');
   await sousOnglet('avance');
-  await p.evaluate(() => { const c = document.getElementById('ed-lier-cotes'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
-  await p.evaluate(() => {
-    const prop = window.EditeurPagesAcep.instance.StyleManager.getProperty('espacements', 'padding');
-    prop.getProperties()[0].upValue('12px');
-  });
-  await att(300);
-  const marges = await p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).padding);
-  verifier(marges === '12px', `Marges liées : un côté réglé, les quatre suivent (${marges})`);
-  await p.evaluate(() => { const c = document.getElementById('ed-lier-cotes'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  // Marges comme Elementor (cotes.js) : côtés liés par défaut, texte saisi visible, puis un côté seul, puis l'unité
+  const zone = '.gjs-sm-sector__espacements .gjs-sm-property:first-child .acep-cotes';
+  const saisir = async (cote, texte) => { await p.$eval(`${zone} [data-cote="${cote}"]`, (c) => { c.focus(); c.select(); }); await p.keyboard.type(texte); };
+  await saisir('haut', '12'); await att(300);
+  const vu = await p.evaluate((z) => { const i = document.querySelector(`${z} [data-cote="haut"]`); return { valeurs: [...document.querySelectorAll(`${z} [data-cote]`)].map((c) => c.value).join(), couleur: getComputedStyle(i).color, lie: document.querySelector(`${z} .acep-cotes-lien`).getAttribute('aria-pressed') }; }, zone);
+  let marges = await p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).padding);
+  verifier(marges === '12px' && vu.valeurs === '12,12,12,12' && vu.couleur === 'rgb(30, 43, 40)' && vu.lie === 'true', `Marges liées : « 12 » tapé, visible en foncé dans les 4 cases (${vu.valeurs}, ${vu.couleur}), padding ${marges}`);
+  await p.click(`${zone} .acep-cotes-lien`);
+  await saisir('gauche', '30'); await p.keyboard.press('Tab'); await att(300);
+  await p.click(`${zone} [data-unite="rem"]`); await att(300);
+  marges = await p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).paddingLeft + ' ' + window.EditeurPagesAcep.instance.getCss().match(/padding:([^;}]+)/g)?.pop());
+  verifier(/padding:12rem 12rem 12rem 30rem/.test(marges.replace(/: /g, ':')), `Côtés déliés : gauche seule changée, unité rem (${marges})`);
+  await p.evaluate(() => window.EditeurPagesAcep.instance.StyleManager.getProperty('espacements', 'padding').clear());
   await p.evaluate(() => { const s = document.querySelector('#ed-visibilite select[data-animation]'); s.value = 'st-anim-haut'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   const anim = await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected().getClasses().includes('st-anim-haut') && getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).opacity);
   verifier(anim === '1', 'Animation « Glisse vers le haut » posée, élément visible dans l’éditeur');

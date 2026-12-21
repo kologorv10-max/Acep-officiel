@@ -210,7 +210,27 @@
         .ed-acep .gjs-block-category .gjs-title { font: 600 12px Poppins, sans-serif; background: #f4f4f2; color: #02564a; border-bottom: 1px solid #e6e9e8; }
         .ed-acep .gjs-layer-name, .ed-acep .gjs-trt-trait, .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-sm-label { font-family: Poppins, sans-serif; }
         .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-trt-header { background: #f4f4f2; color: #02564a; font-weight: 600; }
-        .ed-acep .gjs-field { background: #fafafa; border: 1px solid #dadada; color: #1e2b28; }
+        .ed-acep .gjs-field { background: #fff; border: 1px solid #c9d0ce; color: #1e2b28; }
+        /* Texte saisi lisible dans tous les champs (le thème d'origine de GrapesJS l'écrit en blanc pâle) */
+        .ed-acep :is(.gjs-field, .gjs-sm-composite, .gjs-sm-properties) :is(input, select, textarea), .ed-acep .gjs-field .gjs-input-unit, .ed-acep .gjs-field-arrows { color: #1e2b28; }
+        .ed-acep .gjs-field input::placeholder { color: #8a9692; }
+        .ed-acep .gjs-sm-composite { background: #f6f7f6; border: 1px solid #e3e7e5; }
+        /* Marges à la façon d'Elementor (cotes.js) : unité en haut à droite, 4 cases et le maillon sur une ligne */
+        #ed-styles .gjs-sm-property:has(.acep-cotes) { width: 100%; flex-basis: 100%; }
+        #ed-styles .gjs-sm-property:has(.acep-cotes) .gjs-sm-label { margin-bottom: -22px; }
+        .acep-cotes { width: 100%; }
+        .acep-cotes-unites { display: flex; justify-content: flex-end; gap: 2px; margin-bottom: 6px; }
+        .acep-cotes-unites button { padding: 1px 6px; border: 0; border-radius: 4px; background: none; font: 500 11px Poppins, sans-serif; color: #6b7a76; cursor: pointer; }
+        .acep-cotes-unites button[aria-pressed="true"] { background: #e3f5f3; color: #02564a; font-weight: 600; }
+        .acep-cotes-ligne { display: flex; align-items: flex-start; }
+        .acep-cote { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .acep-cote input { width: 100%; height: 32px; padding: 0 4px; border: 1px solid #c9d0ce; border-left-width: 0; background: #fff; color: #1e2b28; font: 500 13px Poppins, sans-serif; text-align: center; }
+        .acep-cote:first-child input { border-left-width: 1px; border-radius: 6px 0 0 6px; }
+        .acep-cote input:focus { outline: 2px solid #4fc9c0; outline-offset: -1px; position: relative; z-index: 1; }
+        .acep-cote span { font: 500 10.5px Poppins, sans-serif; color: #6b7a76; }
+        .acep-cotes-lien { flex: none; display: grid; place-items: center; width: 34px; height: 32px; border: 1px solid #c9d0ce; border-left-width: 0; border-radius: 0 6px 6px 0; background: #fff; color: #6b7a76; cursor: pointer; }
+        .acep-cotes-lien[aria-pressed="true"] { background: #02564a; border-color: #02564a; color: #fff; }
+        .acep-cotes button:focus-visible { outline: 2px solid #4fc9c0; outline-offset: 1px; }
         .ed-petit-ecran { display: none; }
         @media (max-width: 700px) {
             .ed-petit-ecran { display: grid; place-content: center; gap: 1rem; position: absolute; inset: 0; z-index: 100; padding: 1.5rem; background: #fff; text-align: center; font: 15px/1.6 Poppins, sans-serif; color: #1e2b28; }
@@ -323,8 +343,6 @@
                                             <button type="button" data-etat="hover" aria-pressed="false">Au survol</button>
                                         </div>
                                         <p class="ed-aide ed-etat-aide ed-appareil-autre" hidden>Vous réglez l'aspect au survol de la souris : il se voit sur le site (bouton « Aperçu »), pas dans l'éditeur.</p>
-                                    @else
-                                        <label class="ed-case"><input type="checkbox" id="ed-lier-cotes"> Marges : mêmes valeurs sur les 4 côtés</label>
                                     @endif
                                     <p class="ed-aide ed-legende"><span class="ed-pt ed-pt-vert"></span> réglé pour cet appareil · <span class="ed-pt ed-pt-orange"></span> repris d'un écran plus grand · ✕ revient au réglage par défaut</p>
                                 </div>

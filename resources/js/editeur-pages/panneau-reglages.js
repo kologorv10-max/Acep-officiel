@@ -50,7 +50,6 @@ export const STYLES_VISIBILITE = `
 
 export function brancherPanneauReglages(editeur) {
     let onglet = 'contenu';
-    let lierCotes = false;
     const styles = () => document.getElementById('ed-styles');
 
     function ouvrir(nom) {
@@ -164,14 +163,6 @@ export function brancherPanneauReglages(editeur) {
         if (zone) zone.dataset.etat = etat;
     }
 
-    // Marges : « Mêmes valeurs sur les 4 côtés » (un côté changé change les trois autres)
-    document.addEventListener('change', (e) => { if (e.target.id === 'ed-lier-cotes') lierCotes = e.target.checked; });
-    editeur.on('style:property:update', ({ property, value, opts = {} } = {}) => {
-        if (!lierCotes || opts.__lie || !property?.__getParentProp) return;
-        const parent = property.__getParentProp();
-        if (!parent || !['padding', 'margin'].includes(parent.getName?.())) return;
-        parent.getProperties().forEach((p) => { if (p !== property) p.upValue(value, { __lie: true, partial: opts.partial }); });
-    });
 
     editeur.on('load', () => {
         construireVisibilite();

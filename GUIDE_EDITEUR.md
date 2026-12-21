@@ -173,7 +173,7 @@ L'apparence de l'élément :
 
 ### Avancé
 
-- **marges et espacements intérieurs**, avec la case « mêmes valeurs sur les 4 côtés » ;
+- **marges et espacements intérieurs**, comme dans Elementor : quatre cases sur une ligne (Haut, Droite, Bas, Gauche), le **maillon** à droite pour donner la même valeur aux quatre côtés (activé quand ils sont égaux ; cliquez dessus pour régler chaque côté), l'unité en haut à droite (px, %, em, rem). Les flèches du clavier augmentent ou baissent la valeur (Maj : de 10 en 10) ; une case vide vaut 0, « auto » centre un bloc (marge extérieure) ;
 - **dimensions** : largeur, largeur maximale, hauteur minimale ;
 - **animation à l'apparition** : fondu, glissement, zoom. Elle est jouée une fois, et jamais pour les visiteurs qui ont demandé moins d'animations à leur appareil ;
 - **Masquer sur ordinateur / tablette / téléphone** : l'élément masqué reste visible en transparence dans l'éditeur ;

@@ -143,7 +143,7 @@ try {
     const fleches = c?.nextElementSibling?.querySelectorAll('button') || [];
     return { hr: getComputedStyle(document.querySelector('hr[data-separateur]')).borderTopWidth, esp: Math.round(document.querySelector('[data-espaceur]').getBoundingClientRect().height),
       galerie: document.querySelectorAll('[data-galerie] img').length, fleches: fleches.length, flechesVisibles: c?.nextElementSibling && !c.nextElementSibling.hidden,
-      reseaux: [...document.querySelectorAll('a[aria-label="Facebook"], a[aria-label="WhatsApp"]')].length, temoignages: document.querySelectorAll('figure blockquote').length,
+      reseaux: [...document.querySelectorAll('a[aria-label^="Facebook"], a[aria-label^="WhatsApp"]')].length, temoignages: document.querySelectorAll('figure blockquote').length,
       icones: [...document.querySelectorAll('[data-carrousel] + div i[data-icon], figure i[data-icon]')].every((i) => i.querySelector('svg')) };
   });
   verifier(pub.hr === '4px' && pub.esp === 96 && pub.galerie === 4 && pub.temoignages === 4 && pub.icones, `Aperçu : séparateur, espace, galerie (4 photos), témoignages (${JSON.stringify(pub)})`);
