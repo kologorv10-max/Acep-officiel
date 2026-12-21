@@ -45,7 +45,8 @@
   "Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :",
   "jusqu’à",
   "L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.",
-  "La géolocalisation n’est pas disponible sur cet appareil.",
+  "La géolocalisation n’est pas disponible sur cet appareil. Choisissez votre ville ci-dessous.",
+  "La localisation ne fonctionne que sur le site sécurisé (adresse en https). Choisissez votre ville ci-dessous.",
   "La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).",
   "La recherche n’a pas abouti. Réessayez dans un instant.",
   "Lien copié",
@@ -63,7 +64,6 @@
   "Photo suivante",
   "Plan",
   "Position approximative sur la carte : appelez l’agence avant de vous déplacer.",
-  "Position non disponible : autorisez la localisation ou choisissez une ville.",
   "Questions proches :",
   "Recherche de votre position…",
   "Réclamation",
@@ -79,5 +79,8 @@
   "Veuillez choisir une option.",
   "Veuillez cocher cette case.",
   "Vidéo",
-  "Voir toute la FAQ"
+  "Voir toute la FAQ",
+  "Votre position met trop de temps à arriver. Réessayez à l’extérieur ou avec le GPS activé, ou choisissez votre ville ci-dessous.",
+  "Votre position n’a pas pu être trouvée (GPS ou réseau). Activez la localisation de l’appareil, ou choisissez votre ville ci-dessous.",
+  "Vous n’avez pas autorisé l’accès à votre position. Pour l’autoriser : touchez l’icône à gauche de l’adresse du site, puis « Position » ; ou choisissez simplement votre ville ci-dessous."
 ]

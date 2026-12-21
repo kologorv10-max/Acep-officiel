@@ -407,13 +407,11 @@
     "Imagerie": "Imagery",
     "Je n’ai pas trouvé de réponse précise. Un conseiller peut vous aider :": "I couldn’t find a precise answer. An adviser can help you:",
     "L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.": "Your request could not be sent. Try again in a moment or call us.",
-    "La géolocalisation n’est pas disponible sur cet appareil.": "Location is not available on this device.",
     "La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).": "The page was open for too long: reload it and send the form again (you will need to re-enter your information).",
     "La recherche n’a pas abouti. Réessayez dans un instant.": "The search did not succeed. Try again in a moment.",
     "pieces compte": "documents account pieces compte",
     "Plan": "Street map",
     "Position approximative sur la carte : appelez l’agence avant de vous déplacer.": "Approximate position on the map: call the branch before you travel.",
-    "Position non disponible : autorisez la localisation ou choisissez une ville.": "Position unavailable: allow location access or choose a town.",
     "Recherche de votre position…": "Finding your position…",
     "reclamation": "complaint reclamation",
     "Réclamation": "Complaint",
@@ -656,5 +654,10 @@
     "Itinéraire vers l’agence :nom": "Directions to :nom branch",
     "Étape précédente": "Previous step",
     "Continuer": "Continue",
-    "(nouvel onglet)": "(new tab)"
+    "(nouvel onglet)": "(new tab)",
+    "La localisation ne fonctionne que sur le site sécurisé (adresse en https). Choisissez votre ville ci-dessous.": "Location only works on the secure site (https address). Choose your city below.",
+    "La géolocalisation n’est pas disponible sur cet appareil. Choisissez votre ville ci-dessous.": "Location is not available on this device. Choose your city below.",
+    "Vous n’avez pas autorisé l’accès à votre position. Pour l’autoriser : touchez l’icône à gauche de l’adresse du site, puis « Position » ; ou choisissez simplement votre ville ci-dessous.": "You have not allowed access to your location. To allow it, tap the icon to the left of the site address, then “Location”; or simply choose your city below.",
+    "Votre position met trop de temps à arriver. Réessayez à l’extérieur ou avec le GPS activé, ou choisissez votre ville ci-dessous.": "Your location is taking too long. Try again outdoors or with GPS on, or choose your city below.",
+    "Votre position n’a pas pu être trouvée (GPS ou réseau). Activez la localisation de l’appareil, ou choisissez votre ville ci-dessous.": "Your location could not be found (GPS or network). Turn on location on your device, or choose your city below."
 }

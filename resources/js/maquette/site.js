@@ -497,13 +497,19 @@ import { P, svg } from './icones.js';
       const a = e.target.closest('[data-ag]'); if (a) { S.sel = a.dataset.ag; S.picked = true; render(); const m = markers[S.sel]; if (m && map) m.openPopup(); }
       const n = e.target.closest('[data-ag-near]'); if (n) {
         const status = $('[data-ag-status]', root);
-        if (!navigator.geolocation) { status && (status.textContent = traduire('La géolocalisation n’est pas disponible sur cet appareil.')); return; }
+        const dire = t => { if (status) status.textContent = t; };
+        // Le navigateur ne donne la position qu'à un site sécurisé (https) : sur acep.bf, toujours le cas
+        if (!window.isSecureContext) { dire(traduire('La localisation ne fonctionne que sur le site sécurisé (adresse en https). Choisissez votre ville ci-dessous.')); return; }
+        if (!navigator.geolocation) { dire(traduire('La géolocalisation n’est pas disponible sur cet appareil. Choisissez votre ville ci-dessous.')); return; }
         status && (status.textContent = traduire('Recherche de votre position…'));
         navigator.geolocation.getCurrentPosition(p => {
           A.forEach(a => S.dist[a.id] = hav(p.coords.latitude, p.coords.longitude, a.lat, a.lng));
           A.sort((x, y) => S.dist[x.id] - S.dist[y.id]); S.city = 'all'; S.sel = A[0].id; S.picked = true;
-          status && (status.textContent = traduire('Agence la plus proche : :nom (≈ :km km).', { nom: A[0].nom, km: S.dist[A[0].id].toFixed(1) })); render();
-        }, () => { status && (status.textContent = traduire('Position non disponible : autorisez la localisation ou choisissez une ville.')); }, { timeout: 8000 });
+          dire(traduire('Agence la plus proche : :nom (≈ :km km).', { nom: A[0].nom, km: S.dist[A[0].id].toLocaleString(LOCALE, { maximumFractionDigits: 1 }) })); render();
+        }, erreur => dire({
+          1: traduire('Vous n’avez pas autorisé l’accès à votre position. Pour l’autoriser : touchez l’icône à gauche de l’adresse du site, puis « Position » ; ou choisissez simplement votre ville ci-dessous.'),
+          3: traduire('Votre position met trop de temps à arriver. Réessayez à l’extérieur ou avec le GPS activé, ou choisissez votre ville ci-dessous.'),
+        }[erreur.code] || traduire('Votre position n’a pas pu être trouvée (GPS ou réseau). Activez la localisation de l’appareil, ou choisissez votre ville ci-dessous.')), { timeout: 10000, maximumAge: 300000 });
       }
     });
     search && search.addEventListener('input', () => { S.q = search.value; render(); });
