@@ -66,6 +66,7 @@ export function nomLisible(composant, config = {}) {
     if (/^h[1-6]$/.test(balise)) return `Titre ${balise.toUpperCase()} : ` + court(texteDe(composant));
     if (balise === 'p') return 'Paragraphe : ' + court(texteDe(composant), 28);
     if (balise === 'a') return (classes.includes('rounded-full') ? 'Bouton : ' : 'Lien : ') + court(texteDe(composant), 28);
+    if (type === 'acep-picto') return 'Pictogramme' + (/pictos\/([\w-]+)/.exec(attributs.src || '')?.[1] ? ' : ' + /pictos\/([\w-]+)/.exec(attributs.src)[1] : '');
     if (balise === 'img') return 'Image' + (attributs.alt ? ' : ' + court(attributs.alt, 28) : '');
     if (balise === 'ul' || balise === 'ol') return 'Liste';
     if (balise === 'li') return 'Ligne de liste : ' + court(texteDe(composant), 24);

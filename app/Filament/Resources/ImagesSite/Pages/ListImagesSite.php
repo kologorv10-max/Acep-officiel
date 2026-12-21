@@ -33,8 +33,10 @@ class ListImagesSite extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereKey(ImageSite::idsUtilisees())),
             'non-utilisees' => Tab::make('Non utilisées')
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereKeyNot(ImageSite::idsUtilisees())),
-            'origine' => Tab::make('Photos d’origine du site')->badge(fn () => ImageSite::whereNotNull('origine')->count())
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('origine')),
+            'origine' => Tab::make('Photos d’origine du site')->badge(fn () => ImageSite::whereNotNull('origine')->where('origine', 'not like', 'images/pictos/%')->count())
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('origine')->where('origine', 'not like', 'images/pictos/%')),
+            'pictogrammes' => Tab::make('Pictogrammes du site')->badge(fn () => ImageSite::where('origine', 'like', 'images/pictos/%')->count())
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('origine', 'like', 'images/pictos/%')),
         ];
     }
 

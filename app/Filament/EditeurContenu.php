@@ -15,6 +15,7 @@ use App\Models\VersionContenu;
 use App\Support\BlocsDynamiques;
 use App\Support\CouleursSite;
 use App\Support\Langues;
+use App\Support\Pictogrammes;
 use App\Support\TypographieSite;
 use App\Support\VerificationPage;
 use Filament\Actions\Action;
@@ -174,6 +175,7 @@ abstract class EditeurContenu extends Page
             'familles' => $cadre['familles'] ?? null,
             'styles' => [Vite::asset('resources/css/app.css')],
             'images' => ImageSite::bibliothequeEditeur($this->langue),
+            'pictos' => Pictogrammes::pourEditeur(),
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route($enregistrement, $element->id),
             'jeton' => csrf_token(),

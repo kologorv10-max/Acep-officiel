@@ -119,6 +119,26 @@
         /* Aperçu d’un modèle (bibliotheque.js) : fenêtre élargie, rendu réduit à sa largeur */
         .ed-acep .gjs-mdl-dialog:has(.ed-modeles) { max-width: 840px; }
         .ed-acep .gjs-mdl-dialog:has(.ed-apercu-modele) { max-width: 960px; }
+        /* Choix d'une icône ou d'un pictogramme (choix-icones.js) */
+        .ed-acep .gjs-mdl-dialog:has(.ed-grille-choix) { max-width: 760px; }
+        .ed-choix-recherche { width: 100%; padding: 10px 14px; border: 1px solid #c9d6d2; border-radius: 10px; font: inherit; color: #1e2b28; background: #fff; }
+        .ed-choix-aide { margin: 8px 0 0; font-size: 12px; color: #55665f; }
+        .ed-choix-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; max-height: 56vh; overflow-y: auto; padding: 2px; }
+        .ed-choix-element { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid #e2e8e6; border-radius: 12px; background: #fff; color: #1e5347; cursor: pointer; font: inherit; }
+        .ed-choix-element[hidden] { display: none; }
+        .ed-choix-element:hover, .ed-choix-element:focus-visible { border-color: #64cab8; background: #e3f4ef; outline: none; }
+        .ed-choix-element[aria-selected="true"] { border-color: #1e5347; box-shadow: 0 0 0 2px #1e5347 inset; }
+        .ed-choix-apercu { display: flex; height: 40px; width: 40px; align-items: center; justify-content: center; font-size: 26px; }
+        .ed-choix-apercu svg { width: 26px; height: 26px; }
+        .ed-choix-apercu img { width: 40px; height: 40px; object-fit: contain; }
+        .ed-choix-nom { font-size: 11px; line-height: 1.25; text-align: center; color: #1e2b28; }
+        .ed-choix-vide { margin-top: 12px; font-size: 13px; color: #55665f; }
+        .ed-choix-trait { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 0; }
+        .ed-choix-trait-apercu { display: flex; height: 40px; width: 40px; flex: none; align-items: center; justify-content: center; border: 1px solid #e2e8e6; border-radius: 10px; background: #fff; color: #1e5347; }
+        .ed-choix-trait-apercu svg { width: 22px; height: 22px; }
+        .ed-choix-trait-nom { flex: 1; font-size: 12px; color: #1e2b28; }
+        .ed-choix-trait-bouton { padding: 7px 12px; border: 1px solid #1e5347; border-radius: 999px; background: #fff; color: #1e5347; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .ed-choix-trait-bouton:hover { background: #e3f4ef; }
         .ed-apercu-barre { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
         .ed-apercu-barre strong { flex: 1; min-width: 8rem; }
         .ed-apercu-barre .ed-seg { margin-left: 0; }

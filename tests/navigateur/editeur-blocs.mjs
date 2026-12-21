@@ -105,7 +105,10 @@ try {
   const hEsp = await p.evaluate(() => Math.round(window.EditeurPagesAcep.instance.getSelected().getEl().getBoundingClientRect().height));
   verifier(/h-24/.test(esp || '') && hEsp === 96, `Espace vide : hauteur réglée (${hEsp} px)`);
   await choisir('section i[data-icon]', 0);
-  const icone = await p.evaluate(() => { const s = [...document.querySelectorAll('#ed-traits select')][0]; s.value = 'star'; s.dispatchEvent(new Event('change', { bubbles: true })); return window.EditeurPagesAcep.instance.getSelected().getAttributes()['data-icon']; });
+  // Icône choisie dans la grille d'aperçus (choix-icones.js)
+  await p.evaluate(() => document.querySelector('#ed-traits .ed-choix-trait-bouton').click());
+  await att(300);
+  const icone = await p.evaluate(() => { document.querySelector('.ed-grille-choix .ed-choix-element[data-cle="star"]').click(); return window.EditeurPagesAcep.instance.getSelected().getAttributes()['data-icon']; });
   verifier(icone === 'star', 'Icône : choisie dans la liste');
   await choisir('[data-galerie]');
   const avant = await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected().components().length);

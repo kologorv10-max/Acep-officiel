@@ -4,8 +4,12 @@ namespace App\Filament\Resources\SectionsModeles\Pages;
 
 use App\Filament\Resources\SectionsModeles\SectionModeleResource;
 use App\Models\ImageSite;
+use App\Models\Menu;
 use App\Models\SectionModele;
 use App\Support\BlocsDynamiques;
+use App\Support\CouleursSite;
+use App\Support\Pictogrammes;
+use App\Support\TypographieSite;
 use App\Support\VerificationPage;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -80,6 +84,7 @@ class EditeurSection extends Page
             'identifiant' => 'section-modele-'.$section->id,
             'styles' => [Vite::asset('resources/css/app.css')],
             'images' => ImageSite::bibliothequeEditeur('fr'),
+            'pictos' => Pictogrammes::pourEditeur(),
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route('sections-modeles.contenu', $section),
             'jeton' => csrf_token(),
@@ -90,13 +95,13 @@ class EditeurSection extends Page
             'sectionsModeles' => SectionModele::whereKeyNot($section->id)->latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all(),
             'enregistrementModele' => null,
             'editeurSection' => SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
-            'couleursSite' => \App\Support\CouleursSite::css(),
-            'typographieSite' => \App\Support\TypographieSite::css(null, 'body'),
-            'palette' => \App\Support\CouleursSite::PALETTE,
+            'couleursSite' => CouleursSite::css(),
+            'typographieSite' => TypographieSite::css(null, 'body'),
+            'palette' => CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             'autoEnregistrement' => false,
-            'pagesSite' => \App\Models\Menu::pagesProposees(),
+            'pagesSite' => Menu::pagesProposees(),
             'pagesEditeur' => [],
             'pageEntiere' => $section->genre === 'page',
             'editionSection' => true,

@@ -94,7 +94,7 @@ Ouvrez l'onglet **＋ Blocs**. Les blocs sont rangés par familles :
 
 - **Mise en page** : sections vides, colonnes (2, 3, 4, ou 1/3 + 2/3), conteneur, séparateur, espace vide.
 - **Textes et boutons** : titre de section, intertitre, sous-titre, paragraphe, liste à puces, bouton, icône, boîte d'icône, carte avec image, témoignage, **onglets**, **compteur animé**, **encadré d'alerte**, **partager la page**, **fil d'Ariane**.
-- **Images et vidéo** : image, texte et image, galerie de photos, carrousel de photos, vidéo YouTube ou Vimeo.
+- **Images et vidéo** : image, **pictogramme**, texte et image, galerie de photos, carrousel de photos, vidéo YouTube ou Vimeo.
 - **Sections ACEP** : bandeau de page, trois cartes avec icône, appel à l'action, témoignages, étapes, accordéon de questions, chiffres animés.
 - **Données du site ↻** et **Simulateurs, carte et formulaires ↻** : blocs remplis automatiquement à partir du back office (voir §5).
 - **Mes sections modèles** : les sections que vous avez enregistrées (voir §10).
@@ -116,6 +116,8 @@ Les **zones en pointillés** « Déposez un bloc ici » sont des colonnes ou des
 - **Encadré d'alerte** : un message mis en avant. Choisissez son **type** dans les réglages : Information (vert), Attention (orange), Important (rouge).
 - **Partager la page** : boutons Facebook, LinkedIn, WhatsApp, e-mail et « Copier le lien ». Ce sont de simples liens : aucun script des réseaux sociaux n'est chargé, donc aucun suivi des visiteurs.
 - **Fil d'Ariane** : « Accueil / rubrique / titre de la page », mis à jour tout seul. Sur un bandeau foncé, choisissez « Texte clair ».
+- **Icône** (petit dessin au trait, de la couleur du texte) : dans les réglages, l'aperçu de l'icône actuelle et le bouton **Choisir une icône** ouvrent une grille de toutes les icônes du site, avec leur nom en français. Tapez un mot dans la recherche (« téléphone », « flèche », « argent »…, avec ou sans accents) puis cliquez sur l'icône voulue. Sa couleur et sa taille suivent celles du texte autour (onglet Style). Les icônes des listes à puces, des cartes et des boutons se changent de la même façon.
+- **Pictogramme** (dessin illustré en couleur, comme ceux des métiers et des pièces à fournir) : le bloc pose un pictogramme ; **Changer le pictogramme** ouvre la grille des 27 dessins du site (avec recherche), et **Taille** propose 32, 48, 64 ou 96 px. Le texte alternatif reste vide quand le pictogramme est décoratif (un titre à côté dit déjà la même chose). Les pictogrammes déjà présents dans les pages se changent de la même façon : cliquez dessus.
 
 ---
 
@@ -285,6 +287,7 @@ Une section partagée **encore utilisée** par une page ne peut être ni supprim
 
 - La fenêtre des images s'ouvre par un double-clic sur une image, par « Changer l'image », « ＋ Ajouter une photo » ou un arrière-plan image.
 - Un **champ de recherche** retrouve une image par son nom ou sa description.
+- Les **pictogrammes du site** sont aussi dans la médiathèque (après les photos ; tapez « Pictogramme » dans la recherche), mais le plus simple reste le bouton « Changer le pictogramme ».
 - Pour envoyer une nouvelle photo, déposez-la dans la fenêtre (JPEG, PNG ou WebP).
 - Donnez à chaque image une **description** dans « Site web › Médias ». Elle sert de texte alternatif, et une image sans description bloque la publication.
 

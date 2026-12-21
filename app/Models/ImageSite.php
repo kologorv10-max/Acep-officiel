@@ -143,10 +143,10 @@ class ImageSite extends Model implements HasMedia
             ->mapWithKeys(fn (ImageSite $i) => [$i->id => $i->nomFichier().(filled($i->description) ? ' — '.$i->description : '')])->all();
     }
 
-    /** Bibliothèque de l'éditeur : images déposées d'abord (plus récentes), puis photos d'origine. */
+    /** Bibliothèque de l'éditeur : images déposées d'abord (plus récentes), puis photos d'origine, pictogrammes en dernier (la première sert de photo d'exemple aux blocs). */
     public static function bibliothequeEditeur(string $langue): array
     {
-        return self::with('media')->orderByRaw('origine is not null')->latest()->get()
+        return self::with('media')->orderByRaw('origine is not null')->orderByRaw("coalesce(origine, '') like 'images/pictos/%'")->latest()->get()
             ->map(fn (ImageSite $i) => $i->pourEditeur($langue))->filter()->values()->all();
     }
 

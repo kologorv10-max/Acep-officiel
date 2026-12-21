@@ -10,7 +10,8 @@ import { blocsAcep, CATEGORIES, ORDRE_CATEGORIES } from './blocs';
 import { brancherBlocsDynamiques, STYLES_EDITEUR } from './dynamiques';
 import { brancherSectionsModeles } from './modeles';
 import { brancherLisibilite } from './couleurs';
-import { P, svg } from '../maquette/icones.js';
+import { svg } from '../maquette/icones.js';
+import { brancherChoixIcones } from './choix-icones';
 import { brancherProprietes } from './proprietes';
 import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
@@ -129,12 +130,12 @@ function trierBlocs(blocs) {
  */
 function brancherTypes(editeur) {
     const types = editeur.DomComponents;
-    const icones = Object.keys(P).sort().map((id) => ({ id, label: id }));
     types.addType('acep-icone', {
         isComponent: (el) => el.tagName === 'I' && el.hasAttribute?.('data-icon'),
         model: { defaults: {
             tagName: 'i', name: 'Icône', droppable: false, editable: false, components: [],
-            traits: [{ type: 'select', name: 'data-icon', options: icones }],
+            // Choix par aperçus, noms en français et recherche (choix-icones.js)
+            traits: [{ type: 'acep-choix-icone', name: 'data-icon', label: 'Icône' }],
         } },
         view: {
             init() { this.listenTo(this.model, 'change:attributes:data-icon', this.dessiner); },
@@ -173,7 +174,7 @@ export function demarrer(config) {
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
+        plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherChoixIcones(ed, config), (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
             (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, brancherLargeurs, brancherRedimension, (ed) => brancherGestes(ed, config, informer),
             (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config)),

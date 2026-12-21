@@ -10,6 +10,7 @@ use App\Models\ImageSite;
 use App\Models\PageSite;
 use App\Models\User;
 use App\Support\NettoyageHtml;
+use App\Support\Pictogrammes;
 use App\Support\VerificationPage;
 use Database\Seeders\PhotosSiteSeeder;
 use Database\Seeders\RoleSeeder;
@@ -248,6 +249,34 @@ class PagesSiteTest extends TestCase
         $this->seed(PhotosSiteSeeder::class);
         $this->assertSame($nombre, ImageSite::count());
         $this->assertSame('Texte modifié', $photo->refresh()->description);
+    }
+
+    /** Pictogrammes illustrés : un nom français par fichier, importés dans la médiathèque (onglet à part), transmis à l'éditeur. */
+    public function test_pictogrammes_du_site(): void
+    {
+        $fichiers = collect(glob(public_path('images/pictos/*.webp')))->map(fn ($f) => basename($f, '.webp'))->sort()->values()->all();
+        $this->assertSame($fichiers, collect(array_keys(Pictogrammes::LISTE))->sort()->values()->all());
+
+        $this->seed(PhotosSiteSeeder::class);
+        $pictos = ImageSite::where('origine', 'like', 'images/pictos/%')->get();
+        $this->assertCount(27, $pictos);
+        $this->assertSame('Pictogramme : Épargne', $pictos->firstWhere('origine', 'images/pictos/epargne.webp')->description);
+        $this->seed(PhotosSiteSeeder::class);
+        $this->assertSame(27, ImageSite::where('origine', 'like', 'images/pictos/%')->count());
+        // Bibliothèque de l'éditeur : photos d'abord (la première sert de photo d'exemple aux blocs), pictogrammes à la fin
+        $bibliotheque = ImageSite::bibliothequeEditeur('fr');
+        $this->assertStringNotContainsString('/pictos/', $bibliotheque[0]['src']);
+        $this->assertStringContainsString('/pictos/', end($bibliotheque)['src']);
+
+        $this->actingAs($this->avecRole('communication'));
+        Livewire::test(ListImagesSite::class, ['activeTab' => 'pictogrammes'])->assertCanSeeTableRecords($pictos)
+            ->assertCanNotSeeTableRecords(ImageSite::where('origine', 'not like', 'images/pictos/%')->get());
+        Livewire::test(ListImagesSite::class, ['activeTab' => 'origine'])->assertCanNotSeeTableRecords($pictos);
+
+        $page = PageSite::create(['slug' => 'essai-pictos', 'titre' => ['fr' => 'Essai']]);
+        $config = Livewire::test(EditeurPage::class, ['record' => $page->id])->instance()->configurationEditeur();
+        $this->assertCount(27, $config['pictos']);
+        $this->assertContains(['cle' => 'epargne', 'nom' => 'Épargne', 'src' => '/images/pictos/epargne.webp'], $config['pictos']);
     }
 
     /** Chaque phrase d'exemple des blocs (blocs.js) bloque la publication tant qu'elle n'est pas remplacée. */

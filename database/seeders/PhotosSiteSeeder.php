@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ImageSite;
+use App\Support\Pictogrammes;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -37,6 +38,19 @@ class PhotosSiteSeeder extends Seeder
                 if (isset(self::DESCRIPTIONS[$nom])) {
                     $image->setTranslation('description', 'fr', self::DESCRIPTIONS[$nom]);
                 }
+                $image->save();
+            }
+        }
+        $this->pictogrammes();
+    }
+
+    /** Pictogrammes illustrés (public/images/pictos) : « Pictogramme : … », onglet « Pictogrammes du site » de la médiathèque. */
+    public function pictogrammes(): void
+    {
+        foreach (Pictogrammes::LISTE as $cle => $nom) {
+            $image = ImageSite::firstOrNew(['origine' => Pictogrammes::chemin($cle)]);
+            if (! $image->exists && is_file(public_path($image->origine))) {
+                $image->setTranslation('description', 'fr', 'Pictogramme : '.$nom);
                 $image->save();
             }
         }

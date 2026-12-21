@@ -87,6 +87,14 @@ export function brancherCotes(editeur) {
                 envoyer(true);
             });
             el.addEventListener('change', (e) => { if (e.target.closest('[data-cote]')) envoyer(false); });
+            // Case quittée (Tab, clic ailleurs) : elle affiche de nouveau la valeur réglée (« 0 » d'une case laissée vide…)
+            el.addEventListener('focusout', (e) => {
+                const c = e.target.closest('[data-cote]');
+                if (!c) return;
+                const valeur = el._prop?.getValue?.() || '';
+                const lu = lireCotes(valeur);
+                if (lu) c.value = lu.valeurs[champs.indexOf(c)] === '0' && !valeur ? '' : lu.valeurs[champs.indexOf(c)];
+            });
             // Flèches haut / bas : +1 / −1 (Maj : ±10), comme dans Elementor
             el.addEventListener('keydown', (e) => {
                 const c = e.target.closest('[data-cote]');

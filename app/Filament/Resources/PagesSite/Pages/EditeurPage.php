@@ -13,6 +13,7 @@ use App\Models\SectionModele;
 use App\Support\BlocsDynamiques;
 use App\Support\CouleursSite;
 use App\Support\Langues;
+use App\Support\Pictogrammes;
 use App\Support\TypographieSite;
 use App\Support\VerificationPage;
 use Filament\Actions\Action;
@@ -141,6 +142,7 @@ class EditeurPage extends Page
             'identifiant' => $page->identifiantHtml(),
             'styles' => [Vite::asset('resources/css/app.css')],
             'images' => ImageSite::bibliothequeEditeur($this->langue),
+            'pictos' => Pictogrammes::pourEditeur(),
             'envoi' => auth()->user()->can('create', ImageSite::class) ? route('mediatheque.envoi') : null,
             'enregistrement' => route('pages-site.enregistrer', $page),
             'jeton' => csrf_token(),
