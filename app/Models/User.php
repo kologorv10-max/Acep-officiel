@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
@@ -30,6 +31,19 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, LogsActivity, Notifiable;
+
+    /** Désactivation : les sessions ouvertes sont fermées et « Se souvenir de moi » est annulé. */
+    protected static function booted(): void
+    {
+        static::updated(function (User $compte): void {
+            if ($compte->wasChanged('actif') && ! $compte->actif) {
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))->where('user_id', $compte->id)->delete();
+                }
+                $compte->forceFill(['remember_token' => null])->saveQuietly();
+            }
+        });
+    }
 
     public function aLaDoubleAuthentification(): bool
     {

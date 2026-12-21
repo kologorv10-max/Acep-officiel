@@ -87,6 +87,9 @@ class JournalTest extends TestCase
         ]);
 
         $this->assertSame([['champ' => 'Nom', 'avant' => 'A', 'apres' => 'B']], Journal::changements($entree));
+        // Élément supprimé : son nom s'il figure dans l'entrée, sinon son numéro
+        $this->assertSame('B (supprimé)', Journal::element($entree));
+        $entree->properties = [];
         $this->assertSame('n° 999 (supprimé)', Journal::element($entree));
     }
 

@@ -23,7 +23,7 @@ class Roles
         'communication' => 'pages, actualités, médias, menus, produits, agences, FAQ, documents',
         'reclamations' => 'demandes de rappel, de crédit, de compte, contacts et signalements',
         'rh' => 'offres d’emploi et candidatures',
-        'technique' => 'paramètres du site, grilles des simulateurs, comptes',
+        'technique' => 'paramètres du site, grilles des simulateurs, comptes (sauf les rôles qui ouvrent des données personnelles)',
     ];
 
     /** @param  iterable<string>  $noms */

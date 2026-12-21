@@ -18,6 +18,7 @@ class Journal
         'updated' => 'Modification',
         'deleted' => 'Suppression',
         'roles' => 'Rôles modifiés',
+        'lien_mot_de_passe' => 'Lien de mot de passe envoyé',
         'double_authentification' => 'Double authentification réinitialisée',
         'parametres' => 'Paramètres modifiés',
         'export' => 'Export de données personnelles',
@@ -79,7 +80,11 @@ class Journal
         }
         $sujet = $a->subject;
         if (! $sujet) {
-            return "n° {$a->subject_id} (supprimé)";
+            // Élément supprimé : son nom, s'il figure dans l'entrée (les comptes le gardent à la suppression)
+            $traces = array_merge((array) ($a->properties['old'] ?? []), (array) ($a->properties['attributes'] ?? []));
+            $nom = $traces['name'] ?? $traces['nom'] ?? $traces['titre'] ?? null;
+
+            return filled($nom) ? Str::limit(self::texte($nom), 70).' (supprimé)' : "n° {$a->subject_id} (supprimé)";
         }
         // Colonnes réelles seulement : getAttribute() appellerait sinon une méthode du même nom
         // (PageAccueil::titre($chemin) → ArgumentCountError, constaté le 23/10/2026)

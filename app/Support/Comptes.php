@@ -12,13 +12,17 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Règles de gestion des comptes du back office (écran Administration › Utilisateurs, repris du projet Acep-Burkina).
  * Garde-fous contre l'élévation de droits : seul un super administrateur attribue le rôle super_admin
- * ou modifie un compte super administrateur ; personne ne modifie ses propres rôles ni ne se désactive.
+ * ou modifie un compte super administrateur ; lui seul attribue aussi les rôles qui ouvrent des données personnelles
+ * (SENSIBLES) et change l'adresse ou les rôles de ces comptes (sinon l'équipe technique s'ouvrirait ces données) ; personne ne modifie ses propres rôles ni ne se désactive.
  * Suppression réservée aux comptes qui n'ont jamais servi (raisonsDeConserver()) : les autres se désactivent
  * et restent l'auteur de leur historique (contenus, étapes des demandes, journal).
  */
 class Comptes
 {
     public const SUPER = 'super_admin';
+
+    /** Rôles qui ouvrent des données personnelles (demandes, candidatures, recherche par personne). */
+    public const SENSIBLES = ['general', 'reclamations', 'rh'];
 
     /** Tables qui gardent l'auteur ou le responsable d'un élément : colonne => raison affichée. */
     private const TRACES = [
@@ -38,7 +42,7 @@ class Comptes
     {
         return array_values(array_filter(
             array_keys(Roles::LIBELLES),
-            fn (string $role) => $role !== self::SUPER || $acteur?->hasRole(self::SUPER),
+            fn (string $role) => ! in_array($role, [self::SUPER, ...self::SENSIBLES], true) || $acteur?->hasRole(self::SUPER),
         ));
     }
 
@@ -46,6 +50,16 @@ class Comptes
     public static function peutGerer(?User $acteur, User $cible): bool
     {
         return $acteur !== null && (! $cible->hasRole(self::SUPER) || $acteur->hasRole(self::SUPER));
+    }
+
+    /**
+     * L'acteur peut-il changer l'adresse et les rôles de ce compte ? Seulement si tous ses rôles sont de ceux qu'il
+     * attribue : changer l'adresse puis envoyer le lien de mot de passe revient à prendre le compte. L'équipe technique
+     * garde le reste : nom, activation, envoi du lien à la personne, double authentification perdue.
+     */
+    public static function peutChangerAcces(?User $acteur, ?User $cible): bool
+    {
+        return $cible === null || $cible->roles()->pluck('name')->diff(self::rolesAttribuables($acteur))->isEmpty();
     }
 
     /** Champs de droits (rôles, activation) verrouillés sur son propre compte. */
@@ -96,6 +110,7 @@ class Comptes
         $roles = implode(', ', Roles::libelles($compte->roles()->pluck('name')));
 
         $compte->notify(new InvitationBackOffice(Filament::getResetPasswordUrl($jeton, $compte), $roles));
+        activity('comptes')->performedOn($compte)->event('lien_mot_de_passe')->log('Lien de mot de passe envoyé');
     }
 
     /** Trace dans le journal un changement de rôles (le journal du modèle ne voit pas la table pivot). */

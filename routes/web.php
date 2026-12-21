@@ -3,7 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 // Back office : éditeur visuel (enregistrement en JSON, aperçus, médiathèque), fichiers privés. En français, hors /en.
-Route::middleware('auth')->group(function () {
+// « back-office » : compte actif, avec un rôle et la double authentification si elle est exigée (comme le panneau)
+Route::middleware(['auth', 'auth.session', 'back-office'])->group(function () {
     Route::post('/admin/pages/{pageSite}/contenu', [App\Http\Controllers\PageSiteController::class, 'enregistrer'])->name('pages-site.enregistrer');
     Route::get('/admin/apercu/pages/{pageSite}/{langue}', [App\Http\Controllers\PageSiteController::class, 'apercu'])->name('pages-site.apercu');
     Route::post('/admin/mediatheque/envoi', [App\Http\Controllers\ImageSiteController::class, 'envoyer'])->name('mediatheque.envoi');

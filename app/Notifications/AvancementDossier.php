@@ -20,10 +20,10 @@ class AvancementDossier extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $message = (new MailMessage)
-            ->subject('Votre dossier '.$this->demande->numero.' : '.$this->demande->libelleStatut())
+            ->subject('Votre dossier '.$this->demande->numero.' : '.$this->demande->libelleStatutPublic())
             ->greeting('Bonjour '.$this->demande->nomComplet().',')
             ->line('Votre dossier '.$this->demande->numero.' ('.mb_strtolower($this->demande->type->getLabel()).') a avancé.')
-            ->line('État : '.$this->demande->libelleStatut().'.');
+            ->line('État : '.$this->demande->libelleStatutPublic().'.');
 
         if ($this->evenement->commentaire) {
             $message->line('Message de votre conseiller : '.$this->evenement->commentaire);

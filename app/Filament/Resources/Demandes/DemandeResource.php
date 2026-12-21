@@ -122,6 +122,9 @@ class DemandeResource extends Resource
                 TextEntry::make('nom_complet')->label('Nom')->state(fn (Demande $d) => $d->nomComplet()),
                 TextEntry::make('telephone')->label('Téléphone')->copyable()
                     ->url(fn (Demande $d) => 'tel:'.$d->telephoneInternational()),
+                TextEntry::make('statut_public')->label('État vu par le client')->badge()->color('warning')
+                    ->state(fn (Demande $d) => $d->libelleStatutPublic())
+                    ->visible(fn (Demande $d) => $d->statutPublic() !== $d->statut),
                 TextEntry::make('email')->label('E-mail')->placeholder('Non communiqué')->copyable(),
                 TextEntry::make('agence.nom')->label('Agence choisie')->placeholder('—'),
                 TextEntry::make('responsable.name')->label('Responsable')->placeholder('Non attribué'),

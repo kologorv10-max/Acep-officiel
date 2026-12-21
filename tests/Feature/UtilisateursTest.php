@@ -7,6 +7,11 @@ use App\Filament\Resources\Utilisateurs\Pages\CreateUtilisateur;
 use App\Filament\Resources\Utilisateurs\Pages\EditUtilisateur;
 use App\Filament\Resources\Utilisateurs\Pages\ListUtilisateurs;
 use App\Models\Demande;
+use App\Models\Candidature;
+use App\Models\PageSite;
+use App\Notifications\AdresseCompteModifiee;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Notifications\InvitationBackOffice;
 use Database\Seeders\RoleSeeder;
@@ -57,7 +62,7 @@ class UtilisateursTest extends TestCase
 
     public function test_creation_d_un_compte_avec_invitation(): void
     {
-        $this->actingAs($this->compte('technique'));
+        $this->actingAs($this->compte('super_admin'));
 
         Livewire::test(CreateUtilisateur::class)
             ->fillForm(['name' => 'Mariam Zongo', 'email' => 'mariam.zongo@acep.test', 'roles' => [$this->idRole('rh')]])
@@ -110,6 +115,78 @@ class UtilisateursTest extends TestCase
         $this->assertFalse(User::where('email', 'elevation@acep.test')->exists());
     }
 
+    /** Audit du 19/12/2026 : l'équipe technique pouvait s'ouvrir les demandes, les CV et les données personnelles. */
+    public function test_l_equipe_technique_n_attribue_pas_les_roles_a_donnees_personnelles(): void
+    {
+        $this->actingAs($this->compte('technique'));
+        foreach (['general', 'reclamations', 'rh'] as $role) {
+            Livewire::test(CreateUtilisateur::class)
+                ->fillForm(['name' => 'Élévation', 'email' => $role.'@acep.test', 'roles' => [$this->idRole($role)]])
+                ->call('create')->assertHasFormErrors(['roles']);
+        }
+        $this->assertFalse(User::where('name', 'Élévation')->exists());
+
+        // Compte de la direction : adresse et rôles verrouillés, même envoyés de force ; nom et activation permis
+        $direction = $this->compte('general');
+        $adresse = $direction->email;
+        Livewire::test(EditUtilisateur::class, ['record' => $direction->getRouteKey()])
+            ->assertFormFieldIsDisabled('email')->assertFormFieldIsDisabled('roles')
+            ->set('data.email', 'detourne@acep.test')->set('data.roles', [$this->idRole('technique')])
+            ->fillForm(['name' => 'Direction', 'actif' => false])->call('save')->assertHasNoFormErrors();
+        $direction->refresh();
+        $this->assertSame([$adresse, 'Direction', false], [$direction->email, $direction->name, (bool) $direction->actif]);
+        $this->assertTrue($direction->hasRole('general'));
+
+        // Le super administrateur, lui, le peut : l'ancienne adresse est prévenue
+        $this->actingAs($this->compte('super_admin'));
+        Livewire::test(EditUtilisateur::class, ['record' => $direction->getRouteKey()])
+            ->fillForm(['email' => 'nouvelle@acep.test', 'roles' => [$this->idRole('rh')]])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('nouvelle@acep.test', $direction->refresh()->email);
+        $this->assertTrue($direction->hasRole('rh'));
+        Notification::assertSentOnDemand(AdresseCompteModifiee::class, fn ($n, $canaux, $destinataire) => $destinataire->routes['mail'] === $adresse);
+    }
+
+    /** Audit du 19/12/2026 : fichiers privés, aperçus et enregistrements suivent les mêmes règles que le panneau. */
+    public function test_un_compte_desactive_perd_aussi_les_fichiers_et_l_editeur(): void
+    {
+        Storage::fake('local');
+        $candidature = Candidature::create(['prenom' => 'Awa', 'nom' => 'Essai', 'email' => 'awa@exemple.bf', 'telephone' => '70123456', 'consentement_le' => now()]);
+        $cv = $candidature->addMedia(UploadedFile::fake()->createWithContent('cv.pdf', '%PDF-1.4 essai'))->toMediaCollection('cv');
+        $page = PageSite::create(['slug' => 'page-essai', 'titre' => ['fr' => 'Essai']]);
+
+        $rh = $this->compte('rh');
+        $reponse = $this->actingAs($rh)->get("/admin/fichiers/{$cv->id}")->assertOk();
+        $this->assertStringContainsString('no-store', $reponse->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('public', $reponse->headers->get('Cache-Control'));
+        $this->actingAs($communication = $this->compte('communication'))->get("/admin/apercu/pages/{$page->id}/fr")->assertOk();
+
+        // Double authentification exigée et pas encore activée : refusé aussi
+        config(['site.double_auth_roles' => ['rh']]);
+        $this->actingAs($rh)->get("/admin/fichiers/{$cv->id}")->assertForbidden();
+        config(['site.double_auth_roles' => []]);
+
+        foreach ([$rh, $communication] as $compte) {
+            $compte->update(['actif' => false]);
+        }
+        $this->actingAs($rh->refresh())->get("/admin/fichiers/{$cv->id}")->assertForbidden();
+        $this->actingAs($communication->refresh())->get("/admin/apercu/pages/{$page->id}/fr")->assertForbidden();
+        $this->postJson("/admin/pages/{$page->id}/contenu", ['html' => '<p>x</p>', 'langue' => 'fr'])->assertForbidden();
+    }
+
+    public function test_la_desactivation_ferme_les_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $agent = $this->compte('rh');
+        $autre = $this->compte('rh');
+        foreach ([$agent, $autre] as $i => $compte) {
+            DB::table('sessions')->insert(['id' => 's'.$i, 'user_id' => $compte->id, 'payload' => '', 'last_activity' => time()]);
+        }
+        $agent->update(['actif' => false]);
+
+        $this->assertSame([$autre->id], DB::table('sessions')->pluck('user_id')->map(fn ($id) => (int) $id)->all());
+        $this->assertNull($agent->refresh()->remember_token);
+    }
+
     public function test_les_comptes_super_administrateur_sont_proteges(): void
     {
         $super = $this->compte('super_admin');
@@ -152,7 +229,7 @@ class UtilisateursTest extends TestCase
     public function test_les_changements_de_roles_sont_journalises_sans_le_mot_de_passe(): void
     {
         $agent = $this->compte('communication');
-        $this->actingAs($auteur = $this->compte('technique'));
+        $this->actingAs($auteur = $this->compte('super_admin'));
 
         Livewire::test(EditUtilisateur::class, ['record' => $agent->getRouteKey()])
             ->fillForm(['roles' => [$this->idRole('communication'), $this->idRole('rh')]])

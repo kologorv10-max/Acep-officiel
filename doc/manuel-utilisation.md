@@ -251,7 +251,7 @@ Un dossier peut aussi être **classé sans suite**.
 3. Ouvrez le dossier : réponses du formulaire en clair, pièces jointes, historique.
 4. **Appeler** (sur téléphone ou avec un logiciel d'appel) ou **WhatsApp** (le message contient seulement le numéro du dossier).
 5. **Attribuer** : désigne le conseiller responsable (il est prévenu par la cloche).
-6. **Faire avancer** : choisir l'étape suivante, ajouter un commentaire. Si **Visible du client** est coché, le client voit l'étape et le commentaire en suivant sa demande sur le site (« Suivre ma demande », avec son numéro et son téléphone), et reçoit un e-mail s'il en a donné un. Ne cochez pas pour une remarque interne.
+6. **Faire avancer** : choisir l'étape suivante, ajouter un commentaire. Si **Visible du client** est coché, le client voit l'état et le commentaire en suivant sa demande sur le site (« Suivre ma demande », avec son numéro et son téléphone), et reçoit un e-mail s'il en a donné un. Décoché, **rien ne change pour le client** : il continue de voir l'état précédent (rappelé sur la fiche par « État vu par le client »). Pour lui annoncer plus tard un état gardé interne, refaites **Faire avancer** avec le même état, case cochée.
 7. **Note interne** : remarque réservée au personnel, jamais montrée au client.
 
 On ne modifie jamais les informations saisies par le client, et on ne supprime pas un dossier : il est supprimé automatiquement à la fin de sa durée de conservation (contacts : 12 mois ; rappels, crédits, comptes : 24 mois après le dernier échange). Les signalements sont conservés.
@@ -323,7 +323,9 @@ Comptes, droits, sauvegardes, journal et données personnelles : les écrans de 
 - **Nouvel utilisateur** : nom, e-mail, rôles. La personne reçoit l'e-mail d'invitation ; personne ne connaît son mot de passe.
 - **Envoyer le lien de mot de passe** : renvoie un lien si l'invitation a expiré.
 - Quelqu'un quitte ACEP : **décochez « Compte actif »**. On ne supprime pas un compte qui a déjà servi (il reste l'auteur de ses actions dans l'historique).
-- Seul un super administrateur peut donner le rôle de super administrateur.
+- Seul un super administrateur peut donner les rôles **Super administrateur, Direction générale, Relation client et Ressources humaines** : les trois derniers ouvrent des données personnelles de clients ou de candidats. Pour ces comptes, l'équipe technique peut corriger le nom, désactiver le compte et renvoyer le lien de mot de passe, mais pas changer l'adresse e-mail ni les rôles.
+- Quand l'adresse e-mail d'un compte change, l'ancienne adresse reçoit un message d'avertissement.
+- Désactiver un compte ferme aussitôt ses sessions ouvertes, sur tous ses appareils.
 
 ### Rôles et droits
 
@@ -404,6 +406,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions. |
 | 1.11 | 18/12/2026 | Le site en anglais : version anglaise de tous les contenus ; boutons FR / EN dans l’éditeur des pages, des fiches et des actualités. |
 | 1.10 | 18/12/2026 | Conditions tarifaires : frais du compte et des services non affichés sur le site (demande d’ACEP) ; fiche Crédit Flash. |
 | 1.9 | 14/12/2026 | Site web › Statistiques : fréquentation du site (visiteurs, pages vues, provenance, appareils), sans cookie. |

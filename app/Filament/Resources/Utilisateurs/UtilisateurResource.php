@@ -63,12 +63,17 @@ class UtilisateurResource extends Resource
     {
         $soiMeme = fn (?User $record) => Comptes::estSoiMeme(auth()->user(), $record);
 
+        $verrouille = fn (?User $record) => ! Comptes::peutChangerAcces(auth()->user(), $record);
+
         return $schema->columns(3)->components([
             Section::make('Compte')->columnSpan(['default' => 3, 'lg' => 2])->columns(2)->schema([
                 TextInput::make('name')->label('Nom et prénom')->required()->maxLength(255),
                 TextInput::make('email')->label('Adresse e-mail')->email()->required()->maxLength(255)
                     ->unique(ignoreRecord: true)
-                    ->helperText('Identifiant de connexion ; l’invitation y est envoyée.'),
+                    ->disabled($verrouille)
+                    ->helperText(fn (?User $record) => $verrouille($record)
+                        ? 'Ce compte ouvre des données personnelles : seul un super administrateur change son adresse.'
+                        : 'Identifiant de connexion ; l’invitation y est envoyée.'),
                 Toggle::make('actif')->label('Compte actif')->default(true)->inline(false)
                     ->disabled($soiMeme)
                     ->helperText(fn (?User $record) => $soiMeme($record)
@@ -78,7 +83,8 @@ class UtilisateurResource extends Resource
             Section::make('Rôles')->columnSpan(['default' => 3, 'lg' => 1])->schema([
                 CheckboxList::make('roles')
                     ->hiddenLabel()
-                    ->relationship('roles', 'name', fn (Builder $query) => $query->whereIn('name', Comptes::rolesAttribuables(auth()->user())))
+                    ->relationship('roles', 'name', fn (Builder $query, ?User $record) => $query->whereIn('name', $verrouille($record)
+                        ? array_keys(Roles::LIBELLES) : Comptes::rolesAttribuables(auth()->user())))
                     ->getOptionLabelFromRecordUsing(fn (Role $record) => Roles::LIBELLES[$record->name] ?? $record->name)
                     ->descriptions(fn () => Role::whereIn('name', array_keys(Roles::DESCRIPTIONS))->pluck('name', 'id')
                         ->map(fn (string $nom) => Roles::DESCRIPTIONS[$nom])->all())
@@ -91,10 +97,13 @@ class UtilisateurResource extends Resource
                             $echec('Vous ne pouvez pas attribuer ce rôle.');
                         }
                     })
-                    ->disabled($soiMeme),
-                Text::make(fn (?User $record) => $soiMeme($record)
-                    ? 'Vos propres rôles se modifient par un autre administrateur.'
-                    : 'Chaque rôle ouvre les écrans de son service. Plusieurs rôles peuvent être cochés.'),
+                    ->disabled(fn (?User $record) => $soiMeme($record) || $verrouille($record)),
+                Text::make(fn (?User $record) => match (true) {
+                    $soiMeme($record) => 'Vos propres rôles se modifient par un autre administrateur.',
+                    $verrouille($record) => 'Ce compte ouvre des données personnelles : seul un super administrateur modifie ses rôles.',
+                    default => 'Chaque rôle ouvre les écrans de son service. Plusieurs rôles peuvent être cochés.'
+                        .(auth()->user()?->hasRole(Comptes::SUPER) ? '' : ' Direction générale, Relation client et Ressources humaines : attribués par un super administrateur.'),
+                }),
             ]),
             Section::make('Connexion')->columnSpan(['default' => 3, 'lg' => 2])->visibleOn('edit')->schema([
                 Text::make(fn (?User $record) => 'Dernière connexion : '.($record?->derniere_connexion_le?->translatedFormat('j F Y à H:i') ?? 'jamais')),

@@ -44,18 +44,21 @@ class ViewDemande extends ViewRecord
                 ->label('Faire avancer')
                 ->icon(Heroicon::OutlinedArrowRightCircle)
                 ->visible($peutTraiter)
-                ->modalDescription('L’étape est ajoutée à l’historique. Visible du client : elle apparaît au suivi public et lui est envoyée par e-mail s’il a donné son adresse.')
+                ->modalDescription(fn (Demande $record) => 'Le client voit aujourd’hui : « '.$record->libelleStatutPublic().' ». Si l’étape lui est visible, l’état et le commentaire apparaissent au suivi public'
+                    .(filled($record->email) ? ' et lui sont envoyés par e-mail.' : '. Il n’a pas donné d’adresse e-mail : aucun message ne lui est envoyé.'))
                 ->fillForm(fn (Demande $record) => ['statut' => $record->statut->value, 'visible_client' => true])
                 ->schema([
                     Select::make('statut')->label('État')->required()->native(false)
                         ->options(fn (Demande $record) => StatutDemande::optionsPour($record->type)),
                     Textarea::make('commentaire')->label('Commentaire')->rows(3)->maxLength(1000)
                         ->helperText('Message au client si l’étape lui est visible : pas de donnée sensible (montants accordés, motifs de refus détaillés).'),
-                    Toggle::make('visible_client')->label('Visible du client'),
+                    Toggle::make('visible_client')->label('Visible du client (état et commentaire)')
+                        ->helperText('Décochez pour garder l’étape interne : le client continue de voir l’état précédent.'),
                 ])
                 ->action(function (array $data, Demande $record) {
                     $statut = StatutDemande::from($data['statut']);
-                    if ($statut === $record->statut && blank($data['commentaire'] ?? null)) {
+                    $aAnnoncer = $data['visible_client'] && $statut !== $record->statutPublic();
+                    if ($statut === $record->statut && ! $aAnnoncer && blank($data['commentaire'] ?? null)) {
                         Notification::make()->title('Rien à enregistrer : changez l’état ou écrivez un commentaire.')->warning()->send();
 
                         return;

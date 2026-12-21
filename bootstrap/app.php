@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // pas de route « login » ; sans cela, une personne non connectée obtenait une erreur 500)
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
         // Langue du site public (routes/web.php : « langue:fr », « langue:en »)
-        $middleware->alias(['langue' => App\Http\Middleware\DefinirLangue::class, 'compter' => App\Http\Middleware\CompterVisite::class]);
+        $middleware->alias(['langue' => App\Http\Middleware\DefinirLangue::class, 'compter' => App\Http\Middleware\CompterVisite::class, 'back-office' => App\Http\Middleware\AccesBackOffice::class]);
         // Anciennes adresses (acep-bf.com, pages renommées) : 301 vers la nouvelle page, avant le routage (Réglages › Redirections)
         $middleware->prepend(App\Http\Middleware\AppliquerRedirections::class);
         // En-têtes de sécurité et CSP à nonce du site public (pas sur /admin : Filament a besoin d'unsafe-eval)

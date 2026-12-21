@@ -226,6 +226,10 @@ class FormulairesTest extends TestCase
         $agent = $this->avecRole('reclamations');
         $demande->avancer(StatutDemande::EnCours, 'Note réservée au service', false, $agent);
         Notification::assertNotSentTo($demande, AvancementDossier::class);
+        // Audit du 19/12/2026 : un état gardé interne ne se voit pas au suivi, même par un message visible sans état
+        $this->assertSame([StatutDemande::EnCours, StatutDemande::Recue], [$demande->statut, $demande->statutPublic()]);
+        $this->postJson(route('formulaires.suivi'), ['numero' => $numero, 'telephone' => '70123456'])
+            ->assertJsonPath('statut', 'Reçue')->assertJsonPath('etapes.0.etat', 'en_cours')->assertJsonPath('etapes.1.etat', 'a_venir');
         $demande->avancer(StatutDemande::Reponse, 'Accord de principe, rendez-vous en agence.', true, $agent);
         Notification::assertSentTo($demande, AvancementDossier::class);
 
@@ -233,6 +237,12 @@ class FormulairesTest extends TestCase
         $suivi->assertJsonPath('statut', 'Accord')->assertJsonPath('etapes.1.etat', 'fait')->assertJsonPath('etapes.2.etat', 'en_cours')
             ->assertJsonPath('messages.0.texte', 'Accord de principe, rendez-vous en agence.')->assertJsonCount(1, 'messages')
             ->assertDontSee('Note réservée');
+
+        // État gardé interne puis annoncé sans changement
+        $demande->avancer(StatutDemande::Finalisee, null, false, $agent);
+        $this->assertSame(StatutDemande::Reponse, $demande->statutPublic());
+        $demande->avancer(StatutDemande::Finalisee, null, true, $agent);
+        $this->assertSame(StatutDemande::Finalisee, $demande->statutPublic());
     }
 
     public function test_registres_du_back_office_par_role(): void

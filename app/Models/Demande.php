@@ -182,8 +182,12 @@ class Demande extends Model implements HasMedia
      */
     public function avancer(?StatutDemande $statut, ?string $commentaire, bool $visibleClient, ?User $auteur = null): DemandeEvenement
     {
+        // État gardé interne jusque-là et rendu visible maintenant : il entre dans l'historique du client
+        $aAnnoncer = $visibleClient && $statut && $statut !== $this->statutPublic();
         if ($statut && $statut !== $this->statut) {
             $this->update(['statut' => $statut]);
+        } elseif ($aAnnoncer) {
+            $this->touch();
         } else {
             $statut = null;
             $this->touch();
@@ -205,15 +209,26 @@ class Demande extends Model implements HasMedia
         return $evenement;
     }
 
+    /** État annoncé au client : celui de la dernière étape visible (un état gardé interne ne se voit pas au suivi). */
+    public function statutPublic(): StatutDemande
+    {
+        return $this->evenements->where('visible_client', true)->whereNotNull('statut')->last()?->statut ?? StatutDemande::Recue;
+    }
+
+    public function libelleStatutPublic(): string
+    {
+        return $this->statutPublic()->libellePour($this->type);
+    }
+
     /** Suivi public : étapes et messages visibles du client, sans aucune donnée personnelle. */
     public function suivi(): array
     {
-        $rang = $this->statut->rang();
+        $rang = $this->statutPublic()->rang();
 
         return [
             'numero' => $this->numero,
             'type' => __($this->type->getLabel()),
-            'statut' => __($this->libelleStatut()),
+            'statut' => __($this->libelleStatutPublic()),
             'sans_suite' => $rang === null,
             'etapes' => collect($this->type->etapes())->map(fn (string $libelle, int $i) => [
                 'libelle' => __($libelle),
@@ -223,7 +238,7 @@ class Demande extends Model implements HasMedia
             'messages' => $this->evenements->where('visible_client', true)->filter(fn ($e) => filled($e->commentaire))
                 ->map(fn (DemandeEvenement $e) => ['date' => $e->created_at?->translatedFormat('j F Y'), 'texte' => $e->commentaire])
                 ->values()->all(),
-            'mis_a_jour' => $this->updated_at?->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi'),
+            'mis_a_jour' => ($this->evenements->where('visible_client', true)->last()?->created_at ?? $this->created_at)?->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi'),
         ];
     }
 
