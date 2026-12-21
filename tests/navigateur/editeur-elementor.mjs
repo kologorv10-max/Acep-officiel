@@ -322,6 +322,20 @@ try {
   marges = await p.evaluate(() => getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).paddingLeft + ' ' + window.EditeurPagesAcep.instance.getCss().match(/padding:([^;}]+)/g)?.pop());
   verifier(/padding:12rem 12rem 12rem 30rem/.test(marges.replace(/: /g, ':')), `Côtés déliés : gauche seule changée, unité rem (${marges})`);
   await p.evaluate(() => window.EditeurPagesAcep.instance.StyleManager.getProperty('espacements', 'padding').clear());
+  // Élément sans marge : délier d'un clic, puis chaque côté à part ; unité choisie avant de taper (cases vides)
+  await choisir('[data-colonne] a'); await att(300);
+  await choisir('[data-colonne] h4');
+  await att(300);
+  const marge = '.gjs-sm-sector__espacements .gjs-sm-property:nth-child(2) .acep-cotes';
+  await p.click(`${zone} .acep-cotes-lien`);
+  await saisir('haut', '10'); await saisir('droite', '20'); await p.keyboard.press('Tab');
+  await p.click(`${marge} [data-unite="%"]`); await att(200);
+  const unite = await p.$eval(`${marge} [data-unite="%"]`, (b) => b.getAttribute('aria-pressed'));
+  await p.$eval(`${marge} [data-cote="bas"]`, (c) => { c.focus(); c.select(); }); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await att(300);
+  const regleMarges = await p.evaluate(() => JSON.stringify(window.EditeurPagesAcep.instance.getSelected().getStyle()));
+  const cases = await p.$$eval(`${zone} [data-cote]`, (l) => l.map((c) => c.value).join());
+  verifier(/"padding":"10px 20px 0 0"/.test(regleMarges) && /"margin":"5%"/.test(regleMarges) && cases === '10,20,0,0' && unite === 'true', `Côtés un à un (${cases}) et unité % choisie avant de taper (${regleMarges})`);
+  await p.evaluate(() => ['padding', 'margin'].forEach((n) => window.EditeurPagesAcep.instance.StyleManager.getProperty('espacements', n).clear()));
   await p.evaluate(() => { const s = document.querySelector('#ed-visibilite select[data-animation]'); s.value = 'st-anim-haut'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   const anim = await p.evaluate(() => window.EditeurPagesAcep.instance.getSelected().getClasses().includes('st-anim-haut') && getComputedStyle(window.EditeurPagesAcep.instance.getSelected().getEl()).opacity);
   verifier(anim === '1', 'Animation « Glisse vers le haut » posée, élément visible dans l’éditeur');

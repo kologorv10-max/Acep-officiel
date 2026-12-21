@@ -7,10 +7,10 @@
 const COTES = [['haut', 'Haut'], ['droite', 'Droite'], ['bas', 'Bas'], ['gauche', 'Gauche']];
 const UNITES = ['px', '%', 'em', 'rem'];
 
-/** « 10px 20px » → { valeurs: ['10', '20', '10', '20'], unite: 'px' } ; valeur illisible → null. */
+/** « 10px 20px » → { valeurs: ['10', '20', '10', '20'], unite: 'px' } ; sans unité écrite (vide, « 0 »), unite = null ; valeur illisible → null. */
 export function lireCotes(valeur) {
     const morceaux = String(valeur || '').trim().split(/\s+/).filter(Boolean);
-    if (!morceaux.length) return { valeurs: ['', '', '', ''], unite: 'px' };
+    if (!morceaux.length) return { valeurs: ['', '', '', ''], unite: null };
     if (morceaux.length > 4) return null;
     let unite = '';
     const nombres = [];
@@ -22,7 +22,7 @@ export function lireCotes(valeur) {
         nombres.push(r[1]);
     }
     const [h, d = h, b = h, g = d] = nombres;
-    return { valeurs: [h, d, b, g], unite: UNITES.includes(unite) ? unite : 'px' };
+    return { valeurs: [h, d, b, g], unite: UNITES.includes(unite) ? unite : null };
 }
 
 /** Valeurs des quatre côtés → propriété raccourcie (la plus courte possible) ; tout vide → '' (réglage retiré). */
@@ -43,8 +43,15 @@ export function ecrireCotes(valeurs, unite) {
 
 export function brancherCotes(editeur) {
     const zones = new Set();
-    // Nouvel élément choisi : le maillon reprend l'état de ses valeurs (lié si les quatre côtés sont égaux)
-    editeur.on('component:selected', () => zones.forEach((el) => { el._lie = undefined; }));
+    // Élément choisi : maillon et unité recalculés une fois d'après ses valeurs (après la mise à jour du panneau) ;
+    // ensuite, seuls les clics de la personne les changent
+    const recaler = (el) => {
+        const lu = lireCotes(el._prop?.getValue?.()) || { valeurs: ['', '', '', ''], unite: null };
+        el._unite = lu.unite || 'px';
+        el._montrerUnite();
+        el._lier(lu.valeurs.every((v) => v === lu.valeurs[0]));
+    };
+    editeur.on('component:selected', () => setTimeout(() => zones.forEach(recaler), 0));
 
     editeur.StyleManager.addType('acep-cotes', {
         create({ change, property }) {
@@ -58,6 +65,7 @@ export function brancherCotes(editeur) {
                   <button type="button" class="acep-cotes-lien" aria-pressed="true" title="Mêmes valeurs sur les 4 côtés" aria-label="Lier les 4 côtés"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
                 </div>`;
             zones.add(el);
+            el._prop = property;
             const champs = [...el.querySelectorAll('[data-cote]')];
             el._unite = 'px';
             const envoyer = (partial) => change({ event: { target: { value: ecrireCotes(champs.map((c) => c.value), el._unite) } }, partial });
@@ -68,11 +76,13 @@ export function brancherCotes(editeur) {
                 b.title = oui ? 'Côtés liés : cliquez pour régler chaque côté' : 'Mêmes valeurs sur les 4 côtés';
             };
             el._lier = lier;
+            const montrerUnite = () => el.querySelectorAll('[data-unite]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unite === el._unite)));
+            el._montrerUnite = montrerUnite;
+            lier(true);
             el.addEventListener('input', (e) => {
                 const c = e.target.closest('[data-cote]');
                 if (!c) return;
-                // Premier chiffre tapé après le choix d'un élément : liés si les quatre côtés affichés étaient égaux
-                if (el._lie === undefined) lier((el._vu || []).every((v) => v === (el._vu || [])[0]));
+                // Côtés liés : la valeur tapée va dans les quatre cases
                 if (el._lie) champs.forEach((x) => { if (x !== c) x.value = c.value; });
                 envoyer(true);
             });
@@ -89,7 +99,7 @@ export function brancherCotes(editeur) {
             el.addEventListener('keyup', (e) => { if (['ArrowUp', 'ArrowDown'].includes(e.key) && e.target.closest('[data-cote]')) envoyer(false); });
             el.addEventListener('click', (e) => {
                 const u = e.target.closest('[data-unite]');
-                if (u) { el._unite = u.dataset.unite; envoyer(false); }
+                if (u) { el._unite = u.dataset.unite; montrerUnite(); envoyer(false); }
                 if (e.target.closest('.acep-cotes-lien')) {
                     lier(!el._lie);
                     if (el._lie) { const v = champs.find((c) => c.value.trim() !== '')?.value || ''; champs.forEach((c) => { c.value = v; }); envoyer(false); }
@@ -107,10 +117,9 @@ export function brancherCotes(editeur) {
             const champs = [...zone.querySelectorAll('[data-cote]')];
             // La case en cours de saisie garde ce qui est tapé (« 1. », « - ») ; les autres affichent la valeur réglée
             champs.forEach((c, i) => { if (document.activeElement !== c) c.value = lu.valeurs[i] === '0' && !value ? '' : lu.valeurs[i]; });
-            zone._vu = lu.valeurs.map((v) => (v === '0' && !value ? '' : v));
-            zone._unite = lu.unite;
-            zone.querySelectorAll('[data-unite]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unite === lu.unite)));
-            if (zone._lie === undefined) zone._lier(lu.valeurs.every((v) => v === lu.valeurs[0]));
+            // Unité : celle de la valeur ; sans unité écrite (cases vides ou « 0 »), celle choisie reste
+            zone._unite = lu.unite || zone._unite;
+            zone._montrerUnite();
         },
     });
 }
