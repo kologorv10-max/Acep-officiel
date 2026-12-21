@@ -43,10 +43,11 @@ class SimulateursTest extends TestCase
     public function test_sans_grille_en_base_les_valeurs_de_depart_et_le_seeder_les_reprend(): void
     {
         $avant = $this->sansNonce($this->relire('/credit')->getContent());
-        $this->assertStringContainsString('taux de 1,7867 % par mois hors taxes (Crédit TPE et TPE Plus ; 1,483 % pour le Crédit PME)', $avant);
+        $this->assertStringContainsString('<span data-out="taux">1,7867 %</span> par mois hors taxes', $avant);
+        $this->assertStringContainsString('Total à rembourser, hors frais et taxes', $avant);
         $epargne = $this->sansNonce($this->relire('/epargne')->getContent());
         $this->assertStringContainsString('Dépôt à terme (DAT) · jusqu’à 8,0 %', $epargne);
-        $this->assertStringContainsString('<option value="djigui" data-rate="3.5" data-mode="periodique" data-duree="6" >', $epargne);
+        $this->assertStringContainsString('<option value="djigui" data-rate="3.5" data-mode="periodique" data-min="6">', $epargne);
 
         $this->seed(GrilleSimulateurSeeder::class);
         $this->seed(GrilleSimulateurSeeder::class);
@@ -65,13 +66,13 @@ class SimulateursTest extends TestCase
         $this->assertTrue($actuelle->is(GrilleSimulateur::enVigueur(TypeGrille::Credit)));
         $this->assertSame(['Remplacée', 'En vigueur', 'À venir'], [$ancienne->etat(), $actuelle->etat(), $future->etat()]);
         foreach (['/', '/credit', '/produits/credit-tpe'] as $page) {
-            $this->relire($page)->assertSee('taux indicatif de 1,75 % par mois')->assertDontSee('2 % par mois');
+            $this->relire($page)->assertSee('Taux indicatif :')->assertSee('<span data-out="taux">1,75 %</span>', false)->assertDontSee('1,7867 %</span>', false);
         }
         $this->assertSame(1.75, app(DonneesSite::class)->pourScript()['creditRate']);
 
         // Le jour venu, la grille officielle s'applique d'elle-même, sans « indicatif »
         $this->travelTo(today()->addMonth()->addHour());
-        $this->relire('/credit')->assertSee('au taux de 1,5 % par mois')->assertDontSee('taux indicatif');
+        $this->relire('/credit')->assertSee('<span data-out="taux">1,5 %</span>', false)->assertSee('Taux appliqué :')->assertDontSee('Taux indicatif');
     }
 
     public function test_formules_d_epargne_modifiees(): void

@@ -15,5 +15,6 @@
     <a href="{{ url('/credit') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-brand shadow-card transition hover:-translate-y-0.5 sm:w-auto"><i class="ico " data-icon="coins"></i>{{ __('Nos crédits') }}</a>
     <a href="{{ url('/agences') }}" class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-brand shadow-card transition hover:-translate-y-0.5 sm:w-auto"><i class="ico " data-icon="map-pin"></i>{{ __('Nos agences') }}</a>
   </div>
+  <p class="mt-6 text-[14px] text-muted">{{ __('Besoin d’aide ? Appelez-nous :') }} <a href="{{ app(\App\Settings\ParametresSite::class)->telephoneLien() }}" class="inline-flex min-h-[44px] items-center font-semibold text-brand underline">{{ app(\App\Settings\ParametresSite::class)->telephone }}</a></p>
 </div></section>
 @endsection

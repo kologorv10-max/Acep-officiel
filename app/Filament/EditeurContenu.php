@@ -3,22 +3,32 @@
 namespace App\Filament;
 
 use App\Filament\Concerns\ReglagesDansEditeur;
+use App\Filament\Resources\PagesSite\PageSiteResource;
+use App\Filament\Resources\SectionsModeles\SectionModeleResource;
 use App\Models\Article;
 use App\Models\ImageSite;
+use App\Models\Menu;
+use App\Models\PageSite;
 use App\Models\Produit;
 use App\Models\SectionModele;
 use App\Models\VersionContenu;
 use App\Support\BlocsDynamiques;
+use App\Support\CouleursSite;
+use App\Support\Langues;
+use App\Support\TypographieSite;
 use App\Support\VerificationPage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Vite;
+use Livewire\Attributes\Url;
 
 /**
  * Éditeur visuel plein écran d'une actualité ou d'une fiche produit (étape 4d), comme l'éditeur des pages
@@ -36,7 +46,7 @@ abstract class EditeurContenu extends Page
     protected Width|string|null $maxContentWidth = 'full';
 
     /** Langue modifiée (?langue=en : version anglaise). */
-    #[\Livewire\Attributes\Url]
+    #[Url]
     public string $langue = 'fr';
 
     /** Nom affiché dans la barre (titre de l'actualité, nom de la fiche). */
@@ -60,11 +70,11 @@ abstract class EditeurContenu extends Page
                 ->body('Restaurez-le (onglet Corbeille, « Restaurer ») pour pouvoir le modifier.')->send();
             $this->redirect(static::getResource()::getUrl('index', ['tab' => 'corbeille']));
         }
-        $this->langue = array_key_exists($this->langue, \App\Models\PageSite::LANGUES) ? $this->langue : 'fr';
+        $this->langue = array_key_exists($this->langue, PageSite::LANGUES) ? $this->langue : 'fr';
     }
 
     /** Corbeille comprise : mount() redirige au lieu d'une page introuvable. */
-    protected function resolveRecord(int|string $key): \Illuminate\Database\Eloquent\Model
+    protected function resolveRecord(int|string $key): Model
     {
         return static::getResource()::getEloquentQuery()->withTrashed()
             ->where($this->recordRouteKeyName(), $key)->firstOrFail();
@@ -91,6 +101,8 @@ abstract class EditeurContenu extends Page
         [$etat, $couleur] = match (true) {
             $element instanceof Article && $element->estProgrammee() => ['Programmée le '.$element->publie_le->locale('fr')->translatedFormat('j F à H:i'), 'turquoise'],
             ! $element->publie => ['Brouillon', 'gris'],
+            // Autre langue sans contenu en ligne : la page y affiche le français
+            $this->langue !== 'fr' && blank($element->getTranslation('contenu', $this->langue, false)) => ['Pas encore en anglais', 'gris'],
             $element->brouillonEnAttente($this->langue) => ['Modifications non publiées', 'orange'],
             default => [$element instanceof Article ? 'Publiée' : 'En ligne', 'vert'],
         };
@@ -103,12 +115,12 @@ abstract class EditeurContenu extends Page
             'retour' => static::getResource()::getUrl(),
             'retour_libelle' => $this->cadre()['retour'],
             'langue' => $this->langue,
-            'langues' => collect(\App\Models\PageSite::LANGUES)->mapWithKeys(fn ($nom, $l) => [$l => static::getResource()::getUrl('editeur', ['record' => $element, 'langue' => $l])])->all(),
+            'langues' => collect(PageSite::LANGUES)->mapWithKeys(fn ($nom, $l) => [$l => static::getResource()::getUrl('editeur', ['record' => $element, 'langue' => $l])])->all(),
             'apercu' => route($apercu, [$element->id, $this->langue]),
             'reglages' => static::getResource()::getUrl('edit', ['record' => $element]),
             'reglages_action' => true,
             'reglages_libelle' => $this->cadre()['reglages'],
-            'voir' => $this->enLigne() ? \App\Support\Langues::dans($this->langue, fn () => $element->url()) : null,
+            'voir' => $this->enLigne() ? Langues::dans($this->langue, fn () => $element->url()) : null,
         ];
     }
 
@@ -128,13 +140,17 @@ abstract class EditeurContenu extends Page
                             ->mapWithKeys(fn (VersionContenu $v) => [$v->id => $v->libelle()]))
                         ->placeholder('Aucune version gardée')
                         ->helperText('« Publiée » : version mise en ligne. « Brouillon enregistré » : point gardé à chaque clic sur « Enregistrer ».'),
+                    Toggle::make('champs')->label('Reprendre aussi le titre et l’image de cette version')
+                        ->helperText('Attention : le haut de la page (titre, accroche, image) change tout de suite sur le site, sans attendre « Publier ». Sans effet sur les versions d’avant le 21/12/2026, qui ne les gardaient pas.'),
                 ])
                 ->action(function (array $data) {
-                    $this->record->restaurer($this->record->versions()->whereKey($data['version'])->firstOrFail());
+                    $version = $this->record->versions()->whereKey($data['version'])->firstOrFail();
+                    $avecChamps = ($data['champs'] ?? false) && filled($version->champs);
+                    $this->record->restaurer($version, $avecChamps);
                     Notification::make()->success()->title('Version reprise dans le brouillon')
-                        ->body('Vérifiez-la, puis cliquez sur « Publier » pour la remettre en ligne.')->send();
+                        ->body(($avecChamps ? 'Titre et image repris (visibles sur le site).' : 'Le titre et l’image n’ont pas changé.').' Vérifiez le texte, puis cliquez sur « Publier » pour le remettre en ligne.')->send();
 
-                    return redirect(static::getResource()::getUrl('editeur', ['record' => $this->record]));
+                    return redirect(static::getResource()::getUrl('editeur', ['record' => $this->record, 'langue' => $this->langue]));
                 }),
         ];
     }
@@ -168,19 +184,19 @@ abstract class EditeurContenu extends Page
                 ? SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all() : [],
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
             // Section partagée sélectionnée : « Modifier la section partagée » ouvre son éditeur (__ID__ remplacé)
-            'editeurSection' => \App\Filament\Resources\SectionsModeles\SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
+            'editeurSection' => SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
             // Couleurs du site : celles des Réglages dans le cadre, palette des réglages Couleur du texte / du fond
-            'couleursSite' => \App\Support\CouleursSite::css(),
-            'typographieSite' => \App\Support\TypographieSite::css(null, 'body'),
-            'palette' => \App\Support\CouleursSite::PALETTE,
+            'couleursSite' => CouleursSite::css(),
+            'typographieSite' => TypographieSite::css(null, 'body'),
+            'palette' => CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             'autoEnregistrement' => true,
             // Liens : liste des pages du site proposée dans le réglage Destination (chemin => nom)
-            'pagesSite' => \App\Models\Menu::pagesProposees(),
+            'pagesSite' => Menu::pagesProposees(),
             // Recherche rapide (Ctrl+E) : pages de l'éditeur à ouvrir
-            'pagesEditeur' => \App\Models\PageSite::orderBy('slug')->limit(300)->get()
-                ->map(fn (\App\Models\PageSite $p) => [(string) $p->titre, \App\Filament\Resources\PagesSite\PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
+            'pagesEditeur' => PageSite::orderBy('slug')->limit(300)->get()
+                ->map(fn (PageSite $p) => [(string) $p->titre, PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
             // En-tête de la page (titre, accroche, image…) affiché au-dessus du contenu, champs modifiables sur place (entete.js)
             'enTete' => $this->enTete(),
         ];
@@ -190,15 +206,15 @@ abstract class EditeurContenu extends Page
     protected function enTete(): ?string
     {
         $element = $this->record;
-        $avant = \App\Support\Langues::activer($this->langue);
+        $avant = Langues::activer($this->langue);
         try {
             return match (true) {
-                $element instanceof \App\Models\Produit => view('produits.en-tete', ['p' => $element->pourFiche(), 'edition' => true])->render(),
-                $element instanceof \App\Models\Article => view('actualites.en-tete', ['article' => $element, 'edition' => true])->render(),
+                $element instanceof Produit => view('produits.en-tete', ['p' => $element->pourFiche(), 'edition' => true])->render(),
+                $element instanceof Article => view('actualites.en-tete', ['article' => $element, 'edition' => true])->render(),
                 default => null,
             };
         } finally {
-            \App\Support\Langues::activer($avant);
+            Langues::activer($avant);
         }
     }
 }

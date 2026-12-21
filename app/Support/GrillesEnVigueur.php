@@ -96,7 +96,7 @@ class GrillesEnVigueur
             : __('taux indicatif de :taux % par mois', ['taux' => self::pourcentage($this->tauxCredit())]);
     }
 
-    /** @return list<array{cle: string, nom: string, taux: float, jusqua: bool, mode: string, duree_fixe: ?int}> */
+    /** @return list<array{cle: string, nom: string, taux: float, jusqua: bool, mode: string, duree_fixe: ?int, duree_min?: ?int, duree_max?: ?int}> */
     public function formulesEpargne(): array
     {
         return array_values($this->grille(TypeGrille::Epargne)['parametres']['formules'] ?? []);
@@ -106,6 +106,12 @@ class GrillesEnVigueur
     public static function libelleFormule(array $formule): string
     {
         return __($formule['nom']).' · '.(! empty($formule['jusqua']) ? __('jusqu’à').' ' : '')
-            .number_format((float) $formule['taux'], 1, ',', ' ').' %';
+            .(Langues::estAnglais() ? number_format((float) $formule['taux'], 1).'%' : number_format((float) $formule['taux'], 1, ',', ' ').' %');
+    }
+
+    /** La durée respecte-t-elle les conditions de la formule ? */
+    public static function dureeAdmise(array $formule, int $mois): bool
+    {
+        return $mois >= (int) ($formule['duree_min'] ?? 1) && $mois <= (int) (($formule['duree_max'] ?? null) ?: SimulationRappel::DUREE_MAX);
     }
 }

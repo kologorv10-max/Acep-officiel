@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Enums\TypeDemande;
 use App\Filament\Resources\Demandes\Pages\ListDemandes;
 use App\Filament\Resources\Demandes\Pages\ViewDemande;
-use App\Models\Agence;
 use App\Models\Demande;
 use App\Models\User;
 use App\Notifications\NouvelleSoumission;
@@ -90,13 +89,16 @@ class RappelSimulationTest extends TestCase
 
     public function test_un_rappel_d_epargne_applique_la_formule_de_la_grille(): void
     {
-        $this->envoyer(['sim_type' => 'epargne', 'sim_produit' => 'djigui', 'sim_initial' => 50000, 'sim_versement' => 25000, 'sim_duree' => 24])
+        $this->envoyer(['sim_type' => 'epargne', 'sim_produit' => 'djigui', 'sim_initial' => 50000, 'sim_versement' => 25000, 'sim_duree' => 6])
             ->assertCreated();
         $simulation = Demande::sole()->simulation();
         $this->assertSame('epargne', $simulation['type']);
-        $this->assertSame(200000, $simulation['depots']); // Djigui : durée fixe de 6 mois, quelle que soit la durée envoyée
+        $this->assertSame(200000, $simulation['depots']);
         $this->assertSame(6, $simulation['duree_mois']);
         $this->assertGreaterThan(200000, $simulation['capital_estime']);
+        // Durées des Conditions tarifaires : Sounoogo 6 à 12 mois, Éducation 9 mois au moins, Logement 3 ans, Djigui au-delà de 6
+        $duree = fn (string $produit, int $mois) => SimulationRappel::calculer(['sim_type' => 'epargne', 'sim_produit' => $produit, 'sim_initial' => 50000, 'sim_duree' => $mois])['duree_mois'] ?? null;
+        $this->assertSame([null, null, null, 12, 9, 36, 24], [$duree('sounoogo', 60), $duree('mbeog', 6), $duree('mroogo', 24), $duree('sounoogo', 12), $duree('mbeog', 9), $duree('mroogo', 36), $duree('djigui', 24)]);
     }
 
     public function test_prenom_et_simulation_sont_obligatoires(): void
@@ -126,7 +128,7 @@ class RappelSimulationTest extends TestCase
         Livewire::test(ViewDemande::class, ['record' => $avecSimulation->getRouteKey()])
             ->assertSee('Simulation faite par le client')
             ->assertSee('Mensualité estimée')
-            ->assertSee('Coût total estimé');
+            ->assertSee('Total à rembourser (hors frais et taxes)');
         Livewire::test(ViewDemande::class, ['record' => $simple->getRouteKey()])
             ->assertDontSee('Simulation faite par le client');
     }

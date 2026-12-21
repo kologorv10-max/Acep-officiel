@@ -36,7 +36,9 @@
                     "taux": 8,
                     "jusqua": true,
                     "mode": "unique",
-                    "duree_fixe": null
+                    "duree_fixe": null,
+                    "duree_min": 3,
+                    "duree_max": null
                 },
                 {
                     "cle": "mbeog",
@@ -44,7 +46,9 @@
                     "taux": 4,
                     "jusqua": false,
                     "mode": "periodique",
-                    "duree_fixe": null
+                    "duree_fixe": null,
+                    "duree_min": 9,
+                    "duree_max": null
                 },
                 {
                     "cle": "mroogo",
@@ -52,7 +56,9 @@
                     "taux": 4,
                     "jusqua": false,
                     "mode": "periodique",
-                    "duree_fixe": null
+                    "duree_fixe": null,
+                    "duree_min": 36,
+                    "duree_max": null
                 },
                 {
                     "cle": "djigui",
@@ -60,7 +66,9 @@
                     "taux": 3.5,
                     "jusqua": false,
                     "mode": "periodique",
-                    "duree_fixe": 6
+                    "duree_fixe": null,
+                    "duree_min": 6,
+                    "duree_max": null
                 },
                 {
                     "cle": "pelerinage",
@@ -68,7 +76,9 @@
                     "taux": 3.5,
                     "jusqua": false,
                     "mode": "periodique",
-                    "duree_fixe": null
+                    "duree_fixe": null,
+                    "duree_min": 6,
+                    "duree_max": 24
                 },
                 {
                     "cle": "sounoogo",
@@ -76,7 +86,9 @@
                     "taux": 3.5,
                     "jusqua": false,
                     "mode": "periodique",
-                    "duree_fixe": null
+                    "duree_fixe": null,
+                    "duree_min": 6,
+                    "duree_max": 12
                 }
             ]
         }

@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\ImageSite;
+use App\Models\PageSite;
 use App\Models\Produit;
 use App\Support\VerificationPage;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class ContenuEditeurController extends Controller
         abort_unless($requete->user()?->can('update', $element), 403);
         abort_if($element->trashed(), 404);
         $donnees = $requete->validate([
-            'langue' => ['required', Rule::in(array_keys(\App\Models\PageSite::LANGUES))],
+            'langue' => ['required', Rule::in(array_keys(PageSite::LANGUES))],
             'html' => ['present', 'nullable', 'string', 'max:2000000'],
             'css' => ['present', 'nullable', 'string', 'max:500000'],
             'projet' => ['required', 'json', 'max:6000000'],
@@ -59,6 +60,10 @@ class ContenuEditeurController extends Controller
                 ], 422);
             }
             $element->publier($donnees['langue'], $requete->user()->id);
+            $nom = $element instanceof Produit ? 'nom' : 'titre';
+            if ($donnees['langue'] !== 'fr' && blank($element->getTranslation($nom, $donnees['langue'], false))) {
+                $verification['avertissements'][] = 'Le '.$nom.' n’est pas traduit : la page anglaise l’affiche en français. Cliquez dessus en haut de la page pour l’écrire en anglais.';
+            }
         } elseif (! $requete->boolean('auto')) {
             $element->garderPointBrouillon($donnees['langue'], $requete->user()->id);
         }
@@ -94,7 +99,7 @@ class ContenuEditeurController extends Controller
             $element->setTranslation($nom, $langue, $valeur);
         }
         if (array_key_exists('image', $champs) && filled($champs['image'])) {
-            $image = \App\Models\ImageSite::find((int) $champs['image']);
+            $image = ImageSite::find((int) $champs['image']);
             abort_unless($image, 422, 'Image introuvable dans la médiathèque.');
             if ((int) $element->image_id !== $image->id) {
                 $element->image_id = $image->id;

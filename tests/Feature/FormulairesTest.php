@@ -15,6 +15,8 @@ use App\Models\User;
 use App\Notifications\AccuseReception;
 use App\Notifications\AvancementDossier;
 use App\Notifications\NouvelleSoumission;
+use App\Rules\Turnstile;
+use App\Settings\ParametresSite;
 use Database\Seeders\ActualitesDocumentsOffresSeeder;
 use Database\Seeders\ContenusSeeder;
 use Database\Seeders\ProduitSeeder;
@@ -111,7 +113,7 @@ class FormulairesTest extends TestCase
         Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class, function ($n, $canaux, $destinataire) use ($demande) {
             $texte = implode(' ', $n->lignes).$n->sujet;
 
-            return $destinataire->routes['mail'] === app(\App\Settings\ParametresSite::class)->email_demandes
+            return $destinataire->routes['mail'] === app(ParametresSite::class)->email_demandes
                 && str_contains($texte, $demande->numero) && ! str_contains($texte, 'Ouédraogo') && ! str_contains($texte, '70 12 34 56');
         });
 
@@ -141,7 +143,7 @@ class FormulairesTest extends TestCase
         // Sans e-mail : pas d'accusé de réception ; signalements : adresse des réclamations
         Notification::assertNotSentTo($rappel, AccuseReception::class);
         Notification::assertSentTo(new AnonymousNotifiable, NouvelleSoumission::class,
-            fn ($n, $c, $d) => str_starts_with($n->sujet, 'Signalement') && $d->routes['mail'] === app(\App\Settings\ParametresSite::class)->email_reclamations);
+            fn ($n, $c, $d) => str_starts_with($n->sujet, 'Signalement') && $d->routes['mail'] === app(ParametresSite::class)->email_reclamations);
     }
 
     public function test_candidature_spontanee_ou_offre_ouverte_seulement(): void
@@ -181,7 +183,7 @@ class FormulairesTest extends TestCase
 
         // Cloudflare Turnstile actif : jeton obligatoire et vérifié auprès de Cloudflare
         config(['services.turnstile.site' => 'cle-site', 'services.turnstile.secret' => 'cle-secrete']);
-        Http::fake([\App\Rules\Turnstile::URL => Http::sequence()->push(['success' => false])->push(['success' => true])]);
+        Http::fake([Turnstile::URL => Http::sequence()->push(['success' => false])->push(['success' => true])]);
         $contact = ['nom' => 'Awa', 'telephone' => '70123456', 'message' => 'Quels sont vos horaires ?', 'consentement' => '1'];
         $this->envoyer('contact', $contact)->assertJsonValidationErrors('cf-turnstile-response');
         $this->envoyer('contact', $contact + ['cf-turnstile-response' => 'jeton-refuse'])->assertJsonValidationErrors('cf-turnstile-response');
@@ -263,10 +265,12 @@ class FormulairesTest extends TestCase
         Livewire::test(ViewDemande::class, ['record' => $demande->id])
             ->callAction('avancer', ['statut' => 'en_cours', 'commentaire' => 'Pris en charge', 'visible_client' => true])->assertHasNoActionErrors()
             ->callAction('attribuer', ['responsable_id' => $reclamations->id])
-            ->callAction('note', ['note_interne' => 'Rappeler mardi']);
+            ->callAction('note', ['note' => 'Rappeler mardi']);
         $demande->refresh();
-        $this->assertSame([StatutDemande::EnCours, $reclamations->id, 'Rappeler mardi'], [$demande->statut, $demande->responsable_id, $demande->note_interne]);
-        $this->assertSame('Pris en charge', $demande->evenements->last()->commentaire);
+        $this->assertSame([StatutDemande::EnCours, $reclamations->id], [$demande->statut, $demande->responsable_id]);
+        $this->assertSame(['Pris en charge', 'Rappeler mardi'], $demande->evenements->pluck('commentaire')->filter()->values()->all());
+        $note = $demande->evenements->last();
+        $this->assertSame([false, $reclamations->id], [$note->visible_client, $note->user_id]);
 
         Livewire::test(ListDemandes::class)->assertCanSeeTableRecords([$demande])->callAction('exporter')->assertFileDownloaded();
 

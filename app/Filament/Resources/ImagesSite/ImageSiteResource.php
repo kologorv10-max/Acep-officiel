@@ -6,10 +6,10 @@ use App\Filament\Concerns\LibellesFrancais;
 use App\Filament\Resources\ImagesSite\Pages\CreateImageSite;
 use App\Filament\Resources\ImagesSite\Pages\EditImageSite;
 use App\Filament\Resources\ImagesSite\Pages\ListImagesSite;
+use App\Filament\SuppressionProtegee;
 use App\Models\ImageSite;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -21,6 +21,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
 
@@ -49,7 +50,7 @@ class ImageSiteResource extends Resource
 
     protected static ?string $slug = 'mediatheque';
 
-    public static function getRecordTitle(?\Illuminate\Database\Eloquent\Model $record): string
+    public static function getRecordTitle(?Model $record): string
     {
         return $record?->nomFichier() ?: 'Image';
     }
@@ -103,7 +104,7 @@ class ImageSiteResource extends Resource
                 DeleteAction::make()->label('Supprimer')->iconButton()
                     ->modalDescription(fn (ImageSite $record) => self::avertissementSuppression($record)),
             ])
-            ->toolbarActions([DeleteBulkAction::make()->label('Supprimer')]);
+            ->toolbarActions([SuppressionProtegee::groupee()->label('Supprimer')]);
     }
 
     /** Message de confirmation : une image utilisée disparaîtrait des pages. */

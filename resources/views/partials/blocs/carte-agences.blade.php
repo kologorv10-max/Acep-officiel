@@ -5,8 +5,8 @@
 @once
 @push('head')
   {{-- Fonds de carte (étape 6b) et données structurées des agences pour le référencement local --}}
-  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
-  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
+  <link rel="dns-prefetch" href="https://server.arcgisonline.com">
   <script type="application/ld+json">{!! \App\Models\Agence::jsonLdReseau($site->agences(), $parametres) !!}</script>
 @endpush
 @endonce
@@ -35,7 +35,7 @@
       <div class="mt-3 flex items-center gap-3 rounded-2xl bg-[#F3F6F5] p-3"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white"><img src="{{ asset('images/pictos/agence.webp') }}" alt="" class="h-8 w-8" loading="lazy"></span><span><span class="block text-[12px] text-muted">{{ __('Point de repère') }}</span><span class="block text-[14px] font-semibold leading-snug text-brand-deep">{{ $agence->quartier }}</span></span></div>
       <p class="mt-3 flex items-center gap-2.5 text-[14px] text-ink"><i class="ico text-[16px] text-muted" data-icon="clock"></i>{{ $parametres->horairesCourts() }}</p>
       <p class="mt-1.5 flex items-center gap-2.5 text-[14px] text-ink"><i class="ico text-[16px] text-muted" data-icon="phone"></i>{{ $agence->telephone ?: $parametres->telephone }}</p>
-      <p class="mt-4 flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $agence->lat }},{{ $agence->lng }}" target="_blank" rel="noopener" class="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-mint-soft px-4 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint/40"><i class="ico" data-icon="route"></i>{{ __('Itinéraire') }}</a><a href="tel:{{ preg_replace('/\s+/', '', $agence->telephone ?: $parametres->telephone) }}" class="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint-soft"><i class="ico" data-icon="phone"></i>{{ __('Appeler') }}</a></p>
+      <p class="mt-4 flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $agence->lat }},{{ $agence->lng }}" target="_blank" rel="noopener" aria-label="{{ __('Itinéraire vers l’agence :nom', ['nom' => $agence->nomCourt()]) }}" class="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-mint-soft px-4 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint/40"><i class="ico" data-icon="route"></i>{{ __('Itinéraire') }}</a><a href="tel:{{ preg_replace('/\s+/', '', $agence->telephone ?: $parametres->telephone) }}" class="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-brand shadow-card transition hover:bg-mint-soft"><i class="ico" data-icon="phone"></i>{{ __('Appeler') }}</a></p>
     </div></li>@endforeach</ul>
   <p class="mt-5 text-center md:hidden"><a href="{{ url('/agences') }}" class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white"><i class="ico" data-icon="map-pin"></i>{{ __('Trouver une agence') }}</a></p>
 </div></section>

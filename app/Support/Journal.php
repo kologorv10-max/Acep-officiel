@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\TexteSite;
+use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
@@ -41,12 +43,13 @@ class Journal
         'date_limite' => 'Date limite', 'cloturee' => 'Clôturée', 'reponse' => 'Réponse', 'theme' => 'Thème',
         'taux_affiche' => 'Taux affiché', 'taux_annuel' => 'Taux annuel', 'taux_officiel' => 'Taux officiel',
         'parametres' => 'Paramètres', 'date_effet' => 'Date d\'effet', 'officielle' => 'Officielle',
+        'liste' => 'Liste exportée', 'dossiers' => 'Nombre de dossiers',
         'source' => 'Ancienne adresse', 'destination' => 'Nouvelle adresse',
     ];
 
     /** Types d'éléments modifiés ailleurs que dans un écran de ressource (pages Filament, éditeur). */
     private const TYPES_HORS_ECRAN = [
-        \App\Models\TexteSite::class => 'Texte du site',
+        TexteSite::class => 'Texte du site',
     ];
 
     /** Champs à ne jamais afficher, même s'ils figuraient dans une entrée ancienne. */
@@ -144,7 +147,7 @@ class Journal
     {
         return match (true) {
             $champ === 'roles' && is_array($valeur) => Roles::libelles($valeur),
-            $champ === 'responsable_id' && is_numeric($valeur) => \App\Models\User::find($valeur)?->name ?? "compte n° {$valeur}",
+            $champ === 'responsable_id' && is_numeric($valeur) => User::find($valeur)?->name ?? "compte n° {$valeur}",
             default => $valeur,
         };
     }

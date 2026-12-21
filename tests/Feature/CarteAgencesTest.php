@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Agence;
 use App\Settings\ParametresSite;
+use App\Support\StatutAgence;
 use Database\Seeders\ContenusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /** Étape 6b : carte des agences (fonds de carte) et données structurées des agences pour le référencement local. */
@@ -70,7 +72,7 @@ class CarteAgencesTest extends TestCase
         $this->assertSame(['Mo-Fr 07:30-16:30', 'Sa 08:00-11:30'], $p->horairesSchemaListe());
 
         // Heure de Ouagadougou = UTC
-        $a = fn (string $quand) => \App\Support\StatutAgence::maintenant($p, \Illuminate\Support\Carbon::parse($quand, 'UTC'));
+        $a = fn (string $quand) => StatutAgence::maintenant($p, Carbon::parse($quand, 'UTC'));
         $this->assertSame([true, 'Ouvert · ferme à 11h30'], $a('2026-12-12 09:00')); // samedi
         $this->assertSame([false, 'Fermé · ouvre lundi à 7h30'], $a('2026-12-12 13:00')); // samedi après-midi
         $this->assertSame([false, 'Fermé · ouvre à 8h00'], $a('2026-12-11 17:00')); // vendredi soir
@@ -88,6 +90,6 @@ class CarteAgencesTest extends TestCase
     {
         $this->get('/confidentialite')->assertOk()
             ->assertSee('OpenStreetMap ou Esri')->assertSee('Cloudflare Turnstile')->assertDontSee('lettre d’information')->assertDontSee('Lettre d’information');
-        $this->get('/agences')->assertSee('<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>', false);
+        $this->get('/agences')->assertSee('<link rel="dns-prefetch" href="https://server.arcgisonline.com">', false);
     }
 }

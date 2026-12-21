@@ -116,7 +116,7 @@ class AssistantTest extends TestCase
         $this->assertSame('en', QuestionAssistant::first()->langue);
 
         $this->postJson('/assistant/question', ['question' => ''])->assertStatus(422);
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             $this->postJson('/assistant/question', ['question' => 'horaires']);
         }
         $this->postJson('/assistant/question', ['question' => 'horaires'])->assertStatus(429);

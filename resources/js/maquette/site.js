@@ -28,13 +28,36 @@ import { P, svg } from './icones.js';
   const renderIcons = (root = document) => $$('i[data-icon]', root).forEach(el => { if (!el.firstChild) setIcon(el, el.dataset.icon); });
   window.setIcon = setIcon; window.renderIcons = root => $$('i[data-icon]', root || document).forEach(el => setIcon(el, el.dataset.icon));
 
+  /* ---------------- Bouton Retour (téléphone) : ferme le tiroir, la fenêtre du simulateur ou le menu ouverts ----------------
+     Une entrée d'historique est ajoutée à l'ouverture du premier panneau ; elle est retirée quand il est fermé autrement
+     (croix, Échap), sauf si un lien du panneau a déjà changé d'adresse. */
+  const panneaux = [];
+  let retourPose = false, retourIgnore = false;
+  const panneauOuvert = fermer => { if (panneaux.includes(fermer)) return; panneaux.push(fermer); if (!retourPose) { retourPose = true; history.pushState({ acepPanneau: true }, ''); } };
+  const panneauFerme = fermer => {
+    const i = panneaux.indexOf(fermer); if (i < 0) return; panneaux.splice(i, 1);
+    // Après les autres gestionnaires du clic : un panneau peut en ouvrir un autre, ou un lien changer l'adresse
+    setTimeout(() => {
+      if (panneaux.length || !retourPose) return;
+      retourPose = false;
+      if (history.state && history.state.acepPanneau) { retourIgnore = true; history.back(); }
+    }, 0);
+  };
+  addEventListener('popstate', () => {
+    if (retourIgnore) { retourIgnore = false; return; }
+    if (history.state && history.state.acepPanneau) return;
+    retourPose = false;
+    const fermer = panneaux.pop(); if (fermer) fermer();
+  });
+
   /* ---------------- En-tête, menu mobile ---------------- */
   const initHeader = () => {
     const h = $('#siteHeader');
     if (h) { const f = () => h.classList.toggle('shadow-card', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); }
     const btn = $('#menuBtn'), menu = $('#mobileMenu');
     if (btn && menu) {
-      const toggle = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); setIcon($('i', btn), open ? 'x' : 'menu'); document.body.style.overflow = open ? 'hidden' : ''; };
+      const toggle = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); setIcon($('i', btn), open ? 'x' : 'menu'); document.body.style.overflow = open ? 'hidden' : ''; open ? panneauOuvert(fermerMenu) : panneauFerme(fermerMenu); };
+      const fermerMenu = () => toggle(false);
       btn.addEventListener('click', () => toggle(menu.hidden));
       menu.addEventListener('click', e => { if (e.target.closest('a')) toggle(false); });
       addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) toggle(false); });
@@ -55,11 +78,16 @@ import { P, svg } from './icones.js';
     const on = t.dataset.activeClass ? t.dataset.activeClass.split(' ') : ['bg-brand', 'text-white'];
     const off = t.dataset.inactiveClass ? t.dataset.inactiveClass.split(' ') : ['bg-mint-soft', 'text-brand'];
     const show = id => {
-      tabs.forEach(b => { const a = b.dataset.tab === id; b.setAttribute('aria-selected', a); on.forEach(c => b.classList.toggle(c, a)); off.forEach(c => b.classList.toggle(c, !a)); });
+      tabs.forEach(b => { const a = b.dataset.tab === id; b.setAttribute('aria-selected', a); b.tabIndex = a ? 0 : -1; on.forEach(c => b.classList.toggle(c, a)); off.forEach(c => b.classList.toggle(c, !a)); });
       panels.forEach(p => p.hidden = p.dataset.panel !== id);
       document.dispatchEvent(new CustomEvent('acep:tab', { detail: id }));
     };
     tabs.forEach(b => b.addEventListener('click', () => { show(b.dataset.tab); if (t.dataset.hash !== undefined) history.replaceState(null, '', '#' + b.dataset.tab); }));
+    // Flèches, Début et Fin entre les onglets
+    tabs.forEach((b, k) => b.addEventListener('keydown', e => {
+      const n = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (n === undefined) return;
+      e.preventDefault(); const cible = tabs[(n + tabs.length) % tabs.length]; cible.click(); cible.focus();
+    }));
     const h = location.hash.slice(1);
     show(tabs.some(b => b.dataset.tab === h) ? h : (t.dataset.default || (tabs[0] && tabs[0].dataset.tab)));
     if (t.dataset.hash !== undefined) {
@@ -133,7 +161,7 @@ import { P, svg } from './icones.js';
   const fieldWrap = f => f.closest('[data-field]') || f.parentElement;
   const setErr = (f, msg) => {
     const w = fieldWrap(f); let e = $('.err-msg', w);
-    if (msg) { if (!e) { e = document.createElement('p'); e.className = 'err-msg'; e.id = (f.id || f.name) + '-err'; w.appendChild(e); } e.textContent = msg; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); }
+    if (msg) { if (!e) { e = document.createElement('p'); e.className = 'err-msg'; e.id = (f.id || ((f.form && f.form.id) || 'f') + '-' + f.name) + '-err'; w.appendChild(e); } e.textContent = msg; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); }
     else { e && e.remove(); f.removeAttribute('aria-invalid'); }
   };
   const check = f => {
@@ -165,13 +193,17 @@ import { P, svg } from './icones.js';
   // Cloudflare Turnstile (invisible) : widget rendu dès que le visiteur commence à remplir le formulaire (le jeton est
   // prêt à l'envoi), attendu au besoin à l'envoi ; jeton à usage unique, renouvelé après chaque envoi.
   const scriptTurnstile = () => new Promise(resolve => {
-    let n = 0; const t = () => (window.turnstile || ++n > 50) ? resolve(!!window.turnstile) : setTimeout(t, 200); t();
+    const adresse = $('link[data-turnstile]')?.dataset.turnstile;
+    if (adresse && !window.turnstile && !$('script[data-turnstile]')) {
+      const s = Object.assign(document.createElement('script'), { src: adresse, async: true }); s.dataset.turnstile = ''; document.head.append(s);
+    }
+    let n = 0; const t = () => (window.turnstile || ++n > 100) ? resolve(!!window.turnstile) : setTimeout(t, 200); t();
   });
   const rendreTurnstile = w => {
     if (w.dataset.widget || !window.turnstile) return;
     const fin = () => { w._attenteJeton = false; if (w._fin) w._fin(); };
     w._attenteJeton = true;
-    w.dataset.widget = window.turnstile.render(w, { sitekey: w.dataset.sitekey, appearance: 'interaction-only', language: 'fr', callback: fin, 'error-callback': fin });
+    w.dataset.widget = window.turnstile.render(w, { sitekey: w.dataset.sitekey, appearance: 'interaction-only', language: document.documentElement.lang === 'en' ? 'en' : 'fr', callback: fin, 'error-callback': fin });
   };
   const preparerTurnstile = form => { const w = $('.cf-turnstile', form); if (w) scriptTurnstile().then(() => rendreTurnstile(w)); };
   const jetonTurnstile = form => new Promise(async resolve => {
@@ -184,19 +216,25 @@ import { P, svg } from './icones.js';
     if (!w.dataset.widget) rendreTurnstile(w);
     else if (!w._attenteJeton) { w._attenteJeton = true; window.turnstile.reset(w.dataset.widget); }
   });
+  // Page restée ouverte plus longtemps que la session : nouveau jeton pour tous les formulaires de la page
+  const nouveauJeton = () => fetch('/formulaires/jeton', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
+    .then(r => r.json()).then(({ jeton }) => { if (!jeton) return false; $$('input[name="_token"]').forEach(i => { i.value = jeton; }); return true; }).catch(() => false);
   const envoyer = async form => {
     const bouton = $('button[type="submit"]', form);
     if (form._enCours) return; form._enCours = true; if (bouton) { bouton.disabled = true; bouton.setAttribute('aria-busy', 'true'); }
     alerte(form, '');
     try {
       await jetonTurnstile(form);
-      const rep = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      const poster = () => fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      let rep = await poster();
+      if (rep.status === 419 && await nouveauJeton()) rep = await poster();
       const data = await rep.json().catch(() => ({}));
       if (rep.status === 201) {
         const ok = form.dataset.success ? $(form.dataset.success) : ($('[data-success]', form.parentElement) || $('[data-success]', form.closest('[data-panel]') || form.closest('section') || document));
         $$('[data-ref]', ok || document).forEach(n => n.textContent = data.numero);
         $$('[data-echo]', ok || document).forEach(n => { const f = form.elements[n.dataset.echo]; n.textContent = f ? f.value : ''; });
         const when = $('[data-when]', ok || document); if (when) when.textContent = data.enregistre_le;
+        const suite = $('[data-suite]', ok || document); if (suite && data.suite) { suite.innerHTML = data.suite; renderIcons(suite); }
         form.hidden = true; if (ok) { ok.hidden = false; ok.setAttribute('tabindex', '-1'); ok.focus(); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
         document.dispatchEvent(new CustomEvent('acep:formulaire-envoye', { detail: { formulaire: form.id, numero: data.numero } }));
       } else if (rep.status === 422 && data.errors) {
@@ -206,7 +244,7 @@ import { P, svg } from './icones.js';
           if (champ && champ.type !== 'hidden' && !champ.closest('[aria-hidden="true"]')) { setErr(champ, msgs[0]); premier = premier || champ; } else autres.push(msgs[0]);
         });
         alerte(form, [traduire('Certains champs sont à corriger. Vos informations ont été conservées.'), ...autres].join(' '));
-        if (premier) premier.focus();
+        if (premier) { if (form._etapes) form._etapes.montrer(premier); premier.focus(); }
       } else if (rep.status === 419) alerte(form, traduire('La page est restée ouverte trop longtemps : rechargez-la puis renvoyez le formulaire (vos informations seront à ressaisir).'));
       else alerte(form, data.message && rep.status === 429 ? data.message : traduire('L’envoi n’a pas abouti. Réessayez dans un instant ou appelez-nous.'));
     } catch (err) {
@@ -216,6 +254,30 @@ import { P, svg } from './icones.js';
       const w = $('.cf-turnstile', form); if (w && w.dataset.widget && window.turnstile) { w._attenteJeton = true; window.turnstile.reset(w.dataset.widget); }
     }
   };
+  /* Long formulaire (data-etapes) : une étape par fieldset ; sans JavaScript, tout le formulaire reste affiché. */
+  const initEtapesFormulaire = () => $$('form[data-etapes]').forEach(form => {
+    const parties = $$(':scope > fieldset', form); if (parties.length < 2) return;
+    const fin = $$(':scope > *', form).slice($$(':scope > *', form).indexOf(parties[parties.length - 1]) + 1);
+    const tete = document.createElement('div');
+    tete.innerHTML = '<p class="text-[13px] font-semibold text-brand" aria-live="polite"></p><div class="mt-2 h-1.5 overflow-hidden rounded-full bg-mint-soft"><div class="h-full rounded-full bg-brand transition-all"></div></div>';
+    const nav = document.createElement('div'); nav.className = 'flex flex-wrap items-center gap-3';
+    nav.innerHTML = `<button type="button" data-etape="-1" class="inline-flex min-h-[50px] items-center rounded-full border border-brand px-6 text-[14px] font-semibold text-brand">${traduire('Étape précédente')}</button><button type="button" data-etape="1" class="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-brand px-7 text-[14px] font-semibold text-white">${traduire('Continuer')}<i class="ico" data-icon="arrow-right"></i></button>`;
+    form.prepend(tete); parties[parties.length - 1].after(nav); renderIcons(nav);
+    let i = 0;
+    const montrer = (n, focus) => {
+      i = Math.max(0, Math.min(parties.length - 1, n));
+      const derniere = i === parties.length - 1;
+      parties.forEach((p, k) => { p.hidden = k !== i; }); fin.forEach(e => { e.hidden = !derniere; });
+      $('[data-etape="-1"]', nav).hidden = i === 0; $('[data-etape="1"]', nav).hidden = derniere;
+      $('p', tete).textContent = traduire('Étape :n sur :total', { n: i + 1, total: parties.length }); $('div > div', tete).style.width = (i + 1) / parties.length * 100 + '%';
+      if (focus) { const l = $('legend', parties[i]); l.tabIndex = -1; l.focus({ preventScroll: true }); tete.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    };
+    const suivante = () => { if (validate(parties[i])) montrer(i + 1, true); };
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-etape]'); if (b) b.dataset.etape === '1' ? suivante() : montrer(i - 1, true); });
+    form._etapes = { suivante, derniere: () => i === parties.length - 1, montrer: champ => { const k = parties.findIndex(p => p.contains(champ)); if (k >= 0) montrer(k); }, debut: () => montrer(0) };
+    const enErreur = $('[aria-invalid="true"]', form); // retour du serveur
+    montrer(0); if (enErreur) form._etapes.montrer(enErreur);
+  });
   const initForms = () => $$('form[data-form]').forEach(form => {
     form.noValidate = true;
     if (form.getAttribute('action')) form.addEventListener('focusin', () => preparerTurnstile(form), { once: true });
@@ -223,12 +285,13 @@ import { P, svg } from './icones.js';
     form.addEventListener('change', e => { if (e.target.type === 'file') { setErr(e.target, check(e.target)); const n = $(`[data-file-name="${e.target.name}"]`, form); if (n) n.textContent = e.target.files[0] ? e.target.files[0].name : traduire('Aucun fichier choisi'); } });
     form.addEventListener('submit', e => {
       e.preventDefault();
+      if (form._etapes && !form._etapes.derniere()) { form._etapes.suivante(); return; } // touche Entrée avant la dernière étape
       if (!validate(form)) return;
       if (form.elements.site_web && form.elements.site_web.value) return; // anti-spam invisible (champ piège)
       if (!form.getAttribute('action')) return; // formulaire figé (aperçu de l'éditeur)
       envoyer(form);
     });
-    $$('[data-reset-form]').forEach(b => b.addEventListener('click', () => { const f = $(b.dataset.resetForm); if (!f) return; f.reset(); f.hidden = false; b.closest('[data-success]').hidden = true; const s = f.querySelector('[data-steps]') || (f.matches('[data-steps]') ? f : null); if (s && s._show) s._show(0); }));
+    $$('[data-reset-form]').forEach(b => b.addEventListener('click', () => { const f = $(b.dataset.resetForm); if (!f) return; f.reset(); f.hidden = false; b.closest('[data-success]').hidden = true; const s = f.querySelector('[data-steps]') || (f.matches('[data-steps]') ? f : null); if (s && s._show) s._show(0); if (f._etapes) f._etapes.debut(); }));
   });
 
   /* ---------------- Rappel après une simulation ----------------
@@ -265,7 +328,18 @@ import { P, svg } from './icones.js';
   }, true);
 
   /* ---------------- Simulateur de crédit (EX 4.5.1) ---------------- */
-  const paintRange = r => { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
+  const paintRange = r => { r.setAttribute('aria-valuetext', fmt(+r.value) + (/month|duree|duration/.test(r.name) ? ' ' + traduire('mois') : ' FCFA')); const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); const b = r.closest('[data-bulle]'); if (b) b.style.setProperty('--p-bulle', p / 100); };
+  // Montant ramené dans les limites : dit au visiteur, sous le champ, au lieu d'un changement sans explication
+  const avertir = (f, texte) => {
+    let m = f._avis;
+    if (!m) {
+      if (!texte) return;
+      m = f._avis = Object.assign(document.createElement('p'), { className: 'mt-2 text-[13px] font-medium text-erreur' });
+      m.setAttribute('role', 'status'); m.dataset.avisMontant = '';
+      (f.closest('[data-field]') || f.closest('label').parentElement.closest('p') || f.closest('label')).insertAdjacentElement(f.closest('[data-field]') ? 'beforeend' : 'afterend', m);
+    }
+    m.textContent = texte;
+  };
   const initCredit = () => $$('[data-sim="credit"]').forEach(box => {
     // Grille en vigueur (D.credit) : taux TPE et TPE Plus, taux PME si l'activité « Entreprise (PME) » est choisie ou sur la
     // fiche du Crédit PME (data-profil) ; frais de gestion selon la durée (hors taxes)
@@ -274,14 +348,15 @@ import { P, svg } from './icones.js';
     const fraisPour = (m, pme) => pme && C.fraisPme != null ? C.fraisPme : ((C.frais || []).find(p => p.jusqua_mois == null || m <= p.jusqua_mois) || {}).taux ?? null;
     const get = n => { const els = $$(`[name="${n}"]`, box); const c = els.find(e => e.type === 'radio' ? e.checked : true); return c ? chiffres(c.value) : 0; };
     // Montant saisi au clavier (champ texte « 1 500 000 ») ou au curseur : les champs « amount » du simulateur se suivent
-    const suivreMontant = src => { const v = chiffres(src.value); $$('[name="amount"]', box).forEach(e => { if (e !== src && e.type !== 'radio') e.value = e.type === 'text' ? fmt(v) : v; }); };
-    const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 200000000; const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; suivreMontant(f); };
+    const suivreMontant = (src, borne) => { if (!borne && src._avis) { avertir(src, ''); src._borne = null; } const v = chiffres(src.value); $$('[name="amount"]', box).forEach(e => { if (e !== src && e.type !== 'radio') e.value = e.type === 'text' ? fmt(v) : v; }); };
+    const bornerMontant = f => { const min = +(f.dataset.min || f.min) || 100000, max = +(f.dataset.max || f.max) || 200000000, saisi = chiffres(f.value); if (f._borne && f._borne === saisi) return; avertir(f, !saisi || saisi < min ? traduire('Montant minimum : :n FCFA.', { n: fmt(min) }) : saisi > max ? traduire('Montant maximum : :n FCFA.', { n: fmt(max) }) : ''); const v = Math.min(max, Math.max(min, chiffres(f.value) || min)); f.value = f.type === 'text' ? fmt(v) : v; f._borne = v === saisi ? null : v; suivreMontant(f, true); };
     const render = () => {
       const a = get('amount'), m = get('months') || 12, pme = estPme();
       const rate = (+box.dataset.rate || (pme && C.tauxPme) || C.taux || D.creditRate || 2) / 100, frais = fraisPour(m, pme);
       const mens = Math.ceil(a * rate / (1 - Math.pow(1 + rate, -m)) / 10) * 10, total = mens * m;
       const out = { amount: fmt(a), months: m, monthly: fmt(mens), total: fmt(total), cost: fmt(total - a), short: a >= 1e6 ? (a / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' M' : Math.round(a / 1000) + ' k',
         frais: frais == null ? '–' : fmt(Math.round(a * frais / 100)), frais_taux: frais == null ? '' : traduire(':taux %', { taux: frais.toLocaleString(LOCALE) }),
+        profil: pme ? traduire('Crédit PME') : traduire('Crédit TPE et TPE+'),
         taux: traduire(':taux %', { taux: (rate * 100).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) }) };
       $$('[data-out]', box).forEach(o => { if (o.dataset.out in out) o.textContent = out[o.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
@@ -305,21 +380,34 @@ import { P, svg } from './icones.js';
 
   /* ---------------- Simulateur d'épargne (EX 4.5.2) ---------------- */
   const initEpargne = () => $$('[data-sim="epargne"]').forEach(box => {
-    const sel = $('[name="produit"]', box);
+    const sel = $('[name="produit"]', box), listeDuree = $('[name="duree"]', box), info = $('[data-duree-info]', box);
+    // Durées proposées selon les conditions de la formule (minimum, maximum) ; la durée choisie est gardée si elle est admise
+    let formule = null;
+    const majDurees = o => {
+      if (!listeDuree || formule === o.value) return; formule = o.value;
+      const fixe = +o.dataset.duree || 0, min = +o.dataset.min || 6, max = +o.dataset.max || 0, avant = +listeDuree.value;
+      const choix = fixe ? [fixe] : [...new Set([min, 3, 6, 9, 12, 18, 24, 36, 48, 60, ...(max ? [max] : []), ...(min >= 36 ? [72, 84] : [])])].filter(n => n >= min && (!max || n <= max)).sort((a, b) => a - b);
+      const garde = choix.includes(avant) ? avant : choix.reduce((a, b) => Math.abs(b - avant) < Math.abs(a - avant) ? b : a);
+      listeDuree.innerHTML = choix.map(n => `<option value="${n}"${n === garde ? ' selected' : ''}>${traduire(':n mois', { n })}</option>`).join('');
+      if (info) info.textContent = fixe ? traduire('Durée de cette épargne : :n mois.', { n: fixe }) : max ? traduire('Durée de cette épargne : de :min à :max mois.', { min, max }) : o.dataset.min ? traduire('Durée de cette épargne : :n mois au moins.', { n: min }) : '';
+      $$('[data-note-jusqua]', box).forEach(x => { x.hidden = o.dataset.jusqua === undefined; });
+    };
+    const borner = f => { const v = Math.max(0, chiffres(f.value)), max = +f.max || 200000000; avertir(f, v > max ? traduire('Montant maximum : :n FCFA.', { n: fmt(max) }) : ''); f.value = Math.min(v, max); };
     const render = () => {
-      const o = sel.selectedOptions[0], taux = +o.dataset.rate / 100, mode = o.dataset.mode, r = taux / 12;
-      const init = +($('[name="initial"]', box) || {}).value || 0, ver = mode === 'unique' ? 0 : (+($('[name="versement"]', box) || {}).value || 0);
+      const o = sel.selectedOptions[0]; majDurees(o); const taux = +o.dataset.rate / 100, mode = o.dataset.mode, r = taux / 12;
+      const plafond = n => { const f = $(`[name="${n}"]`, box); return f ? Math.min(Math.max(0, +f.value || 0), +f.max || 200000000) : 0; };
+      const init = plafond('initial'), ver = mode === 'unique' ? 0 : plafond('versement');
       let n = +($('[name="duree"]', box) || {}).value || 12; if (o.dataset.duree) n = +o.dataset.duree;
       const dur = $('[name="duree"]', box); if (dur) { dur.disabled = !!o.dataset.duree; if (o.dataset.duree) dur.value = o.dataset.duree; }
       $$('[data-only="periodique"]', box).forEach(x => x.hidden = mode === 'unique');
       const cap = init * Math.pow(1 + r, n) + (r ? ver * (Math.pow(1 + r, n) - 1) / r : ver * n), dep = init + ver * n;
-      const out = { capital: fmt(cap), depots: fmt(dep), interets: fmt(cap - dep), taux: traduire(':taux %', { taux: (taux * 100).toLocaleString(LOCALE) }), duree: n, produit: o.textContent, initial: fmt(init), versement: fmt(ver) };
+      const out = { capital: fmt(cap), depots: fmt(dep), interets: fmt(cap - dep), taux: (o.dataset.jusqua !== undefined ? traduire('jusqu’à') + ' ' : '') + traduire(':taux %', { taux: (taux * 100).toLocaleString(LOCALE) }), duree: n, produit: o.textContent, initial: fmt(init), versement: fmt(ver) };
       $$('[data-out]', box).forEach(x => { if (x.dataset.out in out) x.textContent = out[x.dataset.out]; });
       $$('input[type=range]', box).forEach(paintRange);
       box._simulation = { type: 'epargne', produit: sel.value, produitNom: o.textContent.split(' · ')[0], initial: init, versement: ver, duree: n, capital: cap }; majRappel(box);
       const bar = $('[data-bar-dep]', box), bi = $('[data-bar-int]', box); if (bar && bi && cap > 0) { bar.style.width = (dep / cap * 100) + '%'; bi.style.width = ((cap - dep) / cap * 100) + '%'; }
     };
-    box.addEventListener('input', render); box.addEventListener('change', render); render();
+    box.addEventListener('input', render); box.addEventListener('change', e => { if (e.target.matches('input[name="initial"], input[name="versement"]')) borner(e.target); render(); }); render();
   });
 
   /* ---------------- Pré-remplissage depuis une simulation (?montant=&duree=) ---------------- */
@@ -333,6 +421,22 @@ import { P, svg } from './icones.js';
 
   /* ---------------- Agences : liste, filtres, carte, agence la plus proche (EX 4.8.1) ---------------- */
   const hav = (a, b, c, d) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(c - a), dg = t(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  // Leaflet (cdnjs) : chargé une seule fois, quand une carte approche de l'écran
+  let leaflet = null;
+  const chargerLeaflet = () => leaflet ||= new Promise((ok, ko) => {
+    if (window.L) return ok();
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.';
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: base + 'css' });
+    const js = Object.assign(document.createElement('script'), { src: base + 'js' });
+    // La feuille d'abord : sans elle, la carte serait mal mesurée
+    const suite = () => document.head.append(js);
+    css.onload = suite; css.onerror = suite; js.onload = () => ok(); js.onerror = ko;
+    document.head.append(css);
+  });
+  const aLApproche = (el, fn) => {
+    if (!('IntersectionObserver' in window)) return fn();
+    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: '500px' }).observe(el);
+  };
   const initAgences = () => $$('[data-agences]').forEach(root => {
     const A = D.agences || [], C = D.contact || {}; const S = { city: 'all', q: '', sel: (A.find(a => a.siege) || A[0] || {}).id, dist: {} };
     const listEl = $('[data-ag-list]', root), cityEl = $('[data-ag-cities]', root), cardEl = $('[data-ag-card]', root), mapEl = $('[data-ag-map]', root), search = $('[data-ag-search]', root), countEl = $('[data-ag-count]', root);
@@ -342,6 +446,7 @@ import { P, svg } from './icones.js';
     const bandeau = tpl === 'row' ? $$('[data-ag-villes-bandeau]') : [];
     if (tpl === 'row') { const v0 = new URLSearchParams(location.search).get('ville'); if (v0 && (D.villes || []).includes(v0)) S.city = v0; }
     let map, markers = {};
+    const tel = a => a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href;
     const dirs = a => `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
     const shown = () => A.filter(a => (S.city === 'all' || a.ville === S.city) && (!S.q || norm(a.nom + ' ' + a.ville + ' ' + a.adresse).includes(norm(S.q))));
     const card = a => `<p class="text-[11px] font-semibold uppercase tracking-[.14em] text-brand">${esc(a.ville)}</p>
@@ -357,16 +462,18 @@ import { P, svg } from './icones.js';
         <a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-mint-soft px-4 text-[12px] font-semibold text-brand hover:bg-mint hover:text-white"><i class="ico" data-icon="phone"></i>${traduire('Appeler')}</a>
       </div>
       ${a.gps_verifie === false ? `<p class="mt-3 text-[11px] text-muted">${traduire('Position approximative sur la carte : appelez l’agence avant de vous déplacer.')}</p>` : ''}`;
+    // Agence choisie : numéro, « Appeler » et « Itinéraire » sous son nom (sur téléphone, la carte est plus bas)
+    const contacter = (a, sombre) => `<div data-ag-contact="${a.id}" class="${sombre ? 'w-full text-white/85' : 'px-4 pb-1 pt-3 text-muted'} text-[13px]"><p>${sombre ? esc(a.adresse) + '<br>' : ''}${esc(C.horaires || '')} · <span class="whitespace-nowrap font-semibold ${sombre ? 'text-white' : 'text-ink'}">${esc(a.telephone || C.tel || '')}</span></p><p class="mt-2 flex flex-wrap gap-2"><a href="${tel(a)}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold ${sombre ? 'bg-mint text-brand-deep' : 'bg-brand text-white'}"><i class="ico" data-icon="phone"></i>${traduire('Appeler')}</a><a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold ${sombre ? 'bg-white/10 text-white' : 'bg-mint-soft text-brand'}"><i class="ico" data-icon="navigation"></i>${traduire('Itinéraire')}</a></p></div>`;
     const item = a => {
       const on = a.id === S.sel;
       if (tpl === 'tile') return `<button type="button" data-ag="${a.id}" class="group w-full rounded-2xl p-4 text-left transition ${on ? 'bg-brand text-white shadow-pop' : 'bg-white text-ink shadow-card hover:-translate-y-0.5'}"><span class="block text-[11px] ${on ? 'text-mint' : 'text-muted'}">${esc(a.ville)}</span><span class="mt-1 block text-[15px] font-semibold">${esc(a.nom)}${a.siege ? ' · ' + traduire('Siège') : ''}</span>${S.dist[a.id] ? `<span class="mt-1 block text-[11px] ${on ? 'text-mint-soft' : 'text-brand'}">${S.dist[a.id].toFixed(1)} km</span>` : ''}</button>`;
-      return `<button type="button" data-ag="${a.id}" class="flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${on ? 'border-brand bg-mint-soft' : 'border-black/[.07] bg-white hover:border-brand/40'}"><span><span class="block text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}</span><span class="mt-0.5 block text-[12px] text-muted">${esc(a.ville)} · ${esc(a.adresse)}</span></span><span class="flex shrink-0 flex-col items-end gap-1">${a.siege ? `<span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">${traduire('Siège')}</span>` : ''}${S.dist[a.id] ? `<span class="text-[11px] font-medium text-brand">${S.dist[a.id].toFixed(1)} km</span>` : ''}</span></button>`;
+      return `<button type="button" data-ag="${a.id}" class="flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${on ? 'border-brand bg-mint-soft' : 'border-black/[.07] bg-white hover:border-brand/40'}"><span><span class="block text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}</span><span class="mt-0.5 block text-[12px] text-muted">${esc(a.ville)} · ${esc(a.adresse)}</span></span><span class="flex shrink-0 flex-col items-end gap-1">${a.siege ? `<span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">${traduire('Siège')}</span>` : ''}${S.dist[a.id] ? `<span class="text-[11px] font-medium text-brand">${S.dist[a.id].toFixed(1)} km</span>` : ''}</span></button>${on && S.picked ? contacter(a, false) : ''}`;
     };
     // Présentation « ville » (accueil, maquette définitive) : une ligne par ville, ouverte = ses agences
     const villes = () => (D.villes || []).map(v => {
       const ags = shown().filter(a => a.ville === v); if (!ags.length) return '';
       const open = S.city === v, noms = ags.map(a => esc(a.nom) + (a.siege ? ' (' + traduire('siège') + ')' : '')).join(', ');
-      return `<div class="border-b border-white/15"><button type="button" data-ag-ville="${esc(v)}" aria-expanded="${open}" class="flex w-full items-center justify-between gap-4 py-4 text-left"><span><span class="block text-[17px] font-semibold text-white">${esc(v)}</span><span class="mt-1 block text-[13px] leading-snug text-white/75">${ags.length > 1 ? traduire(':n agences', { n: ags.length }) : traduire('1 agence')}${ags.length > 1 || open ? ' · ' + noms : ''}</span></span><i class="ico shrink-0 text-[18px] text-mint transition-transform ${open ? 'rotate-180' : ''}" data-icon="chevron-down"></i></button>${open ? `<div class="flex flex-wrap gap-2 pb-4">${ags.map(a => `<button type="button" data-ag="${a.id}" aria-pressed="${a.id === S.sel}" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition ${a.id === S.sel ? 'bg-mint text-brand-deep' : 'bg-white/10 text-white hover:bg-white/20'}">${esc(a.nom)}</button>`).join('')}</div>` : ''}</div>`;
+      return `<div class="border-b border-white/15"><button type="button" data-ag-ville="${esc(v)}" aria-expanded="${open}" class="flex w-full items-center justify-between gap-4 py-4 text-left"><span><span class="block text-[17px] font-semibold text-white">${esc(v)}</span><span class="mt-1 block text-[13px] leading-snug text-white/75">${ags.length > 1 ? traduire(':n agences', { n: ags.length }) : traduire('1 agence')}${ags.length > 1 || open ? ' · ' + noms : ''}</span></span><i class="ico shrink-0 text-[18px] text-mint transition-transform ${open ? 'rotate-180' : ''}" data-icon="chevron-down"></i></button>${open ? `<div class="flex flex-wrap gap-2 pb-4">${ags.map(a => `<button type="button" data-ag="${a.id}" aria-pressed="${a.id === S.sel}" class="min-h-[40px] rounded-full px-4 text-[13px] font-semibold transition ${a.id === S.sel ? 'bg-mint text-brand-deep' : 'bg-white/10 text-white hover:bg-white/20'}">${esc(a.nom)}</button>`).join('')}${ags.filter(a => a.id === S.sel).map(a => contacter(a, true)).join('')}</div>` : ''}</div>`;
     }).join('');
     const render = (fly = true) => {
       const list = shown();
@@ -404,7 +511,7 @@ import { P, svg } from './icones.js';
     bandeau.forEach(el => el.addEventListener('click', e => { const b = e.target.closest('[data-ville-bandeau]'); if (!b) return; S.city = b.dataset.villeBandeau; S.picked = false; render(); versCarte(); }));
     if (tpl === 'row') $$('[data-ag-proche]').forEach(b => b.addEventListener('click', () => { const n = $('[data-ag-near]', root); n && n.click(); versCarte(); }));
     function epingle(active) { return L.divIcon({ className: '', html: `<div class="acep-pin ${active ? 'on' : ''}"></div>`, iconSize: [28, 28], iconAnchor: [14, 14] }); }
-    if (mapEl) {
+    const creerCarte = () => {
       if (window.L) {
         map = L.map(mapEl, { scrollWheelZoom: false, zoomControl: true }).setView([12.37, -1.52], 7);
         // Fonds de carte (étape 6b) : OpenStreetMap par défaut (noms des quartiers et des lieux), puis Plan, Topographique
@@ -434,18 +541,20 @@ import { P, svg } from './icones.js';
         // (/marker-icon.png, 404) quand la feuille de Leaflet n'était pas encore appliquée (constaté le 09/12/2026)
         A.forEach(a => { markers[a.id] = L.marker([a.lat, a.lng], { icon: epingle(false), title: traduire('Agence :nom', { nom: a.nom }), keyboard: true }).bindPopup(`<div class="acep-bulle"><p class="text-[15px] font-semibold text-ink">${esc(traduire('Agence :nom', { nom: a.nom }))}${a.siege ? ' · ' + traduire('Siège') : ''}</p><p class="mt-1 text-[12px] text-muted">${esc(a.adresse)}</p>${C.statut ? `<p class="mt-2 inline-block rounded-full bg-mint-soft px-2.5 py-1 text-[11px] font-medium text-brand">${esc(C.statut)}</p>` : ''}<p class="mt-3 flex gap-2"><a href="${dirs(a)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-[12px] font-semibold !text-white">${traduire('Itinéraire')}</a><a href="${a.telephone ? 'tel:' + a.telephone.replace(/\s/g, '') : C.tel_href}" class="inline-flex items-center gap-1.5 rounded-full bg-mint-soft px-3.5 py-2 text-[12px] font-semibold !text-brand">${traduire('Appeler')}</a></p></div>`).on('click', () => { S.sel = a.id; S.picked = true; render(false); }); });
       } else mapEl.innerHTML = `<div class="grid h-full place-items-center p-6 text-center text-[13px] text-muted">${traduire('Carte interactive indisponible hors connexion.')}</div>`;
-    }
-    render();
+    };
     // La carte occupe toute la hauteur du panneau voisin, qui grandit une fois la liste des villes affichée (et à chaque
     // ville ouverte) : sans nouvelle mesure, Leaflet garde sa première taille et laisse des bandes grises sans tuiles
-    if (map && window.ResizeObserver) {
+    const suivreTaille = () => {
+      if (!map || !window.ResizeObserver) return;
       let taille = '';
       new ResizeObserver(() => {
         const t = mapEl.clientWidth + 'x' + mapEl.clientHeight; if (t === taille) return; taille = t;
         map.invalidateSize({ pan: false });
         const list = shown(); if (S.city === 'all' && !S.picked && list.length) map.fitBounds(L.latLngBounds(list.map(a => [a.lat, a.lng])), { padding: [40, 40] });
       }).observe(mapEl);
-    }
+    };
+    render();
+    if (mapEl) aLApproche(mapEl, () => chargerLeaflet().catch(() => {}).then(() => { creerCarte(); render(); suivreTaille(); }));
   });
 
   /* ---------------- Suivi d'une réclamation (EX 4.7.1 / 4.7.2) ---------------- */
@@ -511,7 +620,8 @@ import { P, svg } from './icones.js';
     };
     let started = false;
     const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o); if (o && !started) { started = true; say(traduire('Bonjour 👋 Je suis l’assistant ACEP. Posez votre question ou choisissez un sujet :') + chips(SUG)); } if (o) input.focus(); };
-    btn.addEventListener('click', () => open(panel.hidden)); $('#chatClose', panel).addEventListener('click', () => open(false));
+    btn.addEventListener('click', () => open(panel.hidden)); const fermerChat = () => { open(false); btn.focus(); }; $('#chatClose', panel).addEventListener('click', fermerChat);
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') fermerChat(); });
     panel.addEventListener('click', e => {
       const c = e.target.closest('[data-q]'); if (c) { say(esc(c.dataset.q), 'me'); answer(c.dataset.q); return; }
       const u = e.target.closest('[data-utile]');
@@ -531,12 +641,13 @@ import { P, svg } from './icones.js';
     const box = $('#cb'); if (!box) return;
     const panel = $('.cb-panel', box); let last = null;
     const open = act => {
-      last = document.activeElement; box.hidden = false; box.removeAttribute('aria-hidden');
+      const menu = $('#mobileMenu'); if (menu && !menu.hidden) $('#menuBtn').click(); // le menu ne reste pas ouvert derrière le tiroir
+      panneauOuvert(close); last = menu && menu.contains(document.activeElement) ? $('#menuBtn') : document.activeElement; box.hidden = false; box.removeAttribute('aria-hidden');
       requestAnimationFrame(() => box.dataset.open = 'true'); document.body.style.overflow = 'hidden';
       if (act) { const r = $(`input[name="activite"][value="${act}"]`, box); if (r) r.checked = true; }
       setTimeout(() => { const f = $('form:not([hidden]) input:not([type=radio]):not([tabindex="-1"])', box) || $('[data-success]:not([hidden])', box); f && f.focus(); }, 60);
     };
-    const close = () => { box.dataset.open = 'false'; document.body.style.overflow = ''; setTimeout(() => { box.hidden = true; box.setAttribute('aria-hidden', 'true'); }, 220); last && last.focus && last.focus(); };
+    const close = () => { panneauFerme(close); box.dataset.open = 'false'; document.body.style.overflow = ''; setTimeout(() => { box.hidden = true; box.setAttribute('aria-hidden', 'true'); }, 220); last && last.focus && last.focus(); };
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-callback]'); if (t) { e.preventDefault(); open(t.dataset.callback); }
       if (e.target.closest('[data-cb-close]')) close();
@@ -664,8 +775,9 @@ import { P, svg } from './icones.js';
   // « Être rappelé » dans la fenêtre la ferme d'abord : le tiroir de rappel, hors de la fenêtre, serait inerte sinon.
   const initFenetreSimulateur = () => {
     const d = $('dialog[data-modale-simulateur]'); if (!d || !d.showModal) return;
-    const ouvrir = () => { if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; } };
-    d.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+    const ouvrir = () => { if (!d.open) { d.showModal(); document.documentElement.style.overflow = 'hidden'; panneauOuvert(fermer); } };
+    const fermer = () => d.close();
+    d.addEventListener('close', () => { panneauFerme(fermer); document.documentElement.style.overflow = ''; });
     document.addEventListener('click', e => {
       const lien = e.target.closest('a[href="#simulateur"]');
       if (lien && !d.contains(lien)) { e.preventDefault(); ouvrir(); return; }
@@ -674,6 +786,20 @@ import { P, svg } from './icones.js';
     }, true);
     if (location.hash === '#simulateur') ouvrir();
   };
-  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initTypePersonne(); initAnimations(); initCarrousels(); initCompteurs(); initPartage(); initImgs(); renderIcons(); };
+  /* ---------------- Clavier et lecteurs d'écran ---------------- */
+  const initAcces = () => {
+    // Sous-menus de l'en-tête : état annoncé, Échap referme et rend le focus au lien
+    $$('.dd').forEach(li => {
+      const lien = $('a', li), dire = o => lien.setAttribute('aria-expanded', o); dire(false);
+      ['mouseenter', 'focusin'].forEach(t => li.addEventListener(t, () => dire(!li.classList.contains('dd-ferme'))));
+      li.addEventListener('mouseleave', () => { li.classList.remove('dd-ferme'); dire(li.contains(document.activeElement)); });
+      li.addEventListener('focusout', e => { if (!li.contains(e.relatedTarget)) { li.classList.remove('dd-ferme'); dire(false); } });
+      li.addEventListener('keydown', e => { if (e.key === 'Escape') { li.classList.add('dd-ferme'); lien.focus(); dire(false); } });
+    });
+    // Liens qui ouvrent un nouvel onglet : dit aux lecteurs d'écran
+    const note = ' ' + traduire('(nouvel onglet)');
+    $$('a[target="_blank"]').forEach(a => { const l = a.getAttribute('aria-label'); if (l) a.setAttribute('aria-label', l + note); else a.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: note })); });
+  };
+  const boot = () => { renderIcons(); initHeader(); initTabs(); initAcc(); initFilters(); initSteps(); initForms(); initEtapesFormulaire(); initPrefill(); initCredit(); initEpargne(); initAgences(); initTrack(); initChat(); initCallback(); initActivites(); initFenetreSimulateur(); initVideos(); initTypePersonne(); initAnimations(); initCarrousels(); initCompteurs(); initPartage(); initImgs(); initAcces(); renderIcons(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

@@ -73,7 +73,7 @@ const numeros = {};
 
 // 1. « Être rappelé » : tiroir (accueil)
 await aller('/');
-verifier(await p.evaluate(() => !!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]') && !!document.querySelector('#cb-drawer .cf-turnstile')), 'Anti-robot Cloudflare Turnstile présent (clés de .env)');
+verifier(await p.evaluate(() => !!document.querySelector('link[data-turnstile*="challenges.cloudflare.com/turnstile"]') && !!document.querySelector('#cb-drawer .cf-turnstile')), 'Anti-robot Cloudflare Turnstile présent (clés de .env)');
 await p.evaluate(() => document.querySelector('[data-callback]').click());
 await att(400);
 await remplir('cb-drawer', { nom: NOM, telephone: TEL, activite: 'commerce', agence: '*', email: 'essai@exemple.bf' });
@@ -91,6 +91,14 @@ numeros.rappelFiche = await envoyer('cb-drawer', 'rappel', 'ACEP', 'Être rappel
 await aller('/demande?produit=Cr%C3%A9dit%20TPE&montant=2500000&duree=24');
 await remplir('dca', { objet: 'Achat de stock pour la rentrée scolaire', activite: 'Boutique Essai', secteur: 'commerce', anciennete: '3+', formalisation: 'rccm', agence: '*', prenom: 'Awa', nom: NOM, telephone: TEL, email: 'essai@exemple.bf', eligibilite: true, consentement: true });
 verifier(await p.$eval('#dca-montant', (e) => e.value) === '2500000' && await p.$eval('#dca-duree_mois', (e) => e.value) === '24', 'Demande de crédit pré-remplie depuis le simulateur (montant, durée)');
+// Formulaire en étapes (audit) : une étape incomplète ne passe pas, puis « Continuer » jusqu'à la dernière
+const etape = () => p.$eval('#dca', (f) => [...f.children].filter((e) => e.tagName === 'FIELDSET').findIndex((e) => !e.hidden) + 1);
+const continuer = async () => { await p.click('#dca [data-etape="1"]'); await att(400); };
+await p.$eval('#dca-objet', (e) => { e.value = ''; }); await continuer();
+verifier(await etape() === 1 && await p.$eval('#dca-objet', (e) => e.getAttribute('aria-invalid') === 'true'), 'Étape 1 incomplète : on y reste, champ signalé');
+await remplir('dca', { objet: 'Achat de stock pour la rentrée scolaire' });
+await continuer(); await continuer();
+verifier(await etape() === 3, 'Formulaire de crédit : étape 3 sur 3');
 await joindre('dca', 'cnib');
 numeros.credit = await envoyer('dca', 'credit', 'CRE', 'Demande de crédit (avec CNIB en PDF)');
 
@@ -99,6 +107,16 @@ await p.evaluate(() => document.querySelector('[data-tab="compte"]').click());
 await att(300);
 await remplir('doa', { type_personne: 'physique', produit_compte: 'mbeog', agence: '*', prenom: 'Awa', nom: NOM, telephone: TEL, ville: 'Ouagadougou', consentement: true });
 numeros.compte = await envoyer('doa', 'compte', 'CPT', 'Ouverture de compte');
+
+// Session expirée : le script demande un nouveau jeton et renvoie de lui-même
+await p.goto(SITE + '/contact', { waitUntil: 'networkidle2' });
+await remplir('ct', { nom: NOM, telephone: TEL, message: 'Bonjour, page restée ouverte toute la nuit.', consentement: true });
+await p.$$eval('input[name="_token"]', (l) => l.forEach((i) => { i.value = 'expire'; }));
+const etats = []; const suivreEnvoi = (r) => r.url().endsWith('/formulaires/contact') && etats.push(r.status()); p.on("response", suivreEnvoi);
+await p.$eval('#ct button[type="submit"]', (b) => b.click());
+for (let i = 0; i < 80 && etats.length < 2; i++) await att(500);
+p.off("response", suivreEnvoi);
+verifier(etats.join() === '419,201', `Session expirée : renvoyé avec un nouveau jeton (${etats.join(', ')})`);
 
 // 3. Contact, puis signalement : d'abord une erreur du serveur (agence inconnue), puis l'envoi corrigé
 await aller('/contact');

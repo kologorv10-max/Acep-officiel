@@ -35,8 +35,8 @@ class DernieresDemandes extends TableWidget
             ->emptyStateDescription('Les demandes déposées sur le site (rappel, crédit, compte, contact, signalement) apparaîtront ici.')
             ->emptyStateIcon('heroicon-o-inbox')
             ->columns([
-                TextColumn::make('numero')->label('Numéro')->weight('bold'),
-                TextColumn::make('type')->label('Nature')->badge(),
+                TextColumn::make('numero')->label('Numéro')->weight('bold')->visibleFrom('md'),
+                TextColumn::make('type')->label('Nature')->badge()->visibleFrom('md'),
                 TextColumn::make('nom')->label('Déposant')->state(fn (Demande $d) => $d->nomComplet())->wrap(),
                 TextColumn::make('statut')->label('État')->badge()->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
                 TextColumn::make('created_at')->label('Reçue')->dateTime('j M, H:i')->sinceTooltip(),

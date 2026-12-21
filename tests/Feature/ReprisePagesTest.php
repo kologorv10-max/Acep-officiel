@@ -66,7 +66,7 @@ class ReprisePagesTest extends TestCase
                 preg_match($motif, $apres, $b);
                 $this->assertSame($a[0] ?? null, $b[0] ?? null, "{$slug} : {$motif}");
             }
-            $this->assertSame(str_contains($avantHtml, 'leaflet.min.js'), str_contains($apres, 'leaflet.min.js'), $slug.' : Leaflet');
+            $this->assertSame(str_contains($avantHtml, 'data-leaflet'), str_contains($apres, 'data-leaflet'), $slug.' : Leaflet');
         }
         $this->assertSame([], PagesRemplacables::aReprendre());
     }

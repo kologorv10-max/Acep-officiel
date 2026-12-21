@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.10 — 18/12/2026.*
+*Version 1.13 — 21/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -95,7 +95,10 @@ Le bouton **« Ouvrir le dossier »** mène directement à la fiche. La liste se
 - **Onglets** au-dessus des listes : Toutes / Publiées / Brouillons / Corbeille…
 - **Ordre d'affichage** (produits, agences, FAQ, menus) : bouton de réorganisation, puis glisser-déposer.
 - **Corbeille** : un élément mis à la corbeille disparaît du site mais peut être **restauré** pendant 30 jours, puis il est supprimé définitivement.
-- **Exporter (Excel)** : sur les demandes, candidatures et redirections, télécharge la liste affichée (filtres compris) dans un fichier qui s'ouvre avec Excel.
+- **Exporter (Excel)** : sur les demandes, candidatures et redirections, télécharge la liste affichée (filtres compris) dans un fichier qui s'ouvre avec Excel. Pour les demandes et les candidatures, une fenêtre annonce d'abord le nombre de dossiers et rappelle que le fichier contient des **données personnelles** ; l'export est inscrit au journal des opérations.
+- **Publier plusieurs éléments** (pages, actualités, fiches : cases à cocher, puis Publier) : les brouillons français **et** anglais partent en ligne, avec la même vérification que dans l'éditeur. Un élément à corriger (image sans description, texte d'exemple, lien vide) n'est pas publié ; un message dit lequel et pourquoi.
+- **Suppression refusée** : une offre qui a reçu des candidatures, une agence citée par des demandes, ou des images utilisées sur le site (suppression de plusieurs à la fois) ne se suppriment pas. **Clôturez** ou **dépubliez** l'offre ou l'agence ; retirez l'image des pages indiquées.
+- **Sur téléphone**, les listes de dossiers et le tableau de bord se lisent sans défiler de côté : touchez une ligne pour ouvrir le dossier.
 
 ### Publier, brouillon, programmer
 
@@ -181,6 +184,7 @@ Les chiffres sont comptés par le site lui-même, **sans cookie ni service exté
 
 - Pour changer un taux, **Nouvelle version** avec une **date d'effet** : l'ancienne grille reste appliquée jusqu'à cette date.
 - **Grille officielle (validée par ACEP)** : tant qu'elle n'est pas cochée, le site présente le résultat comme indicatif.
+- Épargne : chaque formule a une **Durée minimale** et, si elle en a une, une **Durée maximale** (en mois, d'après les Conditions tarifaires : Sounoogo 6 à 12 mois, Pèlerinage 6 à 24, Éducation 9 au moins, Logement 36 au moins, Projet 6 au moins, DAT 3 au moins). Le simulateur n'en propose pas d'autres et les indique au visiteur.
 
 ### Agences
 
@@ -250,9 +254,9 @@ Un dossier peut aussi être **classé sans suite**.
 2. Filtre **Dossiers › Mes dossiers** pour ne voir que les vôtres, **Non attribués** pour ceux que personne n'a pris.
 3. Ouvrez le dossier : réponses du formulaire en clair, pièces jointes, historique.
 4. **Appeler** (sur téléphone ou avec un logiciel d'appel) ou **WhatsApp** (le message contient seulement le numéro du dossier).
-5. **Attribuer** : désigne le conseiller responsable (il est prévenu par la cloche).
-6. **Faire avancer** : choisir l'étape suivante, ajouter un commentaire. Si **Visible du client** est coché, le client voit l'état et le commentaire en suivant sa demande sur le site (« Suivre ma demande », avec son numéro et son téléphone), et reçoit un e-mail s'il en a donné un. Décoché, **rien ne change pour le client** : il continue de voir l'état précédent (rappelé sur la fiche par « État vu par le client »). Pour lui annoncer plus tard un état gardé interne, refaites **Faire avancer** avec le même état, case cochée.
-7. **Note interne** : remarque réservée au personnel, jamais montrée au client.
+5. **Prendre en charge** : vous devenez responsable du dossier ; s'il était à la première étape, il passe à la suivante et le client en est informé. **Attribuer** : désigne un autre conseiller (il est prévenu par la cloche ; seuls les comptes actifs sont proposés). Plusieurs dossiers à la fois : cases à cocher dans la liste, puis **Prendre en charge** (les dossiers déjà attribués à un collègue ne changent pas) ou **Attribuer à…**.
+6. **Faire avancer** : choisir l'étape suivante, ajouter un commentaire, changer le responsable si besoin. Si **Visible du client** est coché, le client voit l'état et le commentaire en suivant sa demande sur le site (« Suivre ma demande », avec son numéro et son téléphone), et reçoit un e-mail s'il en a donné un. Décoché, **rien ne change pour le client** : il continue de voir l'état précédent (rappelé sur la fiche par « État vu par le client »). Pour lui annoncer plus tard un état gardé interne, refaites **Faire avancer** avec le même état, case cochée.
+7. **Note interne** : remarque réservée au personnel, jamais montrée au client. Chaque note s'ajoute à l'**historique** du dossier avec la date et votre nom ; elle n'efface plus la précédente.
 
 On ne modifie jamais les informations saisies par le client, et on ne supprime pas un dossier : il est supprimé automatiquement à la fin de sa durée de conservation (contacts : 12 mois ; rappels, crédits, comptes : 24 mois après le dernier échange). Les signalements sont conservés.
 
@@ -286,7 +290,7 @@ Sur le site, la bulle en bas à droite de chaque page est l'**assistant**. Le vi
 **Recrutement › Candidatures** : les candidatures reçues (CV obligatoire, lettre facultative), sur une offre ou spontanées.
 
 - Filtres par poste, par état, **Mes dossiers / Non attribués**.
-- **Mettre à jour** : état (Reçue, Présélectionnée, Entretien, Retenue, Non retenue), responsable, note interne.
+- **Mettre à jour** : état (Reçue, Présélectionnée, Entretien, Retenue, Non retenue), responsable, et une note interne qui **s'ajoute** aux précédentes avec la date et votre nom.
 - Les candidatures sont supprimées automatiquement 24 mois après le dépôt.
 
 ---
@@ -406,6 +410,8 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.14 | 21/12/2026 | Grilles des simulateurs : durée minimale et maximale de chaque formule d'épargne. Demandes : le formulaire « Écrivez-nous » demande l'adresse e-mail (facultative) ; une demande de crédit envoyée par le site arrive après trois étapes (projet, activité, coordonnées), sans changement dans la fiche. |
+| 1.13 | 21/12/2026 | Demandes : « Prendre en charge » et « Attribuer à… » (un ou plusieurs dossiers), notes internes datées et signées qui s'ajoutent ; exports annoncés et inscrits au journal ; listes lisibles sur téléphone ; publication en lot vérifiée, dans les deux langues ; suppressions refusées quand un élément est utilisé ; éditeur : collage depuis Word nettoyé, historique avec titre et image. |
 | 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions ; recherche d'un téléphone avec ou sans espaces ; alerte avant de quitter un formulaire modifié ; photos de la médiathèque retrouvées par leur nom ; page « Accès refusé ». |
 | 1.11 | 18/12/2026 | Le site en anglais : version anglaise de tous les contenus ; boutons FR / EN dans l’éditeur des pages, des fiches et des actualités. |
 | 1.10 | 18/12/2026 | Conditions tarifaires : frais du compte et des services non affichés sur le site (demande d’ACEP) ; fiche Crédit Flash. |

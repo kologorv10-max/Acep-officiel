@@ -54,7 +54,7 @@ De gauche à droite :
 - **◧** : masque le panneau de gauche pour voir la page en grand (Ctrl+P).
 - **←** : retour à la liste.
 - Le **nom** de la page et son **état** : Brouillon, Publiée, Modifications non publiées, Programmée.
-- **FR / EN** : la version modifiée, française ou anglaise. Chaque langue a son brouillon, son historique et sa publication : publier l’une ne change pas l’autre. Pensez à reporter dans l’anglais une modification faite en français.
+- **FR / EN** : la version modifiée, française ou anglaise. Chaque langue a son brouillon, son historique et sa publication : publier l’une ne change pas l’autre. Pensez à reporter dans l’anglais une modification faite en français. « Pas encore en anglais » signifie que le site montre le texte français aux visiteurs anglophones.
 - **Ordinateur / Tablette / Téléphone** : la page à la taille de chaque appareil.
 - **Largeur…** : la page à une largeur choisie, en pixels (de 320 à 1 920 ; raccourcis 360, 768, 1024, 1280, 1440). Pratique pour vérifier un petit téléphone ou un grand écran. Le site n’a que trois versions : à 500 px, vos réglages vont à la version Téléphone (jusqu’à 600 px), à 800 px à la version Tablette (jusqu’à 992 px), au-delà à la version Ordinateur. La fenêtre le rappelle. Le bouton affiche alors la largeur (« 500 px ») ; un clic sur Ordinateur, Tablette ou Téléphone revient aux tailles habituelles.
 - L'état de l'enregistrement : « ● Modifications non enregistrées » ou « Enregistré à 10 h 42 ».
@@ -232,7 +232,7 @@ Trois niveaux :
 
 1. **↶ / ↷** (Ctrl+Z, Ctrl+Y) : la dernière action, une par une.
 2. **⟲ Actions** : la liste de vos actions depuis l'ouverture de la page (« Ajout : Paragraphe », « Style : Titre H2… », « Texte… »). Un clic ramène la page à cet état. Tant que vous ne faites rien d'autre, les actions suivantes restent récupérables. La dernière ligne, « Page ouverte », revient au point de départ.
-3. **Historique** (barre du haut) : les **versions** gardées. Une version publiée est gardée à chaque publication, et un point « Brouillon enregistré » à chaque clic sur Enregistrer. La version choisie revient dans le brouillon : vérifiez-la, puis publiez-la.
+3. **Historique** (barre du haut) : les **versions** gardées. Une version publiée est gardée à chaque publication, et un point « Brouillon enregistré » à chaque clic sur Enregistrer. La version choisie revient dans le brouillon : vérifiez-la, puis publiez-la. Pour une actualité ou une fiche, cochez **« Reprendre aussi le titre et l'image de cette version »** si le haut de la page doit revenir aussi : lui change tout de suite sur le site (versions gardées depuis le 21/12/2026).
 
 ---
 
@@ -302,6 +302,10 @@ Une fenêtre de recherche permet de tout trouver au clavier : « publier », « 
 - **Ctrl+V** le colle après l'élément sélectionné, même dans **une autre page** ouverte plus tard.
 - **Ctrl+Maj+V** colle seulement le **style** copié sur l'élément sélectionné.
 - **Ctrl+D** duplique l'élément.
+
+### Coller un texte venu de Word, d'un e-mail ou d'un site
+
+Cliquez deux fois dans un texte, puis **Ctrl+V**. Les titres, paragraphes, listes, gras, italique et liens sont gardés ; les polices, couleurs et tailles de Word sont retirées : le texte prend le style du site. Un mot ou une phrase se colle à l'endroit du curseur ; un texte de plusieurs paragraphes est ajouté juste après le texte en cours (un texte d'exemple est remplacé). Un tableau devient une ligne par rangée ; les images ne sont pas collées : ajoutez-les depuis la médiathèque.
 
 ### Raccourcis clavier
 

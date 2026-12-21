@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Agences\Pages;
 
 use App\Filament\Resources\Agences\AgenceResource;
-use Filament\Actions\DeleteAction;
+use App\Filament\SuppressionProtegee;
 use Filament\Resources\Pages\EditRecord;
 use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use LaraZeus\SpatieTranslatable\Resources\Pages\EditRecord\Concerns\Translatable;
@@ -16,6 +16,6 @@ class EditAgence extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [LocaleSwitcher::make(), DeleteAction::make()];
+        return [LocaleSwitcher::make(), SuppressionProtegee::simple()];
     }
 }

@@ -19,6 +19,7 @@ import { brancherGestes } from './gestes';
 import { brancherLargeurs } from './largeurs';
 import { brancherRedimension } from './redimension';
 import { brancherConfort } from './confort';
+import { brancherColler } from './coller';
 import { brancherBibliotheque, brancherReglagesLiens, TRAITS_LIEN, TRAIT_CHANGER_IMAGE } from './bibliotheque';
 
 // Zones de dépôt vides (conteneur, colonne, contenu d'une section) : visibles dans l'éditeur seulement
@@ -176,6 +177,7 @@ export function demarrer(config) {
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
             (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, brancherLargeurs, brancherRedimension, (ed) => brancherGestes(ed, config, informer),
             (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config)),
+            (ed) => brancherColler(ed, config, informer),
             (ed) => brancherConfort(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config))],
         assetManager: {
             assets: config.images, upload: config.envoi || false, uploadName: 'files', multiUpload: true, autoAdd: true,

@@ -2,11 +2,14 @@
 
 namespace App\Models\Concerns;
 
+use App\Http\Controllers\ContenuEditeurController;
 use App\Models\ImageSite;
+use App\Models\PageSiteVersion;
 use App\Models\User;
 use App\Models\VersionContenu;
 use App\Support\BlocsDynamiques;
 use App\Support\Jetons;
+use App\Support\Langues;
 use App\Support\NettoyageHtml;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Prunable;
@@ -113,9 +116,10 @@ trait ContenuEditeur
             'html' => $this->getTranslation('contenu', $langue, false),
             'css' => $this->getTranslation('css', $langue, false),
             'projet' => $this->projet($langue),
+            'champs' => $this->champsDeVersion($langue),
             'user_id' => $auteur,
         ]);
-        $this->elaguerVersions($langue, \App\Models\PageSiteVersion::PUBLICATION);
+        $this->elaguerVersions($langue, PageSiteVersion::PUBLICATION);
     }
 
     /** Point de brouillon daté (« Enregistrer » manuel), sauf s'il est identique au dernier point gardé. */
@@ -129,13 +133,14 @@ trait ContenuEditeur
         }
         $this->versions()->create([
             'langue' => $langue,
-            'type' => \App\Models\PageSiteVersion::BROUILLON,
+            'type' => PageSiteVersion::BROUILLON,
             'html' => $html,
             'css' => $css,
             'projet' => $this->projet($langue),
+            'champs' => $this->champsDeVersion($langue),
             'user_id' => $auteur,
         ]);
-        $this->elaguerVersions($langue, \App\Models\PageSiteVersion::BROUILLON);
+        $this->elaguerVersions($langue, PageSiteVersion::BROUILLON);
     }
 
     private function elaguerVersions(string $langue, string $type): void
@@ -143,13 +148,31 @@ trait ContenuEditeur
         $this->versions()->where('langue', $langue)->where('type', $type)->skip(self::VERSIONS_GARDEES)->take(PHP_INT_MAX)->get()->each->delete();
     }
 
-    /** Reprend une version dans le brouillon (à republier). */
-    public function restaurer(VersionContenu $version): void
+    /** Champs du haut de la page gardés avec chaque version : textes de la langue et image. */
+    private function champsDeVersion(string $langue): array
+    {
+        return collect(ContenuEditeurController::CHAMPS[static::class] ?? [])
+            ->mapWithKeys(fn (string $champ) => [$champ => $this->getTranslation($champ, $langue, false)])
+            ->put('image_id', $this->image_id)->put('image_alt', $this->getTranslation('image_alt', $langue, false))->all();
+    }
+
+    /**
+     * Reprend une version dans le brouillon (à republier). $avecChamps : titre, accroche et image aussi — ils ne passent
+     * pas par le brouillon, le site les affiche aussitôt.
+     */
+    public function restaurer(VersionContenu $version, bool $avecChamps = false): void
     {
         abort_unless($version->contenu_type === $this->getMorphClass() && (int) $version->contenu_id === (int) $this->getKey(), 404);
         $this->setTranslation('brouillon_html', $version->langue, (string) $version->html);
         $this->setTranslation('brouillon_css', $version->langue, (string) $version->css);
         $this->setTranslation('brouillon_projet', $version->langue, $version->projet ? json_encode($version->projet, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '');
+        foreach ($avecChamps ? (array) $version->champs : [] as $champ => $valeur) {
+            if ($champ === 'image_id') {
+                $this->image_id = ImageSite::whereKey($valeur)->exists() ? $valeur : $this->image_id;
+            } elseif ($champ === 'image_alt' || in_array($champ, ContenuEditeurController::CHAMPS[static::class] ?? [], true)) {
+                $this->setTranslation($champ, $version->langue, $valeur);
+            }
+        }
         $this->save();
     }
 
@@ -159,6 +182,6 @@ trait ContenuEditeur
      */
     public static function htmlAffiche(?string $html): string
     {
-        return BlocsDynamiques::remplacer(Jetons::remplacer(\App\Support\Langues::liensDansLaLangue(NettoyageHtml::html((string) $html))));
+        return BlocsDynamiques::remplacer(Jetons::remplacer(Langues::liensDansLaLangue(NettoyageHtml::html((string) $html))));
     }
 }

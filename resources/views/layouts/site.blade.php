@@ -20,9 +20,8 @@
   <link rel="preload" href="{{ asset('fonts/poppins/poppins-400-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ asset('fonts/poppins/poppins-600-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   @hasSection('leaflet')
-    {{-- Carte des agences : Leaflet (cdnjs), chargé avant les scripts du site qui l'utilisent --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+    {{-- Carte des agences : Leaflet (cdnjs) n'est chargé qu'à l'approche de la carte (site.js, chargerLeaflet) --}}
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" data-leaflet>
   @endif
   {{-- Données des scripts (coordonnées, agences, assistant, simulateur), lues par resources/js/maquette/data.js --}}
   <script type="application/json" id="acep-donnees">{!! json_encode($site->pourScript(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
@@ -36,8 +35,9 @@
   <style>{!! $typographieSite !!}</style>
   @endif
   @if (\App\Support\Formulaires::turnstileActif())
-  {{-- Anti-robot des formulaires (Cloudflare Turnstile invisible) : widget rendu par le script du site à l'envoi --}}
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  {{-- Anti-robot des formulaires (Cloudflare Turnstile invisible, 190 Ko) : chargé par le script du site quand le visiteur
+       entre dans un formulaire (scriptTurnstile) --}}
+  <link rel="dns-prefetch" href="https://challenges.cloudflare.com" data-turnstile="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit">
   @endif
   @stack('head')
 </head>

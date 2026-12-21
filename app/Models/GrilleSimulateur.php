@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * Version datée d'une grille de simulateur (étape 6a). Crédit : `parametres.taux_mensuel` (% par mois) ; épargne :
- * `parametres.formules` = [{cle, nom, taux (% par an), jusqua, mode unique|periodique, duree_fixe (mois)}].
+ * `parametres.formules` = [{cle, nom, taux (% par an), jusqua, mode unique|periodique, duree_fixe, duree_min, duree_max (mois)}].
  * Grille appliquée : la plus récente dont la date d'effet est passée (`enVigueur()`), ce qui permet de préparer un
  * changement de taux à l'avance. « Officielle » = validée par ACEP ; sinon le site la présente comme un exemple.
  */

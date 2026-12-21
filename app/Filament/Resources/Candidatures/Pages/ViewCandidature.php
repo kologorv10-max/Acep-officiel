@@ -30,15 +30,18 @@ class ViewCandidature extends ViewRecord
                 ->label('Mettre à jour')
                 ->icon(Heroicon::OutlinedArrowRightCircle)
                 ->visible(fn () => auth()->user()->can('update', $this->record))
-                ->fillForm(fn (Candidature $record) => $record->only(['statut', 'responsable_id', 'note_interne']))
+                ->fillForm(fn (Candidature $record) => $record->only(['statut', 'responsable_id']))
                 ->schema([
                     Select::make('statut')->label('État')->options(StatutCandidature::class)->required()->native(false),
                     Select::make('responsable_id')->label('Responsable')->searchable()
-                        ->options(fn () => User::role(['rh', 'general', 'super_admin'])->orderBy('name')->pluck('name', 'id')),
-                    Textarea::make('note_interne')->label('Note interne')->rows(4)->maxLength(2000)->helperText('Visible uniquement dans le back office.'),
+                        ->options(fn () => User::role(['rh', 'general', 'super_admin'])->where('actif', true)->orderBy('name')->pluck('name', 'id')),
+                    Textarea::make('note')->label('Ajouter une note interne')->rows(4)->maxLength(2000)->helperText('Ajoutée aux notes précédentes avec la date et votre nom. Jamais visible du candidat.'),
                 ])
                 ->action(function (array $data, Candidature $record) {
-                    $record->update($data);
+                    $record->update(['statut' => $data['statut'], 'responsable_id' => $data['responsable_id'] ?? null]);
+                    if (filled($data['note'] ?? null)) {
+                        $record->noter($data['note'], auth()->user());
+                    }
                     Notification::make()->title('Candidature mise à jour')->success()->send();
                 }),
         ];

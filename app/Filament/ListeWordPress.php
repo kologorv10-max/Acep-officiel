@@ -4,6 +4,7 @@ namespace App\Filament;
 
 use App\Models\Article;
 use App\Models\Produit;
+use App\Support\PublicationGroupee;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -76,13 +77,9 @@ class ListeWordPress
     {
         return [
             BulkAction::make('publier')->label('Publier')->icon(Heroicon::OutlinedGlobeAlt)
-                ->requiresConfirmation()->modalDescription('Les éléments choisis sont mis en ligne, avec le texte de leur brouillon.')
+                ->requiresConfirmation()->modalDescription('Les éléments choisis sont mis en ligne, avec le texte de leur brouillon, en français et en anglais. Un élément à corriger (image sans description, texte d’exemple, lien vide) n’est pas publié.')
                 ->authorize(fn () => auth()->user()?->can('update', new $modele))
-                ->action(function (Collection $elements) {
-                    $elements->each(fn (Article|Produit $e) => filled($e->getTranslation('brouillon_html', 'fr', false))
-                        ? $e->publier('fr', auth()->id()) : $e->update(['publie' => true]));
-                    Notification::make()->success()->title('Publié')->send();
-                })->deselectRecordsAfterCompletion(),
+                ->action(fn (Collection $elements) => PublicationGroupee::executer($elements))->deselectRecordsAfterCompletion(),
             BulkAction::make('depublier')->label('Dépublier')->icon(Heroicon::OutlinedEyeSlash)
                 ->requiresConfirmation()->modalDescription('Les éléments choisis ne sont plus visibles sur le site (leur contenu est conservé).')
                 ->authorize(fn () => auth()->user()?->can('update', new $modele))

@@ -22,6 +22,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -88,7 +89,8 @@ class CandidatureResource extends Resource
                 TextEntry::make('email')->label('E-mail')->copyable(),
                 TextEntry::make('telephone')->label('Téléphone')->copyable(),
                 TextEntry::make('responsable.name')->label('Responsable')->placeholder('Non attribuée'),
-                TextEntry::make('note_interne')->label('Note interne')->placeholder('—'),
+                TextEntry::make('note_interne')->label('Notes internes')->placeholder('—')
+                    ->formatStateUsing(fn (string $state) => new HtmlString(nl2br(e($state)))),
                 TextEntry::make('consentement_le')->label('Consentement')->dateTime('d/m/Y à H:i'),
             ]),
         ]);
@@ -101,16 +103,20 @@ class CandidatureResource extends Resource
             ->defaultPaginationPageOption(25)
             ->recordUrl(fn (Candidature $c) => static::getUrl('view', ['record' => $c]))
             ->columns([
-                TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold'),
-                TextColumn::make('created_at')->label('Déposée le')->dateTime('d/m/Y H:i')->sortable(),
+                // Sur téléphone : la candidature en une colonne et son état
+                TextColumn::make('candidature')->label('Candidature')->weight('bold')->wrap()->hiddenFrom('md')
+                    ->state(fn (Candidature $c) => $c->nomComplet())
+                    ->description(fn (Candidature $c) => $c->poste().' · '.$c->created_at->format('d/m')),
+                TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold')->visibleFrom('md'),
+                TextColumn::make('created_at')->label('Déposée le')->dateTime('d/m/Y H:i')->sortable()->visibleFrom('md'),
                 TextColumn::make('nom')->label('Candidat')->searchable(query: fn (Builder $query, string $search) => Telephone::chercher(
-                        $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
-                        $search,
-                    ))
-                    ->state(fn (Candidature $c) => $c->nomComplet())->description(fn (Candidature $c) => $c->email),
-                TextColumn::make('poste')->label('Poste visé')->state(fn (Candidature $c) => $c->poste())->wrap(),
+                    $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
+                    $search,
+                ))
+                    ->state(fn (Candidature $c) => $c->nomComplet())->description(fn (Candidature $c) => $c->email)->visibleFrom('md'),
+                TextColumn::make('poste')->label('Poste visé')->state(fn (Candidature $c) => $c->poste())->wrap()->visibleFrom('md'),
                 TextColumn::make('statut')->label('État')->badge()->sortable(),
-                TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->toggleable(),
+                TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->visibleFrom('lg')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('dossiers')->label('Dossiers')
@@ -123,14 +129,14 @@ class CandidatureResource extends Resource
                 SelectFilter::make('statut')->label('État')->options(StatutCandidature::class)->multiple(),
                 SelectFilter::make('offre')->label('Poste visé')
                     ->options(fn () => ['spontanee' => 'Candidatures spontanées'] + OffreEmploi::orderByDesc('publie_le')->get()->pluck('titre', 'id')->all())
-                    // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
+                // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         null, '' => $query,
                         'spontanee' => $query->whereNull('offre_emploi_id'),
                         default => $query->where('offre_emploi_id', $data['value']),
                     }),
             ])
-            ->recordActions([ViewAction::make()->label('Étudier')]);
+            ->recordActions([ViewAction::make()->label('Étudier')->extraAttributes(['class' => 'acep-masque-tel'])]);
     }
 
     public static function getPages(): array

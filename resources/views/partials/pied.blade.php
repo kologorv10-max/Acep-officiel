@@ -30,15 +30,15 @@
     </div>
 
     <div class="mt-8 flex flex-col gap-2 text-[12px] text-white/75 md:mt-12 md:flex-row md:items-center md:justify-between md:text-[13px]">
-      <p class="md:mr-6">{{ __('© 2026 ACEP Burkina SA ·') }} <span class="hidden md:inline">{{ __('Siège : :n', ['n' => $parametres->adresse_siege]) }} ·</span> <a href="{{ url('/conditions-tarifaires') }}" class="hover:text-white">{{ __('Conditions tarifaires') }}</a> · <a href="{{ url('/mentions-legales') }}" class="hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
+      <p class="md:mr-6">{{ __('© 2026 ACEP Burkina SA ·') }} <span class="hidden md:inline">{{ __('Siège : :n', ['n' => $parametres->adresse_siege]) }} ·</span> <a href="{{ url('/conditions-tarifaires') }}" class="lien-pied hover:text-white">{{ __('Conditions tarifaires') }}</a> · <a href="{{ url('/mentions-legales') }}" class="lien-pied hover:text-white" data-i18n="footer.legal">{{ __('Mentions légales') }}</a> · <a href="{{ url('/confidentialite') }}" class="lien-pied hover:text-white" data-i18n="footer.privacy">{{ __('Confidentialité') }}</a></p>
       <p class="flex shrink-0 flex-wrap items-center gap-x-1.5">
-        <a href="{{ url('/faq') }}" class="hover:text-white">{{ __('FAQ') }}</a> ·
-        <a href="{{ url('/contact') }}" class="hover:text-white">{{ __('Contact') }}</a> ·
-        <a href="{{ url('/documents') }}" class="hover:text-white">{{ __('Documents') }}</a> ·
-        @if (filled($parametres->facebook))<a href="{{ $parametres->facebook }}" target="_blank" rel="noopener" class="hover:text-white">{{ __('Facebook') }}</a> ·@endif
-        @if (filled($parametres->linkedin))<a href="{{ $parametres->linkedin }}" target="_blank" rel="noopener" class="hover:text-white">{{ __('LinkedIn') }}</a> ·@endif
-        <a href="{{ $parametres->whatsappLien() }}" target="_blank" rel="noopener" class="hover:text-white">{{ __('WhatsApp') }}</a> ·
-        @foreach (\App\Support\Langues::LANGUES as $code => $nomLangue)@if (! $loop->first)/@endif<a href="{{ \App\Support\Langues::urlPageCourante($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" data-lang="{{ $code }}" title="{{ $nomLangue }}" @if ($code === \App\Support\Langues::courante()) aria-current="true" class="px-0.5 font-semibold text-white" @else class="px-0.5 hover:text-white" @endif>{{ strtoupper($code) }}</a>@endforeach
+        <a href="{{ url('/faq') }}" class="lien-pied hover:text-white">{{ __('FAQ') }}</a> ·
+        <a href="{{ url('/contact') }}" class="lien-pied hover:text-white">{{ __('Contact') }}</a> ·
+        <a href="{{ url('/documents') }}" class="lien-pied hover:text-white">{{ __('Documents') }}</a> ·
+        @if (filled($parametres->facebook))<a href="{{ $parametres->facebook }}" target="_blank" rel="noopener" class="lien-pied hover:text-white">{{ __('Facebook') }}</a> ·@endif
+        @if (filled($parametres->linkedin))<a href="{{ $parametres->linkedin }}" target="_blank" rel="noopener" class="lien-pied hover:text-white">{{ __('LinkedIn') }}</a> ·@endif
+        <a href="{{ $parametres->whatsappLien() }}" target="_blank" rel="noopener" class="lien-pied hover:text-white">{{ __('WhatsApp') }}</a> ·
+        @foreach (\App\Support\Langues::LANGUES as $code => $nomLangue)@if (! $loop->first)/@endif<a href="{{ \App\Support\Langues::urlPageCourante($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" data-lang="{{ $code }}" title="{{ $nomLangue }}" @if ($code === \App\Support\Langues::courante()) aria-current="true" class="lien-pied px-0.5 font-semibold text-white" @else class="lien-pied px-0.5 hover:text-white" @endif>{{ strtoupper($code) }}</a>@endforeach
       </p>
     </div>
   </div>

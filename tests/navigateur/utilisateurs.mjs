@@ -40,7 +40,8 @@ const bouton = (p, re) => p.evaluate((src) => { const b = [...document.querySele
 try {
   // 1. L'administrateur crée le compte
   const admin = await nav.newPage();
-  admin.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter surveiller(admin); await admin.setViewport({ width: 1366, height: 900 });
+  admin.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
+  surveiller(admin); await admin.setViewport({ width: 1366, height: 900 });
   await connexion(admin, env.ADMIN_EMAIL, env.ADMIN_PASSWORD);
   await admin.goto(SITE + '/admin/utilisateurs', { waitUntil: 'networkidle2' });
   verifier((await admin.evaluate(() => document.body.innerText)).includes('Nouvel utilisateur'), 'Administration › Utilisateurs : liste et bouton « Nouvel utilisateur »');
@@ -68,7 +69,8 @@ try {
   // 3. La personne choisit son mot de passe (navigateur séparé, sans session)
   const ctx = await nav.createBrowserContext();
   const membre = await ctx.newPage();
-  membre.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter surveiller(membre); await membre.setViewport({ width: 1366, height: 900 });
+  membre.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
+  surveiller(membre); await membre.setViewport({ width: 1366, height: 900 });
   await membre.goto(lien, { waitUntil: 'networkidle2' });
   await membre.screenshot({ path: join(CAPTURES, '3-mot-de-passe.png'), fullPage: true });
   await poser(membre, 'form.password', MDP);

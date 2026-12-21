@@ -8,6 +8,7 @@ use App\Filament\Resources\PagesSite\Pages\EditeurPage;
 use App\Filament\Resources\PagesSite\Pages\EditPageSite;
 use App\Filament\Resources\PagesSite\Pages\ListPagesSite;
 use App\Models\PageSite;
+use App\Support\PublicationGroupee;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -35,6 +36,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -72,13 +74,13 @@ class PageSiteResource extends Resource
         return ['titre', 'slug'];
     }
 
-    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    public static function getGlobalSearchResultDetails(Model $record): array
     {
         return ['Adresse' => parse_url($record->url(), PHP_URL_PATH) ?: '/', 'État' => $record->publie ? 'Publiée' : 'Brouillon'];
     }
 
     /** Les éléments à la corbeille ne sortent pas dans la recherche globale. */
-    public static function getGlobalSearchEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    public static function getGlobalSearchEloquentQuery(): Builder
     {
         return parent::getGlobalSearchEloquentQuery()->withoutTrashed();
     }
@@ -177,18 +179,9 @@ class PageSiteResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('publier')->label('Publier')->icon(Heroicon::OutlinedGlobeAlt)
-                        ->requiresConfirmation()->modalDescription('Les brouillons des pages choisies sont mis en ligne.')
+                        ->requiresConfirmation()->modalDescription('Les brouillons des pages choisies sont mis en ligne, en français et en anglais. Une page à corriger (image sans description, texte d’exemple, lien vide) n’est pas publiée.')
                         ->authorize(fn () => auth()->user()?->can('update', new PageSite))
-                        ->action(function (Collection $pages) {
-                            $pages->each(function (PageSite $page) {
-                                foreach (array_keys(PageSite::LANGUES) as $langue) {
-                                    if (filled($page->getTranslation('brouillon_html', $langue, false))) {
-                                        $page->publier($langue, auth()->id());
-                                    }
-                                }
-                            });
-                            Notification::make()->success()->title('Pages publiées')->send();
-                        })->deselectRecordsAfterCompletion(),
+                        ->action(fn (Collection $pages) => PublicationGroupee::executer($pages))->deselectRecordsAfterCompletion(),
                     BulkAction::make('depublier')->label('Dépublier')->icon(Heroicon::OutlinedEyeSlash)
                         ->requiresConfirmation()->modalDescription('Les pages choisies ne sont plus visibles sur le site (leur contenu est conservé).')
                         ->authorize(fn () => auth()->user()?->can('update', new PageSite))

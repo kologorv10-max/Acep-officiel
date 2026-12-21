@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\OffresEmploi\Tables;
 
+use App\Filament\SuppressionProtegee;
 use App\Models\OffreEmploi;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -47,6 +47,6 @@ class OffresEmploiTable
                     ->visible(fn (OffreEmploi $record) => $record->publie && $record->aUnePage()),
                 EditAction::make(),
             ])
-            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
+            ->toolbarActions([BulkActionGroup::make([SuppressionProtegee::groupee()])]);
     }
 }

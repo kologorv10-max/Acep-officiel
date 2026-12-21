@@ -11,7 +11,8 @@ const env = Object.fromEntries(readFileSync('.env', 'utf8').split(/\r?\n/).filte
 const att = (ms) => new Promise((r) => setTimeout(r, ms));
 const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const p = await nav.newPage();
-p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter await p.setViewport({ width: 1440, height: 900 });
+p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
+  await p.setViewport({ width: 1440, height: 900 });
 const err = []; p.on('pageerror', (e) => err.push(e.message));
 await p.goto('http://acep-officiel.test/admin/login', { waitUntil: 'networkidle2' });
 await p.type('input[type="email"]', env.ADMIN_EMAIL); await p.type('input[type="password"]', env.ADMIN_PASSWORD);

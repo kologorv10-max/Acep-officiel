@@ -65,6 +65,15 @@ class NettoyageHtml
                     }
                 }
             }
+            // Restes d'un collage de Word : classes « Mso… » et styles « mso-… »
+            if (str_contains($element->getAttribute('class'), 'Mso')) {
+                $classes = trim((string) preg_replace('/\s*\bMso\w*/', '', $element->getAttribute('class')));
+                $classes === '' ? $element->removeAttribute('class') : $element->setAttribute('class', $classes);
+            }
+            if (str_contains($element->getAttribute('style'), 'mso-')) {
+                $style = trim((string) preg_replace('/(^|;)\s*mso-[^;]*/i', '$1', $element->getAttribute('style')), "; \n\t");
+                $style === '' ? $element->removeAttribute('style') : $element->setAttribute('style', $style);
+            }
             if (strtolower($element->localName) === 'button') {
                 $element->setAttribute('type', 'button');
             }

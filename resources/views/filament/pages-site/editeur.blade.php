@@ -211,12 +211,27 @@
         .ed-acep .gjs-layer-name, .ed-acep .gjs-trt-trait, .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-sm-label { font-family: Poppins, sans-serif; }
         .ed-acep .gjs-sm-sector-title, .ed-acep .gjs-trt-header { background: #f4f4f2; color: #02564a; font-weight: 600; }
         .ed-acep .gjs-field { background: #fafafa; border: 1px solid #dadada; color: #1e2b28; }
+        .ed-petit-ecran { display: none; }
+        @media (max-width: 700px) {
+            .ed-petit-ecran { display: grid; place-content: center; gap: 1rem; position: absolute; inset: 0; z-index: 100; padding: 1.5rem; background: #fff; text-align: center; font: 15px/1.6 Poppins, sans-serif; color: #1e2b28; }
+            .ed-petit-ecran strong { font-size: 1.2rem; }
+            .ed-petit-ecran a { padding: .8rem 1.2rem; border-radius: 999px; background: #1E5347; color: #fff; font-weight: 600; }
+            .ed-petit-ecran a + a { background: #E3F4EF; color: #1E5347; }
+        }
         @media (max-width: 900px) { .ed-panneau { width: 240px; } .ed-nom { max-width: 9rem; } }
     </style>
     @endassets
 
     @php($barre = $this->barreEditeur())
     <div class="ed-acep">
+        <div class="ed-petit-ecran" role="note">
+            <strong>L’éditeur demande un écran plus large</strong>
+            <span>Ouvrez cette page sur un ordinateur ou une tablette (en largeur). Sur téléphone, vous pouvez modifier les réglages : titre, image, publication.</span>
+            @if ($barre['reglages'])
+                <a href="{{ $barre['reglages'] }}">Ouvrir les réglages</a>
+            @endif
+            <a href="{{ $barre['retour'] }}">{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}</a>
+        </div>
         <header class="ed-barre">
             <button type="button" class="ed-retour ed-bascule" data-commande="acep-panneau" title="Masquer le panneau (Ctrl+P)" aria-label="Masquer ou afficher le panneau" aria-pressed="false" wire:ignore>◧</button>
             <a class="ed-retour" href="{{ $barre['retour'] }}" title="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}" aria-label="{{ $barre['retour_libelle'] ?? 'Retour aux pages' }}">←</a>

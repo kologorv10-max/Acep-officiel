@@ -43,6 +43,7 @@ abstract class FormulairePublicRequest extends FormRequest
                 ->mapWithKeys(fn (string $champ) => [$champ.'.max' => __('Fichier trop lourd : 5 Mo maximum.'), $champ.'.uploaded' => __('Le fichier n’a pas pu être envoyé (5 Mo maximum).')])->all(),
             '*.max' => __('Trop long : :max caractères au maximum.'),
             '*.min' => __('Au moins :min caractères.'),
+            '*.not_regex' => __('Un nom ne contient pas de chiffre.'),
             '*.required' => __('Ce champ est obligatoire.'),
             '*.in' => __('Veuillez choisir une option de la liste.'),
             '*.exists' => __('Veuillez choisir une option de la liste.'),
@@ -62,7 +63,7 @@ abstract class FormulairePublicRequest extends FormRequest
 
     protected static function nom(): array
     {
-        return ['required', 'string', 'max:120'];
+        return ['required', 'string', 'max:120', 'not_regex:/\d/'];
     }
 
     protected static function telephone(): array

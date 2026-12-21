@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\PageSite;
 use App\Support\BlocsDynamiques;
+use App\Support\EditionBlocs;
+use App\Support\Langues;
 use App\Support\PagesRemplacables;
-use Illuminate\Http\RedirectResponse;
 use App\Support\VerificationPage;
-use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -30,7 +32,7 @@ class PageSiteController extends Controller
     /** Version en ligne d'une page (aussi appelée par ServirPageEditeur pour une page reprise). */
     public function servir(PageSite $pageSite): View
     {
-        return $this->afficher($pageSite, 'html', 'css', \App\Support\Langues::langueDuContenu($pageSite, 'html'));
+        return $this->afficher($pageSite, 'html', 'css', Langues::langueDuContenu($pageSite, 'html'));
     }
 
     /** Aperçu du brouillon (comptes autorisés à modifier la page ; jamais indexé). */
@@ -73,6 +75,9 @@ class PageSiteController extends Controller
                 ], 422);
             }
             $pageSite->publier($donnees['langue'], $requete->user()->id);
+            if ($donnees['langue'] !== 'fr' && blank($pageSite->getTranslation('titre', $donnees['langue'], false))) {
+                $verification['avertissements'][] = 'Le titre de la page (onglet du navigateur, Google) n’est pas traduit : écrivez-le en anglais dans ⚙ Réglages.';
+            }
         } elseif (! $requete->boolean('auto')) {
             $pageSite->garderPointBrouillon($donnees['langue'], $requete->user()->id);
         }
@@ -94,14 +99,14 @@ class PageSiteController extends Controller
         abort_unless(array_key_exists($type, BlocsDynamiques::definitions()), 404);
         $options = array_map('strval', array_filter((array) $requete->query('options', []), 'is_scalar'));
 
-        return response(\App\Support\EditionBlocs::apercuAvecSources($type, $options))->header('X-Robots-Tag', 'noindex');
+        return response(EditionBlocs::apercuAvecSources($type, $options))->header('X-Robots-Tag', 'noindex');
     }
 
     /** Texte fixe d'un bloc modifié sur place dans l'éditeur (EditionBlocs ; comme Apparence › Textes du site). */
     public function modifierTexteBloc(Request $requete): JsonResponse
     {
         $donnees = $requete->validate(['cle' => ['required', 'string', 'max:600'], 'langue' => ['required', Rule::in(['fr', 'en'])], 'valeur' => ['required', 'string', 'max:500']]);
-        \App\Support\EditionBlocs::modifierTexte($donnees['cle'], $donnees['langue'], $donnees['valeur']);
+        EditionBlocs::modifierTexte($donnees['cle'], $donnees['langue'], $donnees['valeur']);
 
         return response()->json(['ok' => true]);
     }

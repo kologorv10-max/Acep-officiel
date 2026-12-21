@@ -4,11 +4,16 @@ namespace App\Filament\Resources\PagesSite\Pages;
 
 use App\Filament\Concerns\ReglagesDansEditeur;
 use App\Filament\Resources\PagesSite\PageSiteResource;
+use App\Filament\Resources\SectionsModeles\SectionModeleResource;
 use App\Models\ImageSite;
+use App\Models\Menu;
 use App\Models\PageSite;
 use App\Models\PageSiteVersion;
 use App\Models\SectionModele;
 use App\Support\BlocsDynamiques;
+use App\Support\CouleursSite;
+use App\Support\Langues;
+use App\Support\TypographieSite;
 use App\Support\VerificationPage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -71,7 +76,8 @@ class EditeurPage extends Page
         $page = $this->record;
         [$etat, $couleur] = match (true) {
             $page->estProgrammee() => [$page->etat(), 'turquoise'],
-            ! $page->publie || blank($page->getTranslation('html', $this->langue, false)) => ['Brouillon', 'gris'],
+            ! $page->publie => ['Brouillon', 'gris'],
+            blank($page->getTranslation('html', $this->langue, false)) => [$this->langue === 'fr' ? 'Brouillon' : 'Pas encore en anglais', 'gris'],
             $page->brouillonEnAttente($this->langue) => ['Modifications non publiées', 'orange'],
             default => ['Publiée', 'vert'],
         };
@@ -88,7 +94,7 @@ class EditeurPage extends Page
             'apercu' => route('pages-site.apercu', [$page, $this->langue]),
             'reglages' => PageSiteResource::getUrl('edit', ['record' => $page]),
             'reglages_action' => true,
-            'voir' => $page->estEnLigne() ? \App\Support\Langues::dans($this->langue, fn () => $page->url()) : null,
+            'voir' => $page->estEnLigne() ? Langues::dans($this->langue, fn () => $page->url()) : null,
         ];
     }
 
@@ -146,20 +152,20 @@ class EditeurPage extends Page
             'sectionsModeles' => SectionModele::latest()->get()->map(fn (SectionModele $s) => $s->pourEditeur())->all(),
             'enregistrementModele' => auth()->user()->can('create', SectionModele::class) ? route('sections-modeles.enregistrer') : null,
             // Section partagée sélectionnée : « Modifier la section partagée » ouvre son éditeur (__ID__ remplacé)
-            'editeurSection' => \App\Filament\Resources\SectionsModeles\SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
+            'editeurSection' => SectionModeleResource::getUrl('editeur', ['record' => '__ID__']),
             // Couleurs du site : celles des Réglages dans le cadre, palette des réglages Couleur du texte / du fond
-            'couleursSite' => \App\Support\CouleursSite::css(),
-            'typographieSite' => \App\Support\TypographieSite::css(null, 'body'),
-            'palette' => \App\Support\CouleursSite::PALETTE,
+            'couleursSite' => CouleursSite::css(),
+            'typographieSite' => TypographieSite::css(null, 'body'),
+            'palette' => CouleursSite::PALETTE,
             'textesExemple' => VerificationPage::TEXTES_EXEMPLE,
             'descriptionsExemple' => VerificationPage::DESCRIPTION_EXEMPLE,
             // Brouillon enregistré chaque minute s'il a changé (jamais publié automatiquement)
             'autoEnregistrement' => true,
             // Liens : liste des pages du site proposée dans le réglage Destination (chemin => nom)
-            'pagesSite' => \App\Models\Menu::pagesProposees(),
+            'pagesSite' => Menu::pagesProposees(),
             // Recherche rapide (Ctrl+E) : pages de l'éditeur à ouvrir
-            'pagesEditeur' => \App\Models\PageSite::orderBy('slug')->limit(300)->get()
-                ->map(fn (\App\Models\PageSite $p) => [(string) $p->titre, PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
+            'pagesEditeur' => PageSite::orderBy('slug')->limit(300)->get()
+                ->map(fn (PageSite $p) => [(string) $p->titre, PageSiteResource::getUrl('editeur', ['record' => $p])])->all(),
             // Page entière : fenêtre Modèles avec l'onglet Pages, bouton « + » entre les sections
             'pageEntiere' => true,
         ];

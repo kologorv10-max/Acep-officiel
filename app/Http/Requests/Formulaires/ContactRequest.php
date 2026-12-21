@@ -10,6 +10,7 @@ class ContactRequest extends FormulairePublicRequest
         return [
             'nom' => self::nom(),
             'telephone' => self::telephone(),
+            'email' => self::email(),
             'message' => ['required', 'string', 'min:10', 'max:3000'],
         ];
     }

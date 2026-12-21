@@ -362,7 +362,7 @@ t = await texte();
 verifier(t.includes('À venir') && t.includes('1,5 % par mois'), 'Version à venir à 1,5 % par mois listée');
 await capture('grilles-simulateurs');
 await aller('/credit');
-verifier((await texte()).includes('taux de 1,7867 % par mois hors taxes'), 'Site : le taux en vigueur reste appliqué avant la date d’effet');
+verifier((await texte()).includes('1,7867 % par mois hors taxes'), 'Site : le taux en vigueur reste appliqué avant la date d’effet');
 await aller(new URL(urlVersion).pathname);
 await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Supprimer').click());
 await p.waitForSelector('.fi-modal-window', { visible: true });

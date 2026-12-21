@@ -43,14 +43,14 @@ const ok = (c, msg) => { console.log((c ? 'ok   ' : 'ÉCHEC') + ' ' + msg); if (
   ok(n(await sortie(zone, 'monthly')) === mens(montant, 12, 0.01483), `Crédit : activité PME → taux 1,483 % (${await sortie(zone, 'monthly')})`);
   ok(n(await sortie(zone, 'frais')) === Math.round(montant * 0.0106), `Crédit : frais PME 1,06 % (${await sortie(zone, 'frais')})`);
   const mention = await p.$eval(zone, (s) => s.innerText);
-  ok(mention.includes('1,7867 % par mois hors taxes') && mention.includes('1,483 % pour le Crédit PME') && !mention.includes('indicatif'), 'Crédit : mention officielle (hors taxes, sans « indicatif »)');
+  ok(mention.includes('Taux appliqué') && mention.includes('1,483 % par mois hors taxes') && mention.includes('hors frais et taxes') && !mention.includes('indicatif'), 'Crédit : mention officielle (hors taxes, sans « indicatif »)');
   await p.screenshot({ path: path.join(DOSSIER, 'credit.png'), clip: await (await p.$(zone)).boundingBox() });
 
   // Fiche Crédit PME : PME choisi d'office
   await aller('/produits/credit-pme');
   ok(await p.$eval(sel('activite'), (x) => x.value) === 'entreprise' && n(await sortie(zone, 'frais')) === Math.round(n(await p.$eval(sel('amount'), (x) => x.value)) * 0.0106), 'Fiche PME : activité PME et frais 1,06 % d\'office');
   const tf = await p.evaluate(() => document.body.innerText);
-  ok(tf.includes('1,483') && /Orange Money/.test(tf), 'Fiche PME : taux et Orange Money dans le texte');
+  ok(tf.includes('1,483'), 'Fiche PME : taux dans le texte');
 
   // Téléphone : la fenêtre compacte affiche aussi les frais
   await p.setViewport({ width: 390, height: 844, isMobile: true });

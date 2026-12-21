@@ -15,9 +15,14 @@ use App\Support\FichiersPrives;
 use App\Support\SimulationRappel;
 use App\Support\Telephone;
 use BackedEnum;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -27,8 +32,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
 
@@ -131,7 +136,6 @@ class DemandeResource extends Resource
                 TextEntry::make('email')->label('E-mail')->placeholder('Non communiqué')->copyable(),
                 TextEntry::make('agence.nom')->label('Agence choisie')->placeholder('—'),
                 TextEntry::make('responsable.name')->label('Responsable')->placeholder('Non attribué'),
-                TextEntry::make('note_interne')->label('Note interne')->placeholder('—'),
                 TextEntry::make('page_origine')->label('Envoyé depuis la page')->placeholder('—'),
                 TextEntry::make('consentement_le')->label('Consentement')->dateTime('d/m/Y à H:i')
                     ->placeholder('Formulaire sans case de consentement (rappel uniquement)'),
@@ -158,20 +162,24 @@ class DemandeResource extends Resource
             ->defaultPaginationPageOption(25)
             ->recordUrl(fn (Demande $d) => static::getUrl('view', ['record' => $d]))
             ->columns([
-                TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold'),
-                TextColumn::make('created_at')->label('Déposé le')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('type')->label('Nature')->badge()
+                // Sur téléphone : le dossier en une colonne (déposant, nature, date, téléphone) et son état
+                TextColumn::make('dossier')->label('Dossier')->weight('bold')->wrap()->hiddenFrom('md')
+                    ->state(fn (Demande $d) => $d->nomComplet())
+                    ->description(fn (Demande $d) => $d->type->getLabel().' · '.$d->created_at->format('d/m H:i').' · '.$d->telephone),
+                TextColumn::make('numero')->label('Numéro')->searchable()->weight('bold')->visibleFrom('md'),
+                TextColumn::make('created_at')->label('Déposé le')->dateTime('d/m/Y H:i')->sortable()->visibleFrom('md'),
+                TextColumn::make('type')->label('Nature')->badge()->visibleFrom('md')
                     ->description(fn (Demande $d) => $d->simulation() ? 'Après simulation : '.SimulationRappel::resume($d->simulation()) : null),
                 TextColumn::make('nom')->label('Déposant')->searchable(query: fn (Builder $query, string $search) => Telephone::chercher(
-                        $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
-                        $search,
-                    ))
-                    ->state(fn (Demande $d) => $d->nomComplet())->description(fn (Demande $d) => $d->telephone),
-                TextColumn::make('agence.nom')->label('Agence')->placeholder('—')->toggleable(),
+                    $query->whereContient('nom', $search)->orWhereContient('prenom', $search)->orWhereContient('email', $search)->orWhereContient('telephone', $search),
+                    $search,
+                ))
+                    ->state(fn (Demande $d) => $d->nomComplet())->description(fn (Demande $d) => $d->telephone)->visibleFrom('md'),
+                TextColumn::make('agence.nom')->label('Agence')->placeholder('—')->visibleFrom('lg')->toggleable(),
                 TextColumn::make('montant')->label('Montant')->numeric(locale: 'fr')->suffix(' FCFA')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('statut')->label('État')->badge()->sortable()
                     ->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
-                TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->toggleable(),
+                TextColumn::make('responsable.name')->label('Responsable')->placeholder('—')->visibleFrom('lg')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('dossiers')->label('Dossiers')
@@ -189,12 +197,33 @@ class DemandeResource extends Resource
                 SelectFilter::make('responsable_id')->label('Responsable')->relationship('responsable', 'name'),
                 Filter::make('periode')->label('Période')
                     ->schema([DatePicker::make('du')->label('Du'), DatePicker::make('au')->label('Au')])
-                    // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
+                // Paramètre nommé $query : Filament y passe la requête de la liste (un autre nom reçoit une requête sans effet)
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['du'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
                         ->when($data['au'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
             ])
-            ->recordActions([ViewAction::make()->label('Traiter')]);
+            ->recordActions([ViewAction::make()->label('Traiter')->extraAttributes(['class' => 'acep-masque-tel'])])
+            ->toolbarActions([BulkActionGroup::make([
+                BulkAction::make('prendre')->label('Prendre en charge')->icon(Heroicon::OutlinedHandRaised)
+                    ->requiresConfirmation()
+                    ->modalDescription('Vous devenez responsable des dossiers choisis. Ceux à l’état « Reçue » passent à l’étape suivante et les clients en sont informés. Un dossier déjà attribué à une autre personne n’est pas modifié.')
+                    ->authorize(fn () => auth()->user()?->can('update', new Demande))
+                    ->action(function (Collection $records) {
+                        $libres = $records->filter(fn (Demande $d) => in_array($d->responsable_id, [null, auth()->id()], true)
+                            && ! in_array($d->statut, [StatutDemande::Finalisee, StatutDemande::SansSuite], true));
+                        $libres->each->prendreEnCharge(auth()->user());
+                        $autres = $records->count() - $libres->count();
+                        Notification::make()->success()->title($libres->count().' dossier(s) pris en charge')
+                            ->body($autres ? $autres.' dossier(s) déjà attribué(s) ou terminé(s) : inchangé(s).' : null)->send();
+                    })->deselectRecordsAfterCompletion(),
+                BulkAction::make('attribuer')->label('Attribuer à…')->icon(Heroicon::OutlinedUserPlus)
+                    ->authorize(fn () => auth()->user()?->can('update', new Demande))
+                    ->schema([Select::make('responsable_id')->label('Responsable')->searchable()->required()->options(fn () => Demande::agents())])
+                    ->action(function (Collection $records, array $data) {
+                        $records->each->update(['responsable_id' => (int) $data['responsable_id']]);
+                        Notification::make()->success()->title($records->count().' dossier(s) attribué(s)')->send();
+                    })->deselectRecordsAfterCompletion(),
+            ])]);
     }
 
     public static function getPages(): array

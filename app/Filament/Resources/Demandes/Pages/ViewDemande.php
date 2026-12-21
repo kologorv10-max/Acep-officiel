@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Demandes\Pages;
 use App\Enums\StatutDemande;
 use App\Filament\Resources\Demandes\DemandeResource;
 use App\Models\Demande;
-use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,13 +39,22 @@ class ViewDemande extends ViewRecord
                 ->icon(Heroicon::OutlinedChatBubbleLeftRight)
                 ->color('gray')
                 ->url(fn (Demande $record) => $record->lienWhatsapp(), shouldOpenInNewTab: true),
+            Action::make('prendre')
+                ->label('Prendre en charge')
+                ->icon(Heroicon::OutlinedHandRaised)
+                ->tooltip('Vous devenez responsable du dossier ; s’il est à l’état « Reçue », il passe à l’étape suivante et le client en est informé.')
+                ->visible(fn (Demande $record) => $peutTraiter() && ($record->responsable_id === null || $record->statut === StatutDemande::Recue) && ! in_array($record->statut, [StatutDemande::Finalisee, StatutDemande::SansSuite], true))
+                ->action(function (Demande $record) {
+                    $record->prendreEnCharge(auth()->user());
+                    Notification::make()->title('Dossier pris en charge')->success()->send();
+                }),
             Action::make('avancer')
                 ->label('Faire avancer')
                 ->icon(Heroicon::OutlinedArrowRightCircle)
                 ->visible($peutTraiter)
                 ->modalDescription(fn (Demande $record) => 'Le client voit aujourd’hui : « '.$record->libelleStatutPublic().' ». Si l’étape lui est visible, l’état et le commentaire apparaissent au suivi public'
                     .(filled($record->email) ? ' et lui sont envoyés par e-mail.' : '. Il n’a pas donné d’adresse e-mail : aucun message ne lui est envoyé.'))
-                ->fillForm(fn (Demande $record) => ['statut' => $record->statut->value, 'visible_client' => true])
+                ->fillForm(fn (Demande $record) => ['statut' => $record->statut->value, 'visible_client' => true, 'responsable_id' => $record->responsable_id])
                 ->schema([
                     Select::make('statut')->label('État')->required()->native(false)
                         ->options(fn (Demande $record) => StatutDemande::optionsPour($record->type)),
@@ -54,11 +62,21 @@ class ViewDemande extends ViewRecord
                         ->helperText('Message au client si l’étape lui est visible : pas de donnée sensible (montants accordés, motifs de refus détaillés).'),
                     Toggle::make('visible_client')->label('Visible du client (état et commentaire)')
                         ->helperText('Décochez pour garder l’étape interne : le client continue de voir l’état précédent.'),
+                    Select::make('responsable_id')->label('Responsable')->searchable()->placeholder('Non attribué')->options(fn () => Demande::agents()),
                 ])
                 ->action(function (array $data, Demande $record) {
                     $statut = StatutDemande::from($data['statut']);
+                    $attribue = array_key_exists('responsable_id', $data) && (int) $data['responsable_id'] !== (int) $record->responsable_id;
+                    if ($attribue) {
+                        $record->update(['responsable_id' => $data['responsable_id'] ?: null]);
+                    }
                     $aAnnoncer = $data['visible_client'] && $statut !== $record->statutPublic();
                     if ($statut === $record->statut && ! $aAnnoncer && blank($data['commentaire'] ?? null)) {
+                        if ($attribue) {
+                            Notification::make()->title('Responsable enregistré')->success()->send();
+
+                            return;
+                        }
                         Notification::make()->title('Rien à enregistrer : changez l’état ou écrivez un commentaire.')->warning()->send();
 
                         return;
@@ -74,7 +92,7 @@ class ViewDemande extends ViewRecord
                 ->fillForm(fn (Demande $record) => ['responsable_id' => $record->responsable_id])
                 ->schema([
                     Select::make('responsable_id')->label('Responsable')->searchable()
-                        ->options(fn () => User::role(['reclamations', 'general', 'super_admin'])->orderBy('name')->pluck('name', 'id')),
+                        ->options(fn () => Demande::agents()),
                 ])
                 ->action(function (array $data, Demande $record) {
                     $record->update(['responsable_id' => $data['responsable_id'] ?: null]);
@@ -85,11 +103,11 @@ class ViewDemande extends ViewRecord
                 ->icon(Heroicon::OutlinedPencilSquare)
                 ->color('gray')
                 ->visible($peutTraiter)
-                ->fillForm(fn (Demande $record) => ['note_interne' => $record->note_interne])
-                ->schema([Textarea::make('note_interne')->label('Note interne')->rows(4)->maxLength(2000)->helperText('Visible uniquement dans le back office.')])
+                ->modalDescription('Ajoutée à l’historique du dossier avec la date et votre nom. Jamais visible du client.')
+                ->schema([Textarea::make('note')->label('Note')->rows(4)->maxLength(2000)->required()])
                 ->action(function (array $data, Demande $record) {
-                    $record->update(['note_interne' => $data['note_interne'] ?: null]);
-                    Notification::make()->title('Note enregistrée')->success()->send();
+                    $record->noter($data['note'], auth()->user());
+                    Notification::make()->title('Note ajoutée')->success()->send();
                 }),
         ];
     }

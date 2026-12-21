@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Settings\ParametresSite;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Http;
@@ -57,7 +58,7 @@ class Turnstile implements ValidationRule
         }
 
         if (! $valide) {
-            $fail(__('La vérification anti-robot a échoué. Merci de réessayer.'));
+            $fail(__('La vérification anti-robot a échoué. Réessayez, ou appelez le :telephone.', ['telephone' => app(ParametresSite::class)->telephone]));
         }
     }
 }

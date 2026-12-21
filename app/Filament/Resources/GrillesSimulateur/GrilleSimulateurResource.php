@@ -110,6 +110,10 @@ class GrilleSimulateurResource extends Resource
                             ->options(['periodique' => 'Dépôt de départ et versements mensuels', 'unique' => 'Dépôt unique']),
                         TextInput::make('duree_fixe')->label('Durée imposée')->suffix('mois')->integer()->minValue(1)->maxValue(240)
                             ->helperText('Vide : durée choisie par le visiteur.'),
+                        TextInput::make('duree_min')->label('Durée minimale')->suffix('mois')->integer()->minValue(1)->maxValue(120)
+                            ->helperText('Conditions tarifaires ; vide : 6 mois.'),
+                        TextInput::make('duree_max')->label('Durée maximale')->suffix('mois')->integer()->minValue(1)->maxValue(120)->gte('duree_min')
+                            ->helperText('Vide : pas de maximum (120 mois dans le simulateur).'),
                     ]),
             ]),
         ]);
@@ -123,7 +127,9 @@ class GrilleSimulateurResource extends Resource
                 TextColumn::make('type')->label('Simulateur')->badge(),
                 TextColumn::make('date_effet')->label('Date d’effet')->date('d/m/Y')->sortable(),
                 TextColumn::make('etat')->label('État')->badge()->state(fn (GrilleSimulateur $g) => $g->etat())
-                    ->color(fn (string $state) => match ($state) { 'En vigueur' => 'success', 'À venir' => 'info', default => 'gray' }),
+                    ->color(fn (string $state) => match ($state) {
+                        'En vigueur' => 'success', 'À venir' => 'info', default => 'gray'
+                    }),
                 TextColumn::make('officielle')->label('Statut')->badge()
                     ->formatStateUsing(fn (bool $state) => $state ? 'Officielle' : 'Exemple (indicatif)')
                     ->color(fn (bool $state) => $state ? 'success' : 'warning'),

@@ -64,7 +64,7 @@ class BilinguismeTest extends TestCase
     {
         $this->page('/actualites?categorie=engagement')
             ->assertSee('href="'.rtrim(config('app.url'), '/').'/en/actualites?categorie=engagement" hreflang="en" lang="en" data-lang="en"', false)
-            ->assertSee('aria-current="true" class="grid h-8 min-w-8 place-items-center rounded-full bg-white px-2 text-brand', false);
+            ->assertSee('aria-current="true" class="relative grid h-8 min-w-9 place-items-center', false);
         $this->page('/en')->assertSee('href="'.rtrim(config('app.url'), '/').'/" hreflang="fr" lang="fr" data-lang="fr"', false);
     }
 

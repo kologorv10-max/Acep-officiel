@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\StatutDemande;
 use App\Enums\TypeDemande;
-use App\Settings\ParametresSite;
 use App\Models\Concerns\EffaceSonJournal;
+use App\Notifications\AvancementDossier;
+use App\Settings\ParametresSite;
+use App\Support\Langues;
 use App\Support\Numerotation;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -204,10 +206,31 @@ class Demande extends Model implements HasMedia
         $this->unsetRelation('evenements');
 
         if ($visibleClient && filled($this->email)) {
-            $this->notify(new \App\Notifications\AvancementDossier($this, $evenement));
+            $this->notify(new AvancementDossier($this, $evenement));
         }
 
         return $evenement;
+    }
+
+    /** Note interne datée et signée : entrée de l'historique, jamais vue du client. */
+    public function noter(string $note, ?User $auteur): DemandeEvenement
+    {
+        return $this->avancer(null, $note, false, $auteur);
+    }
+
+    /** « Prendre en charge » : l'agent devient responsable ; un dossier reçu passe à l'étape suivante, annoncée au client. */
+    public function prendreEnCharge(User $agent): void
+    {
+        $this->update(['responsable_id' => $agent->id]);
+        if ($this->statut === StatutDemande::Recue) {
+            $this->avancer(StatutDemande::EnCours, null, true, $agent);
+        }
+    }
+
+    /** Comptes à qui un dossier peut être attribué : rôles qui traitent les demandes, comptes actifs. */
+    public static function agents(): array
+    {
+        return User::role(['reclamations', 'general', 'super_admin'])->where('actif', true)->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /** État annoncé au client : celui de la dernière étape visible (un état gardé interne ne se voit pas au suivi). */
@@ -239,7 +262,7 @@ class Demande extends Model implements HasMedia
             'messages' => $this->evenements->where('visible_client', true)->filter(fn ($e) => filled($e->commentaire))
                 ->map(fn (DemandeEvenement $e) => ['date' => $e->created_at?->translatedFormat('j F Y'), 'texte' => $e->commentaire])
                 ->values()->all(),
-            'mis_a_jour' => ($this->evenements->where('visible_client', true)->last()?->created_at ?? $this->created_at)?->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi'),
+            'mis_a_jour' => ($this->evenements->where('visible_client', true)->last()?->created_at ?? $this->created_at)?->translatedFormat(Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi'),
         ];
     }
 

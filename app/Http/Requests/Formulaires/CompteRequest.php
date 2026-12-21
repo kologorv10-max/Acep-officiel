@@ -5,6 +5,11 @@ namespace App\Http\Requests\Formulaires;
 /** Ouverture de compte (page Demande, onglet « Ouverture de compte »). */
 class CompteRequest extends FormulairePublicRequest
 {
+    public function messages(): array
+    {
+        return ['raison.required_if' => __('Indiquez la raison sociale.'), ...parent::messages()];
+    }
+
     protected function reglesPropres(): array
     {
         return [
@@ -13,7 +18,7 @@ class CompteRequest extends FormulairePublicRequest
             'agence' => self::agence(),
             'prenom' => self::nom(),
             'nom' => self::nom(),
-            'raison' => ['nullable', 'string', 'max:150'],
+            'raison' => ['nullable', 'required_if:type_personne,morale', 'string', 'max:150'],
             'telephone' => self::telephone(),
             'email' => self::email(),
             'ville' => ['required', 'string', 'max:100'],

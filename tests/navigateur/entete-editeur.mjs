@@ -31,7 +31,8 @@ let ok = false;
 const verifier = (v, l) => { console.log(`${v ? 'ok   ' : 'ÉCHEC'}  ${l}`); return v; };
 try {
   const p = await nav.newPage();
-  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter await p.setViewport({ width: 1440, height: 900 });
+  p.on('dialog', (d) => d.accept().catch(() => {})); // formulaire modifié non enregistré : quitter
+  await p.setViewport({ width: 1440, height: 900 });
   const err = []; p.on('pageerror', (e) => err.push(e.message));
   await p.goto(SITE + '/admin/login', { waitUntil: 'networkidle2' });
   await p.type('input[type="email"]', env.ADMIN_EMAIL); await p.type('input[type="password"]', env.ADMIN_PASSWORD);

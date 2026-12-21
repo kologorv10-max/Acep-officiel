@@ -12,6 +12,7 @@ use App\Settings\ParametresSite;
 use App\Support\BlocsDynamiques;
 use App\Support\NettoyageHtml;
 use Database\Seeders\ActualitesDocumentsOffresSeeder;
+use Database\Seeders\ConditionTarifaireSeeder;
 use Database\Seeders\ContenusSeeder;
 use Database\Seeders\ProduitSeeder;
 use Database\Seeders\RoleSeeder;
@@ -29,7 +30,7 @@ class BlocsEditeurTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class, \Database\Seeders\ConditionTarifaireSeeder::class]);
+        $this->seed([RoleSeeder::class, ContenusSeeder::class, ProduitSeeder::class, ActualitesDocumentsOffresSeeder::class, ConditionTarifaireSeeder::class]);
     }
 
     private function avecRole(string $role): User
@@ -55,7 +56,7 @@ class BlocsEditeurTest extends TestCase
 
     public function test_bloc_reseaux_sociaux(): void
     {
-        $parametres = app(\App\Settings\ParametresSite::class);
+        $parametres = app(ParametresSite::class);
         $parametres->facebook = 'https://web.facebook.com/ACEPBurkina';
         $parametres->linkedin = null;
         $parametres->save();
@@ -140,7 +141,7 @@ class BlocsEditeurTest extends TestCase
 
         $ville = Agence::publiees()->first()->ville;
         $agences = BlocsDynamiques::rendre('agences', ['ville' => $ville]);
-        $this->assertSame(Agence::publiees()->where('ville', $ville)->count(), substr_count($agences, 'Itinéraire'));
+        $this->assertSame(Agence::publiees()->where('ville', $ville)->count(), substr_count($agences, '>'.'Itinéraire vers') + substr_count($agences, '</i>Itinéraire</a>'));
 
         $theme = QuestionFaq::publiees()->first()->theme;
         $faq = BlocsDynamiques::rendre('faq', ['theme' => $theme, 'nombre' => 'tout']);

@@ -15,8 +15,9 @@ return [
      */
     'csp_rapport_seul' => (bool) env('CSP_RAPPORT_SEUL', false),
 
-
     // Double authentification du back office obligatoire pour ces rôles (ex. super_admin,technique) ; vide = facultative
     // pour tous (chacun l'active dans « Mon profil »).
     'double_auth_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('DOUBLE_AUTH_ROLES', ''))))),
+    // Proxy ou pare-feu devant le serveur (Cloudflare…) : ses adresses, séparées par des virgules, ou « * » ; vide = aucun
+    'proxies' => env('TRUSTED_PROXIES'),
 ];

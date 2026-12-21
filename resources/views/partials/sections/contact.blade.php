@@ -5,7 +5,8 @@
   <div><form id="ct" {!! \App\Support\Formulaires::attributs('ct') !!} data-form data-ref-prefix="CT" class="space-y-5 rounded-[28px] bg-white p-6 shadow-card md:p-8">
   <div class="grid gap-4 md:grid-cols-2"><div data-field class=""><label class="lbl" for="ct-nom">{{ __('Nom complet') }} <span class="req" aria-hidden="true">*</span></label>
 <input class="fld" id="ct-nom" name="nom" type="text" required autocomplete="name" ></div><div data-field class=""><label class="lbl" for="ct-telephone">{{ __('Téléphone') }} <span class="req" aria-hidden="true">*</span></label>
-<input class="fld" id="ct-telephone" name="telephone" type="tel" required placeholder="+226 70 00 00 00" autocomplete="tel" ></div><div data-field class="md:col-span-2"><label class="lbl" for="ct-message">{{ __('Votre message') }} <span class="req" aria-hidden="true">*</span></label>
+<input class="fld" id="ct-telephone" name="telephone" type="tel" required placeholder="+226 70 00 00 00" autocomplete="tel" ></div><div data-field class="md:col-span-2"><label class="lbl" for="ct-email">{{ __('E-mail') }} <span class="text-muted font-normal">{{ __('(facultatif)') }}</span></label>
+<input class="fld" id="ct-email" name="email" type="email" autocomplete="email" ></div><div data-field class="md:col-span-2"><label class="lbl" for="ct-message">{{ __('Votre message') }} <span class="req" aria-hidden="true">*</span></label>
 <textarea class="fld" id="ct-message" name="message" rows="4" required minlength="10"></textarea></div></div>
   <div class="space-y-4 rounded-2xl bg-cream p-4">
 <div data-field><label class="flex items-start gap-3 text-[13px] leading-relaxed"><input type="checkbox" name="consentement" required class="mt-0.5 h-5 w-5 shrink-0 accent-brand" data-msg="{{ __('Votre accord est nécessaire pour traiter votre demande.') }}">

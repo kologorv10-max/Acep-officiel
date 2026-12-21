@@ -82,6 +82,13 @@ class Candidature extends Model implements HasMedia
         return $this->offre?->titre ?? 'Candidature spontanée';
     }
 
+    /** Note interne datée et signée, ajoutée au-dessus des précédentes. */
+    public function noter(string $note, ?User $auteur): void
+    {
+        $entree = now()->format('d/m/Y H:i').' · '.($auteur?->name ?? 'site')."\n".trim($note);
+        $this->update(['note_interne' => trim($entree."\n\n".$this->note_interne)]);
+    }
+
     public function prunable(): Builder
     {
         return static::query()->where('created_at', '<', now()->subMonths(self::CONSERVATION_MOIS));

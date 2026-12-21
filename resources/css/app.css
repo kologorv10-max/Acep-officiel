@@ -54,7 +54,7 @@
         cursor: pointer;
     }
     input::placeholder, textarea::placeholder {
-        color: var(--color-gray-400);
+        color: #66756F; /* 4,9:1 sur blanc */
     }
 }
 
@@ -219,3 +219,33 @@ label:has(> input.sr-only:focus-visible),
 .acc-panel > div { visibility: hidden; transition: visibility .25s; }
 [data-open='true'] > .acc-panel > div { visibility: visible; }
 @media (min-width: 768px) { .pied-col > .acc-panel > div { visibility: visible; } }
+
+/* Zoom à 200 %, clavier : l'élément actif n'est jamais caché par l'en-tête ni par la barre d'actions du téléphone */
+html { scroll-padding: 84px 0 96px; }
+@media (min-width: 1024px) { html { scroll-padding: 100px 0 24px; } }
+
+/* Liens de la dernière ligne du pied de page : 44 px de haut au doigt */
+@media (max-width: 767px) { .lien-pied { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; } }
+
+/* Carte des agences au doigt : boutons de zoom et fermeture de la bulle de 44 px */
+@media (pointer: coarse) {
+  .leaflet-touch .leaflet-bar a, .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+  .leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 40px; }
+  .rng { min-height: 44px; }
+}
+
+/* Tableaux de tarifs sur téléphone : une carte par ligne au lieu d'un tableau coupé */
+@media (max-width: 639px) {
+  .tarifs-cartes, .tarifs-cartes tbody, .tarifs-cartes tr, .tarifs-cartes th, .tarifs-cartes td { display: block; width: 100%; }
+  .tarifs-cartes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tarifs-cartes tr { padding: 12px 16px; }
+  .tarifs-cartes tbody th { padding: 0 0 4px; font-weight: 600; font-size: 15px; }
+  .tarifs-cartes td { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; text-align: right; white-space: normal; }
+  .tarifs-cartes td::before { content: attr(data-colonne); flex: 0 0 42%; text-align: left; font-weight: 400; color: var(--muted); }
+}
+
+/* Textes de 9 à 11 px de la maquette : 12 px au moins (lisibilité) */
+.text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px; }
+
+/* Sous-menu de l'en-tête refermé par Échap (site.js) jusqu'à la sortie du menu */
+.dd.dd-ferme .dd-menu { opacity: 0; visibility: hidden; }

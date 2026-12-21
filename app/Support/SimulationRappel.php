@@ -71,7 +71,8 @@ class SimulationRappel
         $versement = ($formule['mode'] ?? null) === 'unique' ? 0 : (int) ($v['sim_versement'] ?? 0);
         $duree = (int) (($formule['duree_fixe'] ?? null) ?: ($v['sim_duree'] ?? 0));
         if (! $formule || $initial < 0 || $versement < 0 || $initial > self::MONTANT_MAX || $versement > self::MONTANT_MAX
-            || $duree < 1 || $duree > self::DUREE_MAX || $initial + $versement === 0) {
+            || $duree < 1 || $duree > self::DUREE_MAX || $initial + $versement === 0
+            || (empty($formule['duree_fixe']) && ! GrillesEnVigueur::dureeAdmise($formule, $duree))) {
             return null;
         }
         // Capitalisation mensuelle, comme site.js
@@ -110,7 +111,7 @@ class SimulationRappel
             'Montant simulé' => $f($s['montant']),
             'Durée' => $s['duree_mois'].' mois',
             'Mensualité estimée' => $f($s['mensualite']),
-            'Coût total estimé' => $f($s['cout_total']),
+            'Total à rembourser (hors frais et taxes)' => $f($s['cout_total']),
             'Activité' => $s['activite'] ?? null,
             'Taux appliqué' => $s['taux'].(empty($s['officielle']) ? ' (exemple, non contractuel)' : ''),
         ] : [

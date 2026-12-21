@@ -21,10 +21,13 @@ use App\Models\OffreEmploi;
 use App\Notifications\AccuseReception;
 use App\Notifications\NouvelleSoumission;
 use App\Settings\ParametresSite;
+use App\Support\Langues;
+use App\Support\PiecesAFournir;
 use App\Support\SimulationRappel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -171,6 +174,11 @@ class FormulaireController extends Controller
             return $demande;
         });
 
+        // Crédit et compte : pièces et agence rappelées à l'écran (langue de la page) et dans l'accusé de réception
+        $morale = ($demande->donnees['type_personne'] ?? null) === 'morale';
+        $avecPieces = in_array($type, [TypeDemande::Credit, TypeDemande::Compte], true);
+        $pieces = $avecPieces ? PiecesAFournir::liste($morale) : [];
+
         $this->prevenir(
             fn () => filled($demande->email) && $demande->notify(new AccuseReception(
                 $demande->type->getLabel().' : votre numéro '.$demande->numero,
@@ -178,6 +186,7 @@ class FormulaireController extends Controller
                 [
                     'Nous avons bien reçu votre demande ('.mb_strtolower($demande->type->getLabel()).'), enregistrée sous le numéro '.$demande->numero.'.',
                     'Un conseiller ACEP vous contacte rapidement. Gardez ce numéro : il permet de suivre votre dossier sur la page Demande du site ('.url('/demande').'#suivi), avec le téléphone que vous avez indiqué.',
+                    ...($avecPieces ? $this->lignesEnAgence($demande, $morale) : []),
                 ],
             )),
             $demande->emailService(),
@@ -185,11 +194,12 @@ class FormulaireController extends Controller
                 'Un dossier a été déposé sur le site : '.$demande->numero.' ('.$demande->type->getLabel().').',
                 $demande->agence ? 'Agence choisie : '.$demande->agence->nom.'.' : null,
                 $demande->produit ? 'Produit : '.$demande->produit.'.' : null,
-                isset($demande->donnees['simulation']) ? 'Après une simulation : '.collect(SimulationRappel::lignes($demande->donnees['simulation']))->except('Simulation')->map(fn ($v, $l) => "$l : $v")->implode(" ; ").'.' : null,
+                isset($demande->donnees['simulation']) ? 'Après une simulation : '.collect(SimulationRappel::lignes($demande->donnees['simulation']))->except('Simulation')->map(fn ($v, $l) => "$l : $v")->implode(' ; ').'.' : null,
             ])), DemandeResource::getUrl('view', ['record' => $demande], panel: 'admin')),
         );
 
-        return $this->confirmer($requete, $demande->numero, $demande->created_at);
+        return $this->confirmer($requete, $demande->numero, $demande->created_at, $pieces
+            ? view('partials.formulaires.suite', ['suite' => ['pieces' => $pieces, 'agence' => $demande->agence]])->render() : null);
     }
 
     /** E-mails envoyés sans jamais faire échouer le dépôt (dossier déjà enregistré) : une erreur est journalisée. */
@@ -210,18 +220,33 @@ class FormulaireController extends Controller
         }
     }
 
-    private function confirmer(Request $requete, string $numero, \DateTimeInterface $le): JsonResponse|RedirectResponse
+    /** @return list<string> pièces, agence et horaires de l'accusé de réception (e-mails en français) */
+    private function lignesEnAgence(Demande $demande, bool $morale): array
     {
-        $enregistreLe = \Illuminate\Support\Carbon::instance($le)->translatedFormat(\App\Support\Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi');
+        return Langues::dans('fr', function () use ($demande, $morale) {
+            $parametres = app(ParametresSite::class);
+            $agence = $demande->agence;
+
+            return [
+                'Pièces à présenter en agence : '.implode(' ; ', PiecesAFournir::liste($morale)).'.',
+                ($agence ? 'Agence '.$agence->nomCourt().' ('.$agence->quartier.', '.$agence->ville.')' : 'Nos agences').' : '
+                    .$parametres->horairesPhrase().'. Téléphone : '.($agence?->telephone ?: $parametres->telephone).'.',
+            ];
+        });
+    }
+
+    private function confirmer(Request $requete, string $numero, \DateTimeInterface $le, ?string $suite = null): JsonResponse|RedirectResponse
+    {
+        $enregistreLe = Carbon::instance($le)->translatedFormat(Langues::estAnglais() ? 'j F Y \a\t H:i' : 'j F Y à H\hi');
 
         if ($requete->expectsJson()) {
-            return response()->json(['numero' => $numero, 'enregistre_le' => $enregistreLe], 201);
+            return response()->json(['numero' => $numero, 'enregistre_le' => $enregistreLe, ...($suite ? ['suite' => $suite] : [])], 201);
         }
 
         $formulaire = (string) $requete->input('_formulaire');
 
         return redirect()->to(strtok(url()->previous(), '#').($formulaire ? '#'.$formulaire : ''))
-            ->with('formulaire_envoye', ['formulaire' => $formulaire, 'numero' => $numero, 'le' => $enregistreLe]);
+            ->with('formulaire_envoye', ['formulaire' => $formulaire, 'numero' => $numero, 'le' => $enregistreLe, 'suite' => $suite]);
     }
 
     /** Page du site d'où vient le dépôt (chemin seulement, même domaine). */

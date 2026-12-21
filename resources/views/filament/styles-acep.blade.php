@@ -132,6 +132,8 @@
     .fi-wi-chart .fi-section, .fi-wi-table .fi-ta-ctn { border-radius: 24px; box-shadow: 0 1px 2px rgba(2, 86, 74, .05), 0 8px 24px rgba(2, 86, 74, .07); overflow: hidden; }
     .dark .fi-wi-chart .fi-section, .dark .fi-wi-table .fi-ta-ctn { box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
     .fi-wi-chart .fi-section-header-heading, .fi-wi-table .fi-ta-header-heading { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+    /* Listes de dossiers sur téléphone : toute la ligne ouvre le dossier, le bouton de droite est retiré */
+    @media (max-width: 767px) { .acep-masque-tel { display: none !important; } }
     @media (prefers-reduced-motion: reduce) { .acep-tdb * { transition: none !important; } }
     /* Administration › Sauvegardes */
     .acep-sauvegarde-test { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

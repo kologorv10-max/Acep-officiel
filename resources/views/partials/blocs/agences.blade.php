@@ -11,7 +11,7 @@
       <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="clock"></i><span>{{ $parametres->horairesCourts() }}</span></li>
       <li class="flex gap-2"><i class="ico mt-0.5 text-brand" data-icon="phone"></i><a class="hover:text-brand" href="{{ $parametres->telephoneLien($tel) }}">{{ $tel }}</a></li>
     </ul>
-    @if ($agence->lat && $agence->lng)<div class="mt-4"><a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $agence->lat }},{{ $agence->lng }}" target="_blank" rel="noopener" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-deep"><i class="ico" data-icon="navigation"></i>{{ __('Itinéraire') }}</a></div>@endif
+    @if ($agence->lat && $agence->lng)<div class="mt-4"><a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $agence->lat }},{{ $agence->lng }}" target="_blank" rel="noopener" aria-label="{{ __('Itinéraire vers l’agence :nom', ['nom' => $agence->nomCourt()]) }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-deep"><i class="ico" data-icon="navigation"></i>{{ __('Itinéraire') }}</a></div>@endif
   </li>
 @endforeach</ul>
 @endif
