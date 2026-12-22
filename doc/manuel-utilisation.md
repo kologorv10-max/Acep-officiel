@@ -74,6 +74,9 @@ Le détail écran par écran se consulte dans **Administration › Rôles et dro
 
 À l'ouverture, le tableau de bord résume ce qui vous concerne : dossiers à traiter (avec ceux en retard, selon le délai fixé dans Réglages › Paramètres du site › Suivi des demandes), offres qui ferment bientôt, contenus récents, raccourcis. Chacun ne voit que ce que son rôle permet.
 
+- **Visiteurs ces 7 jours** : nombre de visiteurs du site sur les 7 derniers jours, comparé aux 7 jours d'avant, et pages vues (détail dans Site web › Statistiques).
+- **Mes dossiers en cours** : les demandes et candidatures qui vous sont attribuées et pas encore terminées, les plus anciennes d'abord. Un dossier sans nouvelle depuis le délai de retard apparaît en orange. Les liens « Mes demandes » et « Mes candidatures » ouvrent les listes filtrées sur vos dossiers. Le bloc n'apparaît pas si aucun dossier en cours ne vous est attribué.
+
 ### La cloche (notifications)
 
 En haut à droite, la cloche signale ce qui vous attend, sans donnée personnelle (seulement le numéro et la nature du dossier) :
@@ -411,7 +414,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
-| 1.15 | 22/12/2026 | Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche ; une photo changée peut être remplacée partout où elle figure dans la page (voir `GUIDE_EDITEUR.md`). |
+| 1.15 | 22/12/2026 | Tableau de bord : carte « Visiteurs ces 7 jours » (à la place de « Contenus en ligne »), bloc « Mes dossiers en cours », dernières demandes plus compactes. Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche ; une photo changée peut être remplacée partout où elle figure dans la page (voir `GUIDE_EDITEUR.md`). |
 | 1.14 | 21/12/2026 | Grilles des simulateurs : durée minimale et maximale de chaque formule d'épargne. Demandes : le formulaire « Écrivez-nous » demande l'adresse e-mail (facultative) ; une demande de crédit envoyée par le site arrive après trois étapes (projet, activité, coordonnées), sans changement dans la fiche. |
 | 1.13 | 21/12/2026 | Demandes : « Prendre en charge » et « Attribuer à… » (un ou plusieurs dossiers), notes internes datées et signées qui s'ajoutent ; exports annoncés et inscrits au journal ; listes lisibles sur téléphone ; publication en lot vérifiée, dans les deux langues ; suppressions refusées quand un élément est utilisé ; éditeur : collage depuis Word nettoyé, historique avec titre et image. |
 | 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions ; recherche d'un téléphone avec ou sans espaces ; alerte avant de quitter un formulaire modifié ; photos de la médiathèque retrouvées par leur nom ; page « Accès refusé ». |

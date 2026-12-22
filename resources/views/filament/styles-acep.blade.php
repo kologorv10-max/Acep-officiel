@@ -110,6 +110,12 @@
     .acep-tdb-barre { margin-top: 7px; height: 8px; border-radius: 999px; background: var(--tdb-pale); overflow: hidden; }
     .acep-tdb-barre span { display: block; height: 100%; border-radius: 999px; min-width: 4px; }
     .acep-tdb-total { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--tdb-trait); display: flex; justify-content: space-between; font-size: 13px; color: var(--tdb-gris); }
+    /* Mes dossiers en cours : lignes sur deux colonnes à partir de 1 024 px */
+    .acep-tdb-total { flex-wrap: wrap; gap: 8px 20px; }
+    .acep-tdb-liens { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+    @media (min-width: 1024px) { .acep-tdb-dossiers { grid-template-columns: 1fr 1fr; } }
+    .acep-tdb-dossier { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+    .acep-tdb-dossier small { flex-basis: 100%; font-size: 12.5px; color: var(--tdb-gris); }
 
     /* À surveiller : lignes vert d'eau, icône dans un rond blanc ; ambre si en retard */
     .acep-tdb-alertes { margin-top: 18px; display: grid; gap: 10px; }

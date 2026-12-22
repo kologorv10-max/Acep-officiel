@@ -66,7 +66,7 @@ class ActiviteDemandes extends ChartWidget
     {
         return RawJs::make(<<<'JS'
         {
-            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, padding: 14 } } },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 8, boxHeight: 8, padding: 10, font: { size: 11.5 } } } },
             scales: {
                 x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 14 } },
                 y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(16,35,30,.06)' } },

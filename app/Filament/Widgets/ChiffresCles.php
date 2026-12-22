@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\StatutCandidature;
 use App\Enums\StatutDemande;
+use App\Filament\Pages\StatistiquesSite;
 use App\Filament\Resources\Candidatures\CandidatureResource;
 use App\Filament\Resources\Demandes\DemandeResource;
 use App\Filament\Resources\PagesSite\PageSiteResource;
@@ -13,13 +14,15 @@ use App\Models\Demande;
 use App\Models\OffreEmploi;
 use App\Models\PageSite;
 use App\Models\Produit;
+use App\Support\Statistiques;
 use App\Support\SyntheseBackOffice as S;
 use Filament\Widgets\Widget;
 
 /**
  * Quatre chiffres clés en cartes (selon les droits) : demandes à traiter (courbe des 14 derniers jours, retard
- * signalé), demandes du mois (tendance par rapport au mois précédent à jour égal), candidatures à étudier, contenus
- * en ligne. Remplace le widget Indicateurs (13/12/2026).
+ * signalé), demandes du mois (tendance par rapport au mois précédent à jour égal), candidatures à étudier, visiteurs
+ * des 7 derniers jours (statistiques du site, depuis le 22/12/2026 ; sans accès aux statistiques : contenus en ligne).
+ * Remplace le widget Indicateurs (13/12/2026).
  */
 class ChiffresCles extends Widget
 {
@@ -73,7 +76,21 @@ class ChiffresCles extends Widget
                 'url' => CandidatureResource::getUrl('index', ['tableFilters' => ['statut' => ['values' => [StatutCandidature::Recue->value]]]]),
             ];
         }
-        if ($u->can('viewAny', PageSite::class)) {
+        if (StatistiquesSite::canAccess()) {
+            // Visiteurs des 7 derniers jours (aujourd'hui compris), comparés aux 7 jours d'avant ; courbe sur 14 jours
+            $parJour = Statistiques::visiteursParJour(14);
+            $jours = collect(range(13, 0))->map(fn (int $i) => $parJour[today()->subDays($i)->toDateString()] ?? 0);
+            $semaine = $jours->slice(7)->sum();
+            $vues = Statistiques::totaux(7)['vues'];
+            $cartes[] = [
+                'libelle' => 'Visiteurs ces 7 jours', 'valeur' => $semaine, 'unite' => null,
+                'icone' => 'heroicon-o-users', 'picto' => 'partenariat', 'alerte' => false,
+                'detail' => number_format($vues, 0, ',', ' ').' page'.($vues > 1 ? 's' : '').' vue'.($vues > 1 ? 's' : '').' sur le site',
+                'courbe' => self::courbe($jours->all()), 'tendance' => self::tendance($semaine, $jours->slice(0, 7)->sum()),
+                'tendance_titre' => 'Par rapport aux 7 jours précédents',
+                'url' => StatistiquesSite::getUrl(['periode' => 7]),
+            ];
+        } elseif ($u->can('viewAny', PageSite::class)) {
             $cartes[] = [
                 'libelle' => 'Contenus en ligne', 'valeur' => PageSite::query()->publiees()->count(), 'unite' => 'pages',
                 'icone' => 'heroicon-o-globe-alt', 'picto' => 'boutique', 'alerte' => false,

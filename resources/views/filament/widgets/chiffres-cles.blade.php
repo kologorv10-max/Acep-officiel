@@ -11,7 +11,7 @@
             <span class="acep-tdb-picto"><img src="{{ asset('images/pictos/'.$c['picto'].'.webp') }}" alt="" width="40" height="40"></span>
           </div>
           <p class="acep-tdb-valeur">{{ number_format($c['valeur'], 0, ',', ' ') }}@if ($c['unite'])<small>{{ $c['unite'] }}</small>@endif
-            @if ($c['tendance'])<span class="acep-tdb-tendance {{ $c['tendance'][0] }}" title="Par rapport à la même période du mois précédent">{{ $c['tendance'][1] }}</span>@endif
+            @if ($c['tendance'])<span class="acep-tdb-tendance {{ $c['tendance'][0] }}" title="{{ $c['tendance_titre'] ?? 'Par rapport à la même période du mois précédent' }}">{{ $c['tendance'][1] }}</span>@endif
           </p>
           <p class="acep-tdb-detail {{ $c['alerte'] ? 'alerte' : '' }}">@if ($c['alerte'])<x-filament::icon icon="heroicon-m-clock" />@endif{{ $c['detail'] }}</p>
           @if ($c['courbe'])

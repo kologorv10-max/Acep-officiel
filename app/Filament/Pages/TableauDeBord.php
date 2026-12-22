@@ -7,6 +7,7 @@ use App\Filament\Widgets\ASurveiller;
 use App\Filament\Widgets\Bienvenue;
 use App\Filament\Widgets\ChiffresCles;
 use App\Filament\Widgets\DernieresDemandes;
+use App\Filament\Widgets\MesDossiers;
 use App\Filament\Widgets\SuiviDemandes;
 use Filament\Pages\Dashboard;
 
@@ -27,7 +28,7 @@ class TableauDeBord extends Dashboard
 
     public function getWidgets(): array
     {
-        return [Bienvenue::class, ChiffresCles::class, ActiviteDemandes::class, SuiviDemandes::class, DernieresDemandes::class, ASurveiller::class];
+        return [Bienvenue::class, ChiffresCles::class, MesDossiers::class, ActiviteDemandes::class, SuiviDemandes::class, DernieresDemandes::class, ASurveiller::class];
     }
 
     public function getColumns(): int|array

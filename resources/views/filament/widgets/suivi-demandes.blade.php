@@ -5,7 +5,7 @@
     <section class="acep-tdb-carte acep-tdb-bloc" style="height:100%">
       <div class="acep-tdb-entete">
         <span class="acep-tdb-picto petit"><img src="{{ asset('images/pictos/suivi.webp') }}" alt="" width="34" height="34"></span>
-        <div><p class="acep-tdb-surtitre">Demandes</p><h2 class="acep-tdb-titre">Où en sont les demandes ?</h2></div>
+        <div><p class="acep-tdb-surtitre">Demandes</p><h2 class="acep-tdb-titre">Où en sont les demandes&nbsp;?</h2></div>
       </div>
       <div class="acep-tdb-etapes">
         @foreach ($etapes as $e)

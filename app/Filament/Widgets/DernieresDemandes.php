@@ -35,10 +35,12 @@ class DernieresDemandes extends TableWidget
             ->emptyStateDescription('Les demandes déposées sur le site (rappel, crédit, compte, contact, signalement) apparaîtront ici.')
             ->emptyStateIcon('heroicon-o-inbox')
             ->columns([
-                TextColumn::make('numero')->label('Numéro')->weight('bold')->visibleFrom('md'),
-                TextColumn::make('type')->label('Nature')->badge()->visibleFrom('md'),
-                TextColumn::make('nom')->label('Déposant')->state(fn (Demande $d) => $d->nomComplet())->wrap(),
-                TextColumn::make('statut')->label('État')->badge()->formatStateUsing(fn (Demande $d) => $d->libelleStatut()),
+                // Nature sous le numéro : une colonne de moins, la date reste visible sur la largeur du bloc
+                TextColumn::make('numero')->label('Dossier')->weight('bold')->visibleFrom('md')
+                    ->description(fn (Demande $d) => $d->type->getLabel()),
+                // Une ligne par dossier (le nom ne passe plus sur deux lignes : lignes moins hautes)
+                TextColumn::make('nom')->label('Déposant')->state(fn (Demande $d) => $d->nomComplet())->limit(24)->tooltip(fn (Demande $d) => mb_strlen($d->nomComplet()) > 24 ? $d->nomComplet() : null),
+                TextColumn::make('statut')->label('État')->badge()->formatStateUsing(fn (Demande $d) => $d->libelleStatut())->visibleFrom('sm'),
                 TextColumn::make('created_at')->label('Reçue')->dateTime('j M, H:i')->sinceTooltip(),
             ]);
     }
