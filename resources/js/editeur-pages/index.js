@@ -12,6 +12,7 @@ import { brancherSectionsModeles } from './modeles';
 import { brancherLisibilite } from './couleurs';
 import { svg } from '../maquette/icones.js';
 import { brancherChoixIcones } from './choix-icones';
+import { brancherRemplacerImages } from './remplacer-images';
 import { brancherProprietes } from './proprietes';
 import { brancherEnTete } from './entete';
 import { brancherMiseEnPage } from './mise-en-page';
@@ -174,7 +175,7 @@ export function demarrer(config) {
         layerManager: { appendTo: '#ed-calques', showWrapper: false },
         traitManager: { appendTo: '#ed-traits' },
         selectorManager: { componentFirst: true },
-        plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherChoixIcones(ed, config), (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
+        plugins: [(ed) => brancherReglagesLiens(ed, config), brancherTypes, brancherMiseEnPage, (ed) => brancherChoixIcones(ed, config), brancherRemplacerImages, (ed) => brancherBlocsDynamiques(ed, config, informer), (ed) => brancherSectionsModeles(ed, config, informer),
             (ed) => brancherProprietes(ed, config.palette).forEach((secteur) => ed.StyleManager.addSector(secteur.id, secteur)),
             (ed) => brancherEnTete(ed, config, informer), brancherPanneauReglages, brancherLargeurs, brancherRedimension, (ed) => brancherGestes(ed, config, informer),
             (ed) => brancherBibliotheque(ed, config, informer, (bloc) => ajouterAuClic(bloc, ed, config)),

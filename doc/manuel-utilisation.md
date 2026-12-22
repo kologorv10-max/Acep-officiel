@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.15 — 21/12/2026.*
+*Version 1.15 — 22/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -411,7 +411,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
-| 1.15 | 21/12/2026 | Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche (voir `GUIDE_EDITEUR.md`). |
+| 1.15 | 22/12/2026 | Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche ; une photo changée peut être remplacée partout où elle figure dans la page (voir `GUIDE_EDITEUR.md`). |
 | 1.14 | 21/12/2026 | Grilles des simulateurs : durée minimale et maximale de chaque formule d'épargne. Demandes : le formulaire « Écrivez-nous » demande l'adresse e-mail (facultative) ; une demande de crédit envoyée par le site arrive après trois étapes (projet, activité, coordonnées), sans changement dans la fiche. |
 | 1.13 | 21/12/2026 | Demandes : « Prendre en charge » et « Attribuer à… » (un ou plusieurs dossiers), notes internes datées et signées qui s'ajoutent ; exports annoncés et inscrits au journal ; listes lisibles sur téléphone ; publication en lot vérifiée, dans les deux langues ; suppressions refusées quand un élément est utilisé ; éditeur : collage depuis Word nettoyé, historique avec titre et image. |
 | 1.12 | 21/12/2026 | Corrections de l'audit : le client ne voit plus un état gardé interne (« État vu par le client » sur la fiche d'une demande) ; rôles ouvrant des données personnelles réservés au super administrateur ; désactivation qui ferme les sessions ; recherche d'un téléphone avec ou sans espaces ; alerte avant de quitter un formulaire modifié ; photos de la médiathèque retrouvées par leur nom ; page « Accès refusé ». |

@@ -119,6 +119,13 @@
         /* Aperçu d’un modèle (bibliotheque.js) : fenêtre élargie, rendu réduit à sa largeur */
         .ed-acep .gjs-mdl-dialog:has(.ed-modeles) { max-width: 840px; }
         .ed-acep .gjs-mdl-dialog:has(.ed-apercu-modele) { max-width: 960px; }
+        /* Photo changée : la remplacer partout dans la page (remplacer-images.js) */
+        .ed-remplacer-photo { margin: 0 12px 12px; padding: 12px; border: 1px solid #64cab8; border-radius: 12px; background: #e3f4ef; color: #1e2b28; font-size: 12.5px; line-height: 1.4; }
+        .ed-remplacer-photo[hidden] { display: none; }
+        .ed-remplacer-photo p { margin: 0; }
+        .ed-remplacer-photo-boutons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .ed-remplacer-photo button { padding: 7px 12px; border-radius: 999px; border: 1px solid #1e5347; background: #fff; color: #1e5347; font: inherit; font-weight: 600; cursor: pointer; }
+        .ed-remplacer-photo button[data-remplacer="partout"] { background: #1e5347; color: #fff; }
         /* Choix d'une icône ou d'un pictogramme (choix-icones.js) */
         .ed-acep .gjs-mdl-dialog:has(.ed-grille-choix) { max-width: 760px; }
         .ed-choix-recherche { width: 100%; padding: 10px 14px; border: 1px solid #c9d6d2; border-radius: 10px; font: inherit; color: #1e2b28; background: #fff; }

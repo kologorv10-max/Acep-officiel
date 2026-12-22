@@ -287,6 +287,7 @@ Une section partagée **encore utilisée** par une page ne peut être ni supprim
 
 - La fenêtre des images s'ouvre par un double-clic sur une image, par « Changer l'image », « ＋ Ajouter une photo » ou un arrière-plan image.
 - Un **champ de recherche** retrouve une image par son nom ou sa description.
+- **Une même photo à plusieurs endroits de la page** (par exemple le visage d'un client : grand portrait du bandeau, carte du témoignage, petits ronds) : changez-la à un endroit, et un encadré vert apparaît en haut des réglages : « Cette photo figure aussi à N autres endroits de la page ». **Remplacer partout** change toutes ces images d'un coup (les petits ronds recadrent la nouvelle photo d'eux-mêmes) ; **Seulement ici** ne change que celle-ci. Un seul Ctrl+Z annule le remplacement partout. Le remplacement se fait page par page : une personne présente sur plusieurs pages se change sur chacune. Pensez à vérifier le texte alternatif de l'image principale (le nom de l'ancienne personne y reste).
 - Les **pictogrammes du site** sont aussi dans la médiathèque (après les photos ; tapez « Pictogramme » dans la recherche), mais le plus simple reste le bouton « Changer le pictogramme ».
 - Pour envoyer une nouvelle photo, déposez-la dans la fenêtre (JPEG, PNG ou WebP).
 - Donnez à chaque image une **description** dans « Site web › Médias ». Elle sert de texte alternatif, et une image sans description bloque la publication.
