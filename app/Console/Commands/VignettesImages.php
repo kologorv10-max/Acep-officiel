@@ -52,7 +52,8 @@ class VignettesImages extends Command
                     File::delete($cible);
                 }
             }
-            $index[$chemin] = [$l, $h, $largeurs];
+            // Empreinte du contenu : ajoutée aux adresses (?v=…) pour qu'une photo remplacée sous le même nom soit rechargée
+            $index[$chemin] = [$l, $h, $largeurs, substr(md5_file($fichier->getPathname()), 0, 8)];
         }
         ksort($index);
         File::put(public_path(ImagesAdaptees::VIGNETTES.'/index.json'), json_encode($index, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");

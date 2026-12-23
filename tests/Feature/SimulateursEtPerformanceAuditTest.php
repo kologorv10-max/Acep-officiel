@@ -46,7 +46,8 @@ class SimulateursEtPerformanceAuditTest extends TestCase
             $this->assertStringContainsString(' sizes="', $image);
             preg_match_all('#(/images/vignettes/[^ "]+) \d+w#', $image, $versions);
             foreach ($versions[1] as $version) {
-                $this->assertFileExists(public_path(urldecode($version)));
+                $this->assertFileExists(public_path(urldecode(strtok($version, '?'))));
+                $this->assertMatchesRegularExpression('/\?v=[0-9a-f]{8}$/', $version);
             }
         }
         $this->assertSame('<p>sans image</p>', ImagesAdaptees::appliquer('<p>sans image</p>'));
@@ -55,8 +56,10 @@ class SimulateursEtPerformanceAuditTest extends TestCase
     /** Toute image ajoutée à public/images a ses versions réduites : sinon lancer « php artisan images:vignettes ». */
     public function test_l_index_des_vignettes_est_a_jour(): void
     {
-        foreach (ImagesAdaptees::index() as $chemin => [$largeur, $hauteur, $versions]) {
+        foreach (ImagesAdaptees::index() as $chemin => [$largeur, $hauteur, $versions, $empreinte]) {
             $this->assertFileExists(public_path($chemin));
+            // Photo remplacée sous le même nom : l'empreinte (?v=…) doit changer, sinon les navigateurs gardent l'ancienne
+            $this->assertSame(substr(md5_file(public_path($chemin)), 0, 8), $empreinte, $chemin);
             $this->assertSame([$largeur, $hauteur], array_slice(getimagesize(public_path($chemin)), 0, 2), $chemin);
             foreach ($versions as $version) {
                 $this->assertFileExists(public_path(ImagesAdaptees::vignette($chemin, $version)));

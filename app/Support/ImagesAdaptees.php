@@ -20,7 +20,7 @@ class ImagesAdaptees
 
     private static ?array $index = null;
 
-    /** @return array<string, array{0: int, 1: int, 2: list<int>}> chemin => [largeur, hauteur, largeurs des vignettes] */
+    /** @return array<string, array{0: int, 1: int, 2: list<int>, 3?: string}> chemin => [largeur, hauteur, largeurs des vignettes, empreinte] */
     public static function index(): array
     {
         $fichier = public_path(self::VIGNETTES.'/index.json');
@@ -49,6 +49,12 @@ class ImagesAdaptees
             return $balise;
         }
         $image = self::image(html_entity_decode($src[1]));
+        // Photo de public/images : son empreinte dans l'adresse (le navigateur garde les images 30 jours ; une photo
+        // remplacée sous le même nom serait sinon encore affichée dans son ancienne version)
+        if ($image && ($empreinte = $image[3] ?? null) && ! str_contains($src[1], '?')) {
+            $balise = str_replace($src[0], ' src="'.$src[1].'?v='.$empreinte.'"', $balise);
+            $src[1] .= '?v='.$empreinte;
+        }
         $classe = preg_match('/\sclass="([^"]*)"/', $balise, $c) ? ' '.$c[1].' ' : ' ';
         $ajouts = '';
         $differe = str_contains($balise, 'loading="lazy"');
@@ -90,7 +96,7 @@ class ImagesAdaptees
         return '(min-width: 1024px) 640px, 100vw';
     }
 
-    /** @return array{0: int, 1: int, 2: array<string, int>}|null dimensions et versions réduites (adresse => largeur) */
+    /** @return array{0: int, 1: int, 2: array<string, int>, 3?: string}|null dimensions, versions réduites (adresse => largeur), empreinte */
     private static function image(string $adresse): ?array
     {
         $chemin = ltrim((string) parse_url($adresse, PHP_URL_PATH), '/');
@@ -100,8 +106,9 @@ class ImagesAdaptees
         }
         if ($connue = self::index()[$chemin] ?? null) {
             [$l, $h, $largeurs] = $connue;
+            $v = isset($connue[3]) ? '?v='.$connue[3] : '';
 
-            return [$l, $h, collect($largeurs)->mapWithKeys(fn (int $w) => [asset(self::vignette($chemin, $w)) => $w])->all()];
+            return [$l, $h, collect($largeurs)->mapWithKeys(fn (int $w) => [asset(self::vignette($chemin, $w)).$v => $w])->all(), $connue[3] ?? null];
         }
         if (! str_starts_with($chemin, 'storage/') || str_contains($chemin, '..')) {
             return null;
