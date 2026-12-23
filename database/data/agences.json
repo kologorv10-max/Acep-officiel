@@ -1,5 +1,5 @@
 [
-  {"slug": "zaca", "nom": "Zaca (siège)", "ville": "Ouagadougou", "quartier": "Avenue Yennenga, près de la station Ola Energy et du CBP", "telephone": "+226 25 41 49 31", "lat": 12.358189, "lng": -1.51969, "gps_verifie": true, "est_siege": true, "ordre": 1, "photo": "photos/siege-zaca.webp"},
+  {"slug": "zaca", "nom": "Zaca (siège)", "ville": "Ouagadougou", "quartier": "Avenue Yennenga, près de la station Ola Energy et du CBP", "telephone": "+226 25 41 49 31", "lat": 12.358189, "lng": -1.51969, "gps_verifie": true, "est_siege": true, "ordre": 1},
   {"slug": "ouaga-pme", "nom": "Ouaga PME", "ville": "Ouagadougou", "quartier": "Guichet PME, à côté de Sonia Hôtel", "telephone": null, "lat": 12.352749, "lng": -1.519737, "gps_verifie": true, "est_siege": false, "ordre": 2},
   {"slug": "dagnoen", "nom": "Dagnoën", "ville": "Ouagadougou", "quartier": "À 100 m d'April Oil, en direction de l'hôpital pédiatrique Charles de Gaulle", "telephone": "+226 25 41 49 31", "lat": 12.3566391, "lng": -1.4852013, "gps_verifie": true, "est_siege": false, "ordre": 3},
   {"slug": "pissy", "nom": "Pissy", "ville": "Ouagadougou", "quartier": "Face à la station Shell de Pissy (route de Boulmiougou), à côté de Canal+", "telephone": "+226 25 41 49 31", "lat": 12.3420202, "lng": -1.5725755, "gps_verifie": true, "est_siege": false, "ordre": 4},

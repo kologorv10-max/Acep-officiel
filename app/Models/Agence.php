@@ -35,21 +35,6 @@ class Agence extends Model
         return $this->belongsTo(ImageSite::class, 'image_id');
     }
 
-    /** Photo de départ (database/data/agences.json, clé « photo » : fichier de public/images) reliée à l'agence par la médiathèque. */
-    public static function lierPhotoDeDepart(self $agence, string $fichier): void
-    {
-        if (! is_file(public_path('images/'.$fichier))) {
-            return;
-        }
-        $image = ImageSite::firstOrNew(['origine' => 'images/'.$fichier]);
-        if (! $image->exists) {
-            $image->setTranslation('description', 'fr', 'Façade du siège d’ACEP Burkina à Zaca, Ouagadougou');
-            $image->save();
-        }
-        $agence->image_id = $image->id;
-        $agence->saveQuietly();
-    }
-
     /** Adresse de la photo de l'agence, ou null : la fiche de l'accueil s'affiche alors sans image. */
     public function photo(): ?string
     {
