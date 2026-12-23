@@ -15,11 +15,15 @@ class ContenusSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->donnees('agences') as $a) {
-            Agence::firstOrCreate(['slug' => $a['slug']], [
+            $agence = Agence::firstOrCreate(['slug' => $a['slug']], [
                 'nom' => ['fr' => $a['nom']], 'ville' => $a['ville'], 'quartier' => ['fr' => $a['quartier']],
                 'telephone' => $a['telephone'], 'lat' => $a['lat'], 'lng' => $a['lng'],
                 'gps_verifie' => $a['gps_verifie'], 'est_siege' => $a['est_siege'], 'ordre' => $a['ordre'],
             ]);
+            // Photo de départ : seulement pour une agence qui vient d'être créée (jamais à la place d'un choix du back office)
+            if ($agence->wasRecentlyCreated && filled($a['photo'] ?? null)) {
+                Agence::lierPhotoDeDepart($agence, $a['photo']);
+            }
         }
 
         foreach ($this->donnees('faq') as $q) {
