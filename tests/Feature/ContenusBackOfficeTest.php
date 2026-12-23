@@ -6,10 +6,12 @@ use App\Filament\Pages\ParametresDuSite;
 use App\Filament\Resources\Agences\Pages\EditAgence;
 use App\Filament\Resources\QuestionFaqs\Pages\CreateQuestionFaq;
 use App\Models\Agence;
+use App\Models\ImageSite;
 use App\Models\QuestionFaq;
 use App\Models\User;
 use App\Settings\ParametresSite;
 use Database\Seeders\ContenusSeeder;
+use Database\Seeders\ProduitSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -74,6 +76,32 @@ class ContenusBackOfficeTest extends TestCase
         $this->assertTrue(Activity::where('subject_type', Agence::class)->where('subject_id', $agence->id)->exists());
     }
 
+    /** Photo de l'agence (médiathèque) : affichée sur sa fiche de l'accueil seulement si elle est choisie. */
+    public function test_photo_de_l_agence(): void
+    {
+        $this->actingAs($this->compte('communication'));
+        $siege = Agence::where('est_siege', true)->firstOrFail();
+        $image = ImageSite::create(['origine' => 'images/siege_n-800.webp', 'description' => ['fr' => 'Le siège']]);
+
+        // Sans photo : aucune image de façade sur les fiches de l'accueil
+        $this->get('/')->assertOk()->assertDontSee('siege_n-800.webp', false)->assertDontSee('agence-facade.webp" alt="Agence', false);
+
+        Livewire::test(EditAgence::class, ['record' => $siege->getRouteKey()])
+            ->fillForm(['image_id' => $image->id])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($image->id, $siege->fresh()->image_id);
+        app()->forgetScopedInstances();
+        $this->get('/')->assertOk()->assertSee('/images/siege_n-800.webp', false)
+            ->assertSee('alt="Agence '.e($siege->nomCourt()).'"', false);
+        // Comptée comme utilisée dans la médiathèque
+        $this->assertContains($image->id, ImageSite::idsUtilisees());
+
+        // Photo retirée : la fiche revient sans image
+        Livewire::test(EditAgence::class, ['record' => $siege->getRouteKey()])
+            ->fillForm(['image_id' => null])->call('save')->assertHasNoFormErrors();
+        app()->forgetScopedInstances();
+        $this->get('/')->assertDontSee('siege_n-800.webp', false);
+    }
+
     public function test_une_agence_depubliee_disparait_du_site(): void
     {
         // 17 agences publiées (données officielles du 12/12/2026)
@@ -91,7 +119,7 @@ class ContenusBackOfficeTest extends TestCase
     public function test_les_jetons_des_reponses_de_la_faq_sont_remplaces(): void
     {
         $this->get('/faq')->assertOk()->assertSee('Nos 17 agences sont ouvertes du lundi au vendredi de 7h30 à 16h30 et le samedi de 8h00 à 11h30.')->assertDontSee('{agences}');
-        $this->seed(\Database\Seeders\ProduitSeeder::class);
+        $this->seed(ProduitSeeder::class);
         $this->get('/produits/epargne-education')->assertSee('nos 17 agences')->assertDontSee('{agences}');
     }
 

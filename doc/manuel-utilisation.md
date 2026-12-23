@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.15 — 22/12/2026.*
+*Version 1.16 — 23/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -196,6 +196,7 @@ Les chiffres sont comptés par le site lui-même, **sans cookie ni service exté
 
 - **Position vérifiée sur place** : à cocher seulement si les coordonnées GPS ont été relevées devant l'agence ; sinon le site indique que la position est approximative.
 - Les chiffres « nombre d'agences » du site se calculent d'après les agences publiées.
+- **Photo de l'agence** : à choisir dans **Médias** (déposez-la d'abord dans Médias si besoin). Elle s'affiche sur la fiche de l'agence, sous la carte de la page d'accueil. Prenez de préférence la façade, pour que les clients reconnaissent le bâtiment. Sans photo, la fiche s'affiche sans image : ne mettez pas une photo qui n'est pas celle de l'agence.
 
 ### FAQ
 
@@ -414,6 +415,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.16 | 23/12/2026 | Agences : champ « Photo de l'agence » (fiche de l'accueil sans image tant qu'aucune photo n'est choisie). |
 | 1.15 | 22/12/2026 | Tableau de bord : carte « Visiteurs ces 7 jours » (à la place de « Contenus en ligne »), bloc « Mes dossiers en cours », dernières demandes plus compactes. Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche ; une photo changée peut être remplacée partout où elle figure dans la page (voir `GUIDE_EDITEUR.md`). |
 | 1.14 | 21/12/2026 | Grilles des simulateurs : durée minimale et maximale de chaque formule d'épargne. Demandes : le formulaire « Écrivez-nous » demande l'adresse e-mail (facultative) ; une demande de crédit envoyée par le site arrive après trois étapes (projet, activité, coordonnées), sans changement dans la fiche. |
 | 1.13 | 21/12/2026 | Demandes : « Prendre en charge » et « Attribuer à… » (un ou plusieurs dossiers), notes internes datées et signées qui s'ajoutent ; exports annoncés et inscrits au journal ; listes lisibles sur téléphone ; publication en lot vérifiée, dans les deux langues ; suppressions refusées quand un élément est utilisé ; éditeur : collage depuis Word nettoyé, historique avec titre et image. |

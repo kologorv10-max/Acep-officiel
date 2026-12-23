@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Agences\Schemas;
 
 use App\Models\Agence;
+use App\Models\ImageSite;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -24,6 +26,9 @@ class AgenceForm
                 TextInput::make('quartier')->label('Adresse / quartier')->required()->maxLength(200),
                 TextInput::make('telephone')->label('Téléphone')->tel()->maxLength(40)
                     ->helperText('Vide : le site affiche le numéro général.'),
+                Select::make('image_id')->label('Photo de l’agence')->searchable()->nullable()->columnSpanFull()
+                    ->options(fn () => ImageSite::options())
+                    ->helperText('Choisie dans Médias. De préférence la façade de l’agence, pour que les clients la reconnaissent. Sans photo, sa fiche de l’accueil s’affiche sans image.'),
                 Toggle::make('est_siege')->label('Siège')->inline(false),
                 Toggle::make('publie')->label('Publiée sur le site')->default(true)->inline(false),
             ]),

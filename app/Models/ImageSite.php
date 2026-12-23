@@ -82,7 +82,7 @@ class ImageSite extends Model implements HasMedia
     }
 
     /**
-     * Éléments qui peuvent citer une image : pages (HTML et CSS, en ligne et brouillons), actualités et fiches produits
+     * Éléments qui peuvent citer une image : pages (HTML et CSS, en ligne et brouillons), actualités, fiches produits, agences
      * (image mise en avant, texte et CSS de l'éditeur), corbeille comprise. Chacun : [nom affiché, textes, image_id].
      *
      * @return list<array{0: string, 1: list<string>, 2: ?int}>
@@ -96,6 +96,7 @@ class ImageSite extends Model implements HasMedia
             ...PageSite::withTrashed()->get()->map(fn (PageSite $p) => [(string) $p->titre.$corbeille($p), $textes($p, ['html', 'brouillon_html', 'css', 'brouillon_css']), null]),
             ...Article::withTrashed()->get()->map(fn (Article $a) => ['Actualité : '.$a->titre.$corbeille($a), $textes($a, ['contenu', 'brouillon_html', 'css', 'brouillon_css']), $a->image_id]),
             ...Produit::withTrashed()->get()->map(fn (Produit $p) => ['Fiche : '.$p->nom.$corbeille($p), $textes($p, ['contenu', 'brouillon_html', 'css', 'brouillon_css']), $p->image_id]),
+            ...Agence::whereNotNull('image_id')->get()->map(fn (Agence $a) => ['Agence : '.$a->nom, [], $a->image_id]),
         ];
     }
 

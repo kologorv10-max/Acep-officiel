@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Settings\ParametresSite;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Translatable\HasTranslations;
 
 /** Agence du réseau (écran Agences du back office ; liste et carte du site). */
-#[Fillable(['slug', 'nom', 'ville', 'quartier', 'telephone', 'lat', 'lng', 'gps_verifie', 'est_siege', 'publie', 'ordre'])]
+#[Fillable(['slug', 'nom', 'ville', 'quartier', 'telephone', 'lat', 'lng', 'gps_verifie', 'est_siege', 'publie', 'ordre', 'image_id'])]
 class Agence extends Model
 {
     use HasTranslations, LogsActivity;
@@ -27,6 +29,18 @@ class Agence extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontSubmitEmptyLogs();
     }
 
+    /** Photo de l'agence, choisie dans la médiathèque (facultative). */
+    public function imageSite(): BelongsTo
+    {
+        return $this->belongsTo(ImageSite::class, 'image_id');
+    }
+
+    /** Adresse de la photo de l'agence, ou null : la fiche de l'accueil s'affiche alors sans image. */
+    public function photo(): ?string
+    {
+        return $this->image_id ? $this->imageSite?->adresse() : null;
+    }
+
     public function scopePubliees(Builder $requete): Builder
     {
         return $requete->where('publie', true)->orderBy('ordre')->orderBy('id');
@@ -36,7 +50,7 @@ class Agence extends Model
      * Données structurées schema.org (étape 6b) : une fiche FinancialService par agence, pour le référencement local.
      * Position GPS seulement si elle est vérifiée ; téléphone de l'agence, sinon celui du réseau.
      */
-    public function jsonLd(\App\Settings\ParametresSite $parametres): array
+    public function jsonLd(ParametresSite $parametres): array
     {
         return array_filter([
             '@type' => 'FinancialService',
@@ -59,7 +73,7 @@ class Agence extends Model
      *
      * @param  iterable<Agence>  $agences
      */
-    public static function jsonLdReseau(iterable $agences, \App\Settings\ParametresSite $parametres): string
+    public static function jsonLdReseau(iterable $agences, ParametresSite $parametres): string
     {
         return json_encode([
             '@context' => 'https://schema.org',

@@ -38,7 +38,7 @@ class Journal
     public const CHAMPS = [
         'name' => 'Nom', 'nom' => 'Nom', 'email' => 'E-mail', 'actif' => 'Actif', 'roles' => 'Rôles',
         'titre' => 'Titre', 'statut' => 'Statut', 'publie' => 'Publié', 'publie_le' => 'Date de publication',
-        'contenu' => 'Contenu', 'resume' => 'Résumé', 'accroche' => 'Accroche', 'telephone' => 'Téléphone', 'delai_retard_jours' => 'Délai avant retard (jours)',
+        'contenu' => 'Contenu', 'resume' => 'Résumé', 'accroche' => 'Accroche', 'telephone' => 'Téléphone', 'image_id' => 'Photo', 'delai_retard_jours' => 'Délai avant retard (jours)',
         'adresse' => 'Adresse', 'responsable_id' => 'Responsable', 'note_interne' => 'Note interne',
         'date_limite' => 'Date limite', 'cloturee' => 'Clôturée', 'reponse' => 'Réponse', 'theme' => 'Thème',
         'taux_affiche' => 'Taux affiché', 'taux_annuel' => 'Taux annuel', 'taux_officiel' => 'Taux officiel',
