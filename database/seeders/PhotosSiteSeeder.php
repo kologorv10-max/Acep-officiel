@@ -46,7 +46,7 @@ class PhotosSiteSeeder extends Seeder
         'photos/conseillere.webp' => ['Une conseillère d’ACEP Burkina', 'An ACEP Burkina advisor'],
         'photos/equipe-agence-interieur.webp' => ['Trois employés d’ACEP en polo ACEP dans une agence', 'Three ACEP employees in ACEP polo shirts at a branch'],
         'photos/equipe-agence.webp' => ['Une équipe d’ACEP Burkina devant son agence', 'An ACEP Burkina team in front of its branch'],
-        'photos/equipe-bureaux.webp' => ['Trois collaborateurs d’ACEP Burkina dans leurs bureaux', 'Three ACEP Burkina staff members in their offices'],
+        'photos/equipe-polos.webp' => ['Trois collaborateurs d’ACEP Burkina en polo ACEP dans une agence', 'Three ACEP Burkina staff members in ACEP polo shirts in a branch'],
         'photos/rubrique-credit.webp' => ['Une cliente souriante tient des billets', 'A smiling customer holding banknotes'],
         'photos/rubrique-epargne.webp' => ['Un client tient une tirelire', 'A customer holding a piggy bank'],
         'photos/rubrique-compte.webp' => ['Une cliente signe un document au bureau', 'A customer signing a document at a desk'],
