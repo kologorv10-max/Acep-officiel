@@ -36,7 +36,7 @@ class PhotosSiteSeeder extends Seeder
         'maquette/offre-agriculture.webp' => ['Une commerçante devant son étal de fruits et légumes', 'A trader at her fruit and vegetable stall'],
         'maquette/offre-artisanat.webp' => ['Un commerçant dans son magasin de tôles et de matériaux', 'A shopkeeper in his roofing sheet and building materials shop'],
         'maquette/offre-epargne.webp' => ['Une cliente met une pièce dans sa tirelire', 'A customer putting a coin in her piggy bank'],
-        'maquette/offre-pme.webp' => ['Une équipe d’entreprise réunie autour d’une table', 'A business team gathered around a table'],
+        'maquette/offre-pme.webp' => ['Une commerçante dans son magasin d’ustensiles de cuisine', 'A trader in her kitchenware shop'],
         'maquette/mobile-cliente.webp' => ['Une cliente souriante montre son téléphone', 'A smiling customer showing her phone'],
         'maquette/visage-ousmane.webp' => ['Portrait d’une cliente souriante', 'Portrait of a smiling customer'],
         'maquette/visage-mariam.webp' => ['Portrait d’un client souriant', 'Portrait of a smiling customer'],
