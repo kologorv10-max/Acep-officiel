@@ -50,7 +50,7 @@
         </li>
       @endforeach
     </ul>
-    <p class="mt-5 text-[13px] text-muted">@jeton('agences') agences, ouvertes @jeton('horaires_phrase'). Quatre positions sur la carte sont approximatives : appelez l’agence avant de vous déplacer.</p>
+    <p class="mt-5 text-[13px] text-muted">@jeton('agences') agences, ouvertes @jeton('horaires_phrase'). La position de l’agence de Koupéla sur la carte est approximative : appelez-la avant de vous déplacer.</p>
   </div>
 </section>
 
