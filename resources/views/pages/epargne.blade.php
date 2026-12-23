@@ -18,7 +18,7 @@
   ];
   // Épargne à terme et épargne libre
   $autresEpargnes = [
-    ['Dépôt à terme', 'dat', 'images/2020170433_argent.webp', 'object-[50%_60%]', 'echeancier', 'De 4 % à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
+    ['Dépôt à terme', 'dat', 'images/photos/depot-a-terme.webp', 'object-[50%_30%]', 'echeancier', 'De 4 % à 8 % l’an', 'Placer une somme', '/produits/depot-a-terme', 'Voir l’épargne'],
     ['Épargne libre', 'libre', 'images/maquette/offre-epargne.webp', 'object-[50%_22%]', 'epargne', 'Dépôts et retraits libres', 'Les imprévus', '#comment', 'Ouvrir un compte'],
   ];
   $formulesEpargne = [...$epargnesSpecifiques, ...$autresEpargnes];

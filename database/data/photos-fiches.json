@@ -1,0 +1,15 @@
+{
+ "credit-tpe": ["slide2.2-1550x700-800.webp", "Un commerçant dans sa boutique de chaussures", "A shopkeeper in his shoe shop"],
+ "credit-pme": ["photos/credit-pme.webp", "Une cheffe d’entreprise", "A businesswoman"],
+ "credit-flash": ["photos/credit-flash.webp", "Une cliente souriante", "A smiling customer"],
+ "cautions": ["signature.webp", "Une cliente signe un document", "A customer signing a document"],
+ "depot-a-terme": ["photos/depot-a-terme.webp", "Un client signe son contrat", "A customer signing his contract"],
+ "epargne-education": ["beogo.webp", "Deux jeunes feuillettent un livre", "Two young people looking through a book"],
+ "epargne-projet": ["images-3.webp", "Une commerçante dans sa boutique de tissus", "A trader in her fabric shop"],
+ "epargne-logement": ["roogo-800.webp", "Un client souriant, clés en main", "A smiling customer holding keys"],
+ "epargne-sounoogo": ["epargne-800.webp", "Un client souriant", "A smiling customer"],
+ "epargne-pelerinage": ["2020170433_argent.webp", "Un couple en tenue de pèlerinage", "A couple dressed for the pilgrimage"],
+ "sms-banking": ["studio-800.webp", "Un client montre son téléphone", "A customer showing his phone"],
+ "mobile-money": ["photos/mobile-money.webp", "Une cliente souriante, pouce levé", "A smiling customer giving a thumbs up"],
+ "attestations": ["photos/agence-interieur.webp", "L’accueil d’une agence ACEP", "The reception of an ACEP branch"]
+}

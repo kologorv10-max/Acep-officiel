@@ -13,7 +13,7 @@
         "montant": "100 000 F",
         "activite": "commerce",
         "image": "slide2.2-1550x700-800.webp",
-        "image_alt": "Une commerçante dans sa boutique",
+        "image_alt": "Un commerçant dans sa boutique de chaussures",
         "badge": "Sans épargne préalable",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -170,8 +170,8 @@
         "montant_prefixe": "Jusqu’à",
         "montant": "200 000 000 F",
         "activite": "entreprise",
-        "image": "studio-800.webp",
-        "image_alt": "Un chef d’entreprise",
+        "image": "photos/credit-pme.webp",
+        "image_alt": "Une cheffe d’entreprise",
         "badge": "Sans épargne préalable",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -310,8 +310,8 @@
         "montant_prefixe": null,
         "montant": null,
         "activite": "commerce",
-        "image": "maquette/offre-commerce.webp",
-        "image_alt": "Une commerçante souriante à son étal du marché",
+        "image": "photos/credit-flash.webp",
+        "image_alt": "Une cliente souriante",
         "badge": "Réservé aux clients ACEP",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -426,7 +426,7 @@
         "montant": null,
         "activite": "entreprise",
         "image": "signature.webp",
-        "image_alt": "Vos engagements par signature",
+        "image_alt": "Une cliente signe un document",
         "badge": "Engagements par signature",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -556,8 +556,8 @@
         "montant_prefixe": "Jusqu’à",
         "montant": "8 % l’an",
         "activite": null,
-        "image": "epargne-800.webp",
-        "image_alt": null,
+        "image": "photos/depot-a-terme.webp",
+        "image_alt": "Un client signe son contrat",
         "badge": "Intérêts à l’échéance",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -666,7 +666,7 @@
         "montant": "4 %",
         "activite": null,
         "image": "beogo.webp",
-        "image_alt": null,
+        "image_alt": "Deux jeunes feuillettent un livre",
         "badge": "Dès 5 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -780,7 +780,7 @@
         "montant": "3,5 %",
         "activite": null,
         "image": "images-3.webp",
-        "image_alt": null,
+        "image_alt": "Une commerçante dans sa boutique de tissus",
         "badge": "Dès 10 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -894,7 +894,7 @@
         "montant": "4 %",
         "activite": null,
         "image": "roogo-800.webp",
-        "image_alt": null,
+        "image_alt": "Un client souriant, clés en main",
         "badge": "Dès 25 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -1008,7 +1008,7 @@
         "montant": "3,5 %",
         "activite": null,
         "image": "epargne-800.webp",
-        "image_alt": "Une cliente souriante, billets en main",
+        "image_alt": "Un client souriant",
         "badge": "Dès 5 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -1117,7 +1117,7 @@
         "montant": "3,5 %",
         "activite": null,
         "image": "2020170433_argent.webp",
-        "image_alt": "Des pièces de monnaie et de jeunes pousses",
+        "image_alt": "Un couple en tenue de pèlerinage",
         "badge": "Dès 25 000 F",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -1225,8 +1225,8 @@
         "montant_prefixe": null,
         "montant": null,
         "activite": null,
-        "image": "images-7.webp",
-        "image_alt": null,
+        "image": "studio-800.webp",
+        "image_alt": "Un client montre son téléphone",
         "badge": "Même sans internet",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -1339,8 +1339,8 @@
         "montant_prefixe": null,
         "montant": null,
         "activite": null,
-        "image": "images-7.webp",
-        "image_alt": null,
+        "image": "photos/mobile-money.webp",
+        "image_alt": "Une cliente souriante, pouce levé",
         "badge": "Moov Money et Orange Money",
         "pour_qui": {
             "titre": "Pour qui ?",
@@ -1453,7 +1453,7 @@
         "montant_prefixe": null,
         "montant": null,
         "activite": "entreprise",
-        "image": "dedans_acep-1550x700.webp",
+        "image": "photos/agence-interieur.webp",
         "image_alt": "L’accueil d’une agence ACEP",
         "badge": "En agence",
         "pour_qui": {
