@@ -425,8 +425,8 @@
         "montant_prefixe": null,
         "montant": null,
         "activite": "entreprise",
-        "image": "signature.webp",
-        "image_alt": "Une cliente signe un document",
+        "image": "maquette/credit-cautions.webp",
+        "image_alt": "Une équipe d’entreprise réunie autour d’une table",
         "badge": "Engagements par signature",
         "pour_qui": {
             "titre": "Pour qui ?",
