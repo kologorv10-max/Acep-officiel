@@ -73,7 +73,7 @@
       @endforeach
       <div class="hidden flex-col justify-center rounded-[22px] bg-brand p-7 text-white md:flex">
         <span class="grid h-[72px] w-[72px] place-items-center rounded-full bg-white"><img src="{{ asset('images/pictos/signaler.webp') }}" alt="" class="h-12 w-12" loading="lazy"></span><p class="mt-5 text-[30px] font-semibold leading-tight">Un souci ?</p><p class="mt-3 text-[16px] text-white/85">Signalez-le, un conseiller vous répond.</p>
-        <div class="mt-6 flex flex-wrap gap-3"><a href="#signaler" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#7AD3C3] to-mint px-6 text-[16px] font-semibold text-brand-deep transition hover:-translate-y-0.5"><i class="ico" data-icon="alert-circle"></i>Signaler</a><a href="@jeton('whatsapp_lien')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand transition hover:-translate-y-0.5"><i class="ico" data-icon="message-circle"></i>WhatsApp</a></div>
+        <div class="mt-6 flex flex-wrap gap-3"><a href="#signaler" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#7AD3C3] to-mint px-6 text-[16px] font-semibold text-brand-deep transition hover:-translate-y-0.5"><i class="ico" data-icon="alert-circle"></i>Signaler</a><a href="@jeton('whatsapp_lien')" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-6 text-[16px] font-semibold text-brand transition hover:-translate-y-0.5"><i class="ico" data-icon="whatsapp"></i>WhatsApp</a></div>
       </div>
     </div>
   </div>

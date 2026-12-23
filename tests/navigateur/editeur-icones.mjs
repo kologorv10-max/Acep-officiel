@@ -79,7 +79,7 @@ try {
   const toutes = await grille();
   const apercus = await ed(() => document.querySelectorAll('.ed-choix-element .ed-choix-apercu svg').length);
   const choisieAvant = await ed(() => document.querySelector('.ed-choix-element[aria-selected="true"]')?.dataset.cle);
-  verifier(toutes?.length === 73 && apercus === 73 && choisieAvant === 'shield-check', `Grille des icônes : ${toutes?.length} icônes, ${apercus} aperçus, actuelle « ${choisieAvant} »`);
+  verifier(toutes?.length === 74 && apercus === 74 && choisieAvant === 'shield-check', `Grille des icônes : ${toutes?.length} icônes, ${apercus} aperçus, actuelle « ${choisieAvant} »`);
   await capture('grille-icones');
   await chercher('telephone');
   const trouvees = await grille();

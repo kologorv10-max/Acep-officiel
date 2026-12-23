@@ -6,7 +6,7 @@
   $liens = [
       ['Facebook', 'facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($adresse)],
       ['LinkedIn', 'linkedin', 'https://www.linkedin.com/sharing/share-offsite/?url='.rawurlencode($adresse)],
-      ['WhatsApp', 'message-circle', 'https://wa.me/?text='.rawurlencode($titre.' '.$adresse)],
+      ['WhatsApp', 'whatsapp', 'https://wa.me/?text='.rawurlencode($titre.' '.$adresse)],
       [__('E-mail'), 'mail', 'mailto:?subject='.rawurlencode($titre).'&body='.rawurlencode($adresse)],
   ];
   $avecNoms = ($options['style'] ?? 'icones') === 'noms';

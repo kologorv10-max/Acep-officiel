@@ -20,7 +20,7 @@ export const NOMS_ICONES = {
     'file-text-alt': 'Document (variante)', globe: 'Globe, langue', 'graduation-cap': 'Éducation, diplôme', home: 'Maison, logement',
     hourglass: 'Sablier, délai', 'id-card': 'Carte d’identité', info: 'Information', landmark: 'Banque, institution', link: 'Lien',
     linkedin: 'LinkedIn', list: 'Liste', mail: 'E-mail, courrier', map: 'Carte', 'map-pin': 'Repère, agence', menu: 'Menu',
-    'message-circle': 'Message, WhatsApp', 'message-square': 'Message', minus: 'Moins', navigation: 'Itinéraire, direction',
+    'message-circle': 'Message, bulle', whatsapp: 'WhatsApp', 'message-square': 'Message', minus: 'Moins', navigation: 'Itinéraire, direction',
     'pen-line': 'Stylo, signature', phone: 'Téléphone', 'phone-incoming': 'Appel entrant, rappel', play: 'Lecture, vidéo', plus: 'Plus',
     quote: 'Citation, témoignage', receipt: 'Reçu, facture', route: 'Route, trajet', 'scroll-text': 'Parchemin, conditions',
     scissors: 'Ciseaux, couture', search: 'Rechercher', send: 'Envoyer', 'share-2': 'Partager', 'shield-check': 'Bouclier, sécurité',

@@ -4,7 +4,7 @@
   $reseaux = array_filter([
       ['Facebook', 'facebook', $parametres->facebook],
       ['LinkedIn', 'linkedin', $parametres->linkedin],
-      ['WhatsApp', 'message-circle', filled($parametres->whatsapp) ? $parametres->whatsappLien() : null],
+      ['WhatsApp', 'whatsapp', filled($parametres->whatsapp) ? $parametres->whatsappLien() : null],
   ], fn ($r) => filled($r[2]));
   $avecNoms = ($options['style'] ?? 'icones') === 'noms';
 @endphp
