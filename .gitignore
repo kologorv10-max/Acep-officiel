@@ -32,3 +32,4 @@ Thumbs.db
 # Maquette (scripts Python de génération)
 __pycache__/
 *.pyc
+.claude/settings.local.json

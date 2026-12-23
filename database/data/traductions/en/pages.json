@@ -88,11 +88,11 @@
   "<1/>Histoires de clients": "<1/>Customer stories",
   "Ils racontent ACEP": "They tell the ACEP story",
   "Ils racontent ACEP mieux que nous": "They tell the ACEP story better than we do",
-  "« Mon salon a trois fauteuils de plus et deux apprenties.<1> Le crédit ACEP a été remboursé avant la date prévue.</1> »": "“My salon has three more chairs and two apprentices.<1> The ACEP loan was repaid ahead of schedule.</1>”",
+  "« Avec mon crédit ACEP, j’ai doublé mon stock de pagnes.<1> Mes clientes trouvent maintenant tous les motifs chez moi.</1> »": "“With my ACEP loan, I doubled my stock of wax prints.<1> My customers now find every pattern at my shop.</1>”",
   "Fatou Zongo · Coiffeuse, Bobo-Dioulasso<1>Exemple</1>": "Fatou Zongo · Hairdresser, Bobo-Dioulasso<1>Example</1>",
-  "« 200 tables-bancs livrées à l’école du quartier grâce à mon crédit atelier. »": "“200 school desks delivered to the neighbourhood school thanks to my workshop loan.”",
+  "« Grâce à mon crédit, j’achète le ciment et les tôles en gros, à meilleur prix. »": "“Thanks to my loan, I buy cement and roofing sheets in bulk, at a better price.”",
   "Ousmane · Menuisier<1>Exemple</1>": "Ousmane · Carpenter<1>Example</1>",
-  "« La caution ACEP m’a permis de répondre à mon premier marché public. »": "“The ACEP bond allowed me to bid for my first public contract.”",
+  "« J’épargne chaque semaine chez ACEP : c’est ce qui m’a permis d’agrandir ma boutique. »": "“I save every week with ACEP: that is what allowed me to expand my shop.”",
   "Karim · Chef d’entreprise<1>Exemple</1>": "Karim · Business owner<1>Example</1>",
   "<1/>FAQ": "<1/>FAQ",
   "Vos questions": "Your questions",
@@ -444,5 +444,6 @@
   "Nos conditions de crédit, d’épargne et de cautions. Montants hors taxes, sauf mention TTC.": "Our terms for loans, savings and bonds. Amounts excluding tax, unless marked incl. tax.",
   "<1/>Crédit": "<1/>Loans",
   "<1/>Épargne": "<1/>Savings",
-  "<1/>Services": "<1/>Services"
+  "<1/>Services": "<1/>Services",
+  "Une conseillère d’ACEP Burkina": "An ACEP Burkina advisor"
 }
