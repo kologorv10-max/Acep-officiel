@@ -23,6 +23,40 @@ class PhotosSiteSeeder extends Seeder
         'dg-ousseni-kirakoya-portrait.webp' => 'Oussèni KIRAKOYA, Directeur général d’ACEP Burkina',
     ];
 
+    /**
+     * Photos des sous-dossiers maquette/ et photos/ posées dans les gabarits (maquette définitive, photos
+     * originales d’ACEP) : chemin sous public/images => [description, description anglaise]. Toute nouvelle
+     * photo d’un sous-dossier utilisée par une page y entre, pour être proposée dans la médiathèque.
+     */
+    public const SOUS_DOSSIERS = [
+        'maquette/acep-siege.webp' => ['Façade d’ACEP Burkina à Ouagadougou, aux couleurs d’ACEP', 'ACEP Burkina’s building in Ouagadougou, in ACEP colours'],
+        'maquette/credit-tpe.webp' => ['Un commerçant dans sa boutique de chaussures', 'A shopkeeper in his shoe shop'],
+        'maquette/credit-pme.webp' => ['Un commerçant dans son magasin de téléphones', 'A shopkeeper in his phone shop'],
+        'maquette/credit-equipement.webp' => ['Une cliente souriante', 'A smiling customer'],
+        'maquette/offre-agriculture.webp' => ['Une commerçante devant son étal de fruits et légumes', 'A trader at her fruit and vegetable stall'],
+        'maquette/offre-artisanat.webp' => ['Un commerçant dans son magasin de tôles et de matériaux', 'A shopkeeper in his roofing sheet and building materials shop'],
+        'maquette/offre-epargne.webp' => ['Une cliente met une pièce dans sa tirelire', 'A customer putting a coin in her piggy bank'],
+        'maquette/offre-pme.webp' => ['Une équipe d’entreprise réunie autour d’une table', 'A business team gathered around a table'],
+        'maquette/mobile-cliente.webp' => ['Une cliente souriante montre son téléphone', 'A smiling customer showing her phone'],
+        'maquette/visage-ousmane.webp' => ['Portrait d’une cliente souriante', 'Portrait of a smiling customer'],
+        'maquette/visage-mariam.webp' => ['Portrait d’un client souriant', 'Portrait of a smiling customer'],
+        'maquette/visage-fatou.webp' => ['Portrait d’une cliente au bureau', 'Portrait of a customer at a desk'],
+        'maquette/visage-karim.webp' => ['Portrait d’un client avec son téléphone', 'Portrait of a customer with his phone'],
+        'maquette/visage-elhadj.webp' => ['Portrait d’un artisan du bâtiment en casque', 'Portrait of a building craftsman in a helmet'],
+        'photos/conseillere.webp' => ['Une conseillère d’ACEP Burkina', 'An ACEP Burkina advisor'],
+        'photos/equipe-agence-interieur.webp' => ['Trois employés d’ACEP en polo ACEP dans une agence', 'Three ACEP employees in ACEP polo shirts at a branch'],
+        'photos/equipe-agence.webp' => ['Une équipe d’ACEP Burkina devant son agence', 'An ACEP Burkina team in front of its branch'],
+        'photos/equipe-bureaux.webp' => ['Trois collaborateurs d’ACEP Burkina dans leurs bureaux', 'Three ACEP Burkina staff members in their offices'],
+        'photos/rubrique-credit.webp' => ['Une cliente souriante tient des billets', 'A smiling customer holding banknotes'],
+        'photos/rubrique-epargne.webp' => ['Un client tient une tirelire', 'A customer holding a piggy bank'],
+        'photos/rubrique-compte.webp' => ['Une cliente signe un document au bureau', 'A customer signing a document at a desk'],
+        'photos/rubrique-services.webp' => ['Un client qui sourit en regardant son téléphone', 'A customer smiling at his phone'],
+        'photos/temoignage-pagnes.webp' => ['Une commerçante présente ses pagnes', 'A trader showing her wax fabrics'],
+        'photos/temoignage-pagnes-large.webp' => ['Une commerçante présente ses pagnes dans sa boutique', 'A trader showing her wax fabrics in her shop'],
+        'photos/temoignage-chantier.webp' => ['Un artisan du bâtiment en casque et gilet', 'A building craftsman in a helmet and vest'],
+        'photos/temoignage-epargnante.webp' => ['Une cliente souriante, pouce levé', 'A smiling customer giving a thumbs up'],
+    ];
+
     /** Fichiers qui ne sont pas des photos (logos, signature). */
     private const EXCLUS = '/^(logo|signature|partenaire)/i';
 
@@ -41,7 +75,20 @@ class PhotosSiteSeeder extends Seeder
                 $image->save();
             }
         }
+        $this->photosDesSousDossiers();
         $this->pictogrammes();
+    }
+
+    /** Photos de SOUS_DOSSIERS absentes de la médiathèque (une photo déjà présente n’est pas touchée). */
+    public function photosDesSousDossiers(): void
+    {
+        foreach (self::SOUS_DOSSIERS as $chemin => [$fr, $en]) {
+            $image = ImageSite::firstOrNew(['origine' => 'images/'.$chemin]);
+            if (! $image->exists && is_file(public_path($image->origine))) {
+                $image->setTranslation('description', 'fr', $fr)->setTranslation('description', 'en', $en);
+                $image->save();
+            }
+        }
     }
 
     /** Pictogrammes illustrés (public/images/pictos) : « Pictogramme : … », onglet « Pictogrammes du site » de la médiathèque. */

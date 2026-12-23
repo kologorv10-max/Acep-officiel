@@ -1,7 +1,7 @@
 # Manuel d'utilisation du back office — site ACEP Burkina
 
 *Pour les équipes d'ACEP Burkina : communication, relation client, ressources humaines, direction, équipe technique.*
-*Version 1.16 — 23/12/2026.*
+*Version 1.17 — 23/12/2026.*
 
 Ce manuel explique comment gérer le site au quotidien depuis le back office. Il ne demande aucune connaissance technique.
 L'éditeur visuel des pages (blocs, réglages, publication) a son propre guide, plus détaillé : **`GUIDE_EDITEUR.md`**.
@@ -143,6 +143,7 @@ Toute la mise en forme se fait dans l'**éditeur visuel** : voir `GUIDE_EDITEUR.
 - **Ajouter une image** : JPEG, PNG ou WebP ; le site crée lui-même des versions légères.
 - **Texte alternatif** : décrivez ce que montre l'image en une phrase (« Une commerçante dans sa boutique de tissus à Ouagadougou »). Il est lu aux personnes aveugles et par Google. Obligatoire avant de publier une page qui l'utilise.
 - Onglets **Utilisées / Non utilisées** : avant de supprimer une image, vérifiez qu'elle n'est utilisée nulle part (la fiche indique les pages qui l'utilisent).
+- Onglet **Photos d'origine du site** : toutes les photos posées sur les pages (cartes, visages, rubriques de l'accueil, témoignages, photos d'équipe, fiches), avec leur description en français et en anglais. On peut les reprendre dans l'éditeur. La photo d'équipe de la section « Carrières » (pages Recrutements et Qui sommes-nous) apparaît « Non utilisée » parce qu'elle fait partie d'un bloc du site : ne la supprimez pas.
 - Onglet **Pictogrammes du site** : les 27 petits dessins en couleur du site (marché, couture, épargne, téléphone…), avec leur nom en français. Ils servent dans l'éditeur (bloc « Pictogramme », bouton « Changer le pictogramme ») ; l'onglet **Photos d'origine du site** ne les montre plus.
 
 ### Sections modèles
@@ -415,6 +416,7 @@ Tous les contenus ont une version anglaise : les 15 pages de l'éditeur, les fic
 
 | Version | Date | Modifications |
 |---|---|---|
+| 1.17 | 23/12/2026 | Médias : les photos posées sur les pages (accueil, Crédit, équipes, témoignages…) sont toutes dans l'onglet « Photos d'origine du site », avec leur description. |
 | 1.16 | 23/12/2026 | Agences : champ « Photo de l'agence » (fiche de l'accueil sans image tant qu'aucune photo n'est choisie). |
 | 1.15 | 22/12/2026 | Tableau de bord : carte « Visiteurs ces 7 jours » (à la place de « Contenus en ligne »), bloc « Mes dossiers en cours », dernières demandes plus compactes. Médias : onglet « Pictogrammes du site ». Éditeur : icônes et pictogrammes choisis dans une grille d'aperçus avec nom en français et recherche ; une photo changée peut être remplacée partout où elle figure dans la page (voir `GUIDE_EDITEUR.md`). |
 | 1.14 | 21/12/2026 | Grilles des simulateurs : durée minimale et maximale de chaque formule d'épargne. Demandes : le formulaire « Écrivez-nous » demande l'adresse e-mail (facultative) ; une demande de crédit envoyée par le site arrive après trois étapes (projet, activité, coordonnées), sans changement dans la fiche. |
