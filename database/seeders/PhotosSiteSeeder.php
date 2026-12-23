@@ -54,7 +54,7 @@ class PhotosSiteSeeder extends Seeder
         'photos/temoignage-pagnes.webp' => ['Une commerçante présente ses pagnes', 'A trader showing her wax fabrics'],
         'photos/temoignage-pagnes-large.webp' => ['Une commerçante présente ses pagnes dans sa boutique', 'A trader showing her wax fabrics in her shop'],
         'photos/temoignage-chantier.webp' => ['Un artisan du bâtiment en casque et gilet', 'A building craftsman in a helmet and vest'],
-        'photos/temoignage-epargnante.webp' => ['Une cliente souriante, pouce levé', 'A smiling customer giving a thumbs up'],
+        'photos/temoignage-famille.webp' => ['Une famille : le père assis, la mère et leur grand fils debout', 'A family: the father seated, the mother and their grown son standing'],
     ];
 
     /** Fichiers qui ne sont pas des photos (logos, signature). */
