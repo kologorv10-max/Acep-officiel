@@ -10,7 +10,7 @@
   // [photo, cadrage (classe complète), pictogramme, titre, légende]
   $agencesImages = [
     ['images/siege_n-800.webp', 'object-[50%_40%]', 'agence', 'Le siège', 'Zaca, Ouagadougou'],
-    ['images/acepbobo3-1550x700-800.webp', 'object-[30%_50%]', 'boutique', 'Bobo-Dioulasso', 'Une de nos agences'],
+    ['images/photos/equipe-agence-interieur.webp', 'object-[30%_50%]', 'boutique', 'Nos équipes', 'Dans chacune de nos agences'],
     ['images/photos/agence-interieur.webp', 'object-[50%_40%]', 'assistant', 'Espace d’accueil', 'Un conseiller vous reçoit'],
   ];
 @endphp
